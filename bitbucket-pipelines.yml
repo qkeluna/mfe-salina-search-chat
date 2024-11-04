@@ -1,0 +1,145 @@
+image: atlassian/default-image:3
+options:
+  docker: true
+  size: 4x
+
+pipelines:
+  tags:
+    "v*.*.*-alpha":
+      - step:
+          name: Run Tests
+          image: node:18
+          script:
+            # - export NODE_OPTIONS=--max_old_space_size=5120
+            - yarn 
+            - yarn test
+
+      - step:
+          name: Build Staging Image
+          deployment: Staging
+          # runs-on:
+          #   - self.hosted
+          #   - linux
+          script:
+            - echo ${DOCKERHUB_PASSWORD} | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+            - IMAGE_NAME=$BITBUCKET_REPO_SLUG
+            - docker build . --file Dockerfile.staging
+              --build-arg APP_VERSION=${BITBUCKET_TAG}
+              --build-arg VITE_APP_API_ACCESS_TOKEN_SECRET=${VITE_APP_API_ACCESS_TOKEN_SECRET}
+              --build-arg VITE_APP_GOOGLE_CLIENT_SECRET=${VITE_APP_GOOGLE_CLIENT_SECRET}
+              --build-arg VITE_APP_RECAPTCHA_SECRET=${VITE_APP_RECAPTCHA_SECRET}
+              --tag ${IMAGE_NAME}
+            - docker save ${IMAGE_NAME} --output "${IMAGE_NAME}.tar"
+          services:
+            - docker
+          caches:
+            - docker
+          artifacts:
+            - "*.tar"
+      - step:
+          name: Push to Dockerhub
+          # runs-on:
+          #   - self.hosted
+          #   - linux
+          script:
+            - echo ${DOCKERHUB_PASSWORD} | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+            - IMAGE_NAME=$BITBUCKET_REPO_SLUG
+            - docker load --input "${IMAGE_NAME}.tar"
+            # - VERSION="prod-4.1.${BITBUCKET_BUILD_NUMBER}"
+            - IMAGE=${DOCKERHUB_NAMESPACE}/${IMAGE_NAME}
+            - docker tag "${IMAGE_NAME}" "${IMAGE}:${BITBUCKET_TAG}"
+            - docker push "${IMAGE}:${BITBUCKET_TAG}"
+          services:
+            - docker
+
+    "v*.*.*":
+      - step:
+          name: Build Prod Image
+          deployment: Production
+          # runs-on:
+          #   - self.hosted
+          #   - linux
+          script:
+            - echo ${DOCKERHUB_PASSWORD} | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+            - IMAGE_NAME=$BITBUCKET_REPO_SLUG
+            - docker build . --file Dockerfile.prod
+              --build-arg APP_VERSION=${BITBUCKET_TAG}
+              --build-arg VITE_APP_API_ACCESS_TOKEN_SECRET=${VITE_APP_API_ACCESS_TOKEN_SECRET}
+              --build-arg VITE_APP_GOOGLE_CLIENT_SECRET=${VITE_APP_GOOGLE_CLIENT_SECRET}
+              --build-arg VITE_APP_RECAPTCHA_SECRET=${VITE_APP_RECAPTCHA_SECRET}
+              --tag ${IMAGE_NAME}
+            - docker save ${IMAGE_NAME} --output "${IMAGE_NAME}.tar"
+          services:
+            - docker
+          caches:
+            - docker
+          artifacts:
+            - "*.tar"
+      - step:
+          name: Push Image to Dockerhub
+          # runs-on:
+          #   - self.hosted
+          #   - linux
+          script:
+            - echo ${DOCKERHUB_PASSWORD} | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+            - IMAGE_NAME=$BITBUCKET_REPO_SLUG
+            - docker load --input "${IMAGE_NAME}.tar"
+            # - VERSION="prod-4.1.${BITBUCKET_BUILD_NUMBER}"
+            - IMAGE=${DOCKERHUB_NAMESPACE}/${IMAGE_NAME}
+            - docker tag "${IMAGE_NAME}" "${IMAGE}:${BITBUCKET_TAG}"
+            - docker push "${IMAGE}:${BITBUCKET_TAG}"
+            - docker tag "${IMAGE_NAME}" "${IMAGE}:latest"
+            - docker push "${IMAGE}:latest"
+          services:
+            - docker
+
+    "v*.*.*-beta":
+      - step:
+          name: Run Tests
+          image: node:18
+          script:
+            # - export NODE_OPTIONS=--max_old_space_size=5120
+            - yarn 
+            - yarn test
+
+      - step:
+          name: Build Beta Image
+          deployment: Beta
+          # runs-on:
+          #   - self.hosted
+          #   - linux
+          script:
+            - echo ${DOCKERHUB_PASSWORD} | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+            - IMAGE_NAME=$BITBUCKET_REPO_SLUG
+            - docker build . --file Dockerfile.beta
+              --build-arg APP_VERSION=${BITBUCKET_TAG}
+              --build-arg VITE_APP_API_ACCESS_TOKEN_SECRET=${VITE_APP_API_ACCESS_TOKEN_SECRET}
+              --build-arg VITE_APP_GOOGLE_CLIENT_SECRET=${VITE_APP_GOOGLE_CLIENT_SECRET}
+              --build-arg VITE_APP_RECAPTCHA_SECRET=${VITE_APP_RECAPTCHA_SECRET}
+              --tag ${IMAGE_NAME}
+            - docker save ${IMAGE_NAME} --output "${IMAGE_NAME}.tar"
+          services:
+            - docker
+          caches:
+            - docker
+          artifacts:
+            - "*.tar"
+      - step:
+          name: Push to Dockerhub
+          # runs-on:
+          #   - self.hosted
+          #   - linux
+          script:
+            - echo ${DOCKERHUB_PASSWORD} | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+            - IMAGE_NAME=$BITBUCKET_REPO_SLUG
+            - docker load --input "${IMAGE_NAME}.tar"
+            # - VERSION="prod-4.1.${BITBUCKET_BUILD_NUMBER}"
+            - IMAGE=${DOCKERHUB_NAMESPACE}/${IMAGE_NAME}
+            - docker tag "${IMAGE_NAME}" "${IMAGE}:${BITBUCKET_TAG}"
+            - docker push "${IMAGE}:${BITBUCKET_TAG}"
+          services:
+            - docker
+definitions:
+  services:
+    docker:
+      memory: 4096

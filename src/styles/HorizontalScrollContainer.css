@@ -1,0 +1,11 @@
+.horizontal-scroll-container {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: grab;
+}
+
+/* Hide the scrollbar for webkit-based browsers */
+.horizontal-scroll-container::-webkit-scrollbar {
+  width: 0; /* Set the width to 0 to hide the scrollbar */
+}

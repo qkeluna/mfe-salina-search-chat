@@ -1,0 +1,20 @@
+import { IconProps } from '@/lib/typings/IconProps';
+
+const PlusOutlined = ({ height, width, color }: IconProps) => {
+  return (
+    <svg
+      stroke={color}
+      fill={color}
+      strokeWidth="0"
+      viewBox={`0 0 ${width} ${height}`}
+      height={height}
+      width={width}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M482 152h60q8 0 8 8v704q0 8-8 8h-60q-8 0-8-8V160q0-8 8-8Z" />
+      <path d="M192 474h672q8 0 8 8v60q0 8-8 8H160q-8 0-8-8v-60q0-8 8-8Z" />
+    </svg>
+  );
+};
+
+export default PlusOutlined;

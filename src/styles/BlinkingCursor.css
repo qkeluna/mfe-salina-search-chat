@@ -1,0 +1,22 @@
+/* BLINKING CURSOR ANIMATION */
+
+@keyframes cursor-blink {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+.blinking-cursor-animation {
+  width: 8px;
+  height: 20px;
+  background-color: #0e1629;
+  animation: cursor-blink 1s step-end infinite;
+}

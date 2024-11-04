@@ -1,0 +1,33 @@
+.custom-roman-list {
+  counter-reset: roman;
+}
+
+.custom-roman-list .custom-li {
+  counter-increment: roman;
+  display: table-row;
+  text-align: left;
+}
+
+.custom-roman-list .custom-li::before {
+  content: counter(roman, upper-roman) '.';
+  display: table-cell;
+  padding-right: 0;
+  text-align: left;
+}
+
+@media (min-width: 850px) {
+  .custom-roman-list .custom-li::before {
+    padding-right: 2rem;
+  }
+}
+
+@media (max-width: 450px) {
+  .custom-roman-list .custom-li {
+    display: flex;
+  }
+
+  .custom-roman-list .custom-li::before {
+    padding-top: 8px;
+    padding-right: 2px;
+  }
+}

@@ -1,0 +1,1079 @@
+/* eslint-disable no-restricted-globals */
+/* eslint-disable no-underscore-dangle */
+/* eslint-disable react/no-array-index-key */
+/* eslint-disable no-param-reassign */
+/* eslint-disable react/prop-types */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+/* eslint-disable no-nested-ternary */
+/* eslint-disable react/no-unstable-nested-components */
+import SalinaLogo from '@/assets/New Salina Favicon.svg';
+import { DownloadOutlinedThin, SyncOutlined } from '@/assets/icons';
+import LogoLoader from '@/assets/lottie-files/animation-logo-30x30.json';
+import { Button, Checkbox } from '@/components/ui';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { getInitials } from '@/lib/helpers/getInitials';
+import {
+  IChatFeedbackRequestPayload,
+  IDeleteChatRequestPayload,
+  MessageType,
+} from '@/lib/typings/IBebotChatHistory';
+import { scrapedLinkSchema } from '@/schema/bebot';
+import '@/styles/CustomTable.css';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useFileStore } from '@/zustand/stores/fileStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import { EyeIcon } from 'lucide-react';
+import { DateTime } from 'luxon';
+import { useEffect, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { z } from 'zod';
+// import { URLSearchParams } from 'url';
+import { useToast } from '@/components/ui/use-toast';
+import { bebotUploadService } from '@/dataServices/bebot/upload';
+import { ChildrenProps } from '@/hooks/useMarkDown';
+import useMoveTime from '@/hooks/useMoveTime';
+import useUploadFile from '@/hooks/useUploadFile';
+import { FOOTNOTES_REGEX, MARKDOWN_CLEANUP_REGEX } from '@/lib/constants';
+import {
+  displayFootNote,
+  extractTimestampStart,
+} from '@/lib/helpers/stringHelpers';
+import { chatWithVideo } from '@/lib/lang/chatWithVideoLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import { assistantActions } from '@/lib/static/AssistantActions/assistantActions';
+import { HandleQueryType } from '@/lib/typings/ISalina';
+import { cn } from '@/lib/utils';
+import { useChatStore } from '@/zustand/stores/chatStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useUploadStore } from '@/zustand/stores/uploadStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { motion } from 'framer-motion';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { errorLang } from '@/lib/lang/errorLang';
+import LottieReact from '../AnimatedLoader/LottieReact';
+import Action from './Action';
+import CustomCode from '../CustomElements/CustomCode';
+import LazyLoader from '../AnimatedLoader/LazyLoader';
+import Heading from '../Typography/Heading';
+import { Grid } from '../Wrappers';
+import AnimatedButton from './AnimatedButton';
+import ExpiringMessage from './ExpiringMessage';
+import ImageModal from './ImageModal';
+import ImagePulseLoader from './ImagePulseLoader';
+import MessageActions from './MessageActions';
+
+// file_id: string,
+//     chat_room_id: string,
+//     isGenerateImage: boolean,
+//     mode?: 'short_summarize' | 'summarize' | 'outline' | 'premise' | 'search',
+//     message?: string,
+//     agent_name?: string,
+
+interface Props {
+  message: string;
+  assistantIndex?: number;
+  suggestedReplies?: string[];
+  handleQuery?: ({
+    file_id,
+    chat_room_id,
+    isGenerateImage,
+    mode,
+    message,
+    agent_name,
+  }: HandleQueryType) => void;
+  setMessages?: React.Dispatch<React.SetStateAction<MessageType[]>>;
+  handleDeleteChat?: (payload: IDeleteChatRequestPayload) => void;
+  id: string;
+  feedback?: boolean | null;
+  handleChatFeedback?: (payload: IChatFeedbackRequestPayload) => void;
+  imageUrl?: string;
+  imageErrorMsg?: string;
+  // setImageModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  // setPreviewImageUrl: React.Dispatch<React.SetStateAction<string>>;
+  isBotTyping?: boolean;
+  scrapedLinks?: Array<z.infer<typeof scrapedLinkSchema>>;
+  userChat?: string;
+  isShare?: boolean;
+  createdDate?: string;
+  chatRef?: React.RefObject<HTMLDivElement>;
+  index?: number;
+  platform?: 'bebot' | 'salina' | 'kurii';
+  files?: any;
+  videoTimestamps?: string[];
+  isSummary?: boolean;
+  clientHeight?: string | number;
+  sourceContent?: any[];
+  isHideAction?: boolean;
+  isLoadingFeedback?: boolean;
+  botResponse?: string;
+  isLastMessage?: boolean;
+  initialFootnotes?: any[];
+  isDeleting?: boolean;
+  messagePair?: {
+    user: MessageType;
+    assistant: MessageType[];
+  }[];
+}
+
+const BotChat = ({
+  isShare,
+  message,
+  suggestedReplies,
+  setMessages,
+  handleQuery,
+  handleDeleteChat,
+  feedback,
+  id,
+  handleChatFeedback,
+  imageUrl,
+  imageErrorMsg,
+  initialFootnotes,
+  // setImageModalOpen,
+  // setPreviewImageUrl,
+  isBotTyping,
+  scrapedLinks,
+  userChat,
+  createdDate,
+  chatRef,
+  index,
+  platform,
+  files,
+  isSummary,
+  clientHeight,
+  sourceContent,
+  isHideAction,
+  isLoadingFeedback,
+  botResponse,
+  isLastMessage,
+  isDeleting,
+  messagePair,
+}: Props) => {
+  const { toast } = useToast();
+  // console.log(message);
+
+  const [searchParams] = useSearchParams();
+  const fileIdFromParams = searchParams.get('fileId');
+
+  const {
+    generateImage,
+    useImageGenerator,
+    setUseImageGenerator,
+    setShowAgentSidebar,
+    setActivePdfID,
+    activePdfID,
+    setShowPdfViewer,
+    share,
+    setModalConfig,
+    setShowActivitySidebar,
+    setShowFilesSidebar,
+    setShowMakeWithAiContent,
+    setQuerySentence,
+    setIsReferenceClicked,
+    activePdfTab,
+  } = useMainStore([
+    'generateImage',
+    'useImageGenerator',
+    'setUseImageGenerator',
+    'setShowAgentSidebar',
+    'setActivePdfID',
+    'activePdfID',
+    'setShowPdfViewer',
+    'share',
+    'setModalConfig',
+    'setShowActivitySidebar',
+    'setShowFilesSidebar',
+    'setShowMakeWithAiContent',
+    'setQuerySentence',
+    'setIsReferenceClicked',
+    'activePdfTab',
+  ]);
+
+  const { uploadToApp } = useUploadStore();
+
+  const { multipleFileId } = useFileStore();
+
+  const {
+    currentRoomId,
+    isSuggestReply,
+    selectedAgent,
+    selectedChatIds,
+    setSelectedChatIds,
+  } = useChatroomStore();
+  const { setShowPip, setIsVideoPlaying } = videoPlayerStore([
+    'setShowPip',
+    'setIsVideoPlaying',
+  ]);
+
+  const { videoDetails, setShowNotes, setActiveNoteId, setIsNotesClicked } =
+    transcribeStore([
+      'videoDetails',
+      'setShowNotes',
+      'setActiveNoteId',
+      'setIsNotesClicked',
+    ]);
+  const { videoInfo } = useUploadFile();
+  const { isImageExpired } = useChatStore(['isImageExpired']);
+
+  // const currentRef = useRef<HTMLDivElement>(null);
+
+  const [isImageLoaded, setImageLoaded] = useState(false);
+
+  const { pathname } = useLocation();
+  const isInDocumentView = pathname.includes('/document');
+
+  // const { markDownComponents } = useCustomMarkdownComponents();
+
+  const handleImageLoad = () => {
+    setImageLoaded(true);
+  };
+
+  const handleDownload = async (url: string) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = id; // You can set a default file name if not provided
+    a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    // const response = await fetch(url);
+
+    // const blob = await response.blob();
+
+    // const blobUrl = URL.createObjectURL(blob);
+
+    // const a = document.createElement('a');
+
+    // a.href = blobUrl;
+    // a.download = 'fileName';
+
+    // function handleOnClick() {
+    //   setTimeout(() => URL.revokeObjectURL(blobUrl), 150);
+    //   removeEventListener('click', handleOnClick);
+    // }
+
+    // a.addEventListener('click', handleOnClick, false);
+
+    // a.click();
+  };
+
+  const relativeDateCreated = DateTime.fromFormat(
+    createdDate || '',
+    'yyyy-MM-dd HH:mm:ss'
+  )
+    .plus({ hour: 8 })
+    .toRelative();
+
+  const duration = DateTime.now().diff(
+    DateTime.fromFormat(createdDate || '', 'yyyy-MM-dd HH:mm:ss').plus({
+      hour: 8,
+    }),
+    'days'
+  ).days;
+
+  // Code dependencies for getting the file_URL of selected link
+  const [isClickDisabled, setClickDisabled] = useState(false);
+  const { getURL } = bebotUploadService();
+
+  const recoverFootNotes = () => {
+    if (scrapedLinks?.length && scrapedLinks) return scrapedLinks;
+    if (sourceContent && sourceContent.length) return sourceContent;
+
+    // const initialFootnotesResult = displayInitalFootnotes({
+    //   content: message,
+    //   regex: FOOTNOTES_REGEX,
+    // });
+
+    return initialFootnotes || [];
+  };
+
+  useEffect(() => {
+    if (
+      (generateImage || useImageGenerator) &&
+      chatRef &&
+      chatRef.current &&
+      !isBotTyping
+    ) {
+      chatRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [generateImage, useImageGenerator, chatRef, isBotTyping]);
+
+  useEffect(() => {
+    if (isImageLoaded && chatRef && chatRef.current) {
+      chatRef.current.scrollTop = chatRef.current.scrollHeight;
+    }
+  }, [isImageLoaded, chatRef]);
+
+  return (
+    <div className="flex items-center justify-center gap-4">
+      {share.isShareMode && (
+        <Checkbox
+          checked={selectedChatIds.includes(id)}
+          className="mt-2"
+          disabled={isDeleting}
+          onCheckedChange={(checked) => {
+            if (checked) {
+              if (selectedChatIds) {
+                setSelectedChatIds([...selectedChatIds, id]);
+              } else {
+                setSelectedChatIds([id]);
+              }
+            } else if (selectedChatIds && !checked) {
+              const filteredArray = selectedChatIds.filter(
+                (item) => item !== id
+              );
+              setSelectedChatIds(filteredArray);
+            } else {
+              setSelectedChatIds([]);
+            }
+          }}
+        />
+      )}
+      <div
+        className={cn(
+          'flex flex-col items-start w-full gap-2',
+          isInDocumentView && 'px-4'
+        )}
+      >
+        <div className="flex items-center gap-2">
+          {botResponse && isLastMessage ? (
+            <div className="w-8 aspect-square">
+              <LottieReact
+                // className="w-12 aspect-square"
+                animationData={LogoLoader}
+                // options={{
+                //   rendererSettings: {
+                //     preserveAspectRatio: 'xMidYMid meet',
+                //   },
+                //   height: 100,
+                //   width: 100,
+                // }}
+              />
+            </div>
+          ) : (
+            <Avatar className="h-8 w-8 !border-0">
+              <AvatarImage src={SalinaLogo} />
+
+              <AvatarFallback className="flex items-center justify-center bg-[#E05044] text-white w-full border">
+                {getInitials('Salina')}
+              </AvatarFallback>
+            </Avatar>
+          )}
+
+          <span className="text-text-paragraph text-[0.968rem] leading-7 font-medium ">
+            Salina
+          </span>
+        </div>
+
+        <motion.div
+          className="bg-input-and-foreground-main w-full text-left rounded-lg text-[0.968rem] leading-7"
+          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+          animate={{
+            paddingBottom:
+              typeof clientHeight === 'number'
+                ? `${clientHeight - 41}px`
+                : 'auto',
+          }}
+        >
+          {message === '' &&
+          (imageUrl === '' || !imageUrl) &&
+          !imageErrorMsg ? (
+            useImageGenerator || generateImage ? (
+              <ImagePulseLoader />
+            ) : (
+              <div className="pb-6" id="lazy-loader-text-chatroom">
+                <LazyLoader parentClassName="bg-transparent" />
+              </div>
+            )
+          ) : imageUrl === '' && imageErrorMsg ? (
+            <p className="text-xs px-4 py-2 rounded-md bg-red-100 mb-4">
+              {/* Your request was rejected as a result of our safety system. Your
+              prompt may contain text that is not allowed by our safety system. */}
+              {errorLang.generateImageError}
+            </p>
+          ) : imageUrl !== '' && imageErrorMsg === '' ? (
+            <>
+              {!isImageExpired && (
+                <div
+                  className="group relative w-fit cursor-pointer"
+                  onClick={() => {
+                    // setImageModalOpen(true);
+                    // setPreviewImageUrl(imageUrl as string);
+
+                    setModalConfig({
+                      modalOpen: true,
+                      modalChildren: <ImageModal imageUrlPreview={imageUrl!} />,
+                      modalClass: 'w-[min(90%,30rem)] p-0',
+                    });
+                  }}
+                >
+                  <motion.img
+                    initial={{
+                      height: '200px',
+                      width: '450px',
+                      backgroundColor: '#EBEAE9',
+                      borderRadius: '8px',
+                    }}
+                    animate={{
+                      height: '450px',
+                      opacity: isImageLoaded ? 1 : [1, 0.4, 1],
+                    }}
+                    transition={{
+                      height: { duration: 0.5, ease: 'easeInOut' },
+                      opacity: {
+                        duration: 1.5,
+                        repeat: 1,
+                      },
+                    }}
+                    width="100%"
+                    src={imageUrl}
+                    alt="image"
+                    onLoad={handleImageLoad}
+                  />
+
+                  <div className="h-[450px] w-[450px] flex items-center justify-center absolute top-0 gap-2 opacity-0 group-hover:opacity-100">
+                    <EyeIcon className="text-white text-xs" />
+                    <span className="text-white text-xs">Preview</span>
+                  </div>
+                </div>
+              )}
+              {imageUrl !== '' && !isShare && (
+                <div className="flex flex-col gap-2">
+                  <ExpiringMessage
+                    message="This image will be deleted in"
+                    duration={3600000} // 1h for milli sec
+                    createdDate={createdDate!}
+                  />
+                  {!isBotTyping && (
+                    <div className="mb-4 flex gap-2">
+                      <Button
+                        id="sync-chat-button-bot"
+                        variant="outline"
+                        className="hover:bg-hover-main"
+                        onClick={() => {
+                          setUseImageGenerator(true);
+                          if (setMessages && handleQuery) {
+                            setMessages((prev) => [
+                              ...prev,
+                              {
+                                id: prev.length.toString(),
+                                message: userChat || '',
+                                type: 'user',
+                                feedback: null,
+                                imageUrl: '',
+                              },
+                              // {
+                              //   id: (prev.length + 1).toString(),
+                              //   message: '',
+                              //   type: 'assistant',
+                              //   feedback: null,
+                              //   imageUrl: '',
+                              // },
+                            ]);
+                            handleQuery({
+                              file_id: '',
+                              chat_room_id: currentRoomId as string,
+                              isGenerateImage: true,
+                              message: userChat,
+                              is_suggest_reply: isSuggestReply,
+                            });
+                          }
+                        }}
+                      >
+                        <SyncOutlined className="text-base text-icon-main" />
+                      </Button>
+                      <Button
+                        id="download-button-bot"
+                        variant="outline"
+                        className="hover:bg-hover-main"
+                        onClick={() => handleDownload(imageUrl || '')}
+                      >
+                        <DownloadOutlinedThin className="text-base text-icon-main" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          ) : (
+            // ref={currentRef}
+            <div className="relative">
+              <div id={`bot-message-${index}`}>
+                <ReactMarkdown
+                  children={displayFootNote({
+                    content: message
+                      .replace(FOOTNOTES_REGEX, '')
+                      .replace(/\s*"marker":\s*"End of Sources"*/, ''),
+                    sources: recoverFootNotes(),
+
+                    isSharedInPublic: isShare,
+                  })}
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    h1: ({ children, ...props }) => (
+                      <h1
+                        className="text-4xl font-extrabold tracking-tight lg:text-5xl text-text-paragraph"
+                        {...props}
+                      >
+                        {children}
+                      </h1>
+                    ),
+                    h2: ({ children, ...props }) => (
+                      <h2
+                        className="pb-2 text-[1.25rem] font-semibold tracking-tight first:mt-0 text-text-paragraph"
+                        {...props}
+                      >
+                        {children}
+                      </h2>
+                    ),
+                    h3: ({ children, ...props }) => (
+                      <h3
+                        className="text-2xl font-semibold tracking-tight text-text-paragraph"
+                        {...props}
+                      >
+                        {children}
+                      </h3>
+                    ),
+                    h4: ({ children, ...props }) => (
+                      <h4
+                        className="text-xl font-semibold tracking-tight text-text-paragraph"
+                        {...props}
+                      >
+                        {children}
+                      </h4>
+                    ),
+                    h5: ({ children, ...props }) => (
+                      <h5
+                        className="text-lg font-semibold tracking-tight text-text-paragraph"
+                        {...props}
+                      >
+                        {children}
+                      </h5>
+                    ),
+                    h6: ({ children, ...props }) => (
+                      <h6
+                        className="text-base font-semibold tracking-tight text-text-paragraph"
+                        {...props}
+                      >
+                        {children}
+                      </h6>
+                    ),
+                    ul: ({ children, ...props }) => (
+                      <ul
+                        className="list-disc ml-5 mt-1 mb-2 text-text-paragraph"
+                        {...props}
+                      >
+                        {children}
+                      </ul>
+                    ),
+                    ol: ({ children, ...props }) => (
+                      <ol
+                        className="list-decimal ml-5 mt-1 mb-2 text-text-paragraph"
+                        {...props}
+                      >
+                        {children}
+                      </ol>
+                    ),
+                    blockquote: ({ children, ...props }) => (
+                      <blockquote
+                        className="mt-6 border-l-2 pl-6 italic text-text-paragraph"
+                        {...props}
+                      >
+                        {children}
+                      </blockquote>
+                    ),
+                    p: ({ children, ...props }) => (
+                      <p
+                        className="mb-4 whitespace-pre-line break-words text-[0.968rem] leading-7 text-text-paragraph"
+                        {...props}
+                      >
+                        {children}
+                      </p>
+                    ),
+                    a: ({ children, ...props }: ChildrenProps) => {
+                      // const href = props?.node?.properties.href?.toString() || '';
+                      const { href } = props;
+                      const { jumpTime } = useMoveTime();
+
+                      const footnotesPlatform = new URLSearchParams(
+                        new URL(href!).search
+                      ).get('platform');
+
+                      const fileId = new URLSearchParams(
+                        new URL(href!).search
+                      ).get('file_id');
+                      if (footnotesPlatform === 'notes') {
+                        return (
+                          <div className="inline-block" id="footnote-file">
+                            <div
+                              className="text-[#27286D] w-fit ml-1.5  flex items-center justify-center hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
+                              onClick={() => {
+                                setShowNotes(true);
+                                setShowPip(false);
+                                setShowPdfViewer(false);
+                                setShowActivitySidebar(false);
+                                setShowAgentSidebar(false);
+                                setShowFilesSidebar(false);
+                                setIsNotesClicked(true);
+
+                                if (fileId) {
+                                  setActiveNoteId(fileId!);
+                                }
+
+                                // setShowNotes, setActiveNoteId, setIsNotesClicked
+                              }}
+                              // onMouseDown={() => {
+                              //   setVideoPlayer({
+                              //     ...videoPlayer,
+                              //     videoIsPlaying: false,
+                              //   });
+                              // }}
+                              // onMouseUp={() => handleReferenceClick(href)}
+                              // @ts-ignore
+                              disabled={isClickDisabled}
+                              {...props}
+                            >
+                              {children}
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      if (href?.includes('bebot')) {
+                        // let page: any;
+                        // let documentId;
+                        // let ChildPage: any;
+
+                        const handleReferenceClick = async (url: string) => {
+                          setShowNotes(false);
+                          setClickDisabled(true);
+                          // setTimeout(() => {}, 500);
+                          // const decodedUrl = decodeURIComponent(url);
+                          // const hrefRegex = /href="#(.*?)"/;
+
+                          // page = decodedUrl?.match(hrefRegex)?.[1];
+
+                          // const docIdRegex = /document_id="(.*?)"/;
+
+                          // documentId = decodedUrl?.match(docIdRegex)?.[1];
+
+                          const documentId = new URLSearchParams(
+                            new URL(url).search
+                          ).get('file_id');
+
+                          const page = new URLSearchParams(
+                            new URL(url).search
+                          ).get('reference');
+
+                          const params = {
+                            file_id: [documentId!],
+                          };
+
+                          setIsReferenceClicked(true);
+                          setShowPdfViewer(true);
+                          setShowMakeWithAiContent(false);
+                          setShowActivitySidebar(false);
+
+                          const queryParams = recoverFootNotes().find(
+                            (item) => {
+                              return (
+                                // eslint-disable-next-line eqeqeq
+                                item.sources == page &&
+                                item.file_id === documentId
+                              );
+                            }
+                          );
+
+                          if (
+                            activePdfID &&
+                            activePdfID.file._id === documentId
+                            // activePdfID.page === page
+                          ) {
+                            setShowPdfViewer(true);
+                            if (activePdfTab === 'pdf') {
+                              setActivePdfID({ file: activePdfID.file, page });
+                            }
+
+                            setQuerySentence(
+                              queryParams?.cleaned_sentence
+                                .map((sentence: string) =>
+                                  sentence
+                                    .replace(MARKDOWN_CLEANUP_REGEX, '')
+                                    .replace(/  +/g, ' ')
+                                    .trim()
+                                )
+                                .filter(
+                                  (sentence: string) => sentence.length > 0
+                                )
+                            );
+
+                            return;
+                          }
+
+                          // try {
+                          //   await getUrlMutation(params);
+                          // } catch {
+                          //   console.log('error');
+                          // }
+                          try {
+                            const response = await getURL(params);
+                            setActivePdfID({ file: response.data[0], page });
+
+                            setQuerySentence(
+                              queryParams?.cleaned_sentence
+                                .map((sentence: string) =>
+                                  sentence
+                                    .replace(MARKDOWN_CLEANUP_REGEX, '')
+                                    .trim()
+                                )
+                                .filter(
+                                  (sentence: string) => sentence.length > 0
+                                )
+                            );
+
+                            setClickDisabled(false);
+                            setShowAgentSidebar(false);
+                          } catch (error) {
+                            toast({
+                              variant: 'destructive',
+                              title: toastLang.error,
+                              description:
+                                'Users need to be logged in to view PDF Reference',
+                            });
+                          }
+                          // await getUrlMutation(params, {
+                          //   onSuccess: (res: any) => {
+                          //     setActivePdfID({ file: res.data[0], page });
+                          //     // setTimeout(() => {
+
+                          //     // }, 500);
+
+                          //     setClickDisabled(false);
+                          //     setShowAgentSidebar(false);
+                          //   },
+                          //   onError: () => {
+                          //     // console.log(
+                          //     //   'Users need to be logged in to view PDF Reference',
+                          //     // );
+                          //     toast({
+                          //       variant: 'destructive',
+                          //       title: toastLang.error,
+                          //       description:
+                          //         'Users need to be logged in to view PDF Reference',
+                          //     });
+                          //   },
+                          // });
+
+                          // await ;
+                          setShowPip(false);
+                          setShowPdfViewer(true);
+                          setShowActivitySidebar(false);
+                        };
+
+                        return (
+                          <div className="inline-block" id="footnote-file">
+                            <div
+                              className="text-[#27286D] w-fit ml-1.5  flex items-center justify-center hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
+                              onMouseDown={() => {
+                                setIsVideoPlaying(false);
+                                // setVideoPlayer({
+                                //   ...videoPlayer,
+                                //   videoIsPlaying: false,
+                                // });
+                              }}
+                              onMouseUp={() => handleReferenceClick(href)}
+                              // @ts-ignore
+                              disabled={isClickDisabled}
+                              {...props}
+                            >
+                              {children}
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      if (href?.includes('salina')) {
+                        const timeStart = extractTimestampStart([href]);
+                        return (
+                          <div
+                            className={cn(
+                              'mb-2 text-[#27286D] w-fit ml-1.5 hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full inline-block'
+                            )}
+                            id="footnote-video"
+                            onMouseDown={() => {
+                              setIsVideoPlaying(false);
+                              // setVideoPlayer({
+                              //   ...videoPlayer,
+                              //   videoIsPlaying: false,
+                              // });
+                            }}
+                            onMouseUp={async () => {
+                              // videoInfo({ processId: id, stopProcess: true });
+                              const searchParamsUrl = new URLSearchParams(href);
+                              const processIdFormUrl =
+                                searchParamsUrl.get('file_id');
+
+                              if (processIdFormUrl !== videoDetails?._id) {
+                                await videoInfo({
+                                  processId: processIdFormUrl!,
+                                  stopProcess: true,
+                                });
+                              }
+
+                              setTimeout(() => {
+                                setShowPip(true);
+                                setShowPdfViewer(false);
+                                setIsVideoPlaying(true);
+                                // setVideoPlayer({
+                                //   ...videoPlayer,
+                                //   videoIsPlaying: true,
+                                // });
+
+                                jumpTime({
+                                  time: Number(timeStart[0]),
+                                  playVideo: true,
+                                });
+                              }, 200);
+                            }}
+                            // target="_blank"
+                            {...props}
+                          >
+                            {/* {Number(a[0])} */}
+                            {/* {convertSecondsToMinsAndHrs(Number(a[0]))} */}
+                            {children}
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div className="inline-block">
+                          <a
+                            className="text-[#27286D] hover:text-white font-medium ml-1.5 text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
+                            target="_blank"
+                            {...props}
+                          >
+                            {children}
+                          </a>
+                        </div>
+                      );
+                    },
+                    sub: ({ children, ...props }) => (
+                      <sub
+                        className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#27286D] px-1 rounded-full"
+                        {...props}
+                      >
+                        {children}
+                      </sub>
+                    ),
+                    sup: ({ children, ...props }) => (
+                      <sub
+                        className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#27286D] px-1 rounded-full"
+                        {...props}
+                      >
+                        {children}
+                      </sub>
+                    ),
+                    table: ({ node, ...props }) => (
+                      <table
+                        className="custom-table overflow-auto"
+                        {...props}
+                      />
+                    ),
+                    th: ({ node, ...props }) => (
+                      <th
+                        className="custom-table min-w-[100px] th"
+                        {...props}
+                      />
+                    ),
+                    td: ({ node, ...props }) => (
+                      <td
+                        className="custom-table td min-w-[100px]"
+                        {...props}
+                      />
+                    ),
+                    code: ({ node, children, ...props }) => {
+                      const isInline =
+                        node &&
+                        node.position &&
+                        node.position.start.line === node.position.end.line;
+
+                      return (
+                        <CustomCode
+                          inline={isInline}
+                          chatId={id}
+                          className="scrollbar border-none bg-[#e7ebef] custom-code"
+                          {...props}
+                        >
+                          {children}
+                        </CustomCode>
+                      );
+                    },
+                    pre: ({ children, ...props }) => (
+                      <pre className="scrollbar mb-4" {...props}>
+                        {children}
+                      </pre>
+                    ),
+                  }}
+                />
+              </div>
+
+              {!isBotTyping &&
+                message !== '' &&
+                handleDeleteChat &&
+                handleChatFeedback &&
+                !isShare && (
+                  <MessageActions
+                    className="items-start justify-start"
+                    handleDeleteChat={handleDeleteChat}
+                    chatId={id}
+                    innerText={message}
+                    isAssistant
+                    feedback={feedback}
+                    handleChatFeedback={handleChatFeedback}
+                    index={index}
+                    isSummary={isSummary}
+                    isLoadingAction={isLoadingFeedback}
+                    isDeleting={isDeleting}
+                    messagePair={messagePair}
+                  />
+                )}
+              {!isBotTyping && (
+                <span className="text-left text-xxs opacity-40 text-text-paragraph">
+                  {duration > 7
+                    ? DateTime.fromFormat(
+                        createdDate || '',
+                        'yyyy-MM-dd HH:mm:ss'
+                      )
+                        .plus({ hour: 8 })
+                        .toLocaleString()
+                    : relativeDateCreated}
+                </span>
+              )}
+            </div>
+          )}
+          {/* <Sources /> */}
+
+          {/* https://www.google.com/s2/favicons?sz=128&domain=cnbc.com */}
+          {/* {scrapedLinks && !isLastMessage && (
+            <>
+              <br />
+              <hr />
+
+              <ChatScrapedLinks scrapedLinks={scrapedLinks} />
+            </>
+          )} */}
+
+          {!isBotTyping &&
+            !isShare &&
+            !share.isShareMode &&
+            suggestedReplies &&
+            suggestedReplies.length > 0 &&
+            isSuggestReply &&
+            uploadToApp.UploadedFiles &&
+            uploadToApp.UploadedFiles.length === 0 &&
+            (!useImageGenerator || !generateImage) && (
+              <motion.div
+                initial={{ x: -100, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                draggable={false}
+                dragTransition={{ power: 0.2 }}
+                className="my-4"
+              >
+                <Heading className="font-semibold mb-4" level={6}>
+                  Related
+                </Heading>
+                <div className="flex flex-col items-start justify-evenly gap-2">
+                  {suggestedReplies.map((item, idx) => (
+                    <AnimatedButton
+                      key={`suggested-reply-main-chat-route-${idx}`}
+                      id={`suggested-reply-main-chat-route-${idx}`}
+                      item={item}
+                      onClick={() => {
+                        if (setMessages && handleQuery) {
+                          setMessages((prev) => [
+                            ...prev,
+                            {
+                              id: prev.length.toString(),
+                              message: item,
+                              type: 'user',
+                              feedback: null,
+                            },
+                          ]);
+
+                          handleQuery({
+                            file_id:
+                              (multipleFileId as string) || fileIdFromParams!,
+                            chat_room_id: currentRoomId as string,
+                            isGenerateImage: generateImage as boolean,
+                            mode: item.includes(
+                              'Can you give me a comprehensive overview of the'
+                            )
+                              ? 'summarize'
+                              : item ===
+                                'Could you provide a high-level outline with brief summaries?'
+                              ? 'outline'
+                              : item.includes('Can I ask for the premise')
+                              ? 'premise'
+                              : undefined,
+                            message: item,
+                            agent_name: selectedAgent,
+                            is_suggest_reply: isSuggestReply,
+                          });
+                        }
+                      }}
+                    />
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+          {platform === 'salina' &&
+            !isBotTyping &&
+            isSummary &&
+            uploadToApp.UploadedFiles &&
+            uploadToApp.UploadedFiles.length === 0 &&
+            !isHideAction &&
+            !share.isShareMode && (
+              <>
+                <br />
+                <hr />
+
+                <motion.div
+                  initial={{ x: -100, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  draggable={false}
+                  dragTransition={{ power: 0.2 }}
+                  className="w-full py-2 my-4"
+                >
+                  <Heading className="font-semibold mb-4" level={6}>
+                    {chatWithVideo.assistant.actions}
+                  </Heading>
+                  <Grid colsStart={2} className="gap-3 w-full slide">
+                    {assistantActions?.map((action: any, idx) => (
+                      <Action
+                        disabled={share.isShareMode}
+                        styleIfNotChatHistory=""
+                        index={idx}
+                        key={idx}
+                        action={action}
+                        type={files && files.length > 0 && files?.[0].file_type}
+                        processId={
+                          files &&
+                          files.length > 0 &&
+                          files?.[0].transcription_id
+                        }
+                      />
+                    ))}
+                  </Grid>
+                </motion.div>
+              </>
+            )}
+        </motion.div>
+      </div>
+    </div>
+  );
+};
+
+export default BotChat;

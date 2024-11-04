@@ -1,0 +1,18 @@
+/* Apply styles to the entire table */
+.custom-table {
+  border-collapse: collapse;
+}
+
+/* Apply styles to table headers */
+.custom-table th {
+  background-color: #f2f2f2;
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
+/* Apply styles to table cells */
+.custom-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  background-color: rgba(255, 255, 255, 0.8);
+}

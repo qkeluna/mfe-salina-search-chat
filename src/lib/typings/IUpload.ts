@@ -1,0 +1,30 @@
+export type UploadedFileProps = {
+  type: 'file' | 'link' | 'video';
+  duration: string;
+  title: string;
+  to_be_summarized?: boolean;
+  id: number;
+  done?: boolean;
+  processId?: string;
+  fileId?: string;
+  chatroomId?: string;
+  currentStatus?: string;
+} & (
+  | { type: 'file'; file: File }
+  | { type: 'link'; link: string }
+  | { type: 'video'; file?: File; blobLink?: string }
+);
+
+export type UploadedProps = {
+  currentChatRoomId?: string;
+  uploadedTo?: string; // where the files should be displayed
+  UploadedFiles: UploadedFileProps[];
+};
+
+export type LinkProps = {
+  type?: 'link';
+  duration?: string;
+  title?: string;
+  link: string;
+  to_be_summarized?: boolean;
+};

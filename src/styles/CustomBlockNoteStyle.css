@@ -1,0 +1,19 @@
+/* Custom CSS to override BlockNote styles */
+.bn-container[data-color-scheme=dark] {
+  --bn-colors-editor-background: #2B2A27;
+  --bn-colors-side-menu: #FBFAF9 !important;
+  --bn-colors-hovered-background: #202020 !important;
+}
+
+.bn-block-content code {
+  background-color: #e7ebef !important;
+  color: black !important;
+  border-radius: 4px;
+}
+
+[data-background-color="blue"] {
+  background-color: #B4D7FF !important;
+  border-radius: 6px;
+  padding: 0 4px;
+  color: black;
+}
