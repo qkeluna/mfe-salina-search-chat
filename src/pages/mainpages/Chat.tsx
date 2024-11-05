@@ -310,10 +310,13 @@ const Chat = () => {
   const [showMiniQueries, setShowMiniQueries] = useState<boolean>(false);
   const [allMiniQueries, setAllMiniQueries] = useState<string[][]>([]);
 
+  // Custom hook for scrolling to bottom
   const scrollToBottom = useScrollToBottom();
 
+  // WebSocket connection
   const { socket } = useWebSocket();
 
+  // Fetch chat room data
   const {
     data: chatRoomData,
     refetch: chatRoomRefetch,
@@ -326,6 +329,7 @@ const Chat = () => {
     retry: 1,
   });
 
+  // Fetch file progress data
   const {
     data: progressData,
     isError,
@@ -342,6 +346,7 @@ const Chat = () => {
 
   // const [isFilesMultiple, setIsFilesMultiple] = useState(false);
 
+  // Fetch chat history data
   const {
     data: chatHistory,
     isLoading: isChatHistoryLoading,
@@ -370,6 +375,7 @@ const Chat = () => {
     // !!(chatRoomData && chatRoomData?.data.length !== 0 && currentRoomId!),
   );
 
+  // Memoized chat history data
   const getChatHistoryData = useMemo(() => {
     if (chatHistory) {
       return chatHistory.pages.flatMap((queryPage) => queryPage.data);
@@ -377,6 +383,7 @@ const Chat = () => {
     return [];
   }, [chatHistory]);
 
+  // Memoized chat data
   const chatData = useMemo(() => {
     return (
       getChatHistoryData &&
@@ -411,6 +418,7 @@ const Chat = () => {
     );
   }, [getChatHistoryData]);
 
+  // State for messages
   const [messages, setMessages] = useState<MessageType[]>(
     chatData || [
       {
@@ -430,6 +438,7 @@ const Chat = () => {
     ],
   );
 
+  // Function to update chatroom settings
   const handleUpdateChatroom = async (
     chat_room_id: string,
     isSummarized?: boolean,
@@ -482,6 +491,7 @@ const Chat = () => {
     }
   };
 
+  // Function to get PDF URL
   const getPDFUrl = async (file_id: string[]) => {
     await getUrlMutation(
       { file_id },
@@ -859,6 +869,7 @@ const Chat = () => {
     });
   };
 
+  // Function to handle chat deletion
   const handleDeleteChat = (payload: IDeleteChatRequestPayload) => {
     setIsLoading(true);
     setIsDeleting(true);
@@ -881,6 +892,7 @@ const Chat = () => {
     });
   };
 
+  // Function to handle chat feedback
   const handleChatFeedback = (payload: IChatFeedbackRequestPayload) => {
     chatFeedbackMutation(payload, {
       onSuccess: () => {
@@ -897,6 +909,7 @@ const Chat = () => {
     });
   };
 
+  // Function to fetch data for video processing
   const fetchData = async () => {
     if (audioVideoLinks) {
       setVideoLink(audioVideoLinks.data.presigned_url.raw);
@@ -1602,6 +1615,7 @@ const Chat = () => {
     }
   }, [selectedAgent]);
 
+  // Scroll to bottom of chat when necessary
   useEffect(() => {
     if (chatRef && chatRef.current) {
       if (uploadToApp.UploadedFiles.length !== 0 || isBotTyping) {
@@ -1610,12 +1624,14 @@ const Chat = () => {
     }
   }, [uploadToApp.UploadedFiles.length, isBotTyping]);
 
+  // Fetch next page when top is in view
   useEffect(() => {
     if (topInview) {
       fetchNextPage();
     }
   }, [topInview]);
 
+  // Set selected model based on chat room data
   useEffect(() => {
     if (chatRoomData && chatRoomData.data.length > 0) {
       if (

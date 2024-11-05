@@ -239,7 +239,7 @@ const VideoPlayer = ({ isPip = false }: Props) => {
     <div
       ref={videoContainerRef}
       className={cn(
-        ' relative isolate group rounded-md h-full w-full bg-red-500/0'
+        ' relative isolate group rounded-md h-full w-full bg-red-500/0',
         // (type || videoDetails?.upload_file_type || videoDetails?.file_type) ===
         //   'audio' && 'bg-white overflow-hidden',
         // isPip && type === 'audio' && 'shadow-2xl',
@@ -255,7 +255,7 @@ const VideoPlayer = ({ isPip = false }: Props) => {
         <AudioSound
           className={cn(
             'w-[5rem] aspect-square absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[70%] text-icon-main',
-            isPip && '-translate-y-1/2'
+            isPip && '-translate-y-1/2',
           )}
         />
       )}
@@ -270,7 +270,7 @@ const VideoPlayer = ({ isPip = false }: Props) => {
           className={cn(
             'w-full absolute px-2 z-10 group-hover:visible invisible duration-150 transition-all top-0 bg-black/50',
             (type || videoDetails?.upload_file_type) !== 'audio' && 'top-1',
-            !showPip && 'hidden'
+            !showPip && 'hidden',
           )}
         >
           {(isInTranscription || isInVideoRoute) && (
@@ -293,7 +293,7 @@ const VideoPlayer = ({ isPip = false }: Props) => {
 
           <Drag
             className={cn(
-              'w-8 h-8 cursor-grab fill-white active:cursor-grabbing'
+              'w-8 h-8 cursor-grab fill-white active:cursor-grabbing',
               // ((type || videoDetails?.upload_file_type) === 'audio' ||
               //   (type || videoDetails?.upload_file_type) === 'video') &&
               //   'fill-black',

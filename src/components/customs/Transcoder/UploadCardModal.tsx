@@ -38,15 +38,18 @@ import SubHeading from '../Typography/SubHeading';
 import BodyText from '../Typography/BodyText';
 import SelectedVideo from '../UploadVideo/SelectedVideo';
 
+// Define component props
 interface Props {
   fromChat?: boolean;
   callBackFunc?: () => void;
 }
 
 const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
+  // Refs for video element and FFmpeg instance
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const ffmpegRef = useRef(new FFmpeg());
 
+  // State hooks for managing component state
   const [searchParams, setSearchParams] = useSearchParams();
   const processId = searchParams.get('processId');
   const uploadId = searchParams.get('uploadId');
@@ -86,6 +89,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
   const { minutes, seconds, start, reset } = useStopwatch();
   const { theme } = useTheme();
 
+  // Custom hooks for video chunking and uploading
   const { handleChunkVideo } = useVideoChunk();
   const {
     createProcessId,
@@ -99,13 +103,16 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
 
   const { user } = useAuthStore();
 
+  // Worker for cross-origin isolation checking
   const crossOriginIsolationCheckerWorker = useMemo(
     () => new Worker('/app.worker.js'),
     [],
   );
 
+  // Mutation hook for getting video links
   const { mutateAsync: getVideoLinksMutation } = useMutation(getVideoLinksDao);
 
+  // Function to load FFmpeg
   const load = async () => {
     // const baseURL = "https://unpkg.com/@ffmpeg/core-mt@0.12.6/dist/esm";
     const ffmpeg = ffmpegRef.current;
@@ -129,6 +136,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     setLoaded(true);
   };
 
+  // Function to handle video file upload
   // eslint-disable-next-line @typescript-eslint/no-shadow
   const handleVideoFileUpload = (file: any) => {
     // if (!videoFileTypeChecker(file.name)) {
@@ -203,6 +211,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     };
   };
 
+  // Function to check file before upload
   // eslint-disable-next-line @typescript-eslint/no-shadow
   const uploadChecker = (file: any) => {
     // * when mutiple uploads just return immediately to dont accept new files when reached the limit
@@ -227,6 +236,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     }
   };
 
+  // Function to handle file drop
   const dropHandler = (e: any) => {
     e.preventDefault();
     const filesFromDrop = Array.from(e.dataTransfer.files);
@@ -236,11 +246,13 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     filesFromDrop.slice(0, 1).map((file: any) => uploadChecker(file));
   };
 
+  // Function to handle drag over
   const dragOver = (e: React.DragEvent<HTMLDivElement>, isOver: boolean) => {
     e.preventDefault();
     setDragging(isOver);
   };
 
+  // Function to handle change event
   const changeEvent = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
 
@@ -265,6 +277,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     }
   };
 
+  // Function to remove a file
   const removeFile = useCallback(
     (id: number) => {
       // eslint-disable-next-line @typescript-eslint/no-shadow
@@ -285,6 +298,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     [ffmpegRef],
   );
 
+  // Function to upload MP4 process
   const uploadMp4Process = async (params: {
     process_id: string;
     videoBlob: any;
@@ -331,6 +345,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     });
   };
 
+  // Function to upload video
   const uploadVideo = (process_id_param: string) => {
     if (file) {
       const videoBlob = new Blob([file!], { type: file?.type || 'video/mp4' });
@@ -343,6 +358,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     }
   };
 
+  // Function to upload MP3 process
   const uploadMp3Process = async (params: {
     process_id: string;
     audioBlob: any;
@@ -369,6 +385,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     }
   };
 
+  // Function to transcode video to MP3
   const transcode = async (process_id_param: string) => {
     // if (file && file.type === "audio/mp3") return
     const ffmpeg = ffmpegRef.current;
@@ -427,6 +444,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     }
   };
 
+  // Function to create a process ID
   const createProcessID = async () => {
     if (videoRef.current) {
       const videoBlob = new Blob([file!], { type: file?.type || 'video/mp4' });
@@ -458,6 +476,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     }
   };
 
+  // Function to handle form submission
   const submitHandler = (e: any) => {
     e.preventDefault();
     console.log(e);
@@ -468,6 +487,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     start();
   };
 
+  // Function to handle abort upload
   const handleAbortUpload = async () => {
     try {
       await abortUpload({
@@ -481,6 +501,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     }
   };
 
+  // Function to push audio to sieve
   const PushToSieveProcess = async (presigned_url: string) => {
     await pushAudioToSieve(presigned_url, processId!)
       .then(async () => {
@@ -520,6 +541,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
       });
   };
 
+  // Function to get file URL process
   const GetFileURLProcess = () => {
     getVideoLinksMutation(
       {
@@ -539,6 +561,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     );
   };
 
+  // Function to complete upload process
   const CompleteUploadProcess = async () => {
     completeUploadRequest({
       access_token: user.token,
@@ -556,6 +579,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
       });
   };
 
+  // useEffect to load FFmpeg and handle termination
   useEffect(() => {
     if (!loaded) {
       console.log('Loading ffmpeg');
@@ -568,12 +592,14 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     };
   }, []);
 
+  // useEffect to check cross-origin isolation
   useEffect(() => {
     crossOriginIsolationCheckerWorker.onmessage = (event) => {
       console.log({ crossOriginIsolated: event.data });
     };
   }, []);
 
+  // useEffect to handle upload completion
   // eslint-disable-next-line consistent-return
   useEffect(() => {
     if (fileuploadstatus.audio && fileuploadstatus.video) {

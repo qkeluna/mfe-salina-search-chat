@@ -27,14 +27,17 @@ import { ChangeEvent, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 
 const AccountSettings = () => {
+  // Retrieve user data and setter from the auth store
   const { user, setUser } = useAuthStore();
   const formRef = useRef<any>(null);
 
+  // State hooks for managing component state
   const [isShowPassword, setIsShowPassword] = useState(false);
   const [isShowConfirmPassword, setIsShowConfirmPassword] = useState(false);
   const [passwordsMatch, setPasswordsMatch] = useState(true);
   const [uploadedProfile, setUploadedProfile] = useState<Object | null>(null);
 
+  // State for avatar image URL
   const [avatar, setAvatar] = useState(
     `${
       user && user.profile_image && user.profile_image.includes('http')
@@ -43,8 +46,10 @@ const AccountSettings = () => {
     }`,
   );
 
+  // Fetch user details
   const { userDetails } = useGetUserDetails();
 
+  // Services for updating user details and changing password
   const { updateUserDetails } = updateUserDetailService();
   const { mutateAsync: mutateUserDetails, isLoading: updatingDetails } =
     useMutation(updateUserDetails);
@@ -55,8 +60,10 @@ const AccountSettings = () => {
     isLoading: isLoadingChangePassword,
   } = useMutation(changePassword);
 
+  // Custom hook for form validation
   const { validatePassword, passwordValidation } = useFormValidation();
 
+  // State for form validation
   const [validate, setValidate] = useState({
     username: false,
     password: false,
@@ -64,6 +71,7 @@ const AccountSettings = () => {
     isPasswordMatch: false,
   });
 
+  // Function to reset the form
   const resetForm = () => {
     const { password, confirmPassword } = formRef?.current;
     password.value = '';
@@ -185,6 +193,7 @@ const AccountSettings = () => {
     }
   };
 
+  // Function to handle avatar upload
   const handleUploadAvatar = (e: ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     const selectedFileType = e.target.files?.[0].type;

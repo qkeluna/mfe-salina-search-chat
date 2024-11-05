@@ -1168,8 +1168,8 @@ const MessageBar = ({
                               <UploadCardModal
                                 fromChat
                                 callBackFunc={() => {
-                                  refetchChatroom();
-                                  refetch();
+                                  // refetchChatroom();
+                                  // refetch();
                                   closeModal();
                                 }}
                               />

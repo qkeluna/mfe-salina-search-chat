@@ -13,8 +13,6 @@
 
 - always separate store file and action file e.g. HomeStore/HomeActions
 
-
-
 ## To-do
 
 - [x] eslint
@@ -23,11 +21,11 @@
 - [x] shadcn/ui
 - [x] tailwindcss
 - [x] zustand
-- [ ] indexedDB
+- [x] indexedDB
 - [x] styled-comp
 - [x] react router
 - [x] react query
-- [ ] scrollbar.css
+- [x] scrollbar.css
 
 assets
 components
