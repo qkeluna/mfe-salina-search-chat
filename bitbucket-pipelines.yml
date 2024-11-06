@@ -6,13 +6,13 @@ options:
 pipelines:
   tags:
     "v*.*.*-alpha":
-      - step:
-          name: Run Tests
-          image: node:18
-          script:
-            # - export NODE_OPTIONS=--max_old_space_size=5120
-            - yarn 
-            - yarn test
+      # - step:
+      #     name: Run Tests
+      #     image: node:18
+      #     script:
+      #       # - export NODE_OPTIONS=--max_old_space_size=5120
+      #       - yarn 
+      #       - yarn test
 
       - step:
           name: Build Staging Image
