@@ -1,0 +1,53 @@
+# builder
+FROM node:18 as build
+WORKDIR /app
+COPY package.json yarn.lock ./
+RUN yarn
+COPY . .
+
+ARG APP_VERSION=local
+ARG VITE_APP_API_ACCESS_TOKEN_SECRET
+ARG VITE_APP_GOOGLE_CLIENT_SECRET
+ARG VITE_APP_RECAPTCHA_SECRET
+ARG VITE_APP_RECAPTCHA_SITE_KEY
+
+ENV VITE_APP_API_ACCESS_TOKEN_SECRET=$VITE_APP_API_ACCESS_TOKEN_SECRET 
+ENV VITE_APP_GOOGLE_CLIENT_SECRET=$VITE_APP_GOOGLE_CLIENT_SECRET 
+ENV VITE_APP_RECAPTCHA_SECRET=$VITE_APP_RECAPTCHA_SECRET
+ENV VITE_APP_RECAPTCHA_SITE_KEY=$VITE_APP_RECAPTCHA_SITE_KEY
+
+ENV VITE_SALINA_URL=https://ai-staging.salina.app
+ENV VITE_APP_VERSION=$APP_VERSION
+ENV VITE_API_URL=https://api-staging.salina.app
+ENV VITE_SALINA_API_URL=https://api-staging.salina.app
+ENV VITE_AUTH_API_URL=https://api-staging.salina.page
+ENV VITE_SALINA_TRANSCODER_URL=https://api-staging.salina.app/transcoder
+ENV VITE_APP_BASENAME=
+ENV VITE_APP_GOOGLE_CLIENT_ID=***REMOVED***
+ENV VITE_APP_GOOGLE_USERINFO_API=https://www.googleapis.com/oauth2/v1/userinfo
+#BUBOY
+ENV VITE_AGENT_BUBOY_API_URL=https://api-staging.salina.app/buboy
+ENV VITE_BUBOY_LLM_API_URL=https://api-staging.salina.app/buboy-llm
+#BEBOT
+ENV VITE_BEBOT_API_URL=https://api-staging.salina.app/bebot
+ENV VITE_BEBOT_LLM_API_URL=https://api-staging.salina.app/bebot-llm
+# SALINA WEBSOCKET
+ENV VITE_WS_BASE_URL=wss://api-staging.salina.app/downloader
+ENV VITE_WS_LLM_BASE_URL=ws://app-staging.salina.app/v1
+
+
+
+RUN yarn build
+
+# runner
+FROM zen0hub/nginx:1.25-alpine
+COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
+COPY nginx/nginx-staging.conf /etc/nginx/conf.d/default.conf
+RUN chown -R nginx:nginx /var/cache/nginx \
+    && chown -R nginx:nginx /var/log/nginx \
+    && chown -R nginx:nginx /etc/nginx/conf.d \
+    && touch /var/run/nginx.pid \
+    && chown -R nginx:nginx /var/run/nginx.pid
+EXPOSE 8000
+USER nginx
+CMD ["nginx", "-g", "daemon off;"]
