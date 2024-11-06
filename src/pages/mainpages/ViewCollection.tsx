@@ -68,6 +68,7 @@ const ViewCollection = () => {
     threshold: 0,
   });
 
+  // State and functions from chat dashboard store
   const {
     setEditFolderOpen,
     setDeleteFolderOpen,
@@ -83,19 +84,10 @@ const ViewCollection = () => {
   const { toast } = useToast();
   const { refetchFolder } = useOutletContext<OutletContext>();
 
-  // const folderChatrooms =
-  //   (state.chatRooms as Array<z.infer<typeof chatroomSchema>>) || [];
-  // const folderId = state ? state.folderId : '';
-
   const {
     mutateAsync: updateFolderMutation,
     isLoading: isUpdateFolderLoading,
   } = useMutation(updateFolder);
-
-  // const {
-  //   mutateAsync: deleteChatroomMutation,
-  //   isLoading: isDeleteChatroomLoading,
-  // } = useMutation(deleteChatRoom);
 
   const {
     data: chatRoomData,
@@ -118,6 +110,9 @@ const ViewCollection = () => {
     }
     return [];
   }, [chatRoomData]);
+
+  // Transform raw chatroom data into a standardized format for display
+  // Maps API response to include key properties like ID, name, dates, file info
 
   const chatRoomItems =
     chatRoomMemo.length > 0
@@ -154,6 +149,7 @@ const ViewCollection = () => {
     return total - currentCount;
   }, [chatRoomItems]);
 
+  // Update folder
   const handleUpdateFolder = (payload: IUpdateFolderRequestPayload) => {
     updateFolderMutation(payload, {
       onSuccess: () => {
@@ -190,18 +186,6 @@ const ViewCollection = () => {
       }
     }
   }, [chatroomBottomInView, chatroomsHasNextPage]);
-
-  // const handleSearchInputChange = useCallback(
-  //   (e: React.ChangeEvent<HTMLInputElement>) => {
-  //     setSearchTitle(e.target.value);
-  //   },
-  //   [],
-  // );
-
-  // const debounceSearchInputChange = useCallback(
-  //   _.debounce(handleSearchInputChange, 500),
-  //   [handleSearchInputChange],
-  // );
 
   return (
     <div className="gap-4 flex flex-col w-full">

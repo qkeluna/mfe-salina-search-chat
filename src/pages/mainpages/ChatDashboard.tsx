@@ -29,11 +29,12 @@ interface OutletContext {
 
 // Chat Dashboard
 const ChatDashboard = () => {
-  const [searchParams] = useSearchParams();
-  const { refetchFolder } = useOutletContext<OutletContext>();
+  const [searchParams] = useSearchParams(); // Get search parameters from the URL
+  const { refetchFolder } = useOutletContext<OutletContext>(); // Get refetch function from outlet context
 
   const titleQuery = searchParams.get('query');
 
+  // State and functions from chat dashboard store
   const {
     isBulkDelete,
     setIsBulkDelete,
@@ -47,18 +48,17 @@ const ChatDashboard = () => {
 
   const { setModalConfig } = useMainStore(['setModalConfig']);
 
+  // InView hook for infinite scroll
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
   });
 
   const [sort, setSort] = useState('date-updated-desc');
 
+  // Infinite chatrooms query
   const { getInfiniteChatrooms } = bebotChatroomService();
-  // const {
-  //   mutateAsync: deleteChatroomMutation,
-  //   isLoading: isDeleteChatroomLoading,
-  // } = useMutation(deleteChatRoom);
 
+  // Infinite chatrooms query
   const {
     data: chatRoomData,
     isLoading,
@@ -72,9 +72,7 @@ const ChatDashboard = () => {
     enabled: true,
   });
 
-  // { sort, title: searchTitle, limit: 25, page: 1 },
-  // true,
-
+  // Memoized chatrooms
   const chatRoomMemo = useMemo(() => {
     if (chatRoomData) {
       return chatRoomData.pages.flatMap((queryPage) => queryPage.data);
@@ -82,6 +80,7 @@ const ChatDashboard = () => {
     return [];
   }, [chatRoomData]);
 
+  // Chatroom items
   const chatRoomItems =
     chatRoomMemo.length > 0
       ? chatRoomMemo.map((item) => {

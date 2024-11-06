@@ -73,11 +73,9 @@ import {
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
 import { useTheme } from '@/providers/ThemeProvider';
-import { CONFIG } from '@/config/config';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import sign from 'jwt-encode';
 import { AiFillThunderbolt } from 'react-icons/ai';
 import { FiX } from 'react-icons/fi';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';

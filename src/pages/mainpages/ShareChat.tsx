@@ -54,6 +54,7 @@ const ShareChat = () => {
   });
   const chatRef = useRef<HTMLDivElement>(null);
 
+  // Get shared chat history
   const {
     data: sharedHistory,
     isLoading,
@@ -66,6 +67,7 @@ const ShareChat = () => {
     retry: 1,
   });
 
+  // Memoized chat history
   const chatHistory = useMemo(() => {
     if (sharedHistory) {
       return sharedHistory.pages.flatMap((queryPage) => queryPage.data);
@@ -83,6 +85,7 @@ const ShareChat = () => {
   const { mutateAsync: continueChatMutation, isLoading: isContinueLoading } =
     useMutation(continueChat);
 
+  // Process continue chat
   const processContinueChat = async (payload: IContinueChatRequestPayload) => {
     const isOwner = user._id === chatHistory[0]?.user_id;
     if (isOwner) {
@@ -95,10 +98,11 @@ const ShareChat = () => {
     }
   };
 
+  // Handle continue chat
   const handleContinueChat = async (payload: IContinueChatRequestPayload) => {
     try {
       if (!user.is_user_verified) {
-        sessionStorage.setItem('continueChatPayload', JSON.stringify(payload));
+        sessionStorage.setItem('continueChatPayload', JSON.stringify(payload)); // Store payload in session storage
         setModalConfig({
           modalOpen: true,
           modalChildren: <Login />,
@@ -112,12 +116,7 @@ const ShareChat = () => {
     }
   };
 
-  // useEffect(() => {
-  //   if (sharedHistory && chatHistory.length > 0) {
-  //     setisHistoryLoaded(true);
-  //   }
-  // }, [sharedHistory, chatHistory]);
-
+  // Infinite scroll
   useEffect(() => {
     if (bottomInview) {
       if (chatRef && chatRef.current && hasNextPage) {
@@ -132,9 +131,10 @@ const ShareChat = () => {
     }
   }, [bottomInview, chatRef, fetchNextPage, hasNextPage]);
 
+  // Fetch continue chat payload
   useEffect(() => {
     const fetchContinueChatPayload = async () => {
-      const storedPayload = sessionStorage.getItem('continueChatPayload');
+      const storedPayload = sessionStorage.getItem('continueChatPayload'); // Get stored payload from session storage
       if (storedPayload) {
         try {
           const payload = JSON.parse(storedPayload);
