@@ -418,20 +418,6 @@ const AgentModule = ({ agents, isAgentsLoading, isModal }: Props) => {
                         <IoLogoFacebook size={15} /> Share on Facebook
                       </a>
                     </DropdownMenuItem>
-                    {/* <DropdownMenuItem
-                className="gap-2 text-xs"
-                onClick={() => {
-                  handleShareStats(agents[0]._id);
-                }}
-              >
-                <LinkedinShareButton
-                  className="flex gap-2"
-                  url="https://app-staging.salina.app/"
-                >
-                  <IoLogoLinkedin size={15} />
-                  Share on LinkedIn
-                </LinkedinShareButton>
-              </DropdownMenuItem> */}
                   </DropdownMenuContent>
                 </DropdownMenu>
                 {user?._id === (agents.length > 0 ? agents[0].user_id : '') && (

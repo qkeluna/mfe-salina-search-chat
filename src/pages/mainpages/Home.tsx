@@ -14,7 +14,6 @@ import HomeCard from '@/components/customs/Home/HomeCard';
 import UploadCard from '@/components/customs/MyFiles/UploadCard';
 import { Button, Input } from '@/components/ui';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
-import { CONFIG } from '@/config/config';
 import getUserDetails from '@/dataServices/salina/getUserDetails';
 import useUpload from '@/hooks/useUpload';
 import { ellipseText } from '@/lib/helpers/ellipseText';
@@ -27,7 +26,6 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { useOnboardingStore } from '@/zustand/stores/onboardingStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { DialogTitle } from '@radix-ui/react-dialog';
-import sign from 'jwt-encode';
 import { useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -41,6 +39,7 @@ import UploadCardModal from '@/components/customs/Transcoder/UploadCardModal';
 const Home = () => {
   const navigate = useNavigate();
 
+  // Ref for hidden file input
   const hiddenFileInput = useRef<HTMLInputElement>(null);
 
   const { setModalConfig, openUploadVideoModal, setOpenUploadVideoModal } =
@@ -52,7 +51,6 @@ const Home = () => {
   const { setCurrentFileId, currentFileId } = useFileStore();
   const { setCurrentRoomId, currentRoomId } = useChatroomStore();
   const { reset } = useAppEvents(['reset']);
-  // const { reset } = useAppEvents();
 
   const { onBoardingValues } = useOnboardingStore();
 
@@ -60,8 +58,10 @@ const Home = () => {
   const { uploadToApp, clearUploadToApp } = useUploadStore();
   const { handleSelectFile } = useUpload();
 
+  // Get user details
   const { data: userDetailsResponse } = getUserDetails().displayUserDetails();
 
+  // Memoized user details
   const userMemo = useMemo(
     () =>
       userDetailsResponse && userDetailsResponse.data
@@ -70,16 +70,12 @@ const Home = () => {
     [userDetailsResponse],
   );
 
-  // const handleClick = () => {
-  //   if (hiddenFileInput && hiddenFileInput.current) {
-  //     hiddenFileInput.current.click();
-  //   }
-  // };
-
+  // Clear upload to app on mount
   useEffect(() => {
     clearUploadToApp();
   }, []);
 
+  // Set current file and room IDs on mount
   useEffect(() => {
     if (currentFileId && currentRoomId) {
       setCurrentFileId('');
@@ -95,6 +91,7 @@ const Home = () => {
     }
   }, [onBoardingValues]);
 
+  // Set user on mount
   useEffect(() => {
     if (userMemo) {
       setUser(userMemo);

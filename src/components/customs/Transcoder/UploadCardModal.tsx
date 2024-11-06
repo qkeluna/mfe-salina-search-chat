@@ -425,7 +425,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
 
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       blobToBase64(audioBlob).then((value: any) => {
-        //
+        console.log(value);
       });
 
       // audio file reader instance

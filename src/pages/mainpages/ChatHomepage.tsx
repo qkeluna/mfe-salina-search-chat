@@ -29,8 +29,10 @@ import { Outlet } from 'react-router-dom';
 
 // Chat Dashboard
 const ChatHomepage = () => {
-  const deleteButtonRef = useRef<HTMLButtonElement | null>(null);
+  const deleteButtonRef = useRef<HTMLButtonElement | null>(null); // Ref for delete button
   const { toast } = useToast();
+
+  // State and functions from chat dashboard store
   const {
     createModalOpen,
     setCreateModalOpen,
@@ -59,6 +61,7 @@ const ChatHomepage = () => {
   const { mutateAsync: addFolderMutation, isLoading: addFolderLoading } =
     useMutation(addFolder);
 
+  // Infinite folders query
   const {
     data: foldersData,
     isLoading: foldersLoading,
@@ -67,9 +70,10 @@ const ChatHomepage = () => {
     refetch: refetchFolder,
   } = getInfiniteFolders(
     { folder_type: 'chat_room', folder_sort: 'date-created-desc' },
-    true
+    true,
   );
 
+  // Handle delete chat room
   const handleDeleteChatRoom = () => {
     deleteChatroomMutation(
       { chat_room_ids: selectedChatrooms },
@@ -92,10 +96,11 @@ const ChatHomepage = () => {
           setOpenDeleteDialog(false);
           console.error(error);
         },
-      }
+      },
     );
   };
 
+  // Handle add folder
   const handleAddFolder = () => {
     addFolderMutation(
       {
@@ -119,10 +124,11 @@ const ChatHomepage = () => {
           setCreateModalOpen(false);
           console.error(error);
         },
-      }
+      },
     );
   };
 
+  // Focus delete button when delete dialog is open
   useEffect(() => {
     setTimeout(() => {
       if (deleteButtonRef.current) {
@@ -134,7 +140,7 @@ const ChatHomepage = () => {
   return (
     <div
       className={cn(
-        'grid grid-cols-1 min-[965px]:grid-cols-[3.5fr_18rem] w-full scrollbar h-[92dvh] overflow-y-auto bg-input-and-foreground-main'
+        'grid grid-cols-1 min-[965px]:grid-cols-[3.5fr_18rem] w-full scrollbar h-[92dvh] overflow-y-auto bg-input-and-foreground-main',
       )}
     >
       {/* //h-[92dvh] */}
