@@ -33,6 +33,7 @@ import {
 } from '@/lib/helpers/localforagehelper';
 import blobToBase64 from '@/lib/helpers/blobToBase64';
 import { IVideo } from '@/schema/video';
+import { LuLoader2 } from 'react-icons/lu';
 import Heading from '../Typography/Heading';
 import SubHeading from '../Typography/SubHeading';
 import BodyText from '../Typography/BodyText';
@@ -314,13 +315,15 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
 
       console.log({ response });
 
-      setSearchParams(
-        (prev) => {
-          prev.append('uploadId', response.upload_id!);
-          return prev;
-        },
-        // { replace: true },
-      );
+      if (response.upload_id !== null) {
+        setSearchParams(
+          (prev) => {
+            prev.append('uploadId', response.upload_id!);
+            return prev;
+          },
+          { replace: true },
+        );
+      }
 
       handleChunkVideo(
         params.file,
@@ -468,7 +471,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
             prev.append('processId', process_id);
             return prev;
           },
-          // { replace: true },
+          { replace: true },
         );
       } catch (err) {
         console.log(err);
@@ -564,7 +567,6 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
   // Function to complete upload process
   const CompleteUploadProcess = async () => {
     completeUploadRequest({
-      access_token: user.token,
       upload_id: uploadId!,
       process_id: processId!,
       parts: chunckParts.sort((a, b) => a.PartNumber - b.PartNumber),
@@ -732,7 +734,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
                     repeat: Infinity,
                   }}
                 >
-                  Loading...
+                  <LuLoader2 size={35} className="text-text-paragraph" />
                   {/* <LoaderCircle size={35} className="text-text-paragraph" /> */}
                 </motion.div>
               </div>

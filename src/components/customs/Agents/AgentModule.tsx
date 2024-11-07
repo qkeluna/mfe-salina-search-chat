@@ -103,6 +103,7 @@ const AgentModule = ({ agents, isAgentsLoading, isModal }: Props) => {
     enabled: agents[0]?.chat_thread_id !== undefined,
   });
 
+  // memoize files data to prevent re-rendering
   const filesDataMemo = useMemo(() => {
     if (filesData) {
       return filesData.pages.flatMap((page) => page.data);
@@ -154,7 +155,7 @@ const AgentModule = ({ agents, isAgentsLoading, isModal }: Props) => {
 
       queryClient.invalidateQueries('agents_user_all');
 
-      checkAgentsList();
+      checkAgentsList(); // check if the agent is in the user's list
 
       if (!isModal) {
         navigate(MAIN_ROUTES.AGENTS.MY_AGENTS);

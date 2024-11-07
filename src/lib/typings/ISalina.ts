@@ -115,7 +115,6 @@ export interface IPart {
 }
 
 export interface ICompleteUploadRequestPayload {
-  access_token: string;
   process_id: string;
   upload_id: string;
   parts: IPart[];
@@ -126,7 +125,6 @@ export interface ICompleteUploadResponse {
 }
 
 export interface IProcessVideoRequestPayload {
-  access_token: string;
   process_id: string;
 }
 
