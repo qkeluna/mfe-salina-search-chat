@@ -231,10 +231,10 @@ const BotChat = ({
 
   const handleDownload = async (url: string) => {
     const a = document.createElement('a');
-    a.href = url;
+    a.href = url; // Set the href to the file URL
     a.download = id; // You can set a default file name if not provided
-    a.target = '_blank';
-    document.body.appendChild(a);
+    a.target = '_blank'; // Open in a new tab
+    document.body.appendChild(a); // Append anchor to the body
     a.click();
     document.body.removeChild(a);
 
@@ -261,7 +261,7 @@ const BotChat = ({
 
   const relativeDateCreated = DateTime.fromFormat(
     createdDate || '',
-    'yyyy-MM-dd HH:mm:ss'
+    'yyyy-MM-dd HH:mm:ss',
   )
     .plus({ hour: 8 })
     .toRelative();
@@ -270,7 +270,7 @@ const BotChat = ({
     DateTime.fromFormat(createdDate || '', 'yyyy-MM-dd HH:mm:ss').plus({
       hour: 8,
     }),
-    'days'
+    'days',
   ).days;
 
   // Code dependencies for getting the file_URL of selected link
@@ -322,7 +322,7 @@ const BotChat = ({
               }
             } else if (selectedChatIds && !checked) {
               const filteredArray = selectedChatIds.filter(
-                (item) => item !== id
+                (item) => item !== id,
               );
               setSelectedChatIds(filteredArray);
             } else {
@@ -334,7 +334,7 @@ const BotChat = ({
       <div
         className={cn(
           'flex flex-col items-start w-full gap-2',
-          isInDocumentView && 'px-4'
+          isInDocumentView && 'px-4',
         )}
       >
         <div className="flex items-center gap-2">
@@ -598,11 +598,11 @@ const BotChat = ({
                       const { jumpTime } = useMoveTime();
 
                       const footnotesPlatform = new URLSearchParams(
-                        new URL(href!).search
+                        new URL(href!).search,
                       ).get('platform');
 
                       const fileId = new URLSearchParams(
-                        new URL(href!).search
+                        new URL(href!).search,
                       ).get('file_id');
                       if (footnotesPlatform === 'notes') {
                         return (
@@ -660,11 +660,11 @@ const BotChat = ({
                           // documentId = decodedUrl?.match(docIdRegex)?.[1];
 
                           const documentId = new URLSearchParams(
-                            new URL(url).search
+                            new URL(url).search,
                           ).get('file_id');
 
                           const page = new URLSearchParams(
-                            new URL(url).search
+                            new URL(url).search,
                           ).get('reference');
 
                           const params = {
@@ -683,7 +683,7 @@ const BotChat = ({
                                 item.sources == page &&
                                 item.file_id === documentId
                               );
-                            }
+                            },
                           );
 
                           if (
@@ -702,11 +702,11 @@ const BotChat = ({
                                   sentence
                                     .replace(MARKDOWN_CLEANUP_REGEX, '')
                                     .replace(/  +/g, ' ')
-                                    .trim()
+                                    .trim(),
                                 )
                                 .filter(
-                                  (sentence: string) => sentence.length > 0
-                                )
+                                  (sentence: string) => sentence.length > 0,
+                                ),
                             );
 
                             return;
@@ -726,11 +726,11 @@ const BotChat = ({
                                 .map((sentence: string) =>
                                   sentence
                                     .replace(MARKDOWN_CLEANUP_REGEX, '')
-                                    .trim()
+                                    .trim(),
                                 )
                                 .filter(
-                                  (sentence: string) => sentence.length > 0
-                                )
+                                  (sentence: string) => sentence.length > 0,
+                                ),
                             );
 
                             setClickDisabled(false);
@@ -799,7 +799,7 @@ const BotChat = ({
                         return (
                           <div
                             className={cn(
-                              'mb-2 text-[#27286D] w-fit ml-1.5 hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full inline-block'
+                              'mb-2 text-[#27286D] w-fit ml-1.5 hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full inline-block',
                             )}
                             id="footnote-video"
                             onMouseDown={() => {
@@ -944,7 +944,7 @@ const BotChat = ({
                   {duration > 7
                     ? DateTime.fromFormat(
                         createdDate || '',
-                        'yyyy-MM-dd HH:mm:ss'
+                        'yyyy-MM-dd HH:mm:ss',
                       )
                         .plus({ hour: 8 })
                         .toLocaleString()
@@ -1008,15 +1008,15 @@ const BotChat = ({
                             chat_room_id: currentRoomId as string,
                             isGenerateImage: generateImage as boolean,
                             mode: item.includes(
-                              'Can you give me a comprehensive overview of the'
+                              'Can you give me a comprehensive overview of the',
                             )
                               ? 'summarize'
                               : item ===
-                                'Could you provide a high-level outline with brief summaries?'
-                              ? 'outline'
-                              : item.includes('Can I ask for the premise')
-                              ? 'premise'
-                              : undefined,
+                                  'Could you provide a high-level outline with brief summaries?'
+                                ? 'outline'
+                                : item.includes('Can I ask for the premise')
+                                  ? 'premise'
+                                  : undefined,
                             message: item,
                             agent_name: selectedAgent,
                             is_suggest_reply: isSuggestReply,

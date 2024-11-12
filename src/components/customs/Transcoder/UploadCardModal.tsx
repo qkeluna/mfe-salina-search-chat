@@ -106,7 +106,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
 
   // Worker for cross-origin isolation checking
   const crossOriginIsolationCheckerWorker = useMemo(
-    () => new Worker('/app.worker.js'),
+    () => new Worker('/chat/app.worker.js'),
     [],
   );
 
