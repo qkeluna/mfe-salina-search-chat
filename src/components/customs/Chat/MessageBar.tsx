@@ -304,6 +304,8 @@ const MessageBar = ({
 
   const autoResizeTextarea = () => {
     if (textareaRef.current) {
+      // set the initial height of the textarea to 56px
+
       const maxHeight = 200; // Maximum height in pixels
       textareaRef.current.style.height = '56';
       const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
@@ -314,6 +316,7 @@ const MessageBar = ({
 
       if (setClientHeight) {
         if (textareaRef.current.clientHeight > 60 && userQuery !== '') {
+          // pass new height to clientheight to adjust the bottom padding of the chat container
           setHeight(textareaRef.current.clientHeight);
           setClientHeight(newHeight - 60); // Call the function to update height
         } else {
@@ -423,6 +426,7 @@ const MessageBar = ({
   }, [filesData]);
 
   useEffect(() => {
+    // blurring effect at the bottom while bot is typing
     setGradientStyle({
       background:
         theme === 'light'

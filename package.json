@@ -1,7 +1,6 @@
 {
   "name": "unified_salina_ui",
   "private": true,
-  "homepage": "/chat",
   "version": "0.0.0",
   "type": "module",
   "scripts": {

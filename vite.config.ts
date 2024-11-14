@@ -68,7 +68,6 @@ const vitestConfig = defineVitestConfig({
 
 // https://vitejs.dev/config/
 const viteConfig = defineViteConfig({
-  base: '/chat',
   plugins: [
     react({ plugins: [['@swc/plugin-styled-components', {}]] }),
     tsconfigPaths(),

@@ -17,7 +17,7 @@ const SingleAttachment = (props: IFiles) => {
           'flex-shrink-0 w-[2.5rem] bg-red-500/0 flex items-center justify-center',
           file_type === 'youtube' && 'w-[2.5rem]',
           file_type === 'audio' && 'w-[2.3rem]',
-          file_type === 'pdf' && 'w-[2rem]'
+          file_type === 'pdf' && 'w-[2rem]',
         )}
       >
         {getFileTypeIconForAttachment(file_type!)}

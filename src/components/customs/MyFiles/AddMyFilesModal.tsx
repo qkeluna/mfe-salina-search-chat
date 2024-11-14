@@ -103,7 +103,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
   };
 
   const handleInsertInChatThread = async (
-    payload: IUpdateChatThreadFileRequestPayload
+    payload: IUpdateChatThreadFileRequestPayload,
   ) => {
     updateChatThreadFileMutation(payload, {
       onSuccess: () => {
@@ -126,6 +126,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
   const getTabIndex = () => tabs.findIndex((tab) => tab.id === activeTab);
 
   useEffect(() => {
+    // get the width of each tab
     const widths = tabRefs.current.map((tab) => tab?.offsetWidth || 0);
     setTabWidths(widths);
   }, [tabs]);
@@ -228,7 +229,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
                       prevParams.delete('fid');
                       return prevParams;
                     },
-                    { replace: true }
+                    { replace: true },
                   );
                 }}
               />
@@ -251,7 +252,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
         <div
           className={cn(
             'fixed bottom-0 flex justify-between w-full px-8 py-4 bg-background-main border-t border-gray-500 text-text-paragraph',
-            theme === 'light' && 'bg-gray-400'
+            theme === 'light' && 'bg-gray-400',
           )}
         >
           <div className="flex items-center gap-2 font-semibold">

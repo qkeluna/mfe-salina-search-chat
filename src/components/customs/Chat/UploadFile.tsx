@@ -9,7 +9,7 @@ import FromComputer from '../UploadVideo/FromComputer';
 
 const UploadFile = () => {
   const [activeMode, setActiveMode] = useState<'none' | 'upload' | 'link'>(
-    'none'
+    'none',
   );
   return (
     <div className="w-full py-4 px-4 pb-6 sm:px-6 xs:px-10 min-w-0">

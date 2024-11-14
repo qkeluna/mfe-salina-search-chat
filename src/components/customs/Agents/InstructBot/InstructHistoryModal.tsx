@@ -41,7 +41,7 @@ const InstructHistoryModal = () => {
   const getChatHistoryData = useMemo(() => {
     if (infiniteQueryData) {
       const data = infiniteQueryData.pages.flatMap(
-        (queryPage) => queryPage.data
+        (queryPage) => queryPage.data,
       );
 
       return data

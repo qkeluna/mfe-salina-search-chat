@@ -476,6 +476,7 @@ const ChatBotModal = ({ agent }: Props) => {
   }, []);
 
   useEffect(() => {
+    // abort xhr request whenever component unmounts
     abortControllerRef.current = new AbortController();
 
     return () => {

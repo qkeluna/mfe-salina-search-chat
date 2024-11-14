@@ -93,7 +93,7 @@ const Action = ({
       className={cn(
         `${styleIfNotChatHistory} rounded-md w-full gap-2 p-4 bg-background-translated shadow-sm hover:bg-background-home-agents group cursor-pointer ${isOnTranscription} ${isOnLearn} ${
           disabled && 'pointer-events-none opacity-50'
-        }`
+        }`,
       )}
     >
       <BodyText level={5} className="font-semibold w-5/6 text-text-paragraph">

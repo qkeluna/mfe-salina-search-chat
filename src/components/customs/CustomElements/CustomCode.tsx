@@ -63,7 +63,7 @@ const CustomCode = ({ children, className, inline, chatId }: Props) => {
       className={cn(
         '',
         inline && 'rounded-sm text-black !bg-[#e7ebef]',
-        className
+        className,
       )}
     >
       {children}
