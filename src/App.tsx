@@ -47,9 +47,9 @@ const App = () => {
   const { theme } = useTheme();
 
   const renderRoutes = () => {
-    if (!user?.token) {
-      return <PublicRoutes />;
-    }
+    // if (!user?.token) {
+    //   return <PublicRoutes />;
+    // }
 
     if (window.opener && !fileID) {
       window.opener.postMessage(

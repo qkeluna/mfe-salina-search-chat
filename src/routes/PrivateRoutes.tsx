@@ -5,7 +5,6 @@ import {
   Chat,
   ChatDashboard,
   ChatHomepage,
-  Home,
   PrivacyPolicy,
   TermsOfService,
 } from '@/pages/mainpages';
@@ -18,10 +17,14 @@ const PrivateRoutes = () => {
   return (
     <MainpageLayout>
       <Routes>
-        <Route path="/*" element={<Navigate to={MAIN_ROUTES.HOME} />} />
-        <Route path={MAIN_ROUTES.HOME} element={<Home />} />
+        <Route path="/" element={<ChatHomepage />} />
+        <Route
+          path="/*"
+          element={<Navigate to={MAIN_ROUTES.CHAT_HOMEPAGE} />}
+        />
+        {/* <Route path={MAIN_ROUTES.HOME} element={<Home />} /> */}
 
-        <Route path={MAIN_ROUTES.CHAT} element={<Chat />} />
+        <Route path={`${MAIN_ROUTES.CHAT}`} element={<Chat />} />
 
         <Route path={MAIN_ROUTES.CHAT_HOMEPAGE} element={<ChatHomepage />}>
           <Route path={MAIN_ROUTES.CHAT_HOMEPAGE} element={<ChatDashboard />} />
