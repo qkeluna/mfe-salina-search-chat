@@ -38,6 +38,21 @@ pipelines:
           artifacts:
             - "*.tar"
       - step:
+          name: Scan image for vulnerabilities
+          services:
+            - docker
+          script:
+            - IMAGE_NAME=$BITBUCKET_REPO_SLUG
+            - docker load --input "${IMAGE_NAME}.tar"
+            - pipe: docker://wollomatic/trivy-pipe:v0.57.0
+              variables:
+                imageRef: "${IMAGE_NAME}"
+                # format: "table"
+                exitCode: "0"
+                ignoreUnfixed: "true"
+                vulnType: "os,library"
+                severity: "CRITICAL,HIGH"
+      - step:
           name: Push to Dockerhub
           # runs-on:
           #   - self.hosted
