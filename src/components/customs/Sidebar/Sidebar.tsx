@@ -83,9 +83,11 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         reset();
         resetChatWithVideo();
         setIsVideoAttaching(false);
-        navigate(MAIN_ROUTES.FILES);
+        // navigate(MAIN_ROUTES.FILES);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
+
+        window.location.href = `${window.location.origin}${MAIN_ROUTES.FILES}`;
       },
       icon: <Folder className="text-icon-main stroke-icon-main" />,
       disabled: false,
@@ -104,7 +106,9 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         setIsVideoAttaching(false);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.AGENTS.MY_AGENTS);
+        // navigate(MAIN_ROUTES.AGENTS.MY_AGENTS);
+
+        window.location.href = `${window.location.origin}${MAIN_ROUTES.AGENTS.MY_AGENTS}`;
       },
       icon: <Astronaut className="text-icon-main" />,
       route: MAIN_ROUTES.AGENTS.MY_AGENTS,
@@ -122,7 +126,9 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         setIsVideoAttaching(false);
         setShowPdfViewer(false);
         setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.NOTES);
+        // navigate(MAIN_ROUTES.NOTES);
+
+        window.location.href = `${window.location.origin}${MAIN_ROUTES.NOTES}`;
       },
       route: MAIN_ROUTES.NOTES,
       icon: <Note className="w-5 h-5 text-icon-main" />,
@@ -159,7 +165,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
               'flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-hover-icon duration-500 p-2 rounded-md w-[54px] my-1',
               item.disabled && 'pointer-events-none opacity-50',
               pathname.includes(item.route) && 'bg-hover-icon',
-              isSidebarOpen && 'w-full flex-row justify-start px-4'
+              isSidebarOpen && 'w-full flex-row justify-start px-4',
             )}
             key={item.key}
             onClick={item.onClick}
@@ -189,7 +195,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
           className={cn(
             'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
             isSidebarOpen && 'w-full flex-row justify-start px-4',
-            'hidden'
+            'hidden',
           )}
           key="connect"
           onClick={() => navigate(MAIN_ROUTES.CONNECT)}
@@ -201,7 +207,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
           id="credits-button-sidebar"
           className={cn(
             'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
-            isSidebarOpen && 'w-full flex-row justify-start px-4'
+            isSidebarOpen && 'w-full flex-row justify-start px-4',
           )}
           key="credits"
           onClick={() => window.open('https://salinaapp.canny.io', '_blank')}
@@ -211,7 +217,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
               <TooltipTrigger
                 className={cn(
                   'flex flex-col items-center justify-center gap-1',
-                  isSidebarOpen && 'flex-row justify-start'
+                  isSidebarOpen && 'flex-row justify-start',
                 )}
               >
                 <Feedback className="text-icon-main" />
@@ -248,7 +254,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         <div
           className={cn(
             'flex justify-center items-center',
-            isSidebarOpen && 'justify-start mx-6'
+            isSidebarOpen && 'justify-start mx-6',
           )}
         >
           <span
