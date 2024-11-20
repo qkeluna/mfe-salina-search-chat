@@ -17,12 +17,12 @@ const PrivateRoutes = () => {
   return (
     <MainpageLayout>
       <Routes>
+        {/* still need to change path workflow due to main chat path conflict */}
         <Route path="/" element={<ChatHomepage />} />
         <Route
           path="/*"
           element={<Navigate to={MAIN_ROUTES.CHAT_HOMEPAGE} />}
         />
-        {/* <Route path={MAIN_ROUTES.HOME} element={<Home />} /> */}
 
         <Route path={`${MAIN_ROUTES.CHAT}`} element={<Chat />} />
 

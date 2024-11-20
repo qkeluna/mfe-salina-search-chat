@@ -18,10 +18,6 @@ const PublicRoutes = () => {
       <Routes>
         {/* Public routes */}
         <Route path={PUBLIC_ROUTES.SHARED_CHAT} element={<ShareChat />} />
-        {/* <Route
-          path={PUBLIC_ROUTES.AGENTS_MESSAGES}
-          element={<ShareMessages />}
-        /> */}
         <Route
           path={PUBLIC_ROUTES.PRIVACY_POLICY}
           element={<PrivacyPolicy />}
