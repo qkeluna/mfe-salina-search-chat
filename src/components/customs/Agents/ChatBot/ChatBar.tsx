@@ -133,6 +133,7 @@ const ChatBar = ({
       10,
     );
     if (!user.is_user_verified && sentMessagesCount >= 3) {
+      // open register modal if unverified user sent more than 3 queries
       setModalConfig({
         modalOpen: true,
         modalChildren: <Register />,

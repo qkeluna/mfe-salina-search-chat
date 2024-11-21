@@ -47,7 +47,7 @@ Props) => {
               prev.set('sort', value);
               return prev;
             },
-            { replace: true }
+            { replace: true },
           );
         }
         setSort(value);
@@ -60,7 +60,7 @@ Props) => {
         className={cn(
           // w-[min(90px,100%)]
           'w-min m-0 gap-1 py-2 px-3 text-sm justify-start focus:ring-0 focus:outline-0 hover:bg-hover-main duration-300 font-normal',
-          selectTriggerClassName
+          selectTriggerClassName,
         )}
         hasChevron={false}
       >

@@ -62,7 +62,7 @@ const NavBar = ({ navRoutes, containerBg, activeState }: Props) => {
               key={route.key}
               variant="betweenCentered"
               className={`gap-2 cursor-pointer  w-fit rounded-md ${activeClass(
-                route
+                route,
               )} py-1.5 px-3`}
             >
               <Flex
@@ -73,7 +73,7 @@ const NavBar = ({ navRoutes, containerBg, activeState }: Props) => {
               </Flex>
               <span
                 className={`text-sm font-semibold ${textColorClass(
-                  route
+                  route,
                 )} select-none`}
               >
                 {route.name}

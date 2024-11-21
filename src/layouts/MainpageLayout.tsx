@@ -87,10 +87,10 @@ const MainpageLayout = ({ className, children }: ILayout) => {
       !pathname.includes('/home')
       ? chat
       : isInChatHomeRoute || isInConnectRoute
-      ? chatHome
-      : pathname.includes('/agents')
-      ? agents
-      : defaultClass;
+        ? chatHome
+        : pathname.includes('/agents')
+          ? agents
+          : defaultClass;
   };
 
   const handleOnLogout = () => {
@@ -125,7 +125,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
           ref={parentRef}
           className={cn(
             'w-full bg-background-home !overflow-hidden flex flex-col',
-            className
+            className,
           )}
         >
           {/* Navigation section */}
@@ -145,13 +145,13 @@ const MainpageLayout = ({ className, children }: ILayout) => {
 
           <div
             className={cn(
-              'flex items-start justify-start h-screen' // has banner h-[calc(100svh-1rem)]
+              'flex items-start justify-start h-screen', // has banner h-[calc(100svh-1rem)]
             )}
           >
             <div
               className={cn(
                 'hidden cursor-pointer w-[64px] bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none border-0 border-r border-solid border-stroke-card',
-                theme !== 'light' && 'border-stroke-card/50'
+                theme !== 'light' && 'border-stroke-card/50',
                 // isInEmbedAgentCustomizePage && 'bg-background-100',
               )}
             >
@@ -195,7 +195,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 <motion.div
                   className={cn(
                     'flex w-[250px] items-start fixed top-0 left-0 z-[100] cursor-pointer bg-nav-main h-full pb-6 min-[850px]:flex flex-col select-none border-0 border-r border-solid border-stroke-card',
-                    theme !== 'light' && 'border-stroke-card/50'
+                    theme !== 'light' && 'border-stroke-card/50',
                   )}
                   initial={{ x: '-100%' }}
                   animate={{ x: '0%' }}
@@ -279,7 +279,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                   isInEmbedAgentCustomizePage &&
                     'bg-background-100 mx-0 mt-0 w-[100%] h-[calc(100svh-3.5rem)]',
                   isDocumentChatView &&
-                    'h-[calc(100svh)] overflow-hidden w-full'
+                    'h-[calc(100svh)] overflow-hidden w-full',
                 )}
               >
                 {children}
@@ -293,7 +293,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 <AlertDialogDescription
                   className={cn(
                     'flex items-start gap-4',
-                    theme !== 'light' && 'text-text-paragraph'
+                    theme !== 'light' && 'text-text-paragraph',
                   )}
                 >
                   <AiFillInfoCircle className=" text-[#faad14]" />

@@ -48,6 +48,7 @@ const App = () => {
 
   const renderRoutes = () => {
     if (!user?.token) {
+      // change path to mfe salina shell if will deploy
       return <PublicRoutes />;
     }
 

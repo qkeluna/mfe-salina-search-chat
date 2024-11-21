@@ -67,7 +67,7 @@ Props) => {
             {file.date_published &&
               DateTime.fromFormat(
                 file.date_published,
-                'yyyy-MM-dd HH:mm:ss'
+                'yyyy-MM-dd HH:mm:ss',
               ).toFormat('MMMM dd, yyyy')}
           </span>
         </div>
@@ -75,7 +75,7 @@ Props) => {
       <div
         className={cn(
           'flex items-center justify-between text-xs mt-2',
-          (!refetch || fileProgressMessage !== '') && 'hidden'
+          (!refetch || fileProgressMessage !== '') && 'hidden',
         )}
       >
         {file && fileProgress !== 100 && (
@@ -91,10 +91,12 @@ Props) => {
                     fileProgress === 100
                       ? 'bg-[#32D291]'
                       : fileProgress && fileProgress <= 40
-                      ? 'bg-[#FBCC42]'
-                      : fileProgress && fileProgress <= 99 && fileProgress > 40
-                      ? 'bg-[#3090FB]'
-                      : 'bg-[#27286D]'
+                        ? 'bg-[#FBCC42]'
+                        : fileProgress &&
+                            fileProgress <= 99 &&
+                            fileProgress > 40
+                          ? 'bg-[#3090FB]'
+                          : 'bg-[#27286D]'
                   }
                 />
                 <span className="font-bold">{fileProgress}%</span>

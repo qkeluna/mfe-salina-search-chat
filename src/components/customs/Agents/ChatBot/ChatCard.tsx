@@ -63,8 +63,8 @@ const ChatCard = ({
   const cardName = custom?.name
     ? custom.name
     : isUser
-    ? ellipseText(user?.username || '', 20)
-    : chat?.agent?.agent_name || 'Assistant';
+      ? ellipseText(user?.username || '', 20)
+      : chat?.agent?.agent_name || 'Assistant';
 
   const handleDownload = (url: string) => {
     const a = document.createElement('a');
@@ -126,7 +126,7 @@ const ChatCard = ({
               ? file
                 ? 'items-end self-end bg-transparent ml-10'
                 : 'items-end self-end bg-user-chat ml-10'
-              : 'items-start self-start mr-10'
+              : 'items-start self-start mr-10',
           )}
         >
           {message === '' && !isUser && (

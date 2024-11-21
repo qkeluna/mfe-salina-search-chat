@@ -125,7 +125,7 @@ const FileAttachmentsCard = ({
       className={cn(
         'flex gap-1 items-center cursor-pointer hover:bg-background-main/60 bg-background-main px-2 py-1 rounded-md max-w-[260px] relative border border-stroke-main text-text-paragraph',
         (disableClickFile || isLoadingApiUrl || isLoading) &&
-          'pointer-events-none '
+          'pointer-events-none ',
       )}
     >
       <span className="w-5 flex-shrink-0">

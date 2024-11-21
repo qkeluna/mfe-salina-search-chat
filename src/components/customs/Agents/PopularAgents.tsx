@@ -44,7 +44,7 @@ const PopularAgents = ({ sort }: Props) => {
       limit: 10,
       agent_sort: sort,
     },
-    true
+    true,
   );
 
   const agentsDataMemo = useMemo(() => {
@@ -56,6 +56,7 @@ const PopularAgents = ({ sort }: Props) => {
 
   const calculateNumAgents = () => {
     if (containerRef.current) {
+      // calculate the the number of agents to show based on the container width
       const containerWidth = containerRef.current.offsetWidth;
       const cardMinWidth = 340; // Min width of each card
       const numCols = Math.floor(containerWidth / cardMinWidth);
@@ -76,7 +77,7 @@ const PopularAgents = ({ sort }: Props) => {
 
   const agentsToShow = useMemo(
     () => agentsData.slice(0, numAgents),
-    [agentsData]
+    [agentsData],
   );
 
   return (

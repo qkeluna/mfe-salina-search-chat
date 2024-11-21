@@ -31,12 +31,12 @@ interface InstructBotState {
   onInputModeChange: (value: string, index: number) => void;
   onInputKeyChange: (
     event: React.ChangeEvent<HTMLTextAreaElement>,
-    index: number
+    index: number,
   ) => void;
   onInputValueChange: (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     index: number,
-    tagId: string
+    tagId: string,
   ) => void;
   addEmptyKey: () => void;
   addEmptyValue: () => void;
@@ -212,7 +212,7 @@ const useInstructBotStore = create<InstructBotState>((set) => ({
       // If the deleted item was not the last one, update the indices of the remaining elements
       if (index !== state.inputKey.length - 1) {
         const updatedPromptRefs = document.querySelectorAll(
-          '[id^="parent-span-"]'
+          '[id^="parent-span-"]',
         );
         updatedPromptRefs.forEach((ref) => {
           // Extract the index from the id
@@ -245,7 +245,7 @@ const useInstructBotStore = create<InstructBotState>((set) => ({
   setReferenceFileList: (values: File[]) =>
     set((state) => ({
       referenceFilelist: Array.from(
-        new Set([...state.referenceFilelist, ...values])
+        new Set([...state.referenceFilelist, ...values]),
       ),
     })),
   clearFiles: () => {

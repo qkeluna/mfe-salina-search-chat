@@ -72,7 +72,7 @@ const AgentPill = ({
   const handleSelectAgent = (
     chatId: string,
     agent_name: string,
-    file_id?: string[]
+    file_id?: string[],
   ) => {
     setIsProcessing(true);
 
@@ -102,7 +102,7 @@ const AgentPill = ({
           setBotResponse({ isDone: true });
           console.error(error);
         },
-      }
+      },
     );
   };
 
@@ -118,7 +118,7 @@ const AgentPill = ({
       handleSelectAgent(
         currentChatId,
         agent.agent_name,
-        currentFileId ? [currentFileId] : undefined
+        currentFileId ? [currentFileId] : undefined,
       );
       // setSelectedAgent(agent.agent_name);
     }
@@ -129,7 +129,7 @@ const AgentPill = ({
       agent.agent_type === 'instruct_bot' ? 'instruct-bot' : 'chat-bot';
 
     navigate(
-      `/agents/${agentType}?agent=${agent._id}&thread=${agent.chat_thread_id}`
+      `/agents/${agentType}?agent=${agent._id}&thread=${agent.chat_thread_id}`,
     );
   };
 
@@ -155,7 +155,7 @@ const AgentPill = ({
               'text-text-paragraph hover:text-text-paragraph',
             theme !== 'light' &&
               agent.agent_name === selectedAgent &&
-              'bg-home-card'
+              'bg-home-card',
           )}
           onClick={() => {
             if (isInChatWithVideo) {
@@ -177,7 +177,7 @@ const AgentPill = ({
               </Avatar>
               <LucideEdit3
                 className={cn(
-                  'hidden opacity-0 h-5 w-5 scale-75 group-hover:opacity-100 group-hover:inline-block transition-opacity m-0 p-0'
+                  'hidden opacity-0 h-5 w-5 scale-75 group-hover:opacity-100 group-hover:inline-block transition-opacity m-0 p-0',
                 )}
                 height={14}
                 onClick={handleEdit}
