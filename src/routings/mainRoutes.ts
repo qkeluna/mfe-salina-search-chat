@@ -2,7 +2,7 @@ export const MAIN_ROUTES = {
   DEFAULT: '/',
   HOME: '/home',
   CHAT_HOMEPAGE: '/chats',
-  CHAT: '/chat',
+  CHAT: '/chats/chat',
 
   DOCUMENT: {
     VIEW: '/document',
