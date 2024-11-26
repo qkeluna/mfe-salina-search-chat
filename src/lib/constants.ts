@@ -270,3 +270,19 @@ export const AUDIO_FILES = [
   'OGG',
   'WAV',
 ];
+
+export const processDoneKeywords = [
+  'ready',
+  'done',
+  'finished',
+  'complete',
+  'generated successfully',
+];
+
+export const processGeneratingKeywords = [
+  'Generating',
+  'Formulating',
+  'Preparing',
+  'Composing',
+  'Creating',
+];

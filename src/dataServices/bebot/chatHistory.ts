@@ -15,6 +15,7 @@ import {
   IShareChatResponsePayload,
   ISharedChatRequestPayload,
   ISharedChatResponsePayload,
+  IUpdateActivityMetadataRequestPayload,
   IUpdateChatRequestPayload,
 } from '@/lib/typings/IBebotChatHistory';
 import { IUpdateChatRoomResponsePayload } from '@/lib/typings/IBebotChatroom';
@@ -22,6 +23,8 @@ import { BEBOT } from '@/shared/endpoints/endpoints';
 import { useInfiniteQuery } from 'react-query';
 
 const { GET, POST, DELETE } = useAxios();
+
+let isUpdating = false;
 
 export const chatHistoryService = () => {
   const getChatHistoryDao = async (payload?: IChatHistoryRequestPayload) => {
@@ -67,7 +70,7 @@ export const chatHistoryService = () => {
         retry,
         keepPreviousData: false,
         staleTime: Infinity,
-      }
+      },
     );
   };
 
@@ -93,6 +96,31 @@ export const chatHistoryService = () => {
       },
     });
     return response.data;
+  };
+
+  const updateActivityMetadata = async (
+    payload: IUpdateActivityMetadataRequestPayload,
+  ) => {
+    if (isUpdating) {
+      return;
+    }
+
+    isUpdating = true;
+
+    try {
+      const transformedPayload = transformPayload(payload);
+
+      await POST<IUpdateChatRoomResponsePayload>({
+        url: BEBOT.CHAT.UPDATE,
+        data: {
+          token: transformedPayload,
+        },
+      });
+    } catch (error) {
+      // console.error('Error updating activity metadata:', error);
+    } finally {
+      isUpdating = false;
+    }
   };
 
   const chatFeedback = async (payload: IChatFeedbackRequestPayload) => {
@@ -185,7 +213,7 @@ export const chatHistoryService = () => {
         keepPreviousData: false,
         staleTime: Infinity,
         retry,
-      }
+      },
     );
   };
 
@@ -212,6 +240,7 @@ export const chatHistoryService = () => {
     getChatHistory,
     deleteChat,
     updateChat,
+    updateActivityMetadata,
     chatFeedback,
     selectAgent,
     shareChat,

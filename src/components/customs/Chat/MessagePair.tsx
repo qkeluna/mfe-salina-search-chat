@@ -54,6 +54,7 @@ interface MessagePairProps {
     user: MessageType;
     assistant: MessageType[];
   }[];
+  messages?: MessageType[];
 }
 
 const MessagePair = ({
@@ -78,6 +79,7 @@ const MessagePair = ({
   chatRef,
   chatRoomData,
   messagePair,
+  messages,
 }: MessagePairProps) => {
   const isLastMessage = isLastPair;
 
@@ -206,6 +208,7 @@ const MessagePair = ({
             }
             activities={assistantMessages[0]?.metadata?.activities}
             isPrevious={!isLastMessage}
+            messages={messages}
           />
         </div>
       )}

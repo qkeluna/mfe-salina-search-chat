@@ -36,15 +36,17 @@ export const bebotChatroomService = () => {
     payload,
     enabled,
     retry = 3,
+    refetchOnWindowFocus = true,
   }: {
     payload: IChatRoomRequestPayload;
     enabled: boolean;
     retry?: number;
+    refetchOnWindowFocus?: boolean;
   }) => {
     return useQuery<IChatRoomResponsePayload, Error>(
       ['chatrooms', payload],
       () => getChatRoomDao(payload),
-      { enabled, staleTime: Infinity, retry }
+      { enabled, staleTime: Infinity, retry, refetchOnWindowFocus },
     );
   };
 
@@ -85,7 +87,7 @@ export const bebotChatroomService = () => {
         },
         keepPreviousData: false,
         staleTime,
-      }
+      },
     );
   };
 
@@ -130,7 +132,7 @@ export const bebotChatroomService = () => {
   };
 
   const autoGenerateChatroomName = async (
-    payload: IChatroomAutoGenerateRequestPayload
+    payload: IChatroomAutoGenerateRequestPayload,
   ) => {
     const transformedPayload = transformPayload(payload);
 

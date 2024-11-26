@@ -33,3 +33,11 @@ export const isInPrevTime = ({
 
   return false;
 };
+
+export const containsKeywords = (
+  title: string,
+  ...keywordGroups: string[][]
+) => {
+  const allKeywords = keywordGroups.flat();
+  return allKeywords.some((keyword) => title.includes(keyword));
+};
