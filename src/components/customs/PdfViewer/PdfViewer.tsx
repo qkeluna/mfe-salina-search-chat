@@ -17,6 +17,7 @@ import { gsap } from 'gsap';
 import { useEffect, useRef } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import DocumentMarkdown from './DocumentMarkdown';
 
 interface PdfViewerProps {
   width?: string;
@@ -211,47 +212,51 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
         (isPortrait || !isDesktopView) &&
           'z-10 absolute right-0 h-full bg-background-main',
         isInDocument && 'h-full right-0',
-        !isDesktopView && isInDocument && 'w-[85%]'
+        !isDesktopView && isInDocument && 'w-[85%]',
       )}
       initial={{ x: '100%' }}
       animate={{ x: 0 }}
       transition={{ duration: 0.5, type: 'spring', ease: 'easeOut', delay: 0 }}
     >
-      <>
-        <div className="flex items-center justify-between py-2 px-2">
-          <div className="font-[600] text-lg truncate w-[90%]">
-            {activePdfID?.file?.file_name || ''}
+      {isInDocument ? (
+        <DocumentMarkdown highlightTextInPDF={highlightTextInPDF} />
+      ) : (
+        <>
+          <div className="flex items-center justify-between py-2 px-2">
+            <div className="font-[600] text-lg truncate w-[90%]">
+              {activePdfID?.file?.file_name || ''}
+            </div>
+
+            <FiX
+              className="cursor-pointer"
+              size={isInDocument ? 30 : 24}
+              onClick={() => {
+                setActivePdfID(undefined);
+                setShowPdfViewer(false);
+
+                if (!showFilesSidebar) {
+                  setShowActivitySidebar(true);
+                }
+
+                if (pathname.includes('makewithai')) {
+                  setShowMakeWithAiContent(true);
+                }
+              }}
+            />
           </div>
 
-          <FiX
-            className="cursor-pointer"
-            size={isInDocument ? 30 : 24}
-            onClick={() => {
-              setActivePdfID(undefined);
-              setShowPdfViewer(false);
-
-              if (!showFilesSidebar) {
-                setShowActivitySidebar(true);
-              }
-
-              if (pathname.includes('makewithai')) {
-                setShowMakeWithAiContent(true);
-              }
-            }}
-          />
-        </div>
-
-        <iframe
-          className="w-full h-[calc(100vh-100px)] px-2 !border-0 
+          <iframe
+            className="w-full h-[calc(100vh-100px)] px-2 !border-0 
           !outline-0 
           !bg-background-main scrollbar rounded-md"
-          title="PDF Viewer"
-          ref={pdfRef}
-          src={`/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
-            activePdfID?.file?.url
-          )}#page=${activePdfID?.page}`}
-        />
-      </>
+            title="PDF Viewer"
+            ref={pdfRef}
+            src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
+              activePdfID?.file?.url,
+            )}#page=${activePdfID?.page}`}
+          />
+        </>
+      )}
     </motion.div>
   );
 };

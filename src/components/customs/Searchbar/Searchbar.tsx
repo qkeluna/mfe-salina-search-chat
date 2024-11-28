@@ -26,7 +26,7 @@ const Searchbar = ({ className }: SearchbarProps) => {
             prevParams.set('query', value);
             return prevParams;
           },
-          { replace: true }
+          { replace: true },
         );
 
         return;
@@ -37,10 +37,10 @@ const Searchbar = ({ className }: SearchbarProps) => {
           prevParams.delete('query');
           return prevParams;
         },
-        { replace: true }
+        { replace: true },
       );
     },
-    [pathname]
+    [pathname],
   );
 
   const debounceHandler = useCallback(_.debounce(handleInputChange, 800), [
@@ -62,7 +62,7 @@ const Searchbar = ({ className }: SearchbarProps) => {
       placeholder={`${myAgents ? 'Search' : 'Search'}`}
       className={cn(
         'w-[320px] truncate bg-background-main text-text-paragraph',
-        className
+        className,
       )}
       onChange={debounceHandler}
     />

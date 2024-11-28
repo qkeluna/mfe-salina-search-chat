@@ -11,7 +11,7 @@ import { getFqdn } from '@/lib/helpers/getFqdn';
 import { getInitials } from '@/lib/helpers/getInitials';
 import { cn } from '@/lib/utils';
 import { SearchIcon } from 'lucide-react';
-import remarkGfm from 'node_modules/remark-gfm/lib';
+import remarkGfm from 'remark-gfm';
 import ReactMarkdown from 'react-markdown';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
