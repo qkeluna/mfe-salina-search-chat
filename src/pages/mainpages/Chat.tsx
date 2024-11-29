@@ -72,35 +72,28 @@ import { cn } from '@/lib/utils';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { AnimatePresence, motion } from 'framer-motion';
-// import { socket } from '@/socket';
-import { AiIdea } from '@/assets/icons/AiIdea';
-import { GlobalSearch } from '@/assets/icons/GlobalSearch';
 import SalinaLogo from '@/assets/New Salina Favicon.svg';
 import MessagePair from '@/components/customs/Chat/MessagePair';
 import ErrorPage from '@/components/customs/Errors/ErrorPage';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
-import { getFqdn } from '@/lib/helpers/getFqdn';
 import { getInitials } from '@/lib/helpers/getInitials';
-import { CheckCircledIcon } from '@radix-ui/react-icons';
-import { SearchIcon } from 'lucide-react';
+import {
+  getActivityIcon,
+  isDuplicate,
+  renderValue,
+} from '@/lib/helpers/activityHelper';
+import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
 
 const Chat = () => {
   const queryClient = useQueryClient();
-  const { pathname } = useLocation();
-
+  const { state, pathname } = useLocation();
   // const { socket } = useSocket();
 
   const isInDocumentView = pathname.includes(MAIN_ROUTES.DOCUMENT.VIEW);
@@ -238,6 +231,7 @@ const Chat = () => {
     setIsLoading,
     isLoading,
     isUploadingFile,
+    setIsDoneGeneratingActivity,
     setIsUploadingFile,
     agentQuery,
     setAgentQuery,
@@ -254,6 +248,7 @@ const Chat = () => {
     'setIsUploadingFile',
     'setIsDoneFetching',
     'agentQuery',
+    'setIsDoneGeneratingActivity',
   ]);
   const { videoInfo } = useUploadFile();
 
@@ -263,7 +258,7 @@ const Chat = () => {
   ]);
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const query = searchParams.get('query');
+  const query = state?.prevQuery; // searchParams.get('query')
   // const file = searchParams.get('file');
   const aiSearch = searchParams.get('search');
   const rid = searchParams.get('rid');
@@ -298,17 +293,11 @@ const Chat = () => {
       website_name: string;
     }>
   >([]);
-  const [timelineSources, setTimelineSources] = useState<
-    Array<{
-      content: string;
-      source: string;
-      links: string;
-      title: string;
-      website_name: string;
-    }>
-  >([]);
   const [showMiniQueries, setShowMiniQueries] = useState<boolean>(false);
-  const [allMiniQueries, setAllMiniQueries] = useState<string[][]>([]);
+  const [allMiniQueries, setAllMiniQueries] = useState<{
+    items: string[];
+    related_terms?: { [key: string]: string[] };
+  }>({ items: [] });
 
   // Custom hook for scrolling to bottom
   const scrollToBottom = useScrollToBottom();
@@ -327,6 +316,7 @@ const Chat = () => {
     payload: { chat_room_id: currentRoomId || '', view_in_chat_room: true },
     enabled: !!currentRoomId,
     retry: 1,
+    refetchOnWindowFocus: false,
   });
 
   // Fetch file progress data
@@ -520,8 +510,6 @@ const Chat = () => {
     setShowPip(false);
   };
 
-  // console.log({ messages });
-
   // * function for getting the response for llm streaming
   const handleQuery = ({
     platform = 'bebot',
@@ -661,6 +649,8 @@ const Chat = () => {
       // window.location.reload();
       setIsBotTyping(false);
       setChatStoreBotTyping(false);
+      setTimelineData([]);
+
       if (fileList.length > 0) {
         toast({
           variant: 'destructive',
@@ -683,10 +673,13 @@ const Chat = () => {
     xhr.ontimeout = () => {
       setIsBotTyping(false);
       setChatStoreBotTyping(false);
+      setTimelineData([]);
     };
 
     xhr.onprogress = async () => {
       if (xhr.status === 401) {
+        setTimelineData([]);
+
         const token = await getNewToken();
 
         setSalinaToken({
@@ -735,6 +728,7 @@ const Chat = () => {
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
         setFileList([]);
+        setTimelineData([]);
 
         // (document.getElementById('fileupload') as HTMLInputElement).value = '';
         // (document.getElementById('videoupload') as HTMLInputElement).value = '';
@@ -755,6 +749,7 @@ const Chat = () => {
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
         setFileList([]);
+        setTimelineData([]);
 
         const removeFile = messages.splice(-2);
         setMessages(removeFile);
@@ -772,7 +767,8 @@ const Chat = () => {
         //   setSearchParams((prev) => [...prev.entries(), ['rid', chat_room_id]]);
         // } else {
         queryClient.invalidateQueries(['chat_history']);
-        chatHistoryRefresh();
+        await chatHistoryRefresh();
+        setIsDoneGeneratingActivity(true);
 
         // }
 
@@ -793,9 +789,10 @@ const Chat = () => {
           setFileList([]);
         }
 
-        if (timelineData.length > 0) {
-          setTimelineData([]);
-        }
+        // if (timelineData.length > 0) {
+        //   setTimelineData([]);
+        // }
+
         // if (query && inChatRoom) {
         //   console.log(inChatRoom);
         //   setSearchParams(
@@ -1096,18 +1093,35 @@ const Chat = () => {
         chatRef={chatRef}
         chatRoomData={chatRoomData}
         messagePair={messagePairs}
+        messages={messages}
       />
     ));
   };
 
   useEffect(() => {
     socket.emit('join_room', rid || '');
-    socket.on('activity', (data: string) => {
+    socket.on('activity_tracker', (data: string) => {
       const parseActivity = JSON.parse(data) as {
         activity_status: string;
         sources?: string;
         activity?: string;
         queries?: string;
+        function_call?: string;
+        inference?: string;
+        model_used?: string;
+        recipient_email?: string;
+        subject?: string;
+        message_body?: string;
+        timezone?: string;
+        scheduled_message?: string;
+        scheduled_timestamp?: string;
+        event_summary?: string;
+        location?: string;
+        content_type?: string;
+        main_question?: string;
+        related_terms?: string;
+        sub_questions?: string;
+        [key: string]: any; // for other possible key value pairs
       };
 
       setTimelineData((prev) => {
@@ -1116,229 +1130,191 @@ const Chat = () => {
           title: string;
           icon: JSX.Element | undefined;
           description?: JSX.Element;
+        } = {
+          id: prev.length > 0 ? prev[prev.length - 1].id + 1 : 1,
+          title: '',
+          icon: undefined,
         };
 
-        if (parseActivity.queries && parseActivity.activity) {
-          const parsedQueries = JSON.parse(parseActivity.queries);
-          const queriesList = parsedQueries.queries[0];
+        const activityText =
+          parseActivity.activity_status || parseActivity.activity || '';
 
-          newEntry = {
-            id: prev.length > 0 ? prev[prev.length - 1].id + 1 : 1,
-            title: parseActivity.activity || '',
-            icon: parseActivity.activity?.includes('complete') ? (
-              <CheckCircledIcon
-                className="-ml-[5px]"
-                color="#32D291"
-                height={26}
-                width={26}
-              />
-            ) : parseActivity.activity?.includes('Generating your answer') ||
-              parseActivity.activity?.includes('Generating answer') ? (
-              <AiIdea className="-ml-[2px]" />
-            ) : undefined,
-            description: queriesList ? (
-              <div className="flex-wrap gap-1 flex max-w-[218px]">
-                {queriesList
-                  .slice(0, 2)
-                  .map((queryText: string, index: number) => (
-                    <Badge
-                      key={`query-${index}`}
-                      className="mt-1 rounded-md hover:bg-hover-main border-stroke-card"
-                      variant="outline"
+        if (parseActivity.activity) {
+          if (parseActivity.queries) {
+            const queriesList = Array.isArray(parseActivity.queries)
+              ? parseActivity.queries[0]
+              : [];
+
+            const relatedTerms = parseActivity.related_terms as unknown as {
+              [key: string]: string[];
+            };
+
+            newEntry = {
+              id: prev.length > 0 ? prev[prev.length - 1].id + 1 : 1,
+              title: activityText,
+              icon: getActivityIcon(activityText, prev),
+              description: queriesList ? (
+                <div className="flex-wrap gap-1 flex max-w-[218px]">
+                  {queriesList
+                    .slice(0, 2)
+                    .map((queryText: string, index: number) => (
+                      <ActivityTrackerItem
+                        key={`query-${index}`}
+                        query={{ queryText, index }}
+                      />
+                    ))}
+
+                  {queriesList && queriesList.length > 0 && (
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
+                      onClick={() => {
+                        setShowMiniQueries(true);
+                        setAllMiniQueries({
+                          items: queriesList,
+                          related_terms: relatedTerms,
+                        });
+                      }}
                     >
-                      <div className="flex items-center gap-3">
-                        <SearchIcon
-                          size={16}
-                          className="text-[#7B7B80] flex-shrink-0"
-                        />
-                        <p className="text-xs font-normal">{queryText}</p>
-                      </div>
-                    </Badge>
-                  ))}
-                <Button
-                  variant="link"
-                  size="sm"
-                  className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
-                  onClick={() => {
-                    setShowMiniQueries(true);
-                    setAllMiniQueries(queriesList);
-                  }}
-                >
-                  View all queries
-                </Button>
-              </div>
-            ) : undefined,
-          };
-        } else if (parseActivity.sources && parseActivity.activity) {
-          const sources = JSON.parse(parseActivity.sources) as Array<{
-            url: string;
-            website_name: string;
-          }>;
-
-          const latestAssistantMessage = messages
-            .filter((msg) => msg.type === 'assistant')
-            .slice(-1)[0];
-
-          newEntry = {
-            id: prev.length > 0 ? prev[prev.length - 1].id + 1 : 1,
-            title: parseActivity.activity || '',
-            icon: parseActivity.activity?.includes('complete') ? (
-              <CheckCircledIcon
-                className="-ml-[5px]"
-                color="#32D291"
-                height={26}
-                width={26}
-              />
-            ) : parseActivity.activity?.includes('Generating your answer') ||
-              parseActivity.activity?.includes('Generating answer') ? (
-              <AiIdea className="-ml-[2px]" />
-            ) : undefined,
-            description: sources ? (
-              <>
-                <div className="gap-1 ">
-                  {sources.slice(0, 5).map((source) => {
-                    const sourceDetail =
-                      latestAssistantMessage?.scrapedLinks?.find(
-                        (reference) => reference.links === source.url,
-                      );
-                    setTimelineSources(sourceDetail ? [sourceDetail] : []);
-
-                    return (
-                      <HoverCard key={`scrape-links-${source.url}`}>
-                        <HoverCardTrigger>
-                          <Badge
-                            className="rounded-full cursor-pointer hover:bg-home-card border-stroke-card"
-                            variant="outline"
-                            onClick={() => window.open(source.url, '_blank')}
-                          >
-                            <Avatar
-                              key={`scrape-links${source.website_name}`}
-                              className="h-4 w-4 !border-0"
-                            >
-                              <AvatarImage
-                                asChild
-                                src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                  source?.url,
-                                )}`}
-                              >
-                                <img
-                                  src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                    source?.url,
-                                  )}`}
-                                  alt=""
-                                />
-                              </AvatarImage>
-                              <AvatarFallback className="flex items-center justify-center w-full bg-white border">
-                                {getInitials(source?.website_name)}
-                              </AvatarFallback>
-                            </Avatar>
-                            <span className="mx-1 text-xs font-normal">
-                              {source.website_name}
-                            </span>
-                          </Badge>
-                        </HoverCardTrigger>
-
-                        {sourceDetail ? (
-                          <HoverCardContent className="flex flex-col gap-1">
-                            <div className="flex items-center gap-1">
-                              <Avatar
-                                key={`scrape-links${sourceDetail.website_name}-${sourceDetail.title}`}
-                                className="h-4 w-4 !border-0"
-                              >
-                                <AvatarImage
-                                  asChild
-                                  src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                    sourceDetail?.links,
-                                  )}`}
-                                >
-                                  <img
-                                    src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                      sourceDetail?.links,
-                                    )}`}
-                                    alt=""
-                                  />
-                                </AvatarImage>
-                                <AvatarFallback className="flex items-center justify-center w-full bg-white border">
-                                  {getInitials(sourceDetail?.website_name)}
-                                </AvatarFallback>
-                              </Avatar>
-                              <span className="mx-1 text-xs font-normal">
-                                {source.website_name}
-                              </span>
-                            </div>
-                            <h3 className="text-sm font-semibold">
-                              {sourceDetail.title}
-                            </h3>
-                            <p className="text-xs line-clamp-6">
-                              {sourceDetail.content}
-                            </p>
-                          </HoverCardContent>
-                        ) : null}
-                      </HoverCard>
-                    );
-                  })}
+                      {queriesList.length > 2
+                        ? 'View all queries'
+                        : 'View related terms'}
+                    </Button>
+                  )}
                 </div>
+              ) : undefined,
+            };
+          } else if (parseActivity.sources) {
+            const sources = JSON.parse(parseActivity.sources) as Array<{
+              url: string;
+              website_name: string;
+            }>;
 
-                <Button
-                  variant="link"
-                  size="sm"
-                  className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
-                  onClick={() => {
-                    setShowMiniSources(true);
-                    setAllMiniSources(sources);
-                  }}
-                >
-                  View all sources
-                </Button>
-              </>
-            ) : undefined,
-          };
+            newEntry = {
+              id: prev.length > 0 ? prev[prev.length - 1].id + 1 : 1,
+              title: activityText,
+              icon: getActivityIcon(activityText, prev),
+              description: sources ? (
+                <>
+                  <div className="flex-wrap gap-1 flex">
+                    {sources.slice(0, 5).map((source) => {
+                      return (
+                        <ActivityTrackerItem
+                          key={`scrape-links-${source.url}`}
+                          source={source}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  <Button
+                    variant="link"
+                    size="sm"
+                    className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
+                    onClick={() => {
+                      setShowMiniSources(true);
+                      setAllMiniSources(sources);
+                    }}
+                  >
+                    View all sources
+                  </Button>
+                </>
+              ) : undefined,
+            };
+          } else if (!parseActivity.queries && !parseActivity.sources) {
+            const activityGroups = {
+              email: ['recipient_email', 'subject', 'message_body', 'timezone'],
+              scheduling: [
+                'scheduled_message',
+                'scheduled_timestamp',
+                'timezone',
+              ],
+              event: ['event_summary', 'location', 'message_body', 'timezone'],
+              function: ['function_call', 'inference', 'model_used'],
+              content: ['content_type'],
+              question: ['sub_questions', 'related_terms'],
+            };
+
+            const matchingGroup = Object.entries(activityGroups).find(
+              ([, keys]) => keys.some((key) => key in parseActivity),
+            );
+
+            if (matchingGroup) {
+              const [, activityKeys] = matchingGroup;
+              const descriptionElements: JSX.Element[] = [];
+
+              // skip main_question if it exists in sub_questions
+              if (
+                parseActivity.main_question &&
+                parseActivity.sub_questions &&
+                Array.isArray(parseActivity.sub_questions) &&
+                parseActivity.sub_questions.includes(
+                  parseActivity.main_question,
+                )
+              ) {
+                delete parseActivity.main_question;
+              }
+
+              activityKeys.forEach((key) => {
+                if (parseActivity[key]) {
+                  const rendered = renderValue(parseActivity[key], key);
+                  if (rendered.elements) {
+                    descriptionElements.push(...rendered.elements);
+                  } else if (rendered.text) {
+                    descriptionElements.push(
+                      <ActivityTrackerItem
+                        key={key}
+                        query={{
+                          queryText: rendered.text,
+                          index: 0,
+                        }}
+                      />,
+                    );
+                  }
+                }
+              });
+
+              newEntry = {
+                id: prev.length > 0 ? prev[prev.length - 1].id + 1 : 1,
+                title: activityText,
+                icon: getActivityIcon(activityText, prev),
+                description:
+                  descriptionElements.length > 0 ? (
+                    <div className="flex-wrap gap-1 flex max-w-[218px]">
+                      {descriptionElements.slice(0, 1)}
+                      {descriptionElements.length > 1 && (
+                        <Button
+                          variant="link"
+                          size="sm"
+                          className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
+                          onClick={() => {
+                            setShowMiniQueries(true);
+                            const allQueries = descriptionElements.map(
+                              (element) => element.props.query.queryText,
+                            );
+                            setAllMiniQueries({ items: allQueries });
+                          }}
+                        >
+                          View all items
+                        </Button>
+                      )}
+                    </div>
+                  ) : undefined,
+              };
+            }
+          }
         } else if (parseActivity.activity_status) {
           newEntry = {
             id: prev.length > 0 ? prev[prev.length - 1].id + 1 : 1,
-            title: parseActivity.activity_status,
-            icon: parseActivity.activity_status.includes('complete') ? (
-              <CheckCircledIcon
-                className="-ml-[5px]"
-                color="#32D291"
-                height={26}
-                width={26}
-              />
-            ) : parseActivity.activity_status.includes(
-                'Generating your answer',
-              ) ||
-              parseActivity.activity_status.includes('Generating answer') ? (
-              <AiIdea className="-ml-[2px]" />
-            ) : prev.length === 0 ? (
-              <GlobalSearch className="-ml-[2px]" />
-            ) : undefined,
+            title: activityText,
+            icon: getActivityIcon(parseActivity.activity_status, prev),
           };
         } else {
           return prev;
         }
 
-        // Check if the new entry is a duplicate by comparing its title, icon, and description
-        // with the previous items in the timeline.
-        const isDuplicate = prev.some((item) => {
-          const isTitleMatch = item.title === newEntry.title;
-
-          const isIconMatch =
-            typeof item.icon === 'object' &&
-            item.icon !== null &&
-            'type' in item.icon &&
-            typeof newEntry.icon === 'object' &&
-            newEntry.icon !== null &&
-            'type' in newEntry.icon &&
-            item.icon.type === newEntry.icon.type;
-
-          const isDescriptionMatch =
-            JSON.stringify(item.description) ===
-            JSON.stringify(newEntry.description);
-
-          return isTitleMatch && isIconMatch && isDescriptionMatch;
-        });
-
-        if (!isDuplicate) {
+        if (!isDuplicate(prev[prev.length - 1], newEntry)) {
           return [...prev, newEntry];
         }
 
@@ -1355,7 +1331,7 @@ const Chat = () => {
     });
 
     return () => {
-      socket.off('activity');
+      socket.off('activity_tracker');
       socket.off('footnotes');
     };
   }, []);
@@ -1615,11 +1591,11 @@ const Chat = () => {
     }
   }, [selectedAgent]);
 
-  // Scroll to bottom of chat when necessary
   useEffect(() => {
     if (chatRef && chatRef.current) {
       if (uploadToApp.UploadedFiles.length !== 0 || isBotTyping) {
         scrollToBottom(chatRef);
+        setTimelineData([]);
       }
     }
   }, [uploadToApp.UploadedFiles.length, isBotTyping]);
@@ -1733,7 +1709,7 @@ const Chat = () => {
         setAgentQuery({ query: '' });
       }
     }
-  }, [agentQuery, rid, getChatHistoryData, isChatHistoryLoading]);
+  }, [agentQuery.query, rid, getChatHistoryData?.length, isChatHistoryLoading]);
 
   useEffect(() => {
     if (rid) {
@@ -1889,37 +1865,36 @@ const Chat = () => {
                         <div className="w-full">
                           <div>
                             {messages.filter((item) => item.id !== '0').length >
-                            0
-                              ? renderMessages()
-                              : !isChatHistoryLoading &&
-                                getChatHistoryData.length === 0 &&
-                                uploadToApp.UploadedFiles.length === 0 &&
-                                !isUploadingFile &&
-                                chatRoomData && (
-                                  // @ts-ignore
-                                  <>
-                                    {setShowActivitySidebar(false)}
-                                    <div className="flex flex-col max-w-[600px] mx-auto pt-10 gap-4 max-[1100px]:px-4">
-                                      <div className="flex items-center gap-3">
-                                        <Avatar className="h-8 w-8 !border-0">
-                                          <AvatarImage src={SalinaLogo} />
-                                          <AvatarFallback className="flex items-center justify-center w-full bg-white border">
-                                            {getInitials('Salina')}
-                                          </AvatarFallback>
-                                        </Avatar>
-                                        <span className="text-text-paragraph text-[0.968rem] leading-7 font-medium">
-                                          Salina
-                                        </span>
-                                      </div>
-                                      {/* Message Text */}
-                                      <span className="text-text-paragraph text-[0.968rem] pt-0">
-                                        Your previous chat was interrupted.
-                                        Please enter your message below to
-                                        continue.
-                                      </span>
-                                    </div>
-                                  </>
-                                )}
+                            0 ? (
+                              renderMessages()
+                            ) : !isChatHistoryLoading &&
+                              getChatHistoryData.length === 0 &&
+                              uploadToApp.UploadedFiles.length === 0 &&
+                              !isUploadingFile &&
+                              chatRoomData ? (
+                              /* @ts-ignore */
+                              <>
+                                {setShowActivitySidebar(false)}
+                                <div className="flex flex-col max-w-[600px] mx-auto pt-10 gap-4 max-[1100px]:px-4">
+                                  <div className="flex items-center gap-3">
+                                    <Avatar className="h-8 w-8 !border-0">
+                                      <AvatarImage src={SalinaLogo} />
+                                      <AvatarFallback className="flex items-center justify-center w-full bg-white border">
+                                        {getInitials('Salina')}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                    <span className="text-text-paragraph text-[0.968rem] leading-7 font-medium">
+                                      Salina
+                                    </span>
+                                  </div>
+                                  {/* Message Text */}
+                                  <span className="text-text-paragraph text-[0.968rem] pt-0">
+                                    Your previous chat was interrupted. Please
+                                    enter your message below to continue.
+                                  </span>
+                                </div>
+                              </>
+                            ) : null}
                           </div>
 
                           {uploadToApp.UploadedFiles &&
@@ -1976,13 +1951,13 @@ const Chat = () => {
                                 </div>
 
                                 {showActivitySidebar && (
-                                  <div className="flex-shrink-0 w-fit bg-home-card min-h-[calc(100vh-61px)]">
+                                  <div className="flex-shrink-0 bg-home-card min-h-[calc(100vh-61px)] w-fit">
                                     <ActivitySidebar
-                                      timelineData={[]}
+                                      timelineData={timelineData}
                                       sources={undefined}
                                       activities={undefined}
                                       isPrevious={false}
-                                      isLastMessage
+                                      isLastMessage={false}
                                     />
                                   </div>
                                 )}
@@ -2165,84 +2140,13 @@ const Chat = () => {
         <DialogContent className="border-stroke-card">
           <DialogTitle>Sources</DialogTitle>
           {allMiniSources.length > 0 && (
-            <div className="gap-2 ">
+            <div className="flex flex-wrap gap-1 w-full">
               {allMiniSources.map((source) => {
-                const sourceDetails = timelineSources?.find(
-                  (src) => src.links === source.url,
-                );
-
                 return (
-                  <HoverCard key={`scrape-links-${source.url}`}>
-                    <HoverCardTrigger>
-                      <Badge
-                        className="m-1 rounded-full cursor-pointer hover:bg-neutral-100 border-stroke-card"
-                        variant="outline"
-                        key={source.url}
-                        onClick={() => window.open(source.url, '_blank')}
-                      >
-                        <Avatar
-                          key={`scrape-links${source.website_name}`}
-                          className="h-4 w-4 !border-0"
-                        >
-                          <AvatarImage
-                            asChild
-                            src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                              source?.url,
-                            )}`}
-                          >
-                            <img
-                              src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                source?.url,
-                              )}`}
-                              alt=""
-                            />
-                          </AvatarImage>
-                          <AvatarFallback className="flex items-center justify-center w-full bg-white border">
-                            {getInitials(source?.website_name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="mx-1 text-xs font-normal">
-                          {source.website_name}
-                        </span>
-                      </Badge>
-                    </HoverCardTrigger>
-                    {sourceDetails ? (
-                      <HoverCardContent className="flex flex-col gap-1">
-                        <div className="flex items-center gap-1">
-                          <Avatar
-                            key={`scrape-links${sourceDetails.website_name}-${sourceDetails.title}`}
-                            className="h-4 w-4 !border-0"
-                          >
-                            <AvatarImage
-                              asChild
-                              src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                sourceDetails?.links,
-                              )}`}
-                            >
-                              <img
-                                src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                  sourceDetails?.links,
-                                )}`}
-                                alt=""
-                              />
-                            </AvatarImage>
-                            <AvatarFallback className="flex items-center justify-center w-full bg-white border">
-                              {getInitials(sourceDetails?.website_name)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <span className="mx-1 text-xs font-normal">
-                            {source.website_name}
-                          </span>
-                        </div>
-                        <h3 className="text-sm font-semibold">
-                          {sourceDetails.title}
-                        </h3>
-                        <p className="text-xs line-clamp-6">
-                          {sourceDetails.content}
-                        </p>
-                      </HoverCardContent>
-                    ) : null}
-                  </HoverCard>
+                  <ActivityTrackerItem
+                    key={`source-${source.url}`}
+                    source={source}
+                  />
                 );
               })}
             </div>
@@ -2255,26 +2159,50 @@ const Chat = () => {
         onOpenChange={(e) => setShowMiniQueries(e)}
       >
         <DialogContent className="border-stroke-card">
-          <DialogTitle>Queries</DialogTitle>
-          {allMiniQueries.length > 0 && (
-            <div className="gap-2">
-              {allMiniQueries.map((queryText, queryIndex) => (
-                <Badge
-                  key={`query-${queryIndex}`}
-                  className="my-1 rounded-md hover:bg-neutral-100 border-stroke-card"
-                  variant="outline"
-                >
-                  <div className="flex items-center gap-3">
-                    <SearchIcon
-                      size={16}
-                      className="text-[#7B7B80] flex-shrink-0"
-                    />
-                    <p className="text-xs font-normal">{queryText}</p>
+          <div className="space-y-6 overflow-hidden">
+            {allMiniQueries.items.length > 2 && (
+              <div className="flex flex-col gap-2">
+                <DialogTitle>Queries</DialogTitle>
+                {allMiniQueries.items.length > 0 && (
+                  <div className="gap-2 overflow-hidden">
+                    {allMiniQueries.items
+                      .flat()
+                      .map((queryText, queryIndex) => (
+                        <ActivityTrackerItem
+                          key={`query-${queryIndex}`}
+                          query={{ queryText, index: queryIndex }}
+                          isMiniQuery
+                          isModalOpen={showMiniQueries}
+                        />
+                      ))}
                   </div>
-                </Badge>
-              ))}
-            </div>
-          )}
+                )}
+              </div>
+            )}
+
+            {allMiniQueries.related_terms && (
+              <div>
+                <DialogTitle>Related Terms</DialogTitle>
+                <div className="flex flex-col gap-1 overflow-hidden mt-2">
+                  {Object.entries(allMiniQueries.related_terms).map(
+                    ([key, terms], groupIndex) => (
+                      <div key={key} className="flex flex-wrap gap-1">
+                        <ActivityTrackerItem
+                          key={`term-${key}-${groupIndex}`}
+                          query={{
+                            queryText: terms.join(', '),
+                            index: groupIndex,
+                          }}
+                          isMiniQuery
+                          isModalOpen={showMiniQueries}
+                        />
+                      </div>
+                    ),
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </div>

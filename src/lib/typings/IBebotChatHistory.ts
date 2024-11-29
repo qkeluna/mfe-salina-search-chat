@@ -10,6 +10,7 @@ import {
   selectAgentSchema,
   shareChatSchema,
   unifiedQueryRequestSchema,
+  updateActivityMetadataRequestSchema,
   updateChatRequestSchema,
 } from '@/schema/bebot';
 import { z } from 'zod';
@@ -82,6 +83,11 @@ export type IDeleteChatResponsePayload = {
 };
 
 export type IUpdateChatRequestPayload = z.infer<typeof updateChatRequestSchema>;
+
+export type IUpdateActivityMetadataRequestPayload = z.infer<
+  typeof updateActivityMetadataRequestSchema
+>;
+
 export type IUpdateResponsePayload = {
   success: boolean;
 };

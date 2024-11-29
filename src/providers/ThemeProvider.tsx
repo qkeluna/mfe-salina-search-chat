@@ -27,7 +27,7 @@ const ThemeProvider = ({
   ...props
 }: ThemeProviderProps) => {
   const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
+    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
   );
 
   useEffect(() => {
@@ -57,7 +57,7 @@ const ThemeProvider = ({
         setTheme(newTheme);
       },
     }),
-    [theme, storageKey]
+    [theme, storageKey],
   );
 
   return (
