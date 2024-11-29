@@ -1,0 +1,294 @@
+/* eslint-disable no-nested-ternary */
+/* eslint-disable consistent-return */
+/* eslint-disable react/no-array-index-key */
+/* eslint-disable no-underscore-dangle */
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import getUserTranslateService from '@/dataServices/salina/getTranslate';
+import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatStore } from '@/zustand/stores/chatStore';
+import { MarkdownText, useMainStore } from '@/zustand/stores/mainStore';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { useInView } from 'react-intersection-observer';
+import LazyLoader from '@/components/customs/AnimatedLoader/LazyLoader';
+import MarkdownBlock from './MarkdownBlock';
+
+interface PDFWindow extends Window {
+  PDFViewerApplication: any;
+}
+
+interface Props {
+  highlightTextInPDF: (iframe: HTMLIFrameElement) => void;
+}
+
+const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
+  const {
+    activePdfID,
+    querySentence,
+    highlightedBlockId,
+    isReferenceClicked,
+    activePdfTab,
+    setActivePdfTab,
+  } = useMainStore([
+    'activePdfID',
+    'querySentence',
+    'highlightedBlockId',
+    'isReferenceClicked',
+    'activePdfTab',
+    'setActivePdfTab',
+  ]);
+  const { user } = useAuthStore();
+  const { isUploadingFile } = useChatStore(['isUploadingFile']);
+
+  const { getPDFMarkdown, updatePDFMarkdown } = getUserTranslateService();
+
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [markdown, setMarkdown] = useState<string[]>([]);
+
+  const [hasNextPage, setHasNextPage] = useState<boolean>(true);
+  const [newFileId, setNewFileId] = useState<string>('');
+
+  const paragraphs = useRef<Map<number, string[]>>(new Map());
+  const previousPdfIDRef = useRef(null);
+  const currentPageIndexRef = useRef<number>(1);
+  const tabContentRef = useRef<HTMLDivElement>(null);
+  const pdfRef = useRef<HTMLIFrameElement>(null);
+  const blockRefs = useRef<HTMLDivElement | null>(null);
+
+  const { ref: bottomRef, inView: bottomInView } = useInView({
+    threshold: 0,
+  });
+
+  const fetchNextParagraph = async () => {
+    if (isSaving || paragraphs.current.has(currentPageIndexRef.current)) return;
+
+    try {
+      const response = await getPDFMarkdown({
+        file_id: activePdfID.file._id,
+        page_number: currentPageIndexRef.current,
+        paragraphs_per_page: 5,
+        uploaded_by: user._id,
+      });
+
+      const fullMarkdown = response.content.map((item) =>
+        item.splits
+          .map((split) => {
+            const sentence = split.sentences;
+            if (/^#{1,6}\s/.test(sentence)) {
+              return `\n${sentence} \n`;
+            }
+            return sentence;
+          })
+          .join(' ')
+          .replace(/\n(#{1,6}\s[^\n]+)\n/g, '\n$1 \n')
+          .replace(/(?<=\S)\s(#{2,6}\s)/g, '\n$1'),
+      );
+
+      setMarkdown((prev) => [...prev, ...fullMarkdown]);
+      paragraphs.current.set(currentPageIndexRef.current, fullMarkdown);
+      currentPageIndexRef.current += 1;
+
+      setHasNextPage(currentPageIndexRef.current <= response.info.pages);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSave = async (
+    objectId: number,
+    editedParagraph: MarkdownText,
+  ) => {
+    const payload = {
+      _id: newFileId || '',
+      object_id: objectId,
+      edited_sentences: editedParagraph,
+      uploaded_by: user._id,
+    };
+
+    await updatePDFMarkdown(payload);
+    currentPageIndexRef.current = 1;
+    fetchNextParagraph();
+
+    setIsSaving(false);
+  };
+
+  // highlight text in the pdf viewer and retain highlights based on markdown input
+  useEffect(() => {
+    if (
+      !pdfRef.current ||
+      !activePdfID ||
+      querySentence.length === 0 ||
+      !isReferenceClicked
+    )
+      return;
+
+    if (isReferenceClicked) {
+      const iframe = pdfRef.current;
+
+      const onIframeLoad = (): void => {
+        highlightTextInPDF(iframe);
+      };
+
+      iframe.addEventListener('load', onIframeLoad);
+
+      if (
+        iframe.contentWindow &&
+        (iframe.contentWindow as PDFWindow).PDFViewerApplication
+      ) {
+        highlightTextInPDF(iframe);
+      }
+
+      return () => {
+        iframe.removeEventListener('load', onIframeLoad);
+      };
+    }
+  }, [querySentence, activePdfID, isReferenceClicked, activePdfTab]);
+
+  useEffect(() => {
+    previousPdfIDRef.current = activePdfID;
+    // setIsReferenceClicked(false);
+  }, [activePdfID]);
+
+  // scroll to highlighted markdown block
+  useEffect(() => {
+    if (activePdfTab !== 'document' || !isReferenceClicked || isLoading) return;
+
+    const timeoutId = setTimeout(() => {
+      const element = document.getElementById(`block-${highlightedBlockId}`);
+
+      if (element && blockRefs.current !== null) {
+        const overflowElement = blockRefs.current;
+        const half = (overflowElement?.clientHeight || 0) / 2;
+        overflowElement?.scrollTo({
+          top: element.offsetTop - half + 180,
+          behavior: 'smooth',
+        });
+      }
+    }, 0);
+
+    return () => clearTimeout(timeoutId);
+  }, [
+    highlightedBlockId,
+    blockRefs.current,
+    isLoading,
+    activePdfTab,
+    isReferenceClicked,
+  ]);
+
+  // handle multiple attachments in a single chat
+  useEffect(() => {
+    if (activePdfTab === 'document' && activePdfID) {
+      setNewFileId(activePdfID.file._id);
+
+      if (newFileId !== previousPdfIDRef.current) {
+        setMarkdown([]);
+        paragraphs.current.clear();
+        currentPageIndexRef.current = 1;
+
+        setHasNextPage(true);
+        setIsLoading(true);
+        fetchNextParagraph();
+
+        previousPdfIDRef.current = activePdfID.file._id;
+      }
+    }
+  }, [activePdfTab, activePdfID]);
+
+  useEffect(() => {
+    if (bottomInView && hasNextPage) {
+      fetchNextParagraph();
+    }
+  }, [bottomInView, hasNextPage]);
+
+  return (
+    <div className="bg-background-main">
+      <Tabs
+        defaultValue={activePdfTab}
+        onValueChange={(value) => setActivePdfTab(value as 'pdf' | 'document')}
+      >
+        <div className="flex items-center justify-between px-2">
+          <div className="font-[600] text-base truncate w-[90%]">
+            {activePdfID?.file?.file_name || ''}
+          </div>
+
+          <TabsList className="bg-stroke-card px-2 h-12 m-4">
+            <TabsTrigger
+              id="document-tab-pdfviewer"
+              value="document"
+              disabled={isUploadingFile}
+              className={cn(
+                'data-[state=inactive]:text-placeholder-main py-1 px-2 text-base font-semibold data-[state=inactive]:shadow-none',
+                activePdfTab === 'document' && 'text-slate-950',
+              )}
+            >
+              Doc
+            </TabsTrigger>
+            <TabsTrigger
+              id="pdf-tab-pdfviewer"
+              value="pdf"
+              className={cn(
+                'data-[state=inactive]:text-placeholder-main py-1 px-2 text-base font-semibold data-[state=inactive]:stroke-textPrimary-400 data-[state=inactive]:shadow-none',
+                activePdfTab === 'pdf' && 'text-slate-950',
+              )}
+            >
+              PDF
+            </TabsTrigger>
+          </TabsList>
+        </div>
+        <TabsContent value="document" ref={tabContentRef}>
+          <div
+            className="h-[calc(100vh-148px)] w-full px-2 overflow-y-auto scrollbar"
+            ref={blockRefs}
+          >
+            {isSaving || isLoading ? (
+              <div className="bg-red-500/0 w-full flex justify-start items-center">
+                <LazyLoader />
+              </div>
+            ) : (
+              <Suspense
+                fallback={
+                  <div className="bg-red-500/0 w-full flex justify-start items-center">
+                    <LazyLoader />
+                  </div>
+                }
+              >
+                {markdown.map((item, index) => (
+                  <div key={index} id={`block-${index}`}>
+                    <MarkdownBlock
+                      paragraphArray={paragraphs}
+                      paragraph={item}
+                      paragraphID={index}
+                      handleSave={handleSave}
+                      setMarkdown={setMarkdown}
+                      setIsSaving={setIsSaving}
+                      tabContentRef={tabContentRef}
+                      isLoading={isLoading}
+                      activePdfTab={activePdfTab}
+                    />
+                  </div>
+                ))}
+              </Suspense>
+            )}
+
+            {markdown.length !== 0 && <div ref={bottomRef} className="h-1" />}
+          </div>
+        </TabsContent>
+        <TabsContent value="pdf">
+          <iframe
+            className="w-full h-[calc(100vh-148px)] px-2 !border-0 !outline-0 !bg-background-main scrollbar rounded-md"
+            title="PDF Viewer"
+            ref={pdfRef}
+            src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
+              activePdfID?.file?.url,
+            )}#page=${activePdfID?.page}`}
+          />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default DocumentMarkdown;

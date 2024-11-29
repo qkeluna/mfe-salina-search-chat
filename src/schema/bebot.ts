@@ -25,9 +25,51 @@ export const uploadProgressResponseSchema = z.object({
   file_url: z.string(),
 });
 
+// Activity Metadata
+
+export const functionsUsedSchema = z.object({
+  function_call: z.string(),
+  inference: z.string(),
+  model_used: z.string(),
+});
+
+export const questionsAskedSchema = z.object({
+  main_question: z.string(),
+  sub_questions: z.array(z.string()),
+  related_terms: z.object({
+    json: z.array(z.string()),
+    discussion: z.array(z.string()),
+  }),
+});
+
+export const messagesDefaultSchema = z.object({
+  recipient_email: z.string(),
+  subject: z.string(),
+  message_body: z.string(),
+  timezone: z.string(),
+});
+
+export const messagesScheduledSchema = z.object({
+  scheduled_messagee: z.string(),
+  scheduled_timestamp: z.string(),
+  timezone: z.string(),
+});
+
+export const eventsDefaultSchema = z.object({
+  event_summary: z.string(),
+  location: z.string(),
+  message_body: z.string(),
+  timezone: z.string(),
+});
+
+export const contentDefaultSchema = z.object({
+  content_type: z.string(),
+});
+
 export const activityMetadataSchema = z.object({
   activity: z.string(),
   status: z.string(),
+  duration: z.string(),
   steps: z.array(
     z.object({
       activity: z.string(),
@@ -36,10 +78,18 @@ export const activityMetadataSchema = z.object({
         z.object({
           url: z.string(),
           website_name: z.string(),
-        })
+        }),
       ),
       queries: z.array(z.array(z.string())),
-    })
+      data: z.union([
+        functionsUsedSchema,
+        questionsAskedSchema,
+        messagesDefaultSchema,
+        messagesScheduledSchema,
+        eventsDefaultSchema,
+        contentDefaultSchema,
+      ]),
+    }),
   ),
 });
 
@@ -51,7 +101,7 @@ export const chatroomSchema = z.object({
       z.object({
         file_id: z.string(),
         is_used: z.boolean(),
-      })
+      }),
     )
     .or(z.string())
     .optional(),
@@ -130,7 +180,7 @@ export const chatHistorySchema = z.object({
         image_link: z.string().optional(),
         transcription_id: z.string().optional(),
         video_source: z.string().optional(),
-      })
+      }),
     )
     .optional(),
   agent: z.any(),
@@ -207,6 +257,11 @@ export const deleteChatRequestSchema = z.object({ chat_id: z.string() });
 export const updateChatRequestSchema = z.object({
   chat_id: z.string(),
   content: z.string(),
+});
+
+export const updateActivityMetadataRequestSchema = z.object({
+  chat_id: z.string(),
+  metadata: z.object({ activities: z.array(activityMetadataSchema) }),
 });
 
 export const chatFeedbackSchema = z.object({
@@ -375,7 +430,7 @@ export const UpdatedTranslatedMarkdownTextSchema = z.array(
   z.object({
     position_id: z.number(),
     sentences: z.string(),
-  })
+  }),
 );
 
 export const translateProgressResponseSchema = z.object({

@@ -94,7 +94,7 @@ const middleWare: StateCreator<StoreState> = (set) => ({
     set((state) => {
       // Check if the id already exists in the filesToProcess array
       const isDuplicate = state.filesToProcess.some(
-        (file) => file.id === newValue.id
+        (file) => file.id === newValue.id,
       );
 
       if (!isDuplicate) {
@@ -136,5 +136,5 @@ export const useUploadStore = create<StoreState>()(
     //       ([key]) => !['chatWithVideoHistory'].includes(key),
     //     ),
     //   ),
-  })
+  }),
 );

@@ -72,7 +72,7 @@ export const markDownElements: any = ({
         <p
           className={cn(
             'whitespace-pre-line break-words text-sm leading-[22px] mt-2 mb-2 text-text-paragraph',
-            customP
+            customP,
           )}
           {...props}
         >
@@ -94,7 +94,7 @@ export const markDownElements: any = ({
         <li
           className={cn(
             'ml-3 text-[14px] whitespace-normal mt-4 text-text-paragraph',
-            customLi
+            customLi,
           )}
           {...props}
         >
@@ -114,7 +114,7 @@ export const markDownElements: any = ({
       <ol
         className={cn(
           'list-decimal ml-5 mt-4 mb-2 text-text-paragraph',
-          customeOl
+          customeOl,
         )}
         {...props}
       >
@@ -152,7 +152,7 @@ export const markDownElements: any = ({
         <h1
           className={cn(
             'mb-6 leading-[1.5rem] mt-4 text-text-paragraph',
-            customH1
+            customH1,
           )}
           {...props}
         >
@@ -165,7 +165,7 @@ export const markDownElements: any = ({
         <h2
           className={cn(
             'mb-6 leading-[1.5rem] mt-4 text-text-paragraph',
-            customH2
+            customH2,
           )}
           {...props}
         >
@@ -178,7 +178,7 @@ export const markDownElements: any = ({
         <h3
           className={cn(
             'mb-6 leading-[1.5rem] mt-4 text-text-paragraph',
-            customH3
+            customH3,
           )}
           {...props}
         >
@@ -216,7 +216,7 @@ export const markDownElements: any = ({
         return (
           <div
             className={cn(
-              'ml-1 mb-2 text-[#27286D] w-fit hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full inline-block'
+              'ml-1 mb-2 text-[#27286D] w-fit hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full inline-block',
             )}
             id="footnote-video"
             onMouseDown={() => {
@@ -261,11 +261,11 @@ export const markDownElements: any = ({
       if (href?.includes('bebot')) {
         const handleReferenceClick = async (url: string) => {
           const documentId = new URLSearchParams(new URL(url).search).get(
-            'file_id'
+            'file_id',
           );
 
           const page = new URLSearchParams(new URL(url).search).get(
-            'reference'
+            'reference',
           );
 
           const params = {
@@ -322,7 +322,7 @@ export const markDownElements: any = ({
         <a
           className={cn(
             'mb-2 text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full',
-            customA
+            customA,
           )}
           target="_blank"
           {...props}

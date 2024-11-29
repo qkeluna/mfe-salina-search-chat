@@ -5,13 +5,12 @@ export const MAIN_ROUTES = {
   CHAT: '/chats/chat',
 
   DOCUMENT: {
-    VIEW: '/document',
+    VIEW: '/chats/document',
     CHAT: 'chat',
     TRANSLATE: 'translate',
     MAKE_WITH_AI: 'makewithai',
   },
 
-  DOCUMENT_VIEW: '/document',
   CHAT_WITH_DOCUMENT: 'chat',
   FILES: '/files',
   NOTES: '/notes',

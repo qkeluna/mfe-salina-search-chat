@@ -1,0 +1,238 @@
+/* eslint-disable no-nested-ternary */
+/* eslint-disable react/no-unstable-nested-components */
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
+import { getFqdn } from '@/lib/helpers/getFqdn';
+import { getInitials } from '@/lib/helpers/getInitials';
+import { cn } from '@/lib/utils';
+import { SearchIcon } from 'lucide-react';
+import remarkGfm from 'remark-gfm';
+import ReactMarkdown from 'react-markdown';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import CustomCode from '@/components/customs/CustomElements/CustomCode';
+import { SourceCard } from './SourceCard';
+
+interface ItemProps {
+  query?: {
+    queryText: string;
+    index: number;
+  };
+  source?: {
+    url?: string;
+    source?: string;
+    website_name?: string;
+    title?: string;
+    content?: string;
+    links?: string;
+  };
+  isMiniQuery?: boolean;
+  isModalOpen?: boolean;
+  isSourceCard?: boolean;
+}
+
+/**
+ * Renders an activity tracker item, which can display either a query or a source.
+ * @param {Object} query - The query object containing text and index.
+ * @param {Object} source - The source object containing URL, title, content, and website name.
+ * @param {boolean} isMiniQuery - Indicates if the item is a mini query.
+ * @param {boolean} isModalOpen - Indicates if the modal is open.
+ * @param {boolean} isSourceCard - Indicates if the item is a source card.
+ */
+const ActivityTrackerItem = ({
+  query,
+  source,
+  isMiniQuery,
+  isModalOpen,
+  isSourceCard,
+}: ItemProps) => {
+  const [isTruncated, setIsTruncated] = useState(false);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const [searchParams] = useSearchParams();
+  const rid = searchParams.get('rid');
+
+  const renderMarkdown = () => {
+    return (
+      <ReactMarkdown
+        children={query?.queryText || ''}
+        remarkPlugins={[remarkGfm]}
+        components={{
+          p: ({ children, ...props }) => (
+            <p className="text-xs font-normal" {...props}>
+              {children}
+            </p>
+          ),
+          code: ({ node, children, ...props }) => {
+            const isInline =
+              node &&
+              node.position &&
+              node.position.start.line === node.position.end.line;
+
+            return (
+              <CustomCode
+                inline={isInline}
+                chatId={rid || ''}
+                className="scrollbar border-none bg-[#e7ebef] custom-code"
+                {...props}
+              >
+                {children}
+              </CustomCode>
+            );
+          },
+          pre: ({ children, ...props }) => (
+            <pre className="scrollbar mb-4" {...props}>
+              {children}
+            </pre>
+          ),
+        }}
+      />
+    );
+  };
+
+  const renderAvatar = (url: string, website_name: string) => {
+    return (
+      <Avatar
+        key={`scrape-links-${website_name}-${url}`}
+        className="h-4 w-4 !border-0"
+      >
+        <AvatarImage
+          asChild
+          src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`}
+        >
+          <img
+            src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`}
+            alt={`${website_name} favicon`}
+          />
+        </AvatarImage>
+        <AvatarFallback className="flex items-center justify-center w-full bg-white border">
+          {getInitials(website_name || '')}
+        </AvatarFallback>
+      </Avatar>
+    );
+  };
+
+  useEffect(() => {
+    if (isModalOpen) {
+      setIsTruncated(false);
+    } else if (textRef.current) {
+      const { scrollHeight, clientHeight } = textRef.current;
+      setIsTruncated(scrollHeight > clientHeight);
+    }
+  }, [query?.queryText, isModalOpen]);
+
+  if (query) {
+    return (
+      <Badge
+        key={`query-${query.index}`}
+        className={cn(
+          'mt-1 rounded-md hover:bg-hover-main border-stroke-card w-full',
+          isMiniQuery ? 'max-w-full' : 'max-w-[225px]',
+        )}
+        variant="outline"
+      >
+        <div className="flex items-center gap-3 w-full">
+          <SearchIcon size={16} className="text-[#7B7B80] flex-shrink-0" />
+
+          {isTruncated ? (
+            <HoverCard key={`query-p-${query.index}`}>
+              <HoverCardTrigger>
+                <p
+                  ref={textRef}
+                  className={cn(
+                    'text-xs font-normal',
+                    !isModalOpen && 'line-clamp-3',
+                  )}
+                >
+                  {query.queryText}
+                </p>
+              </HoverCardTrigger>
+              <HoverCardContent className="flex flex-col gap-1">
+                {renderMarkdown()}
+              </HoverCardContent>
+            </HoverCard>
+          ) : (
+            <div className="flex flex-col overflow-x-auto gap-4">
+              {renderMarkdown()}
+            </div>
+          )}
+        </div>
+      </Badge>
+    );
+  }
+
+  if (source) {
+    const url = source.links || source.url || '';
+
+    if (isSourceCard) {
+      return (
+        <SourceCard
+          children={
+            <a
+              className="flex flex-col items-start justify-start gap-1 w-full"
+              href={source.links}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="text-sm font-semibold">{source.title}</span>
+              <span className="font-medium text-xs flex items-center gap-1">
+                {renderAvatar(url, source.website_name || '')}
+                {source.website_name}
+              </span>
+              <p className="line-clamp-4 text-xs w-full">{source.content}</p>
+            </a>
+          }
+        />
+      );
+    }
+
+    return (
+      <HoverCard key={`scrape-links-${url}`}>
+        <HoverCardTrigger>
+          <Badge
+            className="rounded-full cursor-pointer hover:bg-hover-main border-stroke-card"
+            variant="outline"
+            onClick={() => window.open(url, '_blank')}
+          >
+            {renderAvatar(url, source.website_name || '')}
+            <span className="mx-1 text-xs font-normal">
+              {source.website_name}
+            </span>
+          </Badge>
+        </HoverCardTrigger>
+
+        {source.title && source.content ? (
+          <HoverCardContent className="flex flex-col gap-1">
+            <div className="flex items-center gap-1">
+              {renderAvatar(url, source.website_name || '')}
+              <span className="mx-1 text-xs font-normal">
+                {source.website_name}
+              </span>
+            </div>
+            <h3 className="text-sm font-semibold">{source.title}</h3>
+            <p className="text-xs line-clamp-6">{source.content}</p>
+          </HoverCardContent>
+        ) : url && source.website_name && !source.title && !source.content ? (
+          <HoverCardContent className="flex flex-col gap-1">
+            <div className="flex items-center gap-1">
+              {renderAvatar(url, source.website_name || '')}
+              <span className="mx-1 text-xs font-normal">
+                {source.website_name}
+              </span>
+            </div>
+            <h3 className="text-sm font-semibold">{source.website_name}</h3>
+            <p className="text-xs line-clamp-6">{source.url}</p>
+          </HoverCardContent>
+        ) : null}
+      </HoverCard>
+    );
+  }
+
+  return null;
+};
+
+export default ActivityTrackerItem;

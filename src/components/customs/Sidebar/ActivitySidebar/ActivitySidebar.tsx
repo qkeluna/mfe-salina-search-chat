@@ -2,28 +2,22 @@
 /* eslint-disable react/no-array-index-key */
 import { CheckCalendar } from '@/assets/icons/CheckCalendar';
 import { Button } from '@/components/ui';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { TimelineLayout } from '@/components/ui/timeline-layout';
-import { getInitials } from '@/lib/helpers/getInitials';
-import { ActivityItem } from '@/lib/typings/IBebotChatHistory';
-import { CheckCircledIcon, DashboardIcon } from '@radix-ui/react-icons';
-import { useState } from 'react';
+import { ActivityItem, MessageType } from '@/lib/typings/IBebotChatHistory';
+import { DashboardIcon } from '@radix-ui/react-icons';
+import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import { activityMetadataSchema } from '@/schema/bebot';
-import { AiIdea } from '@/assets/icons/AiIdea';
-import { Badge } from '@/components/ui/badge';
-import { getFqdn } from '@/lib/helpers/getFqdn';
-import WebSearch from '@/assets/icons/WebSearch';
 import { cn } from '@/lib/utils';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
-import { SearchIcon } from 'lucide-react';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { getActivityIcon, renderValue } from '@/lib/helpers/activityHelper';
+import { containsKeywords } from '@/lib/helpers/boolHelpers';
+import { processDoneKeywords } from '@/lib/constants';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
+import { useChatStore } from '@/zustand/stores/chatStore';
 import ActivityCard from './ActivityCard';
-import { SourceCard } from './SourceCard';
+import ActivityTrackerItem from './ActivityTrackerItem';
 
 interface Props {
   timelineData: ActivityItem[];
@@ -37,6 +31,17 @@ interface Props {
   activities?: Array<z.infer<typeof activityMetadataSchema>>;
   isPrevious: boolean;
   isLastMessage?: boolean;
+  messages?: MessageType[];
+}
+
+// custom data type for question data
+interface QuestionData {
+  main_question?: string;
+  sub_questions?: string[];
+  // related_terms?: {
+  //   [key: string]: string[];
+  // };
+  [key: string]: any;
 }
 
 const ActivitySidebar = ({
@@ -45,6 +50,7 @@ const ActivitySidebar = ({
   activities,
   isPrevious,
   isLastMessage,
+  messages,
 }: Props) => {
   const [showSources, setShowSources] = useState(false);
   const [showMiniSources, setShowMiniSources] = useState(false);
@@ -55,22 +61,76 @@ const ActivitySidebar = ({
     }>
   >([]);
   const [showMiniQueries, setShowMiniQueries] = useState<boolean>(false);
-  const [allMiniQueries, setAllMiniQueries] = useState<string[][]>([]);
+  const [allMiniQueries, setAllMiniQueries] = useState<{
+    items: string[];
+    related_terms?: Array<{ [key: string]: string[] }>;
+    isFor: 'queries' | 'terms';
+  }>({
+    items: [],
+    isFor: 'queries',
+  });
+
+  // Activity Timer
+  const { timers, setTimers, updateTimer } = useChatroomStore();
+  const lastUpdateTime = useRef(Date.now());
+  const [totalDuration, setTotalDuration] = useState(0);
+  const prevTimelineLength = useRef(timelineData.length);
+
+  const { updateActivityMetadata } = chatHistoryService();
+  const { isDoneGeneratingActivity, setIsDoneGeneratingActivity, chat } =
+    useChatStore([
+      'isDoneGeneratingActivity',
+      'setIsDoneGeneratingActivity',
+      'chat',
+    ]);
+
+  const isRelatedTermsData = (data: any) => {
+    return Object.keys(data).includes('related_terms');
+  };
 
   const activitiesData: ActivityItem[] = activities
     ? activities
         .map((activity, index) => {
-          const getQueries = activity.activity
-            .toLowerCase()
-            .includes('information sources')
-            ? activity.steps.map((step) => step.queries).flat()
-            : [];
+          // get queries array
+          const getQueries = activity.steps
+            .filter((step) => 'queries' in step && Array.isArray(step.queries))
+            .flatMap(
+              (step) => (step as unknown as { queries: string[] }).queries,
+            );
 
-          const getSources = activity.activity
-            .toLowerCase()
-            .includes('source materials')
-            ? activity.steps.map((step) => step.sources).flat()
-            : [];
+          // get related_terms array
+          const getRelatedTerms = activity.steps
+            .filter((step) => 'related_terms' in step && step.related_terms)
+            .map(
+              (step) =>
+                (
+                  step as unknown as {
+                    related_terms: { [key: string]: string[] };
+                  }
+                ).related_terms,
+            );
+
+          // get sources array
+          const getSources = activity.steps
+            .filter((step) => 'sources' in step && Array.isArray(step.sources))
+            .flatMap(
+              (step) =>
+                (
+                  step as unknown as {
+                    sources: {
+                      url: string;
+                      website_name: string;
+                      title: string;
+                      content: string;
+                    }[];
+                  }
+                ).sources,
+            );
+
+          // get all contents of data object
+          const getData = activity.steps
+            .filter((step) => 'data' in step && step.data)
+            .map((step) => (step as unknown as { data: string }).data);
 
           return {
             id: index,
@@ -82,163 +142,256 @@ const ActivitySidebar = ({
                     <div className="flex-wrap gap-1 flex">
                       {getSources.slice(0, 5).map((source) => {
                         const sourceDetails = sources?.find(
-                          (src) => src.links === source.url
+                          (src) => src.links === source.url,
                         );
 
                         return (
-                          <HoverCard key={`scrape-links-${source.url}`}>
-                            <HoverCardTrigger>
-                              <Badge
-                                className="rounded-full w-fit cursor-pointer hover:bg-hover-main border-stroke-card"
-                                variant="outline"
-                                onClick={() =>
-                                  window.open(source.url, '_blank')
-                                }
-                              >
-                                <Avatar
-                                  key={`scrape-links${source.website_name}`}
-                                  className="h-4 w-4 !border-0"
-                                >
-                                  <AvatarImage
-                                    asChild
-                                    src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                      source?.url
-                                    )}`}
-                                  >
-                                    <img
-                                      src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                        source?.url
-                                      )}`}
-                                      alt=""
-                                    />
-                                  </AvatarImage>
-                                  <AvatarFallback className="flex items-center justify-center bg-white w-full border">
-                                    {getInitials(source?.website_name)}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <span className="text-xs font-normal mx-1">
-                                  {source.website_name}
-                                </span>
-                              </Badge>
-                            </HoverCardTrigger>
-                            {sourceDetails ? (
-                              <HoverCardContent className="flex flex-col gap-1">
-                                <div className="flex items-center gap-1">
-                                  <Avatar
-                                    key={`scrape-links${sourceDetails.website_name}-${sourceDetails.title}`}
-                                    className="h-4 w-4 !border-0"
-                                  >
-                                    <AvatarImage
-                                      asChild
-                                      src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                        sourceDetails?.links
-                                      )}`}
-                                    >
-                                      <img
-                                        src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                          sourceDetails?.links
-                                        )}`}
-                                        alt=""
-                                      />
-                                    </AvatarImage>
-                                    <AvatarFallback className="flex items-center justify-center bg-white w-full border">
-                                      {getInitials(sourceDetails?.website_name)}
-                                    </AvatarFallback>
-                                  </Avatar>
-                                  <span className="text-xs font-normal mx-1">
-                                    {source.website_name}
-                                  </span>
-                                </div>
-                                <h3 className="text-sm font-semibold">
-                                  {sourceDetails.title}
-                                </h3>
-                                <p className="text-xs line-clamp-6">
-                                  {sourceDetails.content}
-                                </p>
-                              </HoverCardContent>
-                            ) : null}
-                          </HoverCard>
+                          <ActivityTrackerItem
+                            key={`source-${source.url}`}
+                            source={sourceDetails}
+                          />
                         );
                       })}
                     </div>
 
-                    <Button
-                      variant="link"
-                      size="sm"
-                      className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
-                      onClick={() => {
-                        setShowMiniSources(true);
-                        setAllMiniSources(getSources);
-                      }}
-                    >
-                      View all sources
-                    </Button>
+                    {getSources.length > 5 && (
+                      <Button
+                        variant="link"
+                        size="sm"
+                        className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
+                        onClick={() => {
+                          setShowMiniSources(true);
+                          setAllMiniSources(getSources);
+                        }}
+                      >
+                        View all sources
+                      </Button>
+                    )}
                   </>
                 )}
 
                 {getQueries && getQueries.length > 0 && (
                   <>
-                    <div className="flex-wrap gap-1 flex max-w-[218px]">
-                      {getQueries.flatMap((queryGroup, groupIndex) =>
-                        queryGroup.slice(0, 2).map((query, queryIndex) => (
-                          <Badge
-                            key={`query-${groupIndex}-${queryIndex}`}
-                            className="rounded-md hover:bg-hover-main mt-1 border-stroke-card"
-                            variant="outline"
-                          >
-                            <div className="flex items-center gap-3">
-                              <SearchIcon
-                                size={16}
-                                className="text-[#7B7B80] flex-shrink-0"
-                              />
-                              <p className="text-xs font-normal">{query}</p>
-                            </div>
-                          </Badge>
-                        ))
-                      )}
+                    <div className="flex-wrap gap-1 flex">
+                      {getQueries
+                        .flat()
+                        .slice(0, 2)
+                        .map((query, queryIndex) => {
+                          return (
+                            <ActivityTrackerItem
+                              key={`query-${queryIndex}`}
+                              query={{ queryText: query, index: queryIndex }}
+                            />
+                          );
+                        })}
                     </div>
 
-                    <Button
-                      variant="link"
-                      size="sm"
-                      className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
-                      onClick={() => {
-                        setShowMiniQueries(true);
-                        setAllMiniQueries(getQueries);
-                      }}
-                    >
-                      View all queries
-                    </Button>
+                    {getQueries.flat().length > 0 && (
+                      <Button
+                        variant="link"
+                        size="sm"
+                        className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
+                        onClick={() => {
+                          setShowMiniQueries(true);
+                          setAllMiniQueries({
+                            items: getQueries.flat(),
+                            related_terms: getRelatedTerms,
+                            isFor: 'queries',
+                          });
+                        }}
+                      >
+                        {getQueries.flat().length > 2
+                          ? 'View all queries'
+                          : 'View related terms'}
+                      </Button>
+                    )}
                   </>
+                )}
+
+                {getData && getData.length > 0 && (
+                  <div className="flex-wrap gap-1 flex">
+                    {getData.map((data, dataIndex) => {
+                      const elements: JSX.Element[] = [];
+
+                      Object.entries(data as unknown as QuestionData).forEach(
+                        ([key, value]) => {
+                          if (
+                            key === 'main_question' &&
+                            (
+                              data as unknown as QuestionData
+                            ).sub_questions?.includes(value as string)
+                          ) {
+                            return;
+                          }
+
+                          const rendered = renderValue(value, key);
+                          if (rendered.elements) {
+                            elements.push(...rendered.elements);
+                          } else if (rendered.text) {
+                            elements.push(
+                              <ActivityTrackerItem
+                                key={`data-${key}`}
+                                query={{
+                                  queryText: rendered.text,
+                                  index: dataIndex,
+                                }}
+                              />,
+                            );
+                          }
+                        },
+                      );
+
+                      return (
+                        <div
+                          key={`data-${dataIndex}`}
+                          className="text-xs font-normal"
+                        >
+                          {isRelatedTermsData(data)
+                            ? elements.slice(0, 2)
+                            : elements.slice(0, 1)}
+
+                          {elements.length >
+                            (isRelatedTermsData(data) ? 2 : 1) && (
+                            <Button
+                              variant="link"
+                              size="sm"
+                              className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph mt-2"
+                              onClick={() => {
+                                setShowMiniQueries(true);
+                                const allQueries = elements.map(
+                                  (element) => element.props.query.queryText,
+                                );
+                                setAllMiniQueries({
+                                  items: allQueries,
+                                  isFor: isRelatedTermsData(data)
+                                    ? 'terms'
+                                    : 'queries',
+                                });
+                              }}
+                            >
+                              View all items
+                            </Button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
             ),
-            icon: activity.activity.includes('complete') ? (
-              <CheckCircledIcon
-                className="-ml-[4.5px] -mt-1"
-                color="#32D291"
-                height={26}
-                width={26}
-              />
-            ) : activity.activity.includes('Generating your answer') ||
-              activity.activity.includes('Generating answer') ? (
-              <AiIdea className="-ml-[2px] size-[18px]" />
-            ) : index === 0 ? (
-              <WebSearch className="-ml-[4px] size-[18px]" />
-            ) : undefined,
+            icon: getActivityIcon(activity.activity, activities, index),
           };
         })
         .filter(
           (item, index, self) =>
-            index === self.findIndex((t) => t.title === item.title)
+            index === self.findIndex((t) => t.title === item.title),
         )
     : [];
+
+  const getDisplayTime = (index: number) => {
+    if (
+      timelineData.length > 0 &&
+      index === timelineData.length - 1 &&
+      containsKeywords(timelineData[index].title, processDoneKeywords)
+    ) {
+      return totalDuration.toFixed(2);
+    }
+    return timers[index]?.toFixed(2) || '0.00';
+  };
+
+  const handleUpdateActivityMetadata = async () => {
+    if (!timelineData || !isDoneGeneratingActivity) return;
+
+    const latestAssistantMessage = messages
+      ?.filter((message) => message.type === 'assistant')
+      .slice(-1)[0];
+
+    if (latestAssistantMessage?.id !== '1') {
+      const updatedActivities =
+        latestAssistantMessage?.metadata?.activities.map((activity, index) => {
+          return {
+            ...activity,
+            duration: getDisplayTime(index),
+          };
+        });
+
+      await updateActivityMetadata({
+        metadata: {
+          activities: updatedActivities || [],
+        },
+        chat_id: latestAssistantMessage?.id || '',
+      });
+
+      setIsDoneGeneratingActivity(false);
+
+      if (chat?.refetch) {
+        chat.refetch();
+      }
+    }
+  };
+
+  useEffect(() => {
+    const difference = timelineData.length - timers.length;
+
+    if (difference > 0) {
+      setTimers([...timers, ...new Array(difference).fill(0)]);
+    } else if (difference < 0) {
+      setTimers(timers.slice(0, timelineData.length));
+    }
+
+    prevTimelineLength.current = timelineData.length;
+    lastUpdateTime.current = Date.now();
+
+    const interval = setInterval(() => {
+      const now = Date.now();
+      const delta = (now - lastUpdateTime.current) / 1000;
+      lastUpdateTime.current = now;
+
+      let newTotalDuration = 0;
+
+      timers.forEach((time, index) => {
+        if (
+          index === timers.length - 1 &&
+          timelineData[index] &&
+          !containsKeywords(
+            timelineData[index].title.toLowerCase(),
+            processDoneKeywords,
+          )
+        ) {
+          updateTimer(index, time + delta);
+          newTotalDuration += time + delta;
+        } else {
+          newTotalDuration += time;
+        }
+      });
+
+      if (
+        timelineData.length > 0 &&
+        containsKeywords(
+          timelineData[timelineData.length - 1].title.toLowerCase(),
+          processDoneKeywords,
+        )
+      ) {
+        setTotalDuration(newTotalDuration);
+      }
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, [timelineData, timers, setTimers, updateTimer]);
+
+  useEffect(() => {
+    if (totalDuration > 0 && isDoneGeneratingActivity) {
+      handleUpdateActivityMetadata();
+    }
+  }, [totalDuration, isDoneGeneratingActivity]);
+
+  // console.log(activitiesData);
 
   return (
     <div
       className={cn(
         'w-[394px] bg-home-card py-10 px-6 space-y-4 sticky top-0 overflow-y-auto scrollbar',
-        isLastMessage && 'h-[calc(100vh-61px)]'
+        isLastMessage && 'h-[calc(100vh-61px)]',
       )}
     >
       <ActivityCard
@@ -260,11 +413,14 @@ const ActivitySidebar = ({
                   : activitiesData
               }
               isTimeline={timelineData.length > 0 && !isPrevious}
+              getDisplayTime={getDisplayTime}
+              activities={activities}
             />
           </div>
         }
         hasSources={!!(sources && sources.length > 0)}
       />
+
       {sources && sources.length > 0 && (
         <ActivityCard
           // type="sources"
@@ -277,82 +433,18 @@ const ActivitySidebar = ({
           }
           children={
             <div className="flex flex-col my-4 gap-2 text-[#3E3E46]">
-              <SourceCard
+              <ActivityTrackerItem
                 key="source-001"
-                children={
-                  <a
-                    href={sources[0].links}
-                    target="_blank"
-                    className="flex flex-col items-start justify-start gap-1 w-full"
-                    rel="noreferrer"
-                  >
-                    <span className="text-sm font-semibold">
-                      {sources[0].title}
-                    </span>
-                    <span className="font-medium text-xs flex items-center gap-1">
-                      <Avatar
-                        key={`scrape-links${sources[0].title}`}
-                        className="h-4 w-4 !border-0"
-                      >
-                        <AvatarImage
-                          asChild
-                          src={`https://www.google.com/s2/favicons?sz=128&domain=${sources[0]?.source}`}
-                        >
-                          <img
-                            src={`https://www.google.com/s2/favicons?sz=128&domain=${sources[0]?.source}`}
-                            alt=""
-                          />
-                        </AvatarImage>
-                        <AvatarFallback className="flex items-center justify-center bg-white w-full border">
-                          {getInitials(sources[0]?.source)}
-                        </AvatarFallback>
-                      </Avatar>
-                      {sources[0].website_name}
-                    </span>
-                    <p className="line-clamp-4 text-xs w-full">
-                      {sources[0].content}
-                    </p>
-                  </a>
-                }
+                source={sources[0]}
+                isSourceCard
               />
-              <SourceCard
+
+              <ActivityTrackerItem
                 key="source-002"
-                children={
-                  <a
-                    className="flex flex-col items-start justify-start gap-1 w-full"
-                    href={sources[1].links}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <span className="text-sm font-semibold">
-                      {sources[1].title}
-                    </span>
-                    <span className="font-medium text-xs flex items-center gap-1">
-                      <Avatar
-                        key={`scrape-links${sources[1].title}`}
-                        className="h-4 w-4 !border-0"
-                      >
-                        <AvatarImage
-                          asChild
-                          src={`https://www.google.com/s2/favicons?sz=128&domain=${sources[1]?.source}`}
-                        >
-                          <img
-                            src={`https://www.google.com/s2/favicons?sz=128&domain=${sources[1]?.source}`}
-                            alt=""
-                          />
-                        </AvatarImage>
-                        <AvatarFallback className="flex items-center justify-center bg-white w-full border">
-                          {getInitials(sources[1]?.source)}
-                        </AvatarFallback>
-                      </Avatar>
-                      {sources[1].website_name}
-                    </span>
-                    <p className="line-clamp-4 text-xs w-full">
-                      {sources[1].content}
-                    </p>
-                  </a>
-                }
+                source={sources[1]}
+                isSourceCard
               />
+
               <Button
                 variant="link"
                 className="text-left p-0 text-xs m-0 h-fit text-text-paragraph"
@@ -371,41 +463,10 @@ const ActivitySidebar = ({
           {sources &&
             sources.length > 0 &&
             sources.map((source, index) => (
-              <SourceCard
+              <ActivityTrackerItem
                 key={`source-${index}`}
-                children={
-                  <a
-                    className="flex flex-col items-start justify-start gap-1"
-                    href={source.links}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <span className="text-sm font-semibold">
-                      {source.title}
-                    </span>
-                    <span className="font-medium text-xs flex items-center gap-1">
-                      <Avatar
-                        key={`scrape-links${source.title}`}
-                        className="h-4 w-4 !border-0"
-                      >
-                        <AvatarImage
-                          asChild
-                          src={`https://www.google.com/s2/favicons?sz=128&domain=${source?.source}`}
-                        >
-                          <img
-                            src={`https://www.google.com/s2/favicons?sz=128&domain=${source?.source}`}
-                            alt=""
-                          />
-                        </AvatarImage>
-                        <AvatarFallback className="flex items-center justify-center bg-white w-full border">
-                          {getInitials(source?.source)}
-                        </AvatarFallback>
-                      </Avatar>
-                      {source.website_name}
-                    </span>
-                    <p className="line-clamp-4 text-xs">{source.content}</p>
-                  </a>
-                }
+                source={source}
+                isSourceCard
               />
             ))}
         </DialogContent>
@@ -415,87 +476,20 @@ const ActivitySidebar = ({
         open={showMiniSources}
         onOpenChange={(e) => setShowMiniSources(e)}
       >
-        <DialogContent className="border-stroke-card">
+        <DialogContent className="border-stroke-card gap-2">
           <DialogTitle>Sources</DialogTitle>
           {allMiniSources.length > 0 && (
-            <div className=" gap-2">
+            <div className="flex flex-wrap gap-1 w-full">
               {allMiniSources.map((source) => {
                 const sourceDetails = sources?.find(
-                  (src) => src.links === source.url
+                  (src) => src.links === source.url,
                 );
 
                 return (
-                  <HoverCard key={`scrape-links-${source.url}`}>
-                    <HoverCardTrigger>
-                      <Badge
-                        className="rounded-full m-1 cursor-pointer hover:bg-hover-mai border-stroke-card"
-                        variant="outline"
-                        key={source.url}
-                        onClick={() => window.open(source.url, '_blank')}
-                      >
-                        <Avatar
-                          key={`scrape-links${source.website_name}`}
-                          className="h-4 w-4 !border-0"
-                        >
-                          <AvatarImage
-                            asChild
-                            src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                              source?.url
-                            )}`}
-                          >
-                            <img
-                              src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                source?.url
-                              )}`}
-                              alt=""
-                            />
-                          </AvatarImage>
-                          <AvatarFallback className="flex items-center justify-center bg-white w-full border">
-                            {getInitials(source?.website_name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="text-xs font-normal mx-1">
-                          {source.website_name}
-                        </span>
-                      </Badge>
-                    </HoverCardTrigger>
-                    {sourceDetails ? (
-                      <HoverCardContent className="flex flex-col gap-1">
-                        <div className="flex items-center gap-1">
-                          <Avatar
-                            key={`scrape-links${sourceDetails.website_name}-${sourceDetails.title}`}
-                            className="h-4 w-4 !border-0"
-                          >
-                            <AvatarImage
-                              asChild
-                              src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                sourceDetails?.links
-                              )}`}
-                            >
-                              <img
-                                src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(
-                                  sourceDetails?.links
-                                )}`}
-                                alt=""
-                              />
-                            </AvatarImage>
-                            <AvatarFallback className="flex items-center justify-center bg-white w-full border">
-                              {getInitials(sourceDetails?.website_name)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <span className="text-xs font-normal mx-1">
-                            {source.website_name}
-                          </span>
-                        </div>
-                        <h3 className="text-sm font-semibold">
-                          {sourceDetails.title}
-                        </h3>
-                        <p className="text-xs line-clamp-6">
-                          {sourceDetails.content}
-                        </p>
-                      </HoverCardContent>
-                    ) : null}
-                  </HoverCard>
+                  <ActivityTrackerItem
+                    key={`source-${source.url}`}
+                    source={sourceDetails}
+                  />
                 );
               })}
             </div>
@@ -508,28 +502,52 @@ const ActivitySidebar = ({
         onOpenChange={(e) => setShowMiniQueries(e)}
       >
         <DialogContent className="border-stroke-card">
-          <DialogTitle>Queries</DialogTitle>
-          {allMiniQueries.length > 0 && (
-            <div className="gap-2">
-              {allMiniQueries.flatMap((queryGroup, groupIndex) =>
-                queryGroup.map((query, queryIndex) => (
-                  <Badge
-                    key={`query-${groupIndex}-${queryIndex}`}
-                    className="rounded-md hover:bg-hover-main my-1 border-stroke-card"
-                    variant="outline"
-                  >
-                    <div className="flex items-center gap-3">
-                      <SearchIcon
-                        size={16}
-                        className="text-[#7B7B80] flex-shrink-0"
+          <div className="space-y-6 overflow-hidden">
+            {allMiniQueries.items.length > 2 && (
+              <div className="flex flex-col gap-2">
+                <DialogTitle>Queries</DialogTitle>
+                {allMiniQueries.items.length > 0 && (
+                  <div className="flex flex-col gap-1">
+                    {allMiniQueries.items.flat().map((query, queryIndex) => (
+                      <ActivityTrackerItem
+                        key={`query-${queryIndex}`}
+                        query={{ queryText: query, index: queryIndex }}
+                        isMiniQuery
+                        isModalOpen={showMiniQueries}
                       />
-                      <p className="text-xs font-normal">{query}</p>
-                    </div>
-                  </Badge>
-                ))
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {allMiniQueries.related_terms &&
+              allMiniQueries.related_terms.length > 0 && (
+                <div>
+                  <DialogTitle>Related Terms</DialogTitle>
+                  <div className="flex flex-col gap-1 overflow-hidden mt-2">
+                    {allMiniQueries.related_terms.map((termGroup, groupIndex) =>
+                      Object.entries(termGroup).map(([key, terms]) => (
+                        <div
+                          key={`${key}-${groupIndex}`}
+                          className="flex flex-wrap gap-1"
+                        >
+                          <ActivityTrackerItem
+                            key={`term-${key}-${groupIndex}`}
+                            query={{
+                              queryText: terms.join(', '),
+                              index: groupIndex,
+                            }}
+                            isMiniQuery
+                            isModalOpen={showMiniQueries}
+                          />
+                        </div>
+                      )),
+                    )}
+                  </div>
+                </div>
               )}
-            </div>
-          )}
+          </div>
         </DialogContent>
       </Dialog>
     </div>
