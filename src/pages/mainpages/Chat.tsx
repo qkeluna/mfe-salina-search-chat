@@ -93,7 +93,7 @@ import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/Ac
 
 const Chat = () => {
   const queryClient = useQueryClient();
-  const { state, pathname } = useLocation();
+  const { pathname } = useLocation();
   // const { socket } = useSocket();
 
   const isInDocumentView = pathname.includes(MAIN_ROUTES.DOCUMENT.VIEW);
@@ -258,7 +258,7 @@ const Chat = () => {
   ]);
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const query = state?.prevQuery; // searchParams.get('query')
+  const query = searchParams.get('query'); // state?.prevQuery
   // const file = searchParams.get('file');
   const aiSearch = searchParams.get('search');
   const rid = searchParams.get('rid');
