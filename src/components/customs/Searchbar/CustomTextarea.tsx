@@ -154,8 +154,8 @@ const CustomTextArea = ({
       } else {
         navigate(
           `${MAIN_ROUTES.CHAT}?query=${encodeURIComponent(
-            query
-          )}&search=true&rid=${response.chat_room_id}`
+            query,
+          )}&search=true&rid=${response.chat_room_id}`,
         );
       }
     } catch (e) {
@@ -196,14 +196,14 @@ const CustomTextArea = ({
       if (query !== '') {
         navigate(
           `${MAIN_ROUTES.CHAT}?file=${encodeURIComponent(
-            response.files[0].file_name
-          )}&query=${encodeURIComponent(query)}&rid=${response.chat_room_id}`
+            response.files[0].file_name,
+          )}&query=${encodeURIComponent(query)}&rid=${response.chat_room_id}`,
         );
       } else {
         navigate(
           `${MAIN_ROUTES.CHAT}?file=${encodeURIComponent(
-            response.files[0].file_name
-          )}&rid=${response.chat_room_id}`
+            response.files[0].file_name,
+          )}&rid=${response.chat_room_id}`,
         );
       }
     } catch (error) {
@@ -370,7 +370,7 @@ const CustomTextArea = ({
             theme === 'light' && 'border border-solid border-stroke-card',
             placeholder &&
               placeholder.includes('Test your chatbot here') &&
-              'border border-solid border-stroke-card'
+              'border border-solid border-stroke-card',
           )}
           style={{
             overflowX: 'hidden',
@@ -443,7 +443,7 @@ const CustomTextArea = ({
               (isSuccess && isValidationSuccess && !result?.is_live) ||
               (isAgentChat && agentStatus !== 'Success')) &&
               'bg-placeholder-main/20',
-            pathname.includes('/home') && 'p-1 bottom-3'
+            pathname.includes('/home') && 'p-1 bottom-3',
           )}
           // className={`absolute bottom-3 p-0 rounded-full md:bottom-[0.38rem] md:p-2 duration-200 transition ${
           //   isLoading ||
