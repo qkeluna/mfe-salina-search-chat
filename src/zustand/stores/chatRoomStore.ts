@@ -17,6 +17,12 @@ export interface ChatroomStoreState {
   currentAgent: IAgent;
   setCurrentAgent: (value: IAgent) => void;
   reset: () => void;
+
+  // timeline
+  timers: number[];
+  setTimers: (timers: number[]) => void;
+  updateTimer: (index: number, value: number) => void;
+  resetTimers: () => void;
 }
 
 export const useChatroomStore = create<ChatroomStoreState>()((set) => {
@@ -48,5 +54,16 @@ export const useChatroomStore = create<ChatroomStoreState>()((set) => {
         selectedAgent: undefined,
       });
     },
+
+    // timeline
+    timers: [],
+    setTimers: (timers: number[]) => set({ timers }),
+    updateTimer: (index: number, value: number) =>
+      set((state) => {
+        const newTimers = [...state.timers];
+        newTimers[index] = value;
+        return { timers: newTimers };
+      }),
+    resetTimers: () => set({ timers: [] }),
   };
 });

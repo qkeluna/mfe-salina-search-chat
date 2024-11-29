@@ -54,6 +54,7 @@ interface MessagePairProps {
     user: MessageType;
     assistant: MessageType[];
   }[];
+  messages?: MessageType[];
 }
 
 const MessagePair = ({
@@ -78,6 +79,7 @@ const MessagePair = ({
   chatRef,
   chatRoomData,
   messagePair,
+  messages,
 }: MessagePairProps) => {
   const isLastMessage = isLastPair;
 
@@ -85,8 +87,8 @@ const MessagePair = ({
     <div
       key={`pair-${userMessage.id}`}
       className={cn(
-        'flex items-stretch relative w-full snap-mandatory snap-y border-t border-stroke-card h-full',
-        index === 0 && !isLastMessage && 'pb-4',
+        'flex items-stretch relative w-full snap-mandatory border-t border-stroke-card snap-y h-full',
+        index === 0 && !isLastMessage && 'pb-4 border-t-0',
         index > 0 && !isLastMessage && 'py-4',
         index === 0 && isLastMessage && 'py-0',
         index !== 0 && isLastMessage && 'py-0 pt-4',
@@ -206,6 +208,7 @@ const MessagePair = ({
             }
             activities={assistantMessages[0]?.metadata?.activities}
             isPrevious={!isLastMessage}
+            messages={messages}
           />
         </div>
       )}

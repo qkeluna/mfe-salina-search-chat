@@ -1,3 +1,5 @@
+import ChatParent from '@/components/customs/ChatWithDocs/ChatParent';
+import TranslateDocument from '@/components/customs/ChatWithDocs/TranslateDocument';
 import UnderConstruction from '@/components/customs/UnderConstruction/UnderConstruction';
 import MainpageLayout from '@/layouts/MainpageLayout';
 import {
@@ -5,6 +7,7 @@ import {
   Chat,
   ChatDashboard,
   ChatHomepage,
+  // Home,
   PrivacyPolicy,
   TermsOfService,
 } from '@/pages/mainpages';
@@ -17,18 +20,29 @@ const PrivateRoutes = () => {
   return (
     <MainpageLayout>
       <Routes>
-        {/* still need to change path workflow due to main chat path conflict */}
-        <Route path="/" element={<ChatHomepage />} />
         <Route
           path="/*"
           element={<Navigate to={MAIN_ROUTES.CHAT_HOMEPAGE} />}
         />
 
-        <Route path={`${MAIN_ROUTES.CHAT}`} element={<Chat />} />
-
+        {/* Default Chat Routes */}
+        <Route path={MAIN_ROUTES.CHAT} element={<Chat />} />
         <Route path={MAIN_ROUTES.CHAT_HOMEPAGE} element={<ChatHomepage />}>
           <Route path={MAIN_ROUTES.CHAT_HOMEPAGE} element={<ChatDashboard />} />
           <Route path=":collection" element={<ViewCollection />} />
+        </Route>
+
+        {/* Chat with Document Routes */}
+        <Route path={MAIN_ROUTES.DOCUMENT.VIEW} element={<ChatParent />}>
+          <Route path={MAIN_ROUTES.DOCUMENT.CHAT} element={<Chat />} />
+          <Route
+            path={MAIN_ROUTES.DOCUMENT.TRANSLATE}
+            element={<TranslateDocument />}
+          />
+          {/* <Route
+            path={MAIN_ROUTES.MAKE_WITH_AI}
+            element={<MakeWithAiDashboard />} // TODO: Connect to MakeWithAiDashboard endpoint
+          /> */}
         </Route>
 
         <Route

@@ -72,7 +72,7 @@ const TranscriptNotes = () => {
         onSuccess: (res) => {
           setNotes(res.data);
         },
-      }
+      },
     );
   };
 
@@ -112,7 +112,7 @@ const TranscriptNotes = () => {
     <div
       className={cn(
         'h-full mt-4 bg-background-main text-text-paragraph',
-        (isInDocument || isInChat || isInMakeWithAi) && 'mt-0 pt-3'
+        (isInDocument || isInChat || isInMakeWithAi) && 'mt-0 pt-3',
       )}
     >
       {isNotesClicked ? (
@@ -130,14 +130,14 @@ const TranscriptNotes = () => {
           <div
             className={cn(
               'space-y-4 mb-4 w-full',
-              (isInDocument || isInChat) && 'space-y-3'
+              (isInDocument || isInChat) && 'space-y-3',
             )}
           >
             <Flex className="pl-4 pr-3 items-center justify-between">
               <h1
                 className={cn(
                   'font-semibold',
-                  (isInDocument || isInChat) && 'text-sm'
+                  (isInDocument || isInChat) && 'text-sm',
                 )}
               >
                 Notes
@@ -150,7 +150,7 @@ const TranscriptNotes = () => {
                       prevParams.delete('sort');
                       return prevParams;
                     },
-                    { replace: true }
+                    { replace: true },
                   );
 
                   if (isInChat && !isInDocument) {
@@ -175,7 +175,7 @@ const TranscriptNotes = () => {
                   buttonChildClass="justify-start"
                   iconClassName={cn(
                     'w-6 h-6',
-                    (isInDocument || isInChat) && 'w-5 h-5'
+                    (isInDocument || isInChat) && 'w-5 h-5',
                   )}
                   // @ts-ignore
                   sortChildren={<NoteSortComponent />}
@@ -195,7 +195,7 @@ const TranscriptNotes = () => {
           <div
             className={cn(
               'pl-4 pr-2 h-[calc(100vh-166px)] pb-2 scrollbar border-t border-stroke-card pt-6',
-              (isInDocument || isInChat) && 'pr-4'
+              (isInDocument || isInChat) && 'pr-4',
             )}
           >
             <AllNotes />

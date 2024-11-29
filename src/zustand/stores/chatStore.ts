@@ -66,6 +66,9 @@ export interface ChatStore {
 
   isInModal: boolean;
   setIsInModal: (value: boolean) => void;
+
+  isDoneGeneratingActivity: boolean;
+  setIsDoneGeneratingActivity: (value: boolean) => void;
 }
 
 const chatStore = create<ChatStore>()((set) => {
@@ -142,6 +145,10 @@ const chatStore = create<ChatStore>()((set) => {
 
     isInModal: false,
     setIsInModal: (isInModal: boolean) => set({ isInModal }),
+
+    isDoneGeneratingActivity: false,
+    setIsDoneGeneratingActivity: (value: boolean) =>
+      set({ isDoneGeneratingActivity: value }),
   };
 });
 

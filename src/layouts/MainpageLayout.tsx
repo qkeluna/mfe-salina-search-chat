@@ -279,7 +279,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                   isInEmbedAgentCustomizePage &&
                     'bg-background-100 mx-0 mt-0 w-[100%] h-[calc(100svh-3.5rem)]',
                   isDocumentChatView &&
-                    'h-[calc(100svh)] overflow-hidden w-full',
+                    'h-[calc(100svh)] !overflow-hidden w-full',
                 )}
               >
                 {children}
