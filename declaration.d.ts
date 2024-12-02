@@ -1,0 +1,25 @@
+// Transcriptions Components
+declare module 'transcriptions/TranscriptChat' {
+  const TranscriptChat: any;
+  export default TranscriptChat;
+}
+
+declare module 'transcriptions/TranscriptNotes' {
+  const TranscriptNotes: any;
+  export default TranscriptNotes;
+}
+
+declare module 'transcriptions/LanguageDropdown' {
+  const LanguageDropdown: any;
+  export default LanguageDropdown;
+}
+
+declare module 'transcriptions/LanguageDropdownButton' {
+  const LanguageDropdownButton: any;
+  export default LanguageDropdownButton;
+}
+
+declare module 'transcriptions/MakeWithAiDashboard' {
+  const MakeWithAiDashboard: any;
+  export default MakeWithAiDashboard;
+}

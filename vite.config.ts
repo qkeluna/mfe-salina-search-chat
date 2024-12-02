@@ -5,10 +5,10 @@ import { defineConfig as defineVitestConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import macrosPlugin from 'vite-plugin-babel-macros';
-import tsconfigPaths from 'vite-tsconfig-paths';
 import { readFile, writeFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
 import type { PluginOption } from 'vite';
+import federation from '@originjs/vite-plugin-federation';
 
 function crossOriginIsolationMiddleware(_: any, response: any, next: any) {
   response.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
@@ -71,15 +71,58 @@ const viteConfig = defineViteConfig({
   base: '/chats',
   plugins: [
     react({ plugins: [['@swc/plugin-styled-components', {}]] }),
-    tsconfigPaths(),
+    // tsconfigPaths(),
     macrosPlugin(),
     reactVirtualized(),
     crossOriginIsolation(),
+
+    federation({
+      name: 'chats',
+      filename: 'remoteEntry.js',
+      remotes: {
+        transcriptions:
+          'https://mfe-staging.salina.app/transcriptions/assets/remoteEntry.js',
+      },
+      exposes: {
+        // Chat Components
+        './AgentSelected': './src/components/customs/Chat/AgentSelected.tsx',
+        './BotChat': './src/components/customs/Chat/BotChat.tsx',
+        './Chat': './src/pages/mainpages/Chat.tsx',
+        './ChatWithDocumentChatrooms':
+          './src/components/customs/ChatWithDocs/ChatWithDocumentChatrooms.tsx',
+        './ChatroomProvider':
+          './src/components/customs/Wrappers/ChatroomProvider.tsx',
+        './ContextCleared': './src/components/customs/Chat/ContextCleared.tsx',
+        './MessageBar': './src/components/customs/Chat/MessageBar.tsx',
+        './ShareButton': './src/components/customs/Chat/ShareButton.tsx',
+        './UploadCard': './src/components/customs/MyFiles/UploadCard.tsx',
+        './UserChat': './src/components/customs/Chat/UserChat.tsx',
+      },
+      shared: [
+        'react',
+        'react-dom',
+        'react-router',
+        'react-router-dom',
+        'react-query',
+        'socket.io-client',
+        'react-intersection-observer',
+        'react-use-websocket',
+        '@radix-ui/react-icons',
+        'zustand',
+        'axios',
+      ],
+    }),
   ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
+  },
+  build: {
+    modulePreload: false,
+    target: 'esnext',
+    minify: false,
+    cssCodeSplit: false,
   },
   optimizeDeps: {
     exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'],
@@ -88,6 +131,16 @@ const viteConfig = defineViteConfig({
     headers: {
       'Cross-Origin-Opener-Policy': 'same-origin',
       'Cross-Origin-Embedder-Policy': 'require-corp',
+    },
+    port: 3001,
+    proxy: {
+      '^/chats/node_modules/(.*)': {
+        // Updated proxy path
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+        rewrite: (newPath) =>
+          newPath.replace(/^\/chats\/node_modules/, '/node_modules'),
+      },
     },
   },
 });

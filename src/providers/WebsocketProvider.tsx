@@ -76,7 +76,7 @@ const WebsocketProvider = ({ children }: SocketProviderProps) => {
 
   const value = useMemo(
     () => ({ socket, websocketIsConnected: isConnected }),
-    [socket, isConnected]
+    [socket, isConnected],
   );
 
   return (

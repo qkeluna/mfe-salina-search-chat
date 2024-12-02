@@ -90,7 +90,7 @@ const ShareButton = ({ isDeleting }: Props) => {
   };
 
   const handleShareAgentMessages = (
-    payload: IShareAgentMessagesRequestPayload
+    payload: IShareAgentMessagesRequestPayload,
   ) => {
     shareAgentMessagesMutation(payload, {
       onSuccess: (response: IShareAgentMessagesResponsePayload) => {
@@ -117,7 +117,7 @@ const ShareButton = ({ isDeleting }: Props) => {
       <div
         className={cn(
           'fixed bottom-[80px] flex gap-3',
-          isTranscription && 'bottom-16'
+          isTranscription && 'bottom-16',
         )}
       >
         <Button
@@ -127,7 +127,7 @@ const ShareButton = ({ isDeleting }: Props) => {
             'w-full',
             isChatWithFile && 'w-full',
             showSidebar && !isDesktopView && 'md:w-[18rem]',
-            isTranscription && 'md:w-full relative ml-6 mr-4'
+            isTranscription && 'md:w-full relative ml-6 mr-4',
           )}
           onClick={() => {
             if (isChatWithFile) {
