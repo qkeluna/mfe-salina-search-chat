@@ -1,4 +1,9 @@
 // Transcriptions Components
+declare module 'transcriptions/Provider' {
+  const Provider: any;
+  export default Provider;
+}
+
 declare module 'transcriptions/TranscriptChat' {
   const TranscriptChat: any;
   export default TranscriptChat;
