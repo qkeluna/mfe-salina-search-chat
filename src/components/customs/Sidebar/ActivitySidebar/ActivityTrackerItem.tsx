@@ -36,14 +36,6 @@ interface ItemProps {
   isSourceCard?: boolean;
 }
 
-/**
- * Renders an activity tracker item, which can display either a query or a source.
- * @param {Object} query - The query object containing text and index.
- * @param {Object} source - The source object containing URL, title, content, and website name.
- * @param {boolean} isMiniQuery - Indicates if the item is a mini query.
- * @param {boolean} isModalOpen - Indicates if the modal is open.
- * @param {boolean} isSourceCard - Indicates if the item is a source card.
- */
 const ActivityTrackerItem = ({
   query,
   source,
@@ -206,26 +198,28 @@ const ActivityTrackerItem = ({
         </HoverCardTrigger>
 
         {source.title && source.content ? (
-          <HoverCardContent className="flex flex-col gap-1">
+          <HoverCardContent className="flex flex-col gap-2 p-4">
+            <h3 className="text-xs font-semibold leading-5">{source.title}</h3>
             <div className="flex items-center gap-1">
               {renderAvatar(url, source.website_name || '')}
               <span className="mx-1 text-xs font-normal">
                 {source.website_name}
               </span>
             </div>
-            <h3 className="text-sm font-semibold">{source.title}</h3>
-            <p className="text-xs line-clamp-6">{source.content}</p>
+            <p className="text-xs line-clamp-6 leading-5">{source.content}</p>
           </HoverCardContent>
         ) : url && source.website_name && !source.title && !source.content ? (
-          <HoverCardContent className="flex flex-col gap-1">
+          <HoverCardContent className="flex flex-col gap-2 p-4">
+            <h3 className="text-xs font-semibold leading-5">
+              {source.website_name}
+            </h3>
             <div className="flex items-center gap-1">
               {renderAvatar(url, source.website_name || '')}
               <span className="mx-1 text-xs font-normal">
                 {source.website_name}
               </span>
             </div>
-            <h3 className="text-sm font-semibold">{source.website_name}</h3>
-            <p className="text-xs line-clamp-6">{source.url}</p>
+            <p className="text-xs line-clamp-6 leading-5">{source.url}</p>
           </HoverCardContent>
         ) : null}
       </HoverCard>
