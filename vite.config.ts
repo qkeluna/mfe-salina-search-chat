@@ -82,6 +82,8 @@ const viteConfig = defineViteConfig({
       remotes: {
         transcriptions:
           'https://mfe-staging.salina.app/transcriptions/assets/remoteEntry.js',
+        myAgents:
+          'https://mfe-staging.salina.app/my-agents/assets/remoteEntry.js',
       },
       exposes: {
         // Chat Components

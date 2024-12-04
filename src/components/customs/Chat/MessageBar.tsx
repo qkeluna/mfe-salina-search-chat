@@ -78,6 +78,8 @@ import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { AiFillThunderbolt } from 'react-icons/ai';
 import { FiX } from 'react-icons/fi';
+import MicButton from 'myAgents/MicButton';
+import useAudioRecorder from 'myAgents/useAudioRecorder';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
 import SearchContent from '../Searchbar/SearchContent';
@@ -281,6 +283,15 @@ const MessageBar = ({
   const isPortrait = useMediaQuery('(orientation: portrait');
   const isSmallScreen =
     isIpadView && !isPortrait && (showAgentSidebar || showFilesSidebar);
+
+  const {
+    isAudioRecording,
+    isSTTLoading,
+    transcription,
+    handleRecord,
+    handleStopRecord,
+    setTranscription,
+  } = useAudioRecorder();
 
   const handleClearAgent = () => {
     setIsClearingAgent(true);
@@ -535,6 +546,13 @@ const MessageBar = ({
       }
     }
   }, [userQuery]);
+
+  useEffect(() => {
+    if (transcription) {
+      setUserQuery((prevQuery) => `${prevQuery} ${transcription}`);
+      setTranscription('');
+    }
+  }, [transcription]);
 
   useEffect(() => {
     const containerWidth = containerRef.current?.offsetWidth || 0;
@@ -872,6 +890,31 @@ const MessageBar = ({
               }
             />
 
+            <MicButton
+              loaderClassName="absolute transform top-1/2 -translate-y-1/2 bg-[#F4F4F5] pointer-events-none right-14 md:right-16 border-0 p-1 md:p-2 rounded-full transition duration-300"
+              stopClassName="absolute bg-red-500 hover:bg-red-700 right-[3.25rem] md:right-14 border-0 bottom-3 p-1 md:p-2 rounded-full transition duration-200"
+              playClassName="absolute transform top-1/2 -translate-y-1/2 bg-icon-main/20 p-1 rounded-full md:p-2 right-14 md:right-16 border-0 transition-all duration-300 hover:bg-icon-main"
+              height={24}
+              width={24}
+              stopOnClick={handleStopRecord}
+              playOnClick={handleRecord}
+              isRecording={isAudioRecording}
+              isLoading={isSTTLoading}
+              isDisabled={
+                !currentRoomId ||
+                isBotTyping ||
+                progressLoading ||
+                !!(
+                  fileProgress &&
+                  fileProgress <= 100 &&
+                  fileStatus === 'Processing'
+                ) ||
+                uploadToApp.UploadedFiles.length !== 0 ||
+                disableMessageBar ||
+                isLoadingLinkMetaData ||
+                (isSuccess && isValidationSuccess && !result?.is_live)
+              }
+            />
             <button
               id="send-button-chatroom"
               className={cn(
