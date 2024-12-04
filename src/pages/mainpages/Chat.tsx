@@ -261,7 +261,7 @@ const Chat = () => {
   const query = searchParams.get('query'); // state?.prevQuery
   // const file = searchParams.get('file');
   const aiSearch = searchParams.get('search');
-  const rid = searchParams.get('rid');
+  const rid = searchParams.get('rid') || searchParams.get('roomId');
   const fileID = isInDocumentTranslateAI
     ? searchParams.get('fileId')
     : searchParams.get('fileID');

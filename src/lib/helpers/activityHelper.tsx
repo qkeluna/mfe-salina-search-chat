@@ -3,9 +3,12 @@ import { GlobalSearch } from '@/assets/icons/GlobalSearch';
 import { AiIdea } from '@/assets/icons/AiIdea';
 import { CheckCircledIcon } from '@radix-ui/react-icons';
 import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ActivityItem } from '../typings/IBebotChatHistory';
 import { containsKeywords } from './boolHelpers';
 import { processDoneKeywords, processGeneratingKeywords } from '../constants';
+import { getInitials } from './getInitials';
+import { getFqdn } from './getFqdn';
 
 interface RenderValueResult {
   elements?: JSX.Element[];
@@ -48,6 +51,36 @@ export const getActivityIcon = (
   }
 
   return undefined;
+};
+
+/**
+ * Renders an avatar component with a favicon image and initials fallback.
+ * Generates the favicon URL based on the provided domain and displays it.
+ *
+ * @param {string} url - The URL of the website to fetch the favicon from.
+ * @param {string} website_name - The name of the website used for the initials fallback.
+ * @returns {JSX.Element} The avatar component with the favicon and initials.
+ */
+export const renderAvatar = (url: string, website_name: string) => {
+  return (
+    <Avatar
+      key={`scrape-links-${website_name}-${url}`}
+      className="h-4 w-4 !border-0"
+    >
+      <AvatarImage
+        asChild
+        src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`}
+      >
+        <img
+          src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`}
+          alt={`${website_name} favicon`}
+        />
+      </AvatarImage>
+      <AvatarFallback className="flex items-center justify-center w-full bg-white border">
+        {getInitials(website_name || '')}
+      </AvatarFallback>
+    </Avatar>
+  );
 };
 
 /**

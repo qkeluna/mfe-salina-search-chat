@@ -10,6 +10,7 @@
 import SalinaLogo from '@/assets/New Salina Favicon.svg';
 import { DownloadOutlinedThin, SyncOutlined } from '@/assets/icons';
 import LogoLoader from '@/assets/lottie-files/animation-logo-30x30.json';
+import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
 import { Button, Checkbox } from '@/components/ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/helpers/getInitials';
@@ -52,6 +53,12 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { errorLang } from '@/lib/lang/errorLang';
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
+import { renderAvatar } from '@/lib/helpers/activityHelper';
 import LottieReact from '../AnimatedLoader/LottieReact';
 import Action from './Action';
 import CustomCode from '../CustomElements/CustomCode';
@@ -64,12 +71,22 @@ import ImageModal from './ImageModal';
 import ImagePulseLoader from './ImagePulseLoader';
 import MessageActions from './MessageActions';
 
-// file_id: string,
-//     chat_room_id: string,
-//     isGenerateImage: boolean,
-//     mode?: 'short_summarize' | 'summarize' | 'outline' | 'premise' | 'search',
-//     message?: string,
-//     agent_name?: string,
+interface HoverContentProps {
+  title: string;
+  content: React.ReactNode;
+  websiteName?: string;
+  href?: string;
+}
+
+interface ReferenceProps {
+  href?: string;
+  isExternalLink?: boolean;
+  onClick?: () => void;
+  onMouseDown?: () => void;
+  onMouseUp?: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}
 
 interface Props {
   message: string;
@@ -90,8 +107,6 @@ interface Props {
   handleChatFeedback?: (payload: IChatFeedbackRequestPayload) => void;
   imageUrl?: string;
   imageErrorMsg?: string;
-  // setImageModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  // setPreviewImageUrl: React.Dispatch<React.SetStateAction<string>>;
   isBotTyping?: boolean;
   scrapedLinks?: Array<z.infer<typeof scrapedLinkSchema>>;
   userChat?: string;
@@ -130,8 +145,6 @@ const BotChat = ({
   imageUrl,
   imageErrorMsg,
   initialFootnotes,
-  // setImageModalOpen,
-  // setPreviewImageUrl,
   isBotTyping,
   scrapedLinks,
   userChat,
@@ -151,7 +164,6 @@ const BotChat = ({
   messagePair,
 }: Props) => {
   const { toast } = useToast();
-  // console.log(message);
 
   const [searchParams] = useSearchParams();
   const fileIdFromParams = searchParams.get('fileId');
@@ -216,14 +228,10 @@ const BotChat = ({
   const { videoInfo } = useUploadFile();
   const { isImageExpired } = useChatStore(['isImageExpired']);
 
-  // const currentRef = useRef<HTMLDivElement>(null);
-
   const [isImageLoaded, setImageLoaded] = useState(false);
 
   const { pathname } = useLocation();
   const isInDocumentView = pathname.includes('/document');
-
-  // const { markDownComponents } = useCustomMarkdownComponents();
 
   const handleImageLoad = () => {
     setImageLoaded(true);
@@ -237,26 +245,6 @@ const BotChat = ({
     document.body.appendChild(a); // Append anchor to the body
     a.click();
     document.body.removeChild(a);
-
-    // const response = await fetch(url);
-
-    // const blob = await response.blob();
-
-    // const blobUrl = URL.createObjectURL(blob);
-
-    // const a = document.createElement('a');
-
-    // a.href = blobUrl;
-    // a.download = 'fileName';
-
-    // function handleOnClick() {
-    //   setTimeout(() => URL.revokeObjectURL(blobUrl), 150);
-    //   removeEventListener('click', handleOnClick);
-    // }
-
-    // a.addEventListener('click', handleOnClick, false);
-
-    // a.click();
   };
 
   const relativeDateCreated = DateTime.fromFormat(
@@ -281,12 +269,132 @@ const BotChat = ({
     if (scrapedLinks?.length && scrapedLinks) return scrapedLinks;
     if (sourceContent && sourceContent.length) return sourceContent;
 
-    // const initialFootnotesResult = displayInitalFootnotes({
-    //   content: message,
-    //   regex: FOOTNOTES_REGEX,
-    // });
-
     return initialFootnotes || [];
+  };
+
+  /**
+   * Retrieves the hover content for a reference link based on the provided URL.
+   * Checks for scraped links and footnote content to construct the hover information.
+   *
+   * @param {string} href - The URL of the reference link.
+   * @returns {HoverContentProps | null} The hover content object or null if not found.
+   */
+  const getReferenceHoverContent = (href: string): HoverContentProps | null => {
+    if (scrapedLinks && scrapedLinks?.length > 0) {
+      const source = scrapedLinks.find((link) => link.links === href);
+      if (source) {
+        return {
+          title: source.title,
+          content: (
+            <p className="text-xs line-clamp-6 leading-5">{source.content}</p>
+          ),
+          websiteName: source.website_name,
+          href,
+        };
+      }
+    }
+
+    const documentId = new URLSearchParams(new URL(href).search).get('file_id');
+    const page = new URLSearchParams(new URL(href).search).get('reference');
+
+    const footnoteContent = recoverFootNotes().find(
+      // eslint-disable-next-line eqeqeq
+      (item) => item.sources == page && item.file_id === documentId,
+    );
+
+    if (!footnoteContent) return null;
+
+    return {
+      title: footnoteContent.title,
+      content: (
+        <div className="flex flex-col gap-4">
+          {footnoteContent.cleaned_sentence.map(
+            (sentence: string, idx: number) => (
+              <p key={idx} className="text-xs leading-5">
+                {sentence
+                  .replace(MARKDOWN_CLEANUP_REGEX, '')
+                  .replace(/  +/g, ' ')
+                  .trim()}
+              </p>
+            ),
+          )}
+        </div>
+      ),
+    };
+  };
+
+  const ReferenceLink = ({
+    href,
+    isExternalLink,
+    onClick,
+    onMouseDown,
+    onMouseUp,
+    disabled,
+    children,
+  }: ReferenceProps) => {
+    const commonClassName =
+      'text-[#27286D] hover:text-white ml-1.5 font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full';
+
+    return isExternalLink ? (
+      <a
+        className={commonClassName}
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        onClick={onClick}
+        {...(disabled && { disabled })}
+      >
+        {children}
+      </a>
+    ) : (
+      <div
+        className={cn('flex items-center justify-center', commonClassName)}
+        onClick={onClick}
+        onMouseDown={onMouseDown}
+        onMouseUp={onMouseUp}
+        {...(disabled && { disabled })}
+      >
+        {children}
+      </div>
+    );
+  };
+
+  const ReferenceHoverCard = ({
+    children,
+    content,
+  }: {
+    children: React.ReactNode;
+    content: HoverContentProps | null;
+  }) => {
+    if (!content) return children;
+
+    return (
+      <div className="inline-block">
+        <HoverCard>
+          <HoverCardTrigger>{children}</HoverCardTrigger>
+          <HoverCardPrimitive.Portal>
+            <HoverCardContent className="flex flex-col gap-2 p-4" align="start">
+              <h3 className="text-xs font-semibold leading-5">
+                {content.title}
+              </h3>
+
+              {content.websiteName && (
+                <div className="flex items-center gap-1">
+                  {renderAvatar(content.href || '', content.websiteName)}
+                  <span className="mx-1 text-xs font-normal">
+                    {content.websiteName}
+                  </span>
+                </div>
+              )}
+
+              <p className="flex flex-col max-h-[250px] overflow-y-auto scrollbar">
+                {content.content}
+              </p>
+            </HoverCardContent>
+          </HoverCardPrimitive.Portal>
+        </HoverCard>
+      </div>
+    );
   };
 
   useEffect(() => {
@@ -389,8 +497,6 @@ const BotChat = ({
             )
           ) : imageUrl === '' && imageErrorMsg ? (
             <p className="text-xs px-4 py-2 rounded-md bg-red-100 mb-4">
-              {/* Your request was rejected as a result of our safety system. Your
-              prompt may contain text that is not allowed by our safety system. */}
               {errorLang.generateImageError}
             </p>
           ) : imageUrl !== '' && imageErrorMsg === '' ? (
@@ -399,9 +505,6 @@ const BotChat = ({
                 <div
                   className="group relative w-fit cursor-pointer"
                   onClick={() => {
-                    // setImageModalOpen(true);
-                    // setPreviewImageUrl(imageUrl as string);
-
                     setModalConfig({
                       modalOpen: true,
                       modalChildren: <ImageModal imageUrlPreview={imageUrl!} />,
@@ -464,13 +567,6 @@ const BotChat = ({
                                 feedback: null,
                                 imageUrl: '',
                               },
-                              // {
-                              //   id: (prev.length + 1).toString(),
-                              //   message: '',
-                              //   type: 'assistant',
-                              //   feedback: null,
-                              //   imageUrl: '',
-                              // },
                             ]);
                             handleQuery({
                               file_id: '',
@@ -498,7 +594,6 @@ const BotChat = ({
               )}
             </>
           ) : (
-            // ref={currentRef}
             <div className="relative">
               <div id={`bot-message-${index}`}>
                 <ReactMarkdown
@@ -593,7 +688,6 @@ const BotChat = ({
                       </p>
                     ),
                     a: ({ children, ...props }: ChildrenProps) => {
-                      // const href = props?.node?.properties.href?.toString() || '';
                       const { href } = props;
                       const { jumpTime } = useMoveTime();
 
@@ -604,6 +698,7 @@ const BotChat = ({
                       const fileId = new URLSearchParams(
                         new URL(href!).search,
                       ).get('file_id');
+
                       if (footnotesPlatform === 'notes') {
                         return (
                           <div className="inline-block" id="footnote-file">
@@ -621,16 +716,7 @@ const BotChat = ({
                                 if (fileId) {
                                   setActiveNoteId(fileId!);
                                 }
-
-                                // setShowNotes, setActiveNoteId, setIsNotesClicked
                               }}
-                              // onMouseDown={() => {
-                              //   setVideoPlayer({
-                              //     ...videoPlayer,
-                              //     videoIsPlaying: false,
-                              //   });
-                              // }}
-                              // onMouseUp={() => handleReferenceClick(href)}
                               // @ts-ignore
                               disabled={isClickDisabled}
                               {...props}
@@ -642,22 +728,11 @@ const BotChat = ({
                       }
 
                       if (href?.includes('bebot')) {
-                        // let page: any;
-                        // let documentId;
-                        // let ChildPage: any;
-
                         const handleReferenceClick = async (url: string) => {
                           setShowNotes(false);
+                          setShowAgentSidebar(false);
+                          setShowFilesSidebar(false);
                           setClickDisabled(true);
-                          // setTimeout(() => {}, 500);
-                          // const decodedUrl = decodeURIComponent(url);
-                          // const hrefRegex = /href="#(.*?)"/;
-
-                          // page = decodedUrl?.match(hrefRegex)?.[1];
-
-                          // const docIdRegex = /document_id="(.*?)"/;
-
-                          // documentId = decodedUrl?.match(docIdRegex)?.[1];
 
                           const documentId = new URLSearchParams(
                             new URL(url).search,
@@ -689,7 +764,6 @@ const BotChat = ({
                           if (
                             activePdfID &&
                             activePdfID.file._id === documentId
-                            // activePdfID.page === page
                           ) {
                             setShowPdfViewer(true);
                             if (activePdfTab === 'pdf') {
@@ -712,11 +786,6 @@ const BotChat = ({
                             return;
                           }
 
-                          // try {
-                          //   await getUrlMutation(params);
-                          // } catch {
-                          //   console.log('error');
-                          // }
                           try {
                             const response = await getURL(params);
                             setActivePdfID({ file: response.data[0], page });
@@ -743,54 +812,25 @@ const BotChat = ({
                                 'Users need to be logged in to view PDF Reference',
                             });
                           }
-                          // await getUrlMutation(params, {
-                          //   onSuccess: (res: any) => {
-                          //     setActivePdfID({ file: res.data[0], page });
-                          //     // setTimeout(() => {
 
-                          //     // }, 500);
-
-                          //     setClickDisabled(false);
-                          //     setShowAgentSidebar(false);
-                          //   },
-                          //   onError: () => {
-                          //     // console.log(
-                          //     //   'Users need to be logged in to view PDF Reference',
-                          //     // );
-                          //     toast({
-                          //       variant: 'destructive',
-                          //       title: toastLang.error,
-                          //       description:
-                          //         'Users need to be logged in to view PDF Reference',
-                          //     });
-                          //   },
-                          // });
-
-                          // await ;
                           setShowPip(false);
                           setShowPdfViewer(true);
                           setShowActivitySidebar(false);
                         };
 
                         return (
-                          <div className="inline-block" id="footnote-file">
-                            <div
-                              className="text-[#27286D] w-fit ml-1.5  flex items-center justify-center hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
-                              onMouseDown={() => {
-                                setIsVideoPlaying(false);
-                                // setVideoPlayer({
-                                //   ...videoPlayer,
-                                //   videoIsPlaying: false,
-                                // });
-                              }}
+                          <ReferenceHoverCard
+                            content={getReferenceHoverContent(href!)}
+                          >
+                            <ReferenceLink
+                              href={href}
+                              onMouseDown={() => setIsVideoPlaying(false)}
                               onMouseUp={() => handleReferenceClick(href)}
-                              // @ts-ignore
                               disabled={isClickDisabled}
-                              {...props}
                             >
                               {children}
-                            </div>
-                          </div>
+                            </ReferenceLink>
+                          </ReferenceHoverCard>
                         );
                       }
 
@@ -804,13 +844,8 @@ const BotChat = ({
                             id="footnote-video"
                             onMouseDown={() => {
                               setIsVideoPlaying(false);
-                              // setVideoPlayer({
-                              //   ...videoPlayer,
-                              //   videoIsPlaying: false,
-                              // });
                             }}
                             onMouseUp={async () => {
-                              // videoInfo({ processId: id, stopProcess: true });
                               const searchParamsUrl = new URLSearchParams(href);
                               const processIdFormUrl =
                                 searchParamsUrl.get('file_id');
@@ -826,10 +861,6 @@ const BotChat = ({
                                 setShowPip(true);
                                 setShowPdfViewer(false);
                                 setIsVideoPlaying(true);
-                                // setVideoPlayer({
-                                //   ...videoPlayer,
-                                //   videoIsPlaying: true,
-                                // });
 
                                 jumpTime({
                                   time: Number(timeStart[0]),
@@ -837,26 +868,21 @@ const BotChat = ({
                                 });
                               }, 200);
                             }}
-                            // target="_blank"
                             {...props}
                           >
-                            {/* {Number(a[0])} */}
-                            {/* {convertSecondsToMinsAndHrs(Number(a[0]))} */}
                             {children}
                           </div>
                         );
                       }
 
                       return (
-                        <div className="inline-block">
-                          <a
-                            className="text-[#27286D] hover:text-white font-medium ml-1.5 text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
-                            target="_blank"
-                            {...props}
-                          >
+                        <ReferenceHoverCard
+                          content={getReferenceHoverContent(href!)}
+                        >
+                          <ReferenceLink href={href} isExternalLink>
                             {children}
-                          </a>
-                        </div>
+                          </ReferenceLink>
+                        </ReferenceHoverCard>
                       );
                     },
                     sub: ({ children, ...props }) => (
