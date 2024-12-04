@@ -9,10 +9,10 @@ declare module 'transcriptions/TranscriptChat' {
   export default TranscriptChat;
 }
 
-declare module 'transcriptions/TranscriptNotes' {
-  const TranscriptNotes: any;
-  export default TranscriptNotes;
-}
+// declare module 'transcriptions/TranscriptNotes' {
+//   const TranscriptNotes: any;
+//   export default TranscriptNotes;
+// }
 
 declare module 'transcriptions/LanguageDropdown' {
   const LanguageDropdown: any;
