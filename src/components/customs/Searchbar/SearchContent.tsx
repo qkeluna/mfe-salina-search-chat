@@ -6,6 +6,7 @@ import WikipediaLogo from '@/assets/icons/WikipediaLogo';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { Icon } from '@iconify/react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { PopoverClose } from '@radix-ui/react-popover';
 import SubHeading from '../Typography/SubHeading';
 
@@ -28,6 +29,8 @@ const SearchContent = () => {
     'selectedSearchSource',
   ]);
   const { payloads, setPayloads } = useChatStore(['payloads', 'setPayloads']);
+  const [, setSearchParams] = useSearchParams();
+  const { pathname } = useLocation();
 
   const contentItems: Array<ContentItems> = [
     {
@@ -104,6 +107,17 @@ const SearchContent = () => {
             onClick={() => {
               if (!item.disabled) {
                 setSelectedSearchSource(item);
+
+                if (!pathname.includes('home')) {
+                  setSearchParams(
+                    (prev) => {
+                      prev.set('source', `${item.key}`);
+                      return prev;
+                    },
+                    { replace: true },
+                  );
+                }
+
                 setSearchPopoverOpen(false);
                 setPayloads({
                   ...payloads,
