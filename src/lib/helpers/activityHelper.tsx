@@ -8,7 +8,7 @@ import { ActivityItem } from '../typings/IBebotChatHistory';
 import { containsKeywords } from './boolHelpers';
 import { processDoneKeywords, processGeneratingKeywords } from '../constants';
 import { getInitials } from './getInitials';
-import { getFqdn } from './getFqdn';
+import { getFqdn, getImageUrl } from './getFqdn';
 
 interface RenderValueResult {
   elements?: JSX.Element[];
@@ -59,20 +59,24 @@ export const getActivityIcon = (
  *
  * @param {string} url - The URL of the website to fetch the favicon from.
  * @param {string} website_name - The name of the website used for the initials fallback.
+ * @param {string} access_token - The access token for the favicon URL.
  * @returns {JSX.Element} The avatar component with the favicon and initials.
  */
-export const renderAvatar = (url: string, website_name: string) => {
+export const renderAvatar = (
+  url: string,
+  website_name: string,
+  access_token: string,
+) => {
+  const baseUrl = `https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`;
+
   return (
     <Avatar
       key={`scrape-links-${website_name}-${url}`}
       className="h-4 w-4 !border-0"
     >
-      <AvatarImage
-        asChild
-        src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`}
-      >
+      <AvatarImage asChild src={getImageUrl(baseUrl, access_token)}>
         <img
-          src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`}
+          src={getImageUrl(baseUrl, access_token)}
           alt={`${website_name} favicon`}
         />
       </AvatarImage>

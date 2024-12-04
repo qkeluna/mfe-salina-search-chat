@@ -61,7 +61,7 @@ import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useWebsocketStore } from '@/zustand/stores/webSocketStore';
 import { Share1Icon } from '@radix-ui/react-icons';
 import { motion } from 'framer-motion';
-import { CheckCircle2Icon } from 'lucide-react';
+import { CheckCircle2Icon, Mic, MicOff } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -78,6 +78,7 @@ import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { AiFillThunderbolt } from 'react-icons/ai';
 import { FiX } from 'react-icons/fi';
+import useAudioRecorder from '@/hooks/useAudioRecorder';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
 import SearchContent from '../Searchbar/SearchContent';
@@ -281,6 +282,15 @@ const MessageBar = ({
   const isPortrait = useMediaQuery('(orientation: portrait');
   const isSmallScreen =
     isIpadView && !isPortrait && (showAgentSidebar || showFilesSidebar);
+
+  const {
+    isAudioRecording,
+    isSTTLoading,
+    transcription,
+    handleRecord,
+    handleStopRecord,
+    setTranscription,
+  } = useAudioRecorder();
 
   const handleClearAgent = () => {
     setIsClearingAgent(true);
@@ -561,6 +571,13 @@ const MessageBar = ({
   //   disableMessageBar,
   // );
 
+  useEffect(() => {
+    if (transcription) {
+      setUserQuery((prevQuery) => `${prevQuery} ${transcription}`);
+      setTranscription('');
+    }
+  }, [transcription]);
+
   return (
     <div className="flex items-center justify-center ml-0 md:ml-8">
       {/* {isBotTyping &&
@@ -724,7 +741,7 @@ const MessageBar = ({
               rows={1}
               placeholder={homeLang.placeholders.searchBar}
               className={cn(
-                'bg-input-and-foreground-main text-text-paragraph placeholder-placeholder-main max-h-[300px] p-4 pr-14 scrollbar pl-12 rounded-md text-start w-full m-0 resize-none placeholder-opacity-30 focus:ring-0 focus-visible:ring-0 text-[16px] md:text-sm',
+                'bg-input-and-foreground-main text-text-paragraph placeholder-placeholder-main max-h-[300px] p-4 !pr-14 scrollbar !pl-12 rounded-md text-start w-full m-0 resize-none placeholder-opacity-30 focus:ring-0 focus-visible:ring-0 text-[16px] md:text-sm',
                 theme === 'light' && 'border border-solid border-stroke-card',
               )}
               style={{
@@ -867,11 +884,52 @@ const MessageBar = ({
                 }
               }}
               disabled={
+                !currentRoomId ||
+                isBotTyping ||
                 isLoadingLinkMetaData ||
                 (isSuccess && isValidationSuccess && !result?.is_live)
               }
             />
-
+            {isSTTLoading ? (
+              <div className="absolute bg-[#F4F4F5] pointer-events-none right-[3.25rem] md:right-14 border-0 bottom-3 md:bottom-[6px] p-1 md:p-2 rounded-full transition duration-200">
+                <AnimatedLoader
+                  className="!me-0 flex-shrink-0"
+                  color="#C4C4C4"
+                  height={24}
+                  width={24}
+                />
+              </div>
+            ) : isAudioRecording ? (
+              <button
+                className="absolute bg-red-500 right-[3.25rem] md:right-14 border-0 bottom-3 md:bottom-[6px] p-1 md:p-2 rounded-full transition duration-200"
+                type="button"
+                onClick={handleStopRecord}
+              >
+                <MicOff color="#C4C4C4" />
+              </button>
+            ) : (
+              <button
+                className="absolute bg-icon-main opacity-20 hover:opacity-100 right-[3.25rem] md:right-14 border-0 bottom-3 md:bottom-[6px] p-1 md:p-2 rounded-full transition duration-200"
+                type="button"
+                onClick={handleRecord}
+                disabled={
+                  !currentRoomId ||
+                  isBotTyping ||
+                  progressLoading ||
+                  !!(
+                    fileProgress &&
+                    fileProgress <= 100 &&
+                    fileStatus === 'Processing'
+                  ) ||
+                  uploadToApp.UploadedFiles.length !== 0 ||
+                  disableMessageBar ||
+                  isLoadingLinkMetaData ||
+                  (isSuccess && isValidationSuccess && !result?.is_live)
+                }
+              >
+                <Mic color="#C4C4C4" />
+              </button>
+            )}
             <button
               id="send-button-chatroom"
               className={cn(
@@ -882,7 +940,7 @@ const MessageBar = ({
                 !currentRoomId ||
                 isBotTyping ||
                 progressLoading ||
-                (userQuery === '' && !isBotTyping) ||
+                (userQuery === '' && !isBotTyping && transcription === '') ||
                 !!(
                   fileProgress &&
                   fileProgress <= 100 &&
@@ -951,6 +1009,7 @@ const MessageBar = ({
                 <Navigation className="text-card-main" />
               )}
             </button>
+
             {isLoadingLinkMetaData && (
               <AnimatedLoader className="absolute right-14 text-text-paragraph" />
             )}

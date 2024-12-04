@@ -7,7 +7,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
-import { getFqdn } from '@/lib/helpers/getFqdn';
+import { getFqdn, getImageUrl } from '@/lib/helpers/getFqdn';
 import { getInitials } from '@/lib/helpers/getInitials';
 import { cn } from '@/lib/utils';
 import { SearchIcon } from 'lucide-react';
@@ -16,6 +16,7 @@ import ReactMarkdown from 'react-markdown';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import CustomCode from '@/components/customs/CustomElements/CustomCode';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { SourceCard } from './SourceCard';
 
 interface ItemProps {
@@ -47,6 +48,8 @@ const ActivityTrackerItem = ({
   const textRef = useRef<HTMLParagraphElement>(null);
   const [searchParams] = useSearchParams();
   const rid = searchParams.get('rid');
+
+  const { salinaToken } = useAuthStore();
 
   const renderMarkdown = () => {
     return (
@@ -87,6 +90,8 @@ const ActivityTrackerItem = ({
   };
 
   const renderAvatar = (url: string, website_name: string) => {
+    const baseUrl = `https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`;
+
     return (
       <Avatar
         key={`scrape-links-${website_name}-${url}`}
@@ -94,10 +99,10 @@ const ActivityTrackerItem = ({
       >
         <AvatarImage
           asChild
-          src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`}
+          src={getImageUrl(baseUrl, salinaToken.access_token)}
         >
           <img
-            src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`}
+            src={getImageUrl(baseUrl, salinaToken.access_token)}
             alt={`${website_name} favicon`}
           />
         </AvatarImage>

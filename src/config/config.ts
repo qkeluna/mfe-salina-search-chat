@@ -21,4 +21,5 @@ export const CONFIG = {
   BUBOY_LLM_API_URL:
     import.meta.env.VITE_BUBOY_LLM_API_URL || 'https://llm-staging.buboy.ai/v1',
   SIEVE_API_KEY: import.meta.env.VITE_SIEVE_API_KEY || '',
+  ASSEMBLYAI_API_KEY: import.meta.env.VITE_ASSEMBLYAI_API_KEY || '',
 };

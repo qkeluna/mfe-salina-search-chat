@@ -59,6 +59,7 @@ import {
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
 import { renderAvatar } from '@/lib/helpers/activityHelper';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import LottieReact from '../AnimatedLoader/LottieReact';
 import Action from './Action';
 import CustomCode from '../CustomElements/CustomCode';
@@ -203,6 +204,7 @@ const BotChat = ({
   ]);
 
   const { uploadToApp } = useUploadStore();
+  const { salinaToken } = useAuthStore();
 
   const { multipleFileId } = useFileStore();
 
@@ -380,7 +382,11 @@ const BotChat = ({
 
               {content.websiteName && (
                 <div className="flex items-center gap-1">
-                  {renderAvatar(content.href || '', content.websiteName)}
+                  {renderAvatar(
+                    content.href || '',
+                    content.websiteName,
+                    salinaToken.access_token,
+                  )}
                   <span className="mx-1 text-xs font-normal">
                     {content.websiteName}
                   </span>
