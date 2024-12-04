@@ -52,14 +52,14 @@ const Action = ({
     // window.location.href = `/transcription?${params}`;
 
     if (navTo === transcriptionTabs.CLOSECAPTION) {
-      navigate(`/video/closecaption?${params}`, {
+      navigate(`/transcriptions/closecaption?${params}`, {
         state: {
           prevPath: `/chat?rid=${currentRoomId}`,
           prevPathName: pathname,
         },
       });
     } else {
-      navigate(`/video/transcription?${params}`, {
+      navigate(`/transcriptions/transcription?${params}`, {
         state: {
           prevPath: `/chat?rid=${currentRoomId}`,
           prevPathName: pathname,
@@ -76,9 +76,9 @@ const Action = ({
       case 1:
         return navTranscription(transcriptionTabs.CLOSECAPTION);
       case 2:
-        return navigate(`/video/learn/chapter?${params}`);
+        return navigate(`/transcriptions/learn/chapter?${params}`);
       case 3:
-        return navigate(`/video/learn/summary?${params}`);
+        return navigate(`/transcriptions/learn/summary?${params}`);
       default:
         return navigate('/');
     }

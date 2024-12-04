@@ -1,7 +1,6 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import { Attachment, ClockOutlined } from '@/assets/icons';
-// import AvatarLoader from '@/assets/lottie-files/lottie-image-loader.json';
 import { Button } from '@/components/ui';
 import {
   DropdownMenu,
@@ -15,13 +14,11 @@ import { IFiles } from '@/lib/typings/IFile';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-// import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { MoreVertical } from 'lucide-react'; // Bookmark
 import { DateTime } from 'luxon';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-// import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { cn } from '@/lib/utils';
 import {
   useLocation,
@@ -38,7 +35,6 @@ interface OutletContext {
 }
 
 type Props = {
-  // image: string | null;
   name:
     | string
     | {
@@ -49,8 +45,6 @@ type Props = {
   description: string;
   date_created: string;
   id: string;
-  // folderId?: string | null;
-  // fileId?: string;
   fromModal?: boolean;
   attachments?: IFiles[];
   isInsideFolder?: boolean;
@@ -62,8 +56,6 @@ const ItemCard = ({
   description,
   date_created,
   id,
-  // folderId,
-  // fileId,
   fromModal,
   attachments,
   isInsideFolder,
@@ -83,23 +75,19 @@ const ItemCard = ({
     'setModalConfig',
   ]);
   const { setSelectedAgent } = useChatroomStore();
-  // const { setCurrentFileId } = useFileStore();
-  // const navigate = useNavigate();
   const [, setSearchParams] = useSearchParams();
-
   const { pathname, state } = useLocation();
   const isInChat = pathname.includes('document/chat');
   const isInChatWithDocumentRoute = pathname.includes('/document');
-  // const isInTranslate = pathname.includes('document/translate');
-  const isInMakeWithAIVideo = pathname.includes('video/makewithai');
-  const isInSentence = pathname.includes('video/sentence');
+  const isInMakeWithAIVideo = pathname.includes('transcriptions/makewithai');
+  const isInSentence = pathname.includes('transcriptions/sentence');
 
   const context = isInChat ? null : useOutletContext<OutletContext>();
   const refetchFolder = context ? context.refetchFolder : undefined;
 
   const createdDate = DateTime.fromFormat(
     date_created,
-    'yyyy-MM-dd HH:mm:ss'
+    'yyyy-MM-dd HH:mm:ss',
   ).plus({ hour: 8 });
   const relativeCreatedDate = createdDate.toRelative();
 
@@ -116,7 +104,7 @@ const ItemCard = ({
           {
             replace: true,
             state: { ...state },
-          }
+          },
         );
 
         return;
@@ -133,8 +121,6 @@ const ItemCard = ({
     }
   };
 
-  // console.log(selectedChatrooms);
-
   const fromModalSelection = () => {
     if (!selectedChatId.includes(id) && selectedChatId.length === 0) {
       setSelectedChatId([id]);
@@ -150,7 +136,7 @@ const ItemCard = ({
     <div
       className={cn(
         'hover:shadow-lg duration-500 p-4 shadow-sm border-stroke-card bg-card-main hover:bg-hover-card border transition-all rounded-md cursor-pointer relative overflow-hidden group text-text-paragraph',
-        isSelectedForBulkDelete && 'bg-hover-dropdown'
+        isSelectedForBulkDelete && 'bg-hover-dropdown',
       )}
       onClick={() => {
         if (fromModal) {
@@ -192,7 +178,7 @@ const ItemCard = ({
                     <Button
                       id="view-attachments-button-item-card"
                       className={cn(
-                        'p-[.1rem] h-min bg-red-500/0 rounded-full'
+                        'p-[.1rem] h-min bg-red-500/0 rounded-full',
                         // isInChatWithDocumentRoute && 'hidden',
                       )}
                       variant="ghost"

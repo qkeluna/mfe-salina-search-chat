@@ -4,7 +4,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 
 const useGetChatrooms = () => {
   const { pathname } = useLocation();
-  const isInChat = pathname.includes('/video/makewithai');
+  const isInMakeWithAIChat = pathname.includes('/transcriptions/makewithai');
   const [searchParams] = useSearchParams();
 
   const searchQueryFromParams = searchParams.get('query');
@@ -29,7 +29,7 @@ const useGetChatrooms = () => {
       title: searchQueryFromParams || '',
       sort,
       file_id: fileIdFromParams || '',
-      limit: isInChat ? 9 : 3,
+      limit: isInMakeWithAIChat ? 9 : 3,
       page: 1,
     },
     enabled: !!fileIdFromParams,
