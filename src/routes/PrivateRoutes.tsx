@@ -15,6 +15,7 @@ import ViewCollection from '@/pages/mainpages/ViewCollection';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { PUBLIC_ROUTES } from '@/routings/publicRoutes';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import MakeWithAiDashboard from 'transcriptions/MakeWithAiDashboard';
 
 const PrivateRoutes = () => {
   return (
@@ -39,10 +40,10 @@ const PrivateRoutes = () => {
             path={MAIN_ROUTES.DOCUMENT.TRANSLATE}
             element={<TranslateDocument />}
           />
-          {/* <Route
+          <Route
             path={MAIN_ROUTES.MAKE_WITH_AI}
-            element={<MakeWithAiDashboard />} // TODO: Connect to MakeWithAiDashboard endpoint
-          /> */}
+            element={<MakeWithAiDashboard />}
+          />
         </Route>
 
         <Route

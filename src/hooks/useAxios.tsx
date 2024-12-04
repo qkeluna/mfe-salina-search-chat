@@ -47,7 +47,7 @@ export const useAxios = () => {
       // if (CONFIG.isDevelopment) console.log(error);
 
       return Promise.reject(error);
-    }
+    },
   );
 
   instance.interceptors.response.use(
@@ -136,11 +136,11 @@ Try:
       }
       // if (CONFIG.isDevelopment) console.log(error);
       return Promise.reject(error);
-    }
+    },
   );
 
   const GET = async <R, P = unknown, B = unknown>(
-    args: IAxios<P, B> & { signal?: AbortSignal }
+    args: IAxios<P, B> & { signal?: AbortSignal },
   ): Promise<AxiosResponse<R>> => {
     // console.log('args', args);
 

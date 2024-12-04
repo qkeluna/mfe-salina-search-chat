@@ -34,7 +34,7 @@ export const MAIN_ROUTES = {
   CREATE: 'create',
   CHAT_WITH_VIDEO: 'chat',
   TRANSCRIPTION: '/transcription',
-  VIDEO_UPLOAD: '/video',
+  VIDEO_UPLOAD: '/transcriptions',
   VIDEO_TRANSCRIPTION: 'transcription',
   VIDEO_CLOSEDCAPTION: 'closecaption',
   CLOSEDCAPTION: 'closecaption', // transcription outlet

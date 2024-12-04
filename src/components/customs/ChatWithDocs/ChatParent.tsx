@@ -24,8 +24,8 @@ import ErrorPage from '@/components/customs/Errors/ErrorPage';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import ChatIconSection from '@/components/customs/Navigation/ChatIconSection';
 import FilesSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
-// import TranscriptChat from '@/components/customs/Transcript/TranscriptChat';
-// import TranscriptNotes from '@/components/customs/Transcript/TranscriptNotes';
+import TranscriptChat from 'transcriptions/TranscriptChat';
+import TranscriptNotes from 'transcriptions/TranscriptNotes';
 import ChatroomProvider from '@/components/customs/Wrappers/ChatroomProvider';
 import ChatWithDocsRooms from './ChatWithDocsRooms';
 import ChatWithDocumentChatrooms from './ChatWithDocumentChatrooms';
@@ -290,8 +290,7 @@ const ChatParent = () => {
                         delay: 0,
                       }}
                     >
-                      {/* TODO: Connect to TranscriptNotes endpoint */}
-                      {/* <TranscriptNotes /> */}
+                      <TranscriptNotes />
                     </motion.div>
                   </ResizablePanel>
                 ) : (
@@ -311,8 +310,7 @@ const ChatParent = () => {
                       delay: 0,
                     }}
                   >
-                    {/* TODO: Connect to TranscriptNotes endpoint */}
-                    {/* <TranscriptNotes /> */}
+                    <TranscriptNotes />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -341,8 +339,7 @@ const ChatParent = () => {
                       exit={{ opacity: 0, x: '100%' }}
                       transition={{ duration: 0.5, type: 'spring' }}
                     >
-                      {/* TODO: Connect to TranscriptChat endpoint */}
-                      {/* <TranscriptChat /> */}
+                      <TranscriptChat />
                     </motion.div>
                   </ResizablePanel>
                 ) : (
