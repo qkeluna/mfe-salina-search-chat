@@ -78,7 +78,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
           <div
             className={cn(
               'hover:bg-slate-100 p-2 w-full cursor-pointer rounded-md',
-              theme !== 'light' && 'hover:bg-card-main'
+              theme !== 'light' && 'hover:bg-card-main',
             )}
           >
             <p className="">Username</p>
@@ -87,7 +87,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
                 ? ellipseText(user?.username, 15)
                 : ellipseText(
                     `${user?.first_name} ${user?.last_name}` || 'username',
-                    15
+                    15,
                   )}
             </p>
           </div>
@@ -107,7 +107,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
       label: 'Account Settings',
       className: cn(
         'hover:bg-slate-100 p-2 cursor-pointer',
-        theme !== 'light' && 'hover:bg-card-main'
+        theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => {
         // window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
@@ -130,7 +130,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
       label: 'Credits',
       className: cn(
         'hover:bg-slate-100 p-2 cursor-pointer',
-        theme !== 'light' && 'hover:bg-card-main'
+        theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => {
         // window.location.href = MAIN_ROUTES.CREDITS;
@@ -153,7 +153,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
       label: 'Release Notes',
       className: cn(
         'hover:bg-slate-100 p-2 cursor-pointer',
-        theme !== 'light' && 'hover:bg-card-main'
+        theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => {
         // window.location.href = MAIN_ROUTES.RELEASE_NOTES;
@@ -176,7 +176,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
       label: 'Terms of Service',
       className: cn(
         'hover:bg-slate-100 p-2 cursor-pointer',
-        theme !== 'light' && 'hover:bg-card-main'
+        theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => navigate(PUBLIC_ROUTES.TERMS_OF_SERVICE),
     },
@@ -185,7 +185,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
       label: 'Privacy Policy',
       className: cn(
         'hover:bg-slate-100 p-2 cursor-pointer',
-        theme !== 'light' && 'hover:bg-card-main'
+        theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => navigate(PUBLIC_ROUTES.PRIVACY_POLICY),
     },
@@ -197,7 +197,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
           <span
             className={cn(
               'hover:bg-slate-100 p-2 w-full cursor-pointer rounded-md',
-              theme !== 'light' && 'hover:bg-card-main'
+              theme !== 'light' && 'hover:bg-card-main',
             )}
           >
             Logout
@@ -218,7 +218,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
   return (
     <nav
       className={cn(
-        'select-none bg-background-main h-14 px-4 w-full flex items-center justify-between border-b border-stroke-auth-nav'
+        'select-none bg-background-main h-14 px-4 w-full flex items-center justify-between border-b border-stroke-auth-nav',
         // (isInChatHomeRoute || isFilesRoute) &&
         //   'border-b border-stroke-card',
         // isInEmbedAgentCustomizePage && 'bg-background-500',

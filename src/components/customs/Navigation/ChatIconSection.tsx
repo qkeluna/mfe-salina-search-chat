@@ -242,7 +242,7 @@ const ChatIconSection = ({
         <ChatBubbleIcon
           className={cn(
             'text-icon-main stroke-icon-main',
-            showDocumentChat && 'text-primary-500 stroke-primary-500'
+            showDocumentChat && 'text-primary-500 stroke-primary-500',
           )}
         />
       ),
@@ -260,7 +260,7 @@ const ChatIconSection = ({
         <Astronaut
           className={cn(
             'w-5 h-5 text-icon-main',
-            showAgentSidebar && 'text-primary-500'
+            showAgentSidebar && 'text-primary-500',
           )}
         />
       ),
@@ -273,7 +273,7 @@ const ChatIconSection = ({
         <PictureInPicture
           className={cn(
             'w-5 h-5 text-icon-main',
-            showPip && 'text-primary-500'
+            showPip && 'text-primary-500',
           )}
         />
       ),
@@ -300,7 +300,7 @@ const ChatIconSection = ({
         <Note
           className={cn(
             'w-5 h-5 text-icon-main',
-            showNotes && 'text-primary-500'
+            showNotes && 'text-primary-500',
           )}
         />
       ),
@@ -314,7 +314,7 @@ const ChatIconSection = ({
         <Folder2
           className={cn(
             'w-5 h-5 text-icon-main',
-            showFilesSidebar && 'text-primary-500'
+            showFilesSidebar && 'text-primary-500',
           )}
         />
       ),
@@ -336,7 +336,7 @@ const ChatIconSection = ({
               className={cn(
                 '',
                 container.hidden && 'hidden',
-                container.disabled && 'cursor-default'
+                container.disabled && 'cursor-default',
               )}
             >
               <div className="mx-[.5rem]">
