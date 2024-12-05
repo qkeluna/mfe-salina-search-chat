@@ -33,7 +33,7 @@ export const ModeToggle = () => {
         <DropdownMenuItem
           className={cn(
             'cursor-pointer hover:bg-hover-card',
-            currentTheme === 'light' && 'bg-home-card'
+            currentTheme === 'light' && 'bg-home-card',
           )}
           onClick={() => setTheme('light')}
         >
@@ -42,7 +42,7 @@ export const ModeToggle = () => {
         <DropdownMenuItem
           className={cn(
             'cursor-pointer hover:bg-hover-card',
-            currentTheme === 'dark' && 'bg-home-card'
+            currentTheme === 'dark' && 'bg-home-card',
           )}
           onClick={() => setTheme('dark')}
         >
@@ -51,7 +51,7 @@ export const ModeToggle = () => {
         <DropdownMenuItem
           className={cn(
             'cursor-pointer hover:bg-hover-card',
-            currentTheme === 'system' && 'bg-home-card'
+            currentTheme === 'system' && 'bg-home-card',
           )}
           onClick={() => setTheme('system')}
         >

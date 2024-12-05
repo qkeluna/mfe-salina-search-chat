@@ -79,6 +79,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { AiFillThunderbolt } from 'react-icons/ai';
 import { FiX } from 'react-icons/fi';
 import useAudioRecorder from '@/hooks/useAudioRecorder';
+import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
 import SearchContent from '../Searchbar/SearchContent';
@@ -155,6 +156,7 @@ const MessageBar = ({
   const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
   const fileIdFromParams = searchParams.get('fileId');
+  const selectedFocus = searchParams.get('source');
 
   const { toast } = useToast();
   const { setUploadToApp, uploadToApp } = useUploadStore();
@@ -207,6 +209,7 @@ const MessageBar = ({
     useImageGenerator,
     setUseImageGenerator,
     selectedSearchSource,
+    setSelectedSearchSource,
     generateImage,
     setGenerateImage,
     setSelectedPlatform,
@@ -226,6 +229,7 @@ const MessageBar = ({
     'useImageGenerator',
     'setUseImageGenerator',
     'selectedSearchSource',
+    'setSelectedSearchSource',
     'generateImage',
     'setGenerateImage',
     'setSelectedPlatform',
@@ -557,19 +561,21 @@ const MessageBar = ({
     }
   }, [getFilesData]);
 
-  // console.log(
-  //   !currentRoomId,
-  //   !chatHistoryLength,
-  //   !chatHistoryLength && multipleFileId.length > 1,
-  //   isLoading,
-  //   isBotTyping,
-  //   generateImage,
-  //   progressLoading,
-  //   !!(fileProgress && fileProgress <= 100 && fileStatus === 'Processing'),
-  //   // isVideoAttaching ||
-  //   uploadToApp.UploadedFiles.length !== 0,
-  //   disableMessageBar,
-  // );
+  // Set the selected search source based on the selected focus from params
+  useEffect(() => {
+    if (selectedFocus) {
+      const matchSource = CONTENT_ITEMS.find(
+        (item) => item.key === selectedFocus,
+      );
+
+      if (
+        matchSource &&
+        (!selectedSearchSource || selectedSearchSource.key !== selectedFocus)
+      ) {
+        setSelectedSearchSource(matchSource);
+      }
+    }
+  }, [selectedFocus]);
 
   useEffect(() => {
     if (transcription) {

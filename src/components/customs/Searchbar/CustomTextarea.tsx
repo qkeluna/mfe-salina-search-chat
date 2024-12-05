@@ -71,12 +71,14 @@ const CustomTextArea = ({
     setIsFileUploadLoading,
     setShowFilesSidebar,
     selectedSearchSource,
+    generateImage,
   } = useMainStore([
     'setSearchPopoverOpen',
     'setSelectedPlatform',
     'setIsFileUploadLoading',
     'setShowFilesSidebar',
     'selectedSearchSource',
+    'generateImage',
   ]);
   const { isChatBotBuilderCreated } = useChatBotBuilderStore();
   const { setVideoLink } = transcribeStore(['setVideoLink']);
@@ -154,12 +156,14 @@ const CustomTextArea = ({
           currentChatRoomId: response.chat_room_id,
         });
       } else {
+        const baseUrl = `${MAIN_ROUTES.CHAT}?query=${encodeURIComponent(
+          query,
+        )}&search=true&rid=${response.chat_room_id}`;
+
         navigate(
-          `${MAIN_ROUTES.CHAT}?query=${encodeURIComponent(
-            query,
-          )}&search=true&rid=${response.chat_room_id}${
+          `${baseUrl}${
             selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''
-          }`,
+          }${generateImage ? `&mode=image` : ''}`,
         );
       }
     } catch (e) {

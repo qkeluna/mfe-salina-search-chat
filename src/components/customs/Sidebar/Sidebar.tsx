@@ -87,7 +87,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         setShowPdfViewer(false);
         setActivePdfID(undefined);
 
-        window.location.href = `${window.location.origin}${MAIN_ROUTES.FILES}`;
+        window.location.href = MAIN_ROUTES.FILES;
       },
       icon: <Folder className="text-icon-main stroke-icon-main" />,
       disabled: false,
@@ -108,7 +108,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         setActivePdfID(undefined);
         // navigate(MAIN_ROUTES.AGENTS.MY_AGENTS);
 
-        window.location.href = `${window.location.origin}${MAIN_ROUTES.AGENTS.MY_AGENTS}`;
+        window.location.href = MAIN_ROUTES.AGENTS.MY_AGENTS;
       },
       icon: <Astronaut className="text-icon-main" />,
       route: MAIN_ROUTES.AGENTS.MY_AGENTS,
@@ -128,7 +128,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         setActivePdfID(undefined);
         // navigate(MAIN_ROUTES.NOTES);
 
-        window.location.href = `${window.location.origin}${MAIN_ROUTES.NOTES}`;
+        window.location.href = MAIN_ROUTES.NOTES;
       },
       route: MAIN_ROUTES.NOTES,
       icon: <Note className="w-5 h-5 text-icon-main" />,

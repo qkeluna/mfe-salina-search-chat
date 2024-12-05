@@ -269,6 +269,7 @@ const Chat = () => {
   const processId = searchParams.get('processId');
   const selectedFocus =
     searchParams.get('source') || selectedSearchSource?.key || undefined;
+  const selectedMode = searchParams.get('mode');
   // const uid = searchParams.get('uid');
   // const isProcessed = searchParams.get('isProcessed');
 
@@ -1006,7 +1007,8 @@ const Chat = () => {
           platform: getChatHistoryData[0].platform,
           file_id: latestFile._id,
           chat_room_id: chatRoomData.data[0]._id,
-          isGenerateImage: generateImage as boolean,
+          isGenerateImage:
+            selectedMode === 'image' ? true : (generateImage as boolean),
           mode: 'short_summarize',
           transcribed_id:
             getChatHistoryData[0].files?.[0].transcription_id || '',
@@ -1557,7 +1559,7 @@ const Chat = () => {
           file_id: multipleFileId || currentFileId || '',
           remaining_tokens: 100000,
         });
-      } else if (generateImage) {
+      } else if (generateImage || selectedMode === 'image') {
         // if image generation
 
         handleAutoGenerateChatroomName({
@@ -1659,7 +1661,8 @@ const Chat = () => {
       handleQuery({
         file_id: '',
         chat_room_id: rid!,
-        isGenerateImage: generateImage || false,
+        isGenerateImage:
+          selectedMode === 'image' ? true : generateImage || false,
         mode: 'search',
         is_suggest_reply: isSuggestReply,
       });
