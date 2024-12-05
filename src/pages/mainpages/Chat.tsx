@@ -91,6 +91,8 @@ import {
 } from '@/lib/helpers/activityHelper';
 import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
 import { getImageUrl } from '@/lib/helpers/getFqdn';
+import Bugsnag from '@bugsnag/js';
+import { createXHRError } from '@/lib/helpers/xhrErrors';
 
 const Chat = () => {
   const queryClient = useQueryClient();
@@ -652,6 +654,8 @@ const Chat = () => {
 
     xhr.timeout = 300000;
     xhr.onerror = () => {
+      const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
+      Bugsnag.notify(error);
       // window.location.reload();
       setIsBotTyping(false);
       setChatStoreBotTyping(false);
