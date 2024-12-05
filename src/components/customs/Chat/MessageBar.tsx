@@ -61,7 +61,7 @@ import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useWebsocketStore } from '@/zustand/stores/webSocketStore';
 import { Share1Icon } from '@radix-ui/react-icons';
 import { motion } from 'framer-motion';
-import { CheckCircle2Icon, Mic, MicOff } from 'lucide-react';
+import { CheckCircle2Icon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -72,24 +72,25 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
+import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import MicButton from 'myAgents/MicButton';
+import useAudioRecorder from 'myAgents/useAudioRecorder';
 import { AiFillThunderbolt } from 'react-icons/ai';
 import { FiX } from 'react-icons/fi';
-import useAudioRecorder from '@/hooks/useAudioRecorder';
-import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
 import SearchContent from '../Searchbar/SearchContent';
+import UploadCardModal from '../Transcoder/UploadCardModal';
 import BodyText from '../Typography/BodyText';
 import UploadVideo from '../UploadVideo/UploadVideo';
 import { Flex } from '../Wrappers';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import FileAttachmentsCard from './FileAttachmentsCard';
 import UploadFile from './UploadFile';
-import UploadCardModal from '../Transcoder/UploadCardModal';
 
 interface Props {
   handleQuery: ({
@@ -551,6 +552,13 @@ const MessageBar = ({
   }, [userQuery]);
 
   useEffect(() => {
+    if (transcription) {
+      setUserQuery((prevQuery) => `${prevQuery} ${transcription}`);
+      setTranscription('');
+    }
+  }, [transcription]);
+
+  useEffect(() => {
     const containerWidth = containerRef.current?.offsetWidth || 0;
     const totalFilesWidth = getFilesData.length * 250; // Assumes each card is this width
 
@@ -896,46 +904,32 @@ const MessageBar = ({
                 (isSuccess && isValidationSuccess && !result?.is_live)
               }
             />
-            {isSTTLoading ? (
-              <div className="absolute bg-[#F4F4F5] pointer-events-none right-[3.25rem] md:right-14 border-0 bottom-3 md:bottom-[6px] p-1 md:p-2 rounded-full transition duration-200">
-                <AnimatedLoader
-                  className="!me-0 flex-shrink-0"
-                  color="#C4C4C4"
-                  height={24}
-                  width={24}
-                />
-              </div>
-            ) : isAudioRecording ? (
-              <button
-                className="absolute bg-red-500 right-[3.25rem] md:right-14 border-0 bottom-3 md:bottom-[6px] p-1 md:p-2 rounded-full transition duration-200"
-                type="button"
-                onClick={handleStopRecord}
-              >
-                <MicOff color="#C4C4C4" />
-              </button>
-            ) : (
-              <button
-                className="absolute bg-icon-main opacity-20 hover:opacity-100 right-[3.25rem] md:right-14 border-0 bottom-3 md:bottom-[6px] p-1 md:p-2 rounded-full transition duration-200"
-                type="button"
-                onClick={handleRecord}
-                disabled={
-                  !currentRoomId ||
-                  isBotTyping ||
-                  progressLoading ||
-                  !!(
-                    fileProgress &&
-                    fileProgress <= 100 &&
-                    fileStatus === 'Processing'
-                  ) ||
-                  uploadToApp.UploadedFiles.length !== 0 ||
-                  disableMessageBar ||
-                  isLoadingLinkMetaData ||
-                  (isSuccess && isValidationSuccess && !result?.is_live)
-                }
-              >
-                <Mic color="#C4C4C4" />
-              </button>
-            )}
+
+            <MicButton
+              loaderClassName="absolute transform top-1/2 -translate-y-1/2 bg-[#F4F4F5] pointer-events-none right-14 md:right-16 border-0 p-1 md:p-2 rounded-full transition duration-300"
+              stopClassName="absolute bg-red-500 hover:bg-red-700 right-[3.25rem] md:right-14 border-0 bottom-3 p-1 md:p-2 rounded-full transition duration-200"
+              playClassName="absolute transform top-1/2 -translate-y-1/2 bg-icon-main/20 p-1 rounded-full md:p-2 right-14 md:right-16 border-0 transition-all duration-300 hover:bg-icon-main"
+              height={24}
+              width={24}
+              stopOnClick={handleStopRecord}
+              playOnClick={handleRecord}
+              isRecording={isAudioRecording}
+              isLoading={isSTTLoading}
+              isDisabled={
+                !currentRoomId ||
+                isBotTyping ||
+                progressLoading ||
+                !!(
+                  fileProgress &&
+                  fileProgress <= 100 &&
+                  fileStatus === 'Processing'
+                ) ||
+                uploadToApp.UploadedFiles.length !== 0 ||
+                disableMessageBar ||
+                isLoadingLinkMetaData ||
+                (isSuccess && isValidationSuccess && !result?.is_live)
+              }
+            />
             <button
               id="send-button-chatroom"
               className={cn(
