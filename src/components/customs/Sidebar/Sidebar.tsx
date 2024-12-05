@@ -21,13 +21,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useAppEvents } from '@/zustand/stores/AppEvents';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useChatStore } from '@/zustand/stores/chatStore';
-import { useChatWithVideo } from '@/zustand/stores/chatWithVideoStore';
-import { useFileStore } from '@/zustand/stores/fileStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 type Props = {
@@ -39,33 +32,13 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { pathname } = location;
-  const { resetMainStore, setShowPdfViewer, setActivePdfID } = useMainStore([
-    'resetMainStore',
-    'setShowPdfViewer',
-    'setActivePdfID',
-  ]);
-  const { reset } = useAppEvents(['reset']);
-  const { resetChatWithVideo } = useChatWithVideo();
-  const { setIsVideoAttaching } = useChatStore(['setIsVideoAttaching']);
-  const { setVideoDetails } = transcribeStore(['setVideoDetails']);
-  const { reset: resetChatroom } = useChatroomStore();
-  const { resetValues: resetFiles } = useFileStore();
 
   const sidebarItems = [
     {
       key: 'chats',
       label: 'Chats',
       onClick: () => {
-        setVideoDetails(undefined);
-        resetMainStore();
-        resetChatroom();
-        resetFiles();
-        reset();
-        resetChatWithVideo();
-        setIsVideoAttaching(false);
         navigate(MAIN_ROUTES.CHAT_HOMEPAGE);
-        setShowPdfViewer(false);
-        setActivePdfID(undefined);
 
         // window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
       },
@@ -76,17 +49,6 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       key: 'files',
       label: 'Files',
       onClick: () => {
-        setVideoDetails(undefined);
-        resetMainStore();
-        resetChatroom();
-        resetFiles();
-        reset();
-        resetChatWithVideo();
-        setIsVideoAttaching(false);
-        // navigate(MAIN_ROUTES.FILES);
-        setShowPdfViewer(false);
-        setActivePdfID(undefined);
-
         window.location.href = MAIN_ROUTES.FILES;
       },
       icon: <Folder className="text-icon-main stroke-icon-main" />,
@@ -97,17 +59,6 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       key: 'agents',
       label: 'Agents',
       onClick: () => {
-        setVideoDetails(undefined);
-        resetMainStore();
-        resetChatroom();
-        resetFiles();
-        reset();
-        resetChatWithVideo();
-        setIsVideoAttaching(false);
-        setShowPdfViewer(false);
-        setActivePdfID(undefined);
-        // navigate(MAIN_ROUTES.AGENTS.MY_AGENTS);
-
         window.location.href = MAIN_ROUTES.AGENTS.MY_AGENTS;
       },
       icon: <Astronaut className="text-icon-main" />,
@@ -117,17 +68,6 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       key: 'notes',
       label: 'Notes',
       onClick: () => {
-        setVideoDetails(undefined);
-        resetMainStore();
-        resetChatroom();
-        resetFiles();
-        reset();
-        resetChatWithVideo();
-        setIsVideoAttaching(false);
-        setShowPdfViewer(false);
-        setActivePdfID(undefined);
-        // navigate(MAIN_ROUTES.NOTES);
-
         window.location.href = MAIN_ROUTES.NOTES;
       },
       route: MAIN_ROUTES.NOTES,

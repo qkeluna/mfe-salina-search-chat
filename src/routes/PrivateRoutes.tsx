@@ -21,10 +21,7 @@ const PrivateRoutes = () => {
   return (
     <MainpageLayout>
       <Routes>
-        <Route
-          path="/*"
-          element={<Navigate to={MAIN_ROUTES.CHAT_HOMEPAGE} />}
-        />
+        <Route path="/" element={<Navigate to={MAIN_ROUTES.CHAT_HOMEPAGE} />} />
 
         {/* Default Chat Routes */}
         <Route path={MAIN_ROUTES.CHAT} element={<Chat />} />
