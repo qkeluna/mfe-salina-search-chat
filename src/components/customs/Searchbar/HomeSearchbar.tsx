@@ -40,6 +40,7 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import sign from 'jwt-encode';
 import { FiX } from 'react-icons/fi';
 import { useInView } from 'react-intersection-observer';
+import { useSearchParams } from 'react-router-dom';
 import HorizontalScrollContainer from '../HorizontalScroll/HorizontalScrollContainer';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import CustomTextArea from './CustomTextarea';
@@ -69,6 +70,8 @@ const HomeSearchBar = () => {
   const { fileList, setFileList } = useFileStore();
 
   const { handleSelectFile } = useUpload();
+
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // const [showLeft, setShowLeft] = useState(false);
   // const [showRight, setShowRight] = useState(false);
@@ -107,7 +110,7 @@ const HomeSearchBar = () => {
     // * New Workflow: redirect automatically to transcoder without opening modal
     const signedToken = sign(
       { access_token: user.token },
-      CONFIG.ACCESS_SECRET
+      CONFIG.ACCESS_SECRET,
     );
 
     if (CONFIG.SALINA_TRANSCODER_URL) {
@@ -314,7 +317,22 @@ const HomeSearchBar = () => {
                     <Switch
                       id="generate-image-toggle-button-home"
                       checked={generateImage}
-                      onCheckedChange={(checked) => setGenerateImage(checked)}
+                      onCheckedChange={(checked) => {
+                        setGenerateImage(checked);
+
+                        if (searchParams.has('mode') && !checked) {
+                          searchParams.delete('mode');
+                          setSearchParams(searchParams);
+                        } else {
+                          setSearchParams(
+                            (prev) => {
+                              prev.set('mode', 'image');
+                              return prev;
+                            },
+                            { replace: true },
+                          );
+                        }
+                      }}
                       disabled={isFileSelected}
                     />
                     <span className="text-sm font-medium">
