@@ -42,7 +42,7 @@ export const secondsToDuration = (time: number) => {
     totalSeconds % 60 > 0 ? `${totalSeconds % 60} ${secondSuffix}` : '';
 
   const durationParts = [hourDuration, minuteDuration, secondDuration].filter(
-    Boolean
+    Boolean,
   );
 
   return durationParts.join(' ');
@@ -204,7 +204,7 @@ const cleanString = async (response: string) => {
       .replace('\\"', '"')
       .replace('\\n\\n', '\n\n')
       .replace('\\n', '\n')
-      .replace('\\u', '')
+      .replace('\\u', ''),
   );
 
   return cleanText;
@@ -325,12 +325,12 @@ export function transformText(cleanedText: any) {
       } else {
         const formattedSecondsIndex1 = secondsFormating(matches[1]).replace(
           /[a-z]/,
-          ''
+          '',
         );
 
         const formattedSecondsIndex2 = secondsFormating(matches[2]).replace(
           /[a-z]/,
-          ''
+          '',
         );
         currentChapter.timestamp = [
           formattedSecondsIndex1,
@@ -407,10 +407,6 @@ export const extractServerErrorMessage = (error: any) => {
 
   const errorMessage = error;
 
-  // return typeof errorMessage === 'object'
-  //   ? errorMessage.response?.data.server_response
-  //   : errorMessage;
-
   return {
     serverResponse:
       typeof errorMessage === 'object'
@@ -420,6 +416,11 @@ export const extractServerErrorMessage = (error: any) => {
     message:
       typeof errorMessage === 'object'
         ? errorMessage.response?.data.message
+        : errorMessage,
+
+    detail:
+      typeof errorMessage === 'object'
+        ? errorMessage.response?.data.detail
         : errorMessage,
   };
 };
@@ -439,7 +440,7 @@ export const getActiveSortName = ({
   paramsValue: string;
 }) => {
   const currentActive = menuItems.find(
-    (active) => active.value === paramsValue
+    (active) => active.value === paramsValue,
   );
   return {
     label: currentActive?.label || '',
@@ -737,7 +738,7 @@ export const displayInitalFootnotes = ({
 
     try {
       const parsedContent = JSON.parse(
-        match.replace(/^\s*"sources":\s*/, '').replace(/(\n)/g, ' ')
+        match.replace(/^\s*"sources":\s*/, '').replace(/(\n)/g, ' '),
       ) as any[];
 
       if (parsedContent) {

@@ -77,8 +77,6 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import MicButton from 'myAgents/MicButton';
-import useAudioRecorder from 'myAgents/useAudioRecorder';
 import { AiFillThunderbolt } from 'react-icons/ai';
 import { FiX } from 'react-icons/fi';
 import MicButton from 'myAgents/MicButton';

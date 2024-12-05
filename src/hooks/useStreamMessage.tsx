@@ -3,6 +3,7 @@
 import { useToast } from '@/components/ui/use-toast';
 import newTokenService from '@/dataServices/auth/newToken';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
+import { createXHRError } from '@/lib/helpers/xhrErrors';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { BEBOT, BUBOY } from '@/shared/endpoints/endpoints';
@@ -12,6 +13,7 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { CustomFile } from '@/zustand/stores/instructBotFileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import Bugsnag from '@bugsnag/js';
 import { useMutation, useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 
@@ -73,7 +75,7 @@ const useStreamMessage = () => {
       streamUrl?: string;
       abortStream?: boolean;
       isFormData?: boolean;
-    }
+    },
   ) => {
     const xhrSummarize = new XMLHttpRequest();
     const formDataPayload = new FormData();
@@ -85,7 +87,7 @@ const useStreamMessage = () => {
     if (!callback.isFormData) {
       xhrSummarize.setRequestHeader(
         'Content-Type',
-        'application/json; charset=utf-8'
+        'application/json; charset=utf-8',
       );
     }
 
@@ -201,7 +203,7 @@ const useStreamMessage = () => {
             .replace('\\"', '"')
             .replace('\\n\\n', '\n\n')
             .replace('\\n', '\n')
-            .replace('\\u', '')
+            .replace('\\u', ''),
         );
 
         const joinText = cleanText.join('').replace(/"$/, '');
@@ -219,7 +221,7 @@ const useStreamMessage = () => {
   const handleUpdateChatroom = async (
     chat_room_id: string,
     isSummarized?: boolean,
-    model?: string
+    model?: string,
   ) => {
     try {
       await updateChatroomMutation({
@@ -229,8 +231,8 @@ const useStreamMessage = () => {
           model === 'gpt-3.5-turbo-16k'
             ? '65264163b9e834b0b9cfc997'
             : model === 'gpt-4'
-            ? '6526414bb9e834b0b9cfc996'
-            : undefined,
+              ? '6526414bb9e834b0b9cfc996'
+              : undefined,
       });
       queryClient.invalidateQueries(['chatrooms']);
     } catch (error) {
@@ -247,7 +249,7 @@ const useStreamMessage = () => {
       isSuccess?: (responseText: string) => boolean;
       streamUrl?: string;
     },
-    abortSignal?: AbortSignal
+    abortSignal?: AbortSignal,
   ) => {
     const xhr = new XMLHttpRequest();
     const formData = new FormData();
@@ -258,7 +260,7 @@ const useStreamMessage = () => {
     if (payload.prompt_variables) {
       formData.append(
         'prompt_variables',
-        JSON.stringify(payload.prompt_variables)
+        JSON.stringify(payload.prompt_variables),
       );
     }
     if (payload.agent_id) formData.append('agent_id', payload.agent_id);
@@ -352,6 +354,9 @@ const useStreamMessage = () => {
     xhr.timeout = 300000;
 
     xhr.onerror = () => {
+      const error = createXHRError(xhr, BUBOY.AGENTS.LLM.CHAT);
+      Bugsnag.notify(error);
+
       if (callback.onError) callback.onError();
       setChat({ ...chat, botIsTyping: false });
       xhr.open('POST', callback.streamUrl || BUBOY.AGENTS.LLM.CHAT);
@@ -405,7 +410,7 @@ const useStreamMessage = () => {
             .replace('}', '')
             .replace('\\"', '"')
             .replace('\\n\\n', '\n\n')
-            .replace('\\n', '\n')
+            .replace('\\n', '\n'),
         );
 
         const finalText = cleanText.join('').replace(/"$/, '');
@@ -429,7 +434,7 @@ const useStreamMessage = () => {
       isSuccess?: (responseText: string) => boolean;
       streamUrl?: string;
     },
-    abortSignal?: AbortSignal
+    abortSignal?: AbortSignal,
   ) => {
     const xhr = new XMLHttpRequest();
     const formData = new FormData();
@@ -497,6 +502,9 @@ const useStreamMessage = () => {
     xhr.timeout = 300000;
 
     xhr.onerror = () => {
+      const error = createXHRError(xhr, BEBOT.LLM.CHAT_BOT);
+      Bugsnag.notify(error);
+
       if (callback.onError) callback.onError();
       setChat({ ...chat, botIsTyping: false });
       xhr.open('POST', callback.streamUrl || BEBOT.LLM.CHAT_BOT);
@@ -559,7 +567,7 @@ const useStreamMessage = () => {
             .replace('}', '')
             .replace('\\"', '"')
             .replace('\\n\\n', '\n\n')
-            .replace('\\n', '\n')
+            .replace('\\n', '\n'),
         );
 
         const finalText = cleanText.join('').replace(/"$/, '');
@@ -583,7 +591,7 @@ const useStreamMessage = () => {
       isSuccess?: (responseText: string) => boolean;
       streamUrl?: string;
     },
-    abortSignal?: AbortSignal
+    abortSignal?: AbortSignal,
   ) => {
     const xhr = new XMLHttpRequest();
     const formData = new FormData();
@@ -613,6 +621,9 @@ const useStreamMessage = () => {
     xhr.timeout = 300000;
 
     xhr.onerror = () => {
+      const error = createXHRError(xhr, BEBOT.LLM.CHAT_BOT_SUMMARY);
+      Bugsnag.notify(error);
+
       if (callback.onError) callback.onError();
       setChat({ ...chat, botIsTyping: false });
       xhr.open('POST', callback.streamUrl || BEBOT.LLM.CHAT_BOT_SUMMARY);
@@ -674,7 +685,7 @@ const useStreamMessage = () => {
             .replace('}', '')
             .replace('\\"', '"')
             .replace('\\n\\n', '\n\n')
-            .replace('\\n', '\n')
+            .replace('\\n', '\n'),
         );
 
         const finalText = cleanText.join('').replace(/"$/, '');

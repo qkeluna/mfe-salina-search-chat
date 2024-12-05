@@ -6,14 +6,47 @@ import { CONFIG } from '@/config/config';
 import newTokenService from '@/dataServices/auth/newToken';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { IAxios } from '@/lib/typings/IAxios';
-import { SALINA } from '@/shared/endpoints/endpoints';
+import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
+import Bugsnag from '@bugsnag/js';
 import axios, { AxiosResponse } from 'axios'; // AxiosRequestConfig
 // import { newTokenService } from '@/dataServices/auth/newToken';
 
-export const useAxios = () => {
-  // const { salinaToken, setSalinaToken } = useAuthStore.getState();
+const URL_WITHOUT_TOAST = [
+  SALINA.TRANSCRIBE.GET_INFO,
+  SALINA.TRANSCRIBE.UPLOAD_LINK,
+  SALINA.TRANSCRIBE.TRANSLATE.GET,
+  BEBOT.CHATROOM.ROOMS,
+  BEBOT.CHAT.HISTORY,
+  BEBOT.CHATROOM.CREATE,
+  BEBOT.UPLOAD.PROGRESS,
+];
 
+const errorRoutesWithoutToast = ({
+  errorMessage,
+  status,
+  url,
+}: {
+  errorMessage: string;
+  status: number;
+  url: string;
+}) => {
+  return (
+    (status === 403 && errorMessage === 'User not registered') ||
+    status === 500 ||
+    (status === 404 && URL_WITHOUT_TOAST.includes(url))
+  );
+};
+
+/**
+ * Creates an Axios instance with interceptors for handling requests and responses.
+ *
+ * The instance includes request interception to attach the authorization token
+ * and response interception to handle token expiration and errors.
+ *
+ * @returns {Object} The Axios instance and methods for making HTTP requests.
+ */
+export const useAxios = () => {
   const instance = axios.create({
     baseURL: CONFIG.API_URL,
     headers: {
@@ -25,41 +58,20 @@ export const useAxios = () => {
     (request) => {
       const { salinaToken } = useAuthStore.getState();
 
-      // const tokens = localStorage.getItem('unified_salina_user');
-
-      // const accessToken = JSON.parse(tokens as string).state.salinaToken
-      //   .access_token;
-
       if (salinaToken.access_token) {
         request.headers.Authorization = `Bearer ${salinaToken.access_token}`;
       }
-      // if (CONFIG.isDevelopment) {
-      //   console.log(
-      //     `%c ${request?.method} request for ${request.url}\n`,
-      //     'color:white;background-color:#fa8c16;padding:5px;border-radius:5px;',
-      //     request.data
-      //   );
-      //   console.log({ params: request.params });
-      // }
+
       return request;
     },
     (error) => {
-      // if (CONFIG.isDevelopment) console.log(error);
-
+      Bugsnag.notify(error);
       return Promise.reject(error);
     },
   );
 
   instance.interceptors.response.use(
     (response) => {
-      // if (CONFIG.isDevelopment) {
-      //   console.log(
-      //     `%c response from ${response.config.url}\n`,
-      //     'color:white;background-color:#1890ff;padding:5px;border-radius:5px;',
-      //     response.data
-      //   );
-      // }
-
       return response;
     },
     async (error) => {
@@ -67,13 +79,11 @@ export const useAxios = () => {
         error.response?.status === 401 &&
         (error.response?.data?.error === 'Token expired' ||
           error.response?.data?.error === 'Token not provided' ||
+          error.response?.data?.error === 'Invalid token signature' ||
           error.response?.data?.error === 'Token invalid')
       ) {
-        // console.log('TOKEN CHECK', error);
         try {
           const newToken = await newTokenService().getNewToken();
-
-          // console.log('PROCEED NEW TOKENS', newToken);
 
           const { setSalinaToken } = useAuthStore.getState();
           setSalinaToken({
@@ -93,8 +103,18 @@ export const useAxios = () => {
           return await instance(originalRequest);
         } catch (tokenRefreshError) {
           const { removeSalinaToken, removeUser } = useAuthStore.getState();
-          removeSalinaToken();
-          removeUser();
+
+          setTimeout(() => {
+            removeSalinaToken();
+            removeUser();
+          }, 1000);
+
+          toast({
+            variant: 'destructive',
+            title: 'Invalid token, please login again',
+          });
+
+          Bugsnag.notify(tokenRefreshError as Error);
           return Promise.reject(tokenRefreshError);
         }
       }
@@ -111,20 +131,31 @@ Try:
   · Reconnecting to Wi-Fi
   · Running Windows Network Diagnostics`);
         window.location.reload();
+
+        Bugsnag.notify(error);
         return Promise.reject(error);
       }
 
       if (error.response) {
-        const { message, serverResponse } = extractServerErrorMessage(error);
+        const { message, serverResponse, detail } =
+          extractServerErrorMessage(error);
+
+        const { status } = error.response;
+        const { url } = error.response.config;
+
+        console.log({ error });
 
         if (
-          error.response.config.url.includes(SALINA.TRANSCRIBE.TRANSLATE.GET) &&
-          error.response.status === 404
+          errorRoutesWithoutToast({
+            errorMessage: message || serverResponse || detail,
+            status,
+            url,
+          })
         ) {
           return Promise.reject(error);
         }
 
-        const toastMessage = message || serverResponse;
+        const toastMessage = message || serverResponse || detail;
 
         toast({
           variant: 'destructive',
@@ -134,47 +165,47 @@ Try:
           }),
         });
       }
-      // if (CONFIG.isDevelopment) console.log(error);
+
+      Bugsnag.notify(error);
       return Promise.reject(error);
     },
   );
 
+  /**
+   * Sends a GET request using the Axios instance.
+   *
+   * @param {IAxios<R, P, B>} args - The arguments for the GET request.
+   * @param {IAxios<P, B> & { signal?: AbortSignal }} args - The arguments for the GET request, including optional AbortSignal for cancellation.
+   * @returns {Promise<AxiosResponse<R>>} The response from the server.
+   */
   const GET = async <R, P = unknown, B = unknown>(
     args: IAxios<P, B> & { signal?: AbortSignal },
   ): Promise<AxiosResponse<R>> => {
-    // console.log('args', args);
-
-    // abort api call using signal
-    // const { signal, ...rest } = args;
-
-    // const config: AxiosRequestConfig = {
-    //   ...rest,
-    //   method: 'GET',
-    //   signal,
-    // };
-
-    // return axios(config);
-
     return instance({
       ...args,
       method: 'GET',
     });
   };
+
+  /**
+   * Sends a POST request using the Axios instance.
+   *
+   * @param {Object} args - The arguments for the POST request.
+   * @returns {Promise<AxiosResponse<R>>} The response from the server.
+   */
   const POST = async <R,>(args: any): Promise<AxiosResponse<R>> => {
-    // try {
-    //   return await instance({
-    //     ...args,
-    //     method: 'POST',
-    //   });
-    // } catch (e) {
-    //   throw e;
-    // }
     return instance({
       ...args,
       method: 'POST',
     });
   };
 
+  /**
+   * Sends a PUT request using the Axios instance.
+   *
+   * @param {IAxios<P, B>} args - The arguments for the PUT request.
+   * @returns {Promise<AxiosResponse>} The response from the server.
+   */
   const PUT = async <P, B>(args: IAxios<P, B>): Promise<AxiosResponse> => {
     return instance({
       ...args,
@@ -182,6 +213,12 @@ Try:
     });
   };
 
+  /**
+   * Sends a DELETE request using the Axios instance.
+   *
+   * @param {IAxios<P, B>} args - The arguments for the DELETE request.
+   * @returns {Promise<AxiosResponse>} The response from the server.
+   */
   const DELETE = async <P, B>(args: IAxios<P, B>): Promise<AxiosResponse> => {
     return instance({
       ...args,
