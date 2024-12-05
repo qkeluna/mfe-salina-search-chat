@@ -81,6 +81,8 @@ import MicButton from 'myAgents/MicButton';
 import useAudioRecorder from 'myAgents/useAudioRecorder';
 import { AiFillThunderbolt } from 'react-icons/ai';
 import { FiX } from 'react-icons/fi';
+import MicButton from 'myAgents/MicButton';
+import useAudioRecorder from 'myAgents/useAudioRecorder';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
 import SearchContent from '../Searchbar/SearchContent';
