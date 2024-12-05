@@ -70,11 +70,13 @@ const CustomTextArea = ({
     setSelectedPlatform,
     setIsFileUploadLoading,
     setShowFilesSidebar,
+    selectedSearchSource,
   } = useMainStore([
     'setSearchPopoverOpen',
     'setSelectedPlatform',
     'setIsFileUploadLoading',
     'setShowFilesSidebar',
+    'selectedSearchSource',
   ]);
   const { isChatBotBuilderCreated } = useChatBotBuilderStore();
   const { setVideoLink } = transcribeStore(['setVideoLink']);
@@ -155,7 +157,9 @@ const CustomTextArea = ({
         navigate(
           `${MAIN_ROUTES.CHAT}?query=${encodeURIComponent(
             query,
-          )}&search=true&rid=${response.chat_room_id}`,
+          )}&search=true&rid=${response.chat_room_id}${
+            selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''
+          }`,
         );
       }
     } catch (e) {

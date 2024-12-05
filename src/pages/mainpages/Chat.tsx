@@ -90,6 +90,7 @@ import {
   renderValue,
 } from '@/lib/helpers/activityHelper';
 import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
 
 const Chat = () => {
   const queryClient = useQueryClient();
@@ -169,7 +170,7 @@ const Chat = () => {
     fileIdError,
     setFileIdError,
   } = useFileStore();
-  const { user } = useAuthStore();
+  const { user, setSalinaToken, salinaToken } = useAuthStore();
   const { logsParameter } = useLogStore();
   const {
     currentRoomId,
@@ -261,11 +262,13 @@ const Chat = () => {
   const query = searchParams.get('query'); // state?.prevQuery
   // const file = searchParams.get('file');
   const aiSearch = searchParams.get('search');
-  const rid = searchParams.get('rid');
+  const rid = searchParams.get('rid') || searchParams.get('roomId');
   const fileID = isInDocumentTranslateAI
     ? searchParams.get('fileId')
     : searchParams.get('fileID');
   const processId = searchParams.get('processId');
+  const selectedFocus =
+    searchParams.get('source') || selectedSearchSource?.key || undefined;
   // const uid = searchParams.get('uid');
   // const isProcessed = searchParams.get('isProcessed');
 
@@ -394,7 +397,9 @@ const Chat = () => {
             feedback: item.feedback,
             isAgentSelected: item.is_agent_selected,
             agentName: item.agent_name,
-            imageUrl: item.image_url,
+            imageUrl: item.image_url
+              ? getImageUrl(item.image_url, salinaToken.access_token)
+              : undefined, // item.image_url
             imageErrorMsg: item.error_message,
             scrapedLinks: item.scraped_links,
             createdDate: item.date_created,
@@ -607,19 +612,19 @@ const Chat = () => {
     } else if (agent_name && agent_name !== '' && !isGenerateImage) {
       formData.append('agent_name', agent_name);
     } else if (
-      !selectedSearchSource ||
-      selectedSearchSource.key === 'salina' ||
+      !selectedFocus ||
+      selectedFocus === 'salina' ||
       (file_id !== '' && mode === 'short_summarize')
     ) {
       formData.append('is_ai_search', 'false');
     } else if (
-      (aiSearch || selectedSearchSource) &&
+      (aiSearch || selectedFocus) &&
       !isGenerateImage &&
       fileList.length === 0
     ) {
       formData.append('is_ai_search', 'true');
-      if (selectedSearchSource) {
-        formData.append('selected_focus', selectedSearchSource.key);
+      if (selectedFocus) {
+        formData.append('selected_focus', selectedFocus);
       }
     } else if (aiSearch && file_id === '' && fileList.length > 0) {
       formData.append('is_ai_search', 'false');
@@ -633,7 +638,7 @@ const Chat = () => {
     }
     formData.append('is_suggest_reply', `${is_suggest_reply}`);
     // formData.append('is_on_demand', 'false');
-    const { setSalinaToken, salinaToken } = useAuthStore.getState();
+    // const { setSalinaToken, salinaToken } = useAuthStore.getState();
 
     // const tokens = localStorage.getItem('unified_salina_user');
 

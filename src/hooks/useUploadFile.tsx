@@ -60,7 +60,7 @@ const useUploadFile = () => {
   const location = useLocation();
   const { pathname } = location;
   const isInMyFiles = pathname.includes('/files');
-  const isInVideoChat = pathname === '/video/chat';
+  const isInVideoChat = pathname === '/transcriptions/chat';
   const isInChatroom = pathname === '/chat';
   const isInHomeCard = pathname === '/home';
   const navigate = useNavigate();
@@ -83,7 +83,7 @@ const useUploadFile = () => {
   } = useUploadStore();
 
   const { setVideoLink, setVideoDetails, setAudioStreamLink } = transcribeStore(
-    ['setVideoLink', 'setVideoDetails', 'setAudioStreamLink']
+    ['setVideoLink', 'setVideoDetails', 'setAudioStreamLink'],
   );
   const { audioStream } = useAudioStreamService();
   const { userVideoInfo } = userVideoInfoService();
@@ -207,7 +207,7 @@ const useUploadFile = () => {
       if (responseProgress.data !== 100 && responseProgress.status !== 'Done') {
         setTimeout(
           () => getUploadedProgess({ fileId, roomId, processId, fileType }),
-          700
+          700,
         );
 
         return;
@@ -222,7 +222,7 @@ const useUploadFile = () => {
             prevParams.set('roomId', roomId!);
             return prevParams;
           },
-          { replace: true }
+          { replace: true },
         );
       }
 
@@ -230,7 +230,7 @@ const useUploadFile = () => {
         setOpenUploadVideoModal(false);
         navigate(
           `${MAIN_ROUTES.TRANSCRIPTION}?processId=${processId}&fileId=${fileId}&type=${fileType}`,
-          { replace: true }
+          { replace: true },
         );
       }
 

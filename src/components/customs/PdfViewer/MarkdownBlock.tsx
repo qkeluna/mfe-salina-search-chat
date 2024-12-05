@@ -15,6 +15,7 @@ import { debounce } from 'lodash';
 import { MutableRefObject, useEffect, useRef, useState } from 'react';
 import LazyLoader2 from '@/components/customs/AnimatedLoader/LazyLoader2';
 import '@/styles/CustomBlockNoteStyle.css';
+import { useLocation } from 'react-router-dom';
 import EditorToolbars from './EditorToolbars';
 
 type Props = {
@@ -46,6 +47,7 @@ const MarkdownBlock = ({
       'setHighlightedBlockId',
       'isReferenceClicked',
     ]);
+  const { pathname } = useLocation();
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const [isEditing, setIsEditing] = useState(false);
@@ -235,6 +237,25 @@ const MarkdownBlock = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [tabContentRef, isEditing]);
+
+  useEffect(() => {
+    const container = document.querySelector('.bn-container') as HTMLElement;
+
+    if (container) {
+      const backgroundColor =
+        // eslint-disable-next-line no-nested-ternary
+        theme !== 'light'
+          ? pathname.includes('chat') || pathname.includes('document')
+            ? '#202020'
+            : '#2B2A27'
+          : 'white';
+
+      container.style.setProperty(
+        '--bn-colors-editor-background',
+        backgroundColor,
+      );
+    }
+  }, [theme, pathname]);
 
   return (
     <div className="w-full z-50" ref={editorRef}>

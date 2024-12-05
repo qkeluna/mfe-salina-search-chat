@@ -109,8 +109,8 @@ const ChatWithDocumentChatrooms = ({ chatDrawer }: Props) => {
 
   const { pathname } = useLocation();
   const isInChat = pathname.includes('document/chat');
-  const isInMakeWithAiVideo = pathname.includes('video/makewithai');
-  const isInSentence = pathname.includes('video/sentence');
+  const isInMakeWithAiVideo = pathname.includes('transcriptions/makewithai');
+  const isInSentence = pathname.includes('transcriptions/sentence');
 
   const columnsCount = isInChat ? 2 : 1;
   const columnsCountChat = isInChat && !showAgentSidebar ? 3 : 2;

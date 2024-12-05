@@ -254,7 +254,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       className={cn(
         'w-full pr-4 py-4 h-full  flex flex-col overflow-y-scroll scrollbar bg-input-and-foreground-main',
         (makewithairoute || isInDocument) && 'pr-2 py-2 bg-background-main',
-        chatroute && 'bg-background-main'
+        chatroute && 'bg-background-main',
       )}
     >
       {isNotesLoading && !isSaving ? (
@@ -269,7 +269,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                   isInDocument ||
                   chatroute ||
                   isInSentenceRoute) &&
-                  'hidden'
+                  'hidden',
               )}
               onClick={() => close()}
             >
@@ -279,7 +279,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           <div
             className={cn(
               'font-semibold text-[32px] flex items-center flex-col gap-4 pl-[10px] pr-[10px] ',
-              makewithairoute && 'p-0'
+              makewithairoute && 'p-0',
             )}
           >
             <textarea

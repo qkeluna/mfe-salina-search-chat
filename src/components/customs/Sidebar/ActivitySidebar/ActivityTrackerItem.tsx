@@ -7,7 +7,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
-import { getFqdn } from '@/lib/helpers/getFqdn';
+import { getFqdn, getImageUrl } from '@/lib/helpers/getFqdn';
 import { getInitials } from '@/lib/helpers/getInitials';
 import { cn } from '@/lib/utils';
 import { SearchIcon } from 'lucide-react';
@@ -16,6 +16,7 @@ import ReactMarkdown from 'react-markdown';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import CustomCode from '@/components/customs/CustomElements/CustomCode';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { SourceCard } from './SourceCard';
 
 interface ItemProps {
@@ -36,14 +37,6 @@ interface ItemProps {
   isSourceCard?: boolean;
 }
 
-/**
- * Renders an activity tracker item, which can display either a query or a source.
- * @param {Object} query - The query object containing text and index.
- * @param {Object} source - The source object containing URL, title, content, and website name.
- * @param {boolean} isMiniQuery - Indicates if the item is a mini query.
- * @param {boolean} isModalOpen - Indicates if the modal is open.
- * @param {boolean} isSourceCard - Indicates if the item is a source card.
- */
 const ActivityTrackerItem = ({
   query,
   source,
@@ -55,6 +48,8 @@ const ActivityTrackerItem = ({
   const textRef = useRef<HTMLParagraphElement>(null);
   const [searchParams] = useSearchParams();
   const rid = searchParams.get('rid');
+
+  const { salinaToken } = useAuthStore();
 
   const renderMarkdown = () => {
     return (
@@ -95,6 +90,8 @@ const ActivityTrackerItem = ({
   };
 
   const renderAvatar = (url: string, website_name: string) => {
+    const baseUrl = `https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`;
+
     return (
       <Avatar
         key={`scrape-links-${website_name}-${url}`}
@@ -102,10 +99,10 @@ const ActivityTrackerItem = ({
       >
         <AvatarImage
           asChild
-          src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`}
+          src={getImageUrl(baseUrl, salinaToken.access_token)}
         >
           <img
-            src={`https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`}
+            src={getImageUrl(baseUrl, salinaToken.access_token)}
             alt={`${website_name} favicon`}
           />
         </AvatarImage>
@@ -206,26 +203,28 @@ const ActivityTrackerItem = ({
         </HoverCardTrigger>
 
         {source.title && source.content ? (
-          <HoverCardContent className="flex flex-col gap-1">
+          <HoverCardContent className="flex flex-col gap-2 p-4">
+            <h3 className="text-xs font-semibold leading-5">{source.title}</h3>
             <div className="flex items-center gap-1">
               {renderAvatar(url, source.website_name || '')}
               <span className="mx-1 text-xs font-normal">
                 {source.website_name}
               </span>
             </div>
-            <h3 className="text-sm font-semibold">{source.title}</h3>
-            <p className="text-xs line-clamp-6">{source.content}</p>
+            <p className="text-xs line-clamp-6 leading-5">{source.content}</p>
           </HoverCardContent>
         ) : url && source.website_name && !source.title && !source.content ? (
-          <HoverCardContent className="flex flex-col gap-1">
+          <HoverCardContent className="flex flex-col gap-2 p-4">
+            <h3 className="text-xs font-semibold leading-5">
+              {source.website_name}
+            </h3>
             <div className="flex items-center gap-1">
               {renderAvatar(url, source.website_name || '')}
               <span className="mx-1 text-xs font-normal">
                 {source.website_name}
               </span>
             </div>
-            <h3 className="text-sm font-semibold">{source.website_name}</h3>
-            <p className="text-xs line-clamp-6">{source.url}</p>
+            <p className="text-xs line-clamp-6 leading-5">{source.url}</p>
           </HoverCardContent>
         ) : null}
       </HoverCard>

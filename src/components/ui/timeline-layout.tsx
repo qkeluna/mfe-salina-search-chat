@@ -110,7 +110,7 @@ export const TimelineLayout = ({
 
                   <span
                     title={`${item.title}`}
-                    className={cn(index === 0 && 'line-clamp-5')}
+                    className="truncate max-w-[250px] w-full"
                   >
                     {item.title}
                   </span>
