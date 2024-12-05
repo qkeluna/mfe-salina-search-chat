@@ -29,6 +29,8 @@ import { CheckCircle2Icon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import useAudioRecorder from 'myAgents/useAudioRecorder';
+import MicButton from 'myAgents/MicButton';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import BodyText from '../Typography/BodyText';
 
@@ -108,6 +110,15 @@ const CustomTextArea = ({
 
   const { mutateAsync: clearContextMutation, isLoading: isClearingContext } =
     useMutation(clearContext);
+
+  const {
+    isAudioRecording,
+    isSTTLoading,
+    transcription,
+    handleRecord,
+    handleStopRecord,
+    setTranscription,
+  } = useAudioRecorder();
 
   const handleClearContext = (payload: IContextClearRequestPayload) => {
     clearContextMutation(payload, {
@@ -317,6 +328,13 @@ const CustomTextArea = ({
   }, [query]);
 
   useEffect(() => {
+    if (transcription) {
+      setQuery((prevQuery) => `${prevQuery} ${transcription}`);
+      setTranscription('');
+    }
+  }, [transcription]);
+
+  useEffect(() => {
     if (isSuccess && isValidationSuccess) {
       setTimeout(() => {
         sendMessage();
@@ -430,69 +448,89 @@ const CustomTextArea = ({
         {isSuccess && isValidationSuccess && !result?.is_live && query && (
           <CheckCircle2Icon className="absolute right-14 fill-[#32D291] stroke-background-main" />
         )}
-        <button
-          id="send-button-home"
-          className={cn(
-            'absolute bottom-3 p-0 rounded-full md:bottom-[0.38rem] md:p-2 duration-200 transition bg-icon-main right-3 md:right-2 border-0',
-            (isLoading ||
-              (fileList.length === 0 && query.trim() === '') ||
-              isCreatingChatroom ||
+        <div>
+          <MicButton
+            loaderClassName="absolute bg-[#F4F4F5] pointer-events-none right-[3.25rem] md:right-14 border-0 bottom-3 md:bottom-[0.38rem] p-1 md:p-2 rounded-full transition duration-200"
+            stopClassName="absolute bg-red-500 hover:bg-red-700 right-[3.25rem] md:right-14 border-0 bottom-3 md:bottom-[0.38rem] p-1 md:p-2 rounded-full transition duration-200"
+            playClassName="absolute bg-placeholder-main/20 hover:bg-icon-main right-[3.25rem] md:right-14 border-0 bottom-3 md:bottom-[0.38rem] p-1 md:p-2 rounded-full transition duration-200"
+            height={24}
+            width={24}
+            stopOnClick={handleStopRecord}
+            playOnClick={handleRecord}
+            isRecording={isAudioRecording}
+            isLoading={isSTTLoading}
+            isDisabled={
+              isLoading ||
+              !!isDisabled ||
               isBotTyping ||
-              isDisabled ||
-              isLoadingLinkMetaData ||
-              (isSuccess && isValidationSuccess && !result?.is_live) ||
-              (isAgentChat && agentStatus !== 'Success')) &&
-              'bg-placeholder-main/20',
-            pathname.includes('/home') && 'p-1 bottom-3',
-          )}
-          // className={`absolute bottom-3 p-0 rounded-full md:bottom-[0.38rem] md:p-2 duration-200 transition ${
-          //   isLoading ||
-          //   (fileList.length === 0 && query.trim() === '') ||
-          //   isCreatingChatroom ||
-          //   isBotTyping ||
-          //   isDisabled ||
-          //   isLoadingLinkMetaData ||
-          //   (isSuccess && isValidationSuccess && !result?.is_live) ||
-          //   (isAgentChat && agentStatus !== 'Success')
-          //     ? 'bg-[#717171]/20'
-          //     : 'bg-gray-900'
-          // }   right-3 md:right-2 border-0 `}
-          // ${
-          //   isDisabled ||
-          //   (fileList.length === 0 && query.trim() === '') ||
-          //   isBotTyping ||
-          //   isLoadingLinkMetaData
-          //     ? 'bg-[#717171]/20'
-          //     : 'bg-gray-900'
-          // }
-          type="button"
-          disabled={
-            isLoading ||
-            !!isDisabled ||
-            isBotTyping ||
-            isLoadingLinkMetaData ||
-            isCreatingChatroom ||
-            (isSuccess && isValidationSuccess && !result?.is_live) ||
-            (isAgentChat && agentStatus !== 'Success')
-          }
-          onClick={() => {
-            if (isQueryHasLink.hasLink) {
-              getVideoMetadata(isQueryHasLink.url || '');
-            } else {
-              sendMessage();
+              isCreatingChatroom ||
+              (isAgentChat && agentStatus !== 'Success')
             }
-          }}
-        >
-          {isLoading ? (
-            <AnimatedLoader
-              className="max-md:h-[24px] max-md:w-[24px] text-text-paragraph"
-              width="21"
-              height="21"
-            />
-          ) : (
-            <Navigation className="text-card-main" />
-          )}
-        </button>
+          />
+          <button
+            id="send-button-home"
+            className={cn(
+              'absolute bottom-3 p-0 rounded-full md:bottom-[0.38rem] md:p-2 duration-200 transition bg-icon-main right-3 md:right-2 border-0',
+              (isLoading ||
+                (fileList.length === 0 && query.trim() === '') ||
+                isCreatingChatroom ||
+                isBotTyping ||
+                isDisabled ||
+                isLoadingLinkMetaData ||
+                (isSuccess && isValidationSuccess && !result?.is_live) ||
+                (isAgentChat && agentStatus !== 'Success')) &&
+                'bg-placeholder-main/20',
+              pathname.includes('/home') && 'p-1 bottom-3',
+            )}
+            // className={`absolute bottom-3 p-0 rounded-full md:bottom-[0.38rem] md:p-2 duration-200 transition ${
+            //   isLoading ||
+            //   (fileList.length === 0 && query.trim() === '') ||
+            //   isCreatingChatroom ||
+            //   isBotTyping ||
+            //   isDisabled ||
+            //   isLoadingLinkMetaData ||
+            //   (isSuccess && isValidationSuccess && !result?.is_live) ||
+            //   (isAgentChat && agentStatus !== 'Success')
+            //     ? 'bg-[#717171]/20'
+            //     : 'bg-gray-900'
+            // }   right-3 md:right-2 border-0 `}
+            // ${
+            //   isDisabled ||
+            //   (fileList.length === 0 && query.trim() === '') ||
+            //   isBotTyping ||
+            //   isLoadingLinkMetaData
+            //     ? 'bg-[#717171]/20'
+            //     : 'bg-gray-900'
+            // }
+            type="button"
+            disabled={
+              isLoading ||
+              !!isDisabled ||
+              isBotTyping ||
+              isLoadingLinkMetaData ||
+              isCreatingChatroom ||
+              (isSuccess && isValidationSuccess && !result?.is_live) ||
+              (isAgentChat && agentStatus !== 'Success')
+            }
+            onClick={() => {
+              if (isQueryHasLink.hasLink) {
+                getVideoMetadata(isQueryHasLink.url || '');
+              } else {
+                sendMessage();
+              }
+            }}
+          >
+            {isLoading ? (
+              <AnimatedLoader
+                className="max-md:h-[24px] max-md:w-[24px] text-text-paragraph"
+                width="21"
+                height="21"
+              />
+            ) : (
+              <Navigation className="text-card-main" />
+            )}
+          </button>
+        </div>
       </div>
       {(isLinkOnHold ||
         (!isSuccess &&
