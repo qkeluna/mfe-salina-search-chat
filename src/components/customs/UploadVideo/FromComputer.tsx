@@ -6,6 +6,7 @@
 /* eslint-disable prefer-destructuring */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import Upload from '@/assets/icons/Upload';
+import SelectedVideo from '@/components/customs/UploadVideo/SelectedVideo';
 import { Button } from '@/components/ui';
 import { MAXIMUM_UPLOADS } from '@/lib/constants';
 import { modalLang } from '@/lib/lang/modalLang';
@@ -37,9 +38,9 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import sign from 'jwt-encode';
-import SelectedVideo from './SelectedVideo';
-import BodyText from '../Typography/BodyText';
-import Flex from '../Wrappers/Flex';
+import BodyText from '@/components/customs/Typography/BodyText';
+import Flex from '@/components/customs/Wrappers/Flex';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 
 interface Props {
   setActiveMode: (mode: 'none' | 'upload' | 'link') => void;
@@ -127,6 +128,8 @@ const FromComputer = ({
   const isInMyFiles = pathname === '/files';
   const isInHome = pathname.includes('/home');
 
+  const { socket } = useWebSocket();
+
   const handleUpload = async (file: File[]) => {
     try {
       const response = await uploadMutation({
@@ -147,12 +150,20 @@ const FromComputer = ({
           : undefined,
       });
 
-      if (response.files.length > 1) {
+      if (response.files.length !== 0) {
         const fileIds = response.files.map((f) => f.file_id);
-        const fileIdsString = `[${fileIds.join(', ')}]`;
-        setMultipleFileId(fileIdsString);
-        setShowFilesSidebar(true);
+
+        fileIds.forEach((fileId) => {
+          socket.emit('join_room', fileId);
+        });
+
+        if (fileIds.length > 1) {
+          const fileIdsString = `[${fileIds.join(', ')}]`;
+          setMultipleFileId(fileIdsString);
+          setShowFilesSidebar(true);
+        }
       }
+
       setCurrentFileId(response.files[0].file_id);
       setCurrentRoomId(response.chat_room_id);
       setSelectedPlatform('bebot');
@@ -181,6 +192,8 @@ const FromComputer = ({
         setIsUploadingFile(true);
         setUploadToApp({
           UploadedFiles: files,
+          currentChatRoomId: roomId,
+          uploadedTo: 'chatwithdocs',
         });
         navigate(
           `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${response.files[0].file_id}&rid=${roomId}`,
@@ -215,6 +228,7 @@ const FromComputer = ({
             setUploadToApp({
               UploadedFiles: files,
               currentChatRoomId: response.chat_room_id,
+              uploadedTo: 'chat',
             });
           }
           if (files[0].type === 'file') {
@@ -429,7 +443,7 @@ const FromComputer = ({
       if (files[0].type === 'link') return;
 
       // uploadVideoFile(files[0].file);
-      setUploadToApp({ UploadedFiles: files });
+      setUploadToApp({ UploadedFiles: files, uploadedTo: 'chat' });
       closeModal();
       setOpenUploadVideoModal(true);
       setIsUploadingFile(true);
@@ -445,7 +459,7 @@ const FromComputer = ({
       //   replace: true,
       // });
 
-      setUploadToApp({ UploadedFiles: files });
+      setUploadToApp({ UploadedFiles: files, uploadedTo: 'files' });
       closeModal();
     }
 
@@ -456,6 +470,7 @@ const FromComputer = ({
       setUploadFileModalOpen(false);
       setUploadToApp({
         UploadedFiles: files,
+        uploadedTo: 'chat',
       });
 
       if (!isInModal) {
@@ -471,6 +486,7 @@ const FromComputer = ({
       // uploadVideoFile(files[0].file);
       setUploadToApp({
         UploadedFiles: files,
+        uploadedTo: 'chat',
       });
       setUploadVideoModalOpen(false);
       setIsUploadingFile(true);
