@@ -67,7 +67,7 @@ export const renderAvatar = (
   website_name: string,
   access_token: string,
 ) => {
-  const baseUrl = `https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`;
+  const baseUrl = `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${getFqdn(url)}&size=128`;
 
   return (
     <Avatar
