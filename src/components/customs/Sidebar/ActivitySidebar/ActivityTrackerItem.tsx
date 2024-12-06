@@ -90,7 +90,7 @@ const ActivityTrackerItem = ({
   };
 
   const renderAvatar = (url: string, website_name: string) => {
-    const baseUrl = `https://www.google.com/s2/favicons?sz=128&domain=${getFqdn(url)}`;
+    const baseUrl = `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${getFqdn(url)}&size=128`;
 
     return (
       <Avatar
