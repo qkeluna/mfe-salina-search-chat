@@ -65,10 +65,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
   const { user, removeUser, removeSalinaToken } = useAuthStore();
   const { theme } = useTheme();
 
-  const isInChat =
-    pathname.includes('/chat') &&
-    !pathname.includes('/chats') &&
-    !pathname.includes('/agents');
+  const isInChat = pathname.includes('/chat') && !pathname.includes('/agents');
 
   const items = [
     {

@@ -12,6 +12,27 @@
     position: relative;
   }
 
+  .loader:empty {
+    position: fixed;
+    top: calc(50% - 60px);
+    left: calc(50% - 60px);
+    width: 60px;
+    height: 60px;
+    border: 10px solid rgba(0, 0, 0, 0.2);
+    border-left: 10px solid #000000;
+    border-radius: 50%;
+    animation: load8 1.1s infinite linear;
+  }
+  
+  @keyframes load8 {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
   :root {
     /* background */
     --color-background-main: 255 255 255;

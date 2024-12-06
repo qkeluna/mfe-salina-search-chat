@@ -118,7 +118,7 @@ const AgentSidebar = ({
       page: 1,
       folder_sort: 'date-created-desc',
     },
-    true
+    true,
   );
 
   const folderData = useMemo(() => {
@@ -159,7 +159,7 @@ const AgentSidebar = ({
       limit: 20,
       folder_type: 'agent',
     },
-    !!folderId
+    !!folderId,
   );
 
   const { data: agentsData, isLoading: isAgentsLoading } = getAgents({
@@ -210,14 +210,14 @@ const AgentSidebar = ({
 
   const instructBotAgents = useMemo(() => {
     const filteredAgents = agentsDataMemo.filter((agent) =>
-      agent.agent_type.includes('instruct')
+      agent.agent_type.includes('instruct'),
     );
     return filteredAgents;
   }, [agentsDataMemo]);
 
   const chatBotAgents = useMemo(() => {
     const filteredAgents = agentsDataMemo.filter((agent) =>
-      agent.agent_type.includes('chat')
+      agent.agent_type.includes('chat'),
     );
     return filteredAgents;
   }, [agentsDataMemo]);
@@ -263,11 +263,10 @@ const AgentSidebar = ({
       {showAgentSidebar && (
         <motion.div
           className={cn(
-            `${
-              width ? `w-[${width}]` : 'w-full'
-            } border-stroke-main border-0 border-l right-auto relative text-text-paragraph`,
+            'border-stroke-main border-l right-auto relative text-text-paragraph',
+            width ? `w-[${width}]` : 'w-full',
             parentClassname,
-            (isPortrait || !isDesktopView) && 'absolute z-10 right-0'
+            (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
           )}
           initial={{ opacity: 0, x: '100%' }}
           animate={{ opacity: 1, x: '0%' }}
@@ -286,7 +285,7 @@ const AgentSidebar = ({
                   ? `min-w-[${width}] max-w-[${width}] w-[${width}]`
                   : 'w-full'
               }`,
-              asideClassname
+              asideClassname,
             )}
           >
             <div className="flex items-center justify-between w-full px-3 pt-3">
@@ -322,7 +321,7 @@ const AgentSidebar = ({
                   type="search"
                   placeholder="Search"
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-10 w-full"
+                  className="!pl-10 w-full"
                 />
                 <div className="absolute top-1/2 left-2 -translate-y-1/2">
                   <SearchIcon className="w-4" color="#7B7B80" />
@@ -425,7 +424,7 @@ const AgentSidebar = ({
                             key={`skeleton-${index}`}
                             className="w-full h-8 rounded-full"
                           />
-                        )
+                        ),
                       )}
                     </div>
                   ) : (
@@ -524,7 +523,7 @@ const AgentSidebar = ({
                                 key={`skeleton-${index}`}
                                 className="w-full h-8 rounded-full"
                               />
-                            )
+                            ),
                           )}
                         </div>
                       )}

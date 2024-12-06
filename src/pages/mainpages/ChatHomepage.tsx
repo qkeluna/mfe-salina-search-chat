@@ -140,7 +140,7 @@ const ChatHomepage = () => {
   return (
     <div
       className={cn(
-        'grid grid-cols-1 min-[965px]:grid-cols-[3.5fr_18rem] w-full scrollbar h-[92dvh] overflow-y-auto bg-input-and-foreground-main',
+        'grid min-[965px]:grid-cols-[3.5fr_18rem] w-full scrollbar h-[92dvh] overflow-y-auto bg-input-and-foreground-main',
       )}
     >
       {/* //h-[92dvh] */}

@@ -25,6 +25,8 @@ import { LucideEdit3, Rocket, ThumbsUp } from 'lucide-react';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import SubHeading from '../Typography/SubHeading';
 
 type Props = {
@@ -55,6 +57,7 @@ const AgentPill = ({
 
   const { getSuggestedReplies } = useSendMessage();
   const { setBotResponse } = useChatBotResponseStore();
+  const { salinaToken } = useAuthStore();
 
   const { currentFileId } = useFileStore();
   const { currentRoomId, currentChatId, selectedAgent } = useChatroomStore();
@@ -170,7 +173,12 @@ const AgentPill = ({
           <div className="flex items-center justify-center gap-2">
             <div className="flex items-center gap-2" onClick={handleOnClick}>
               <Avatar className="h-5 w-5 group-hover:hidden">
-                <AvatarImage src={agent.avatar as string} />
+                <AvatarImage
+                  src={getImageUrl(
+                    agent.avatar as string,
+                    salinaToken.access_token,
+                  )}
+                />
                 <AvatarFallback className="flex items-center justify-center bg-white w-full border">
                   {getInitials(agent.agent_name)}
                 </AvatarFallback>

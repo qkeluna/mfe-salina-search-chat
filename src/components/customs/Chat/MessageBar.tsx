@@ -270,6 +270,7 @@ const MessageBar = ({
   const [height, setHeight] = useState(56);
   const containerRef = useRef<HTMLDivElement>(null);
   const [shouldShowSummary, setShouldShowSummary] = useState(false);
+  const [isQueryPending, setIsQueryPending] = useState(false);
 
   const { theme } = useTheme();
   const [gradientStyle, setGradientStyle] = useState({
@@ -439,6 +440,23 @@ const MessageBar = ({
       date_created: file.date_created,
     }));
   }, [filesData]);
+
+  /**
+   * Handles the query state by setting the query as pending,
+   * executing the query with the provided parameters, and
+   * resetting the pending state afterward.
+   *
+   * @param {HandleQueryType} params - The parameters for the query.
+   */
+  const handleQueryState = async (params: HandleQueryType) => {
+    setIsQueryPending(true);
+
+    try {
+      await handleQuery(params);
+    } finally {
+      setIsQueryPending(false);
+    }
+  };
 
   useEffect(() => {
     // blurring effect at the bottom while bot is typing
@@ -789,6 +807,7 @@ const MessageBar = ({
                     if (
                       !currentRoomId ||
                       isBotTyping ||
+                      isQueryPending ||
                       progressLoading ||
                       (userQuery === '' && !isBotTyping) ||
                       uploadToApp.UploadedFiles.length !== 0 ||
@@ -880,7 +899,7 @@ const MessageBar = ({
                         //   userQuery,
                         //   selectedAgent,
                         // );
-                        handleQuery({
+                        handleQueryState({
                           file_id:
                             (multipleFileId as string) || fileIdFromParams!,
                           chat_room_id:
@@ -898,8 +917,6 @@ const MessageBar = ({
                 }
               }}
               disabled={
-                !currentRoomId ||
-                isBotTyping ||
                 isLoadingLinkMetaData ||
                 (isSuccess && isValidationSuccess && !result?.is_live)
               }
