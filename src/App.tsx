@@ -15,9 +15,9 @@ import './App.css';
 import ChatScrapedLinksModal from '@/components/customs/Agents/ChatBot/ChatScrapedLinksModal';
 import { Modal } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
-import ThemeProvider, { useTheme } from '@/providers/ThemeProvider';
+import { useTheme } from '@/providers/ThemeProvider';
 import { PrivateRoutes, PublicRoutes } from '@/routes';
-import Provider from 'transcriptions/Provider';
+import Provider from './Provider';
 import { copyText } from './lib/helpers/copyText';
 import { chatLang } from './lib/lang/chatLang';
 import { IIPInfoResponse } from './lib/typings/IGeolocation';
@@ -86,72 +86,70 @@ const App = () => {
   }, [logsParameter]);
 
   return (
-    <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
-      <Provider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="*" element={renderRoutes()} />
-          </Routes>
+    <Provider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="*" element={renderRoutes()} />
+        </Routes>
 
-          {modalConfig.modalOpen && (
-            <Modal
-              open={modalConfig.modalOpen}
-              className={modalConfig.modalClass || 'w-[46rem] pt-4 px-6 pb-8'}
-              onClose={() => closeModal(modalConfig)}
-              children={modalConfig.modalChildren}
-              closeButtonClassName={modalConfig.modalButtonClassName}
-            />
-          )}
+        {modalConfig.modalOpen && (
+          <Modal
+            open={modalConfig.modalOpen}
+            className={modalConfig.modalClass || 'w-[46rem] pt-4 px-6 pb-8'}
+            onClose={() => closeModal(modalConfig)}
+            children={modalConfig.modalChildren}
+            closeButtonClassName={modalConfig.modalButtonClassName}
+          />
+        )}
 
-          {openSourceModal && <ChatScrapedLinksModal />}
+        {openSourceModal && <ChatScrapedLinksModal />}
 
-          <AlertDialog open={share.shareModalOpen}>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogDescription
-                  className={cn(
-                    'flex items-start gap-4',
-                    theme !== 'light' && 'text-text-paragraph',
-                  )}
-                >
-                  <AiFillInfoCircle className="flex text-[#faad14] text-[50px] -mt-3.5" />
-                  {chatLang.share}
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <Button
-                  id="cancel-button-alert"
-                  variant="outline"
-                  onClick={() => setShare({ ...share, shareModalOpen: false })}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  id="share-button-alert"
-                  onClick={() => {
-                    const param =
-                      window.location.pathname.includes('/agents') ||
-                      window.location.pathname.includes('/shared');
-                    const basePath = param ? 'messages/shared' : 'chat/shared';
-                    const agentIdParam = param ? `&agentId=${agentId}` : '';
-                    copyText(
-                      `${window.location.origin}/${basePath}?shareid=${share.shareLink}${agentIdParam}`,
-                      previousButton === 'shareConversation'
-                        ? 'Conversation link copied!'
-                        : 'Message copied!',
-                    );
-                    setShare({ ...share, shareModalOpen: false });
-                    setPreviousButton('');
-                  }}
-                >
-                  Got it!
-                </Button>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </BrowserRouter>
-      </Provider>
-    </ThemeProvider>
+        <AlertDialog open={share.shareModalOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogDescription
+                className={cn(
+                  'flex items-start gap-4',
+                  theme !== 'light' && 'text-text-paragraph',
+                )}
+              >
+                <AiFillInfoCircle className="flex text-[#faad14] text-[50px] -mt-3.5" />
+                {chatLang.share}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <Button
+                id="cancel-button-alert"
+                variant="outline"
+                onClick={() => setShare({ ...share, shareModalOpen: false })}
+              >
+                Cancel
+              </Button>
+              <Button
+                id="share-button-alert"
+                onClick={() => {
+                  const param =
+                    window.location.pathname.includes('/agents') ||
+                    window.location.pathname.includes('/shared');
+                  const basePath = param ? 'messages/shared' : 'chat/shared';
+                  const agentIdParam = param ? `&agentId=${agentId}` : '';
+                  copyText(
+                    `${window.location.origin}/${basePath}?shareid=${share.shareLink}${agentIdParam}`,
+                    previousButton === 'shareConversation'
+                      ? 'Conversation link copied!'
+                      : 'Message copied!',
+                  );
+                  setShare({ ...share, shareModalOpen: false });
+                  setPreviousButton('');
+                }}
+              >
+                Got it!
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </BrowserRouter>
+    </Provider>
   );
 };
 
