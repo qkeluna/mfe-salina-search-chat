@@ -309,18 +309,14 @@ const BotChat = ({
     return {
       title: footnoteContent.title,
       content: (
-        <div className="flex flex-col gap-4">
-          {footnoteContent.cleaned_sentence.map(
-            (sentence: string, idx: number) => (
-              <p key={idx} className="text-xs leading-5">
-                {sentence
-                  .replace(MARKDOWN_CLEANUP_REGEX, '')
-                  .replace(/  +/g, ' ')
-                  .trim()}
-              </p>
-            ),
-          )}
-        </div>
+        <p className="text-xs leading-5">
+          {footnoteContent.cleaned_sentence[0]
+            .replace(MARKDOWN_CLEANUP_REGEX, '')
+            .replace(/  +/g, ' ')
+            .trim()
+            .slice(0, 190)}
+          ...
+        </p>
       ),
     };
   };
