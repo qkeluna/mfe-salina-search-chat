@@ -22,9 +22,9 @@ const SearchContent = () => {
   const { pathname } = useLocation();
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+    <div className="grid md:grid-cols-3 gap-2">
       {CONTENT_ITEMS.map((item) => (
-        <PopoverClose asChild>
+        <PopoverClose asChild id={`${item.key}-search-content`}>
           <div
             className={`flex flex-col items-start justify-start gap-2 max-w-[145px] px-4 py-2 ${
               item.disabled

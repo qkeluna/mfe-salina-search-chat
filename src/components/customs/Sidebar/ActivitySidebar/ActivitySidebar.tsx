@@ -65,6 +65,7 @@ const ActivitySidebar = ({
     items: string[];
     related_terms?: Array<{ [key: string]: string[] }>;
     isFor: 'queries' | 'terms';
+    activity_index?: number;
   }>({
     items: [],
     isFor: 'queries',
@@ -164,7 +165,7 @@ const ActivitySidebar = ({
                           setAllMiniSources(getSources);
                         }}
                       >
-                        View all sources
+                        View all sources ({getSources.length})
                       </Button>
                     )}
                   </>
@@ -197,12 +198,13 @@ const ActivitySidebar = ({
                             items: getQueries.flat(),
                             related_terms: getRelatedTerms,
                             isFor: 'queries',
+                            activity_index: index,
                           });
                         }}
                       >
                         {getQueries.flat().length > 2
-                          ? 'View all queries'
-                          : 'View related terms'}
+                          ? `View all queries (${getQueries.flat().length})`
+                          : `View related terms (${getRelatedTerms.length})`}
                       </Button>
                     )}
                   </>
@@ -450,7 +452,7 @@ const ActivitySidebar = ({
                 className="text-left p-0 text-xs m-0 h-fit text-text-paragraph"
                 onClick={() => setShowSources(true)}
               >
-                View all sources
+                View all sources ({sources.length})
               </Button>
             </div>
           }
@@ -459,7 +461,9 @@ const ActivitySidebar = ({
 
       <Dialog open={showSources} onOpenChange={(e) => setShowSources(e)}>
         <DialogContent className="overflow-y-auto scrollbar h-[80dvh] text-text-paragraph border-stroke-card">
-          <DialogTitle>Sources</DialogTitle>
+          <DialogTitle>
+            Sources {sources && sources.length > 0 && `(${sources.length})`}
+          </DialogTitle>
           {sources &&
             sources.length > 0 &&
             sources.map((source, index) => (
@@ -477,7 +481,12 @@ const ActivitySidebar = ({
         onOpenChange={(e) => setShowMiniSources(e)}
       >
         <DialogContent className="border-stroke-card gap-2">
-          <DialogTitle>Sources</DialogTitle>
+          <DialogTitle>
+            Sources
+            {allMiniSources &&
+              allMiniSources.length > 0 &&
+              ` (${allMiniSources.length})`}
+          </DialogTitle>
           {allMiniSources.length > 0 && (
             <div className="flex flex-wrap gap-1 w-full">
               {allMiniSources.map((source) => {
@@ -505,7 +514,11 @@ const ActivitySidebar = ({
           <div className="space-y-6 overflow-hidden">
             {allMiniQueries.items.length > 2 && (
               <div className="flex flex-col gap-2">
-                <DialogTitle>Queries</DialogTitle>
+                <DialogTitle>
+                  {allMiniQueries.activity_index
+                    ? `Queries (${allMiniQueries.items.length})`
+                    : 'Queries'}
+                </DialogTitle>
                 {allMiniQueries.items.length > 0 && (
                   <div className="flex flex-col gap-1">
                     {allMiniQueries.items.flat().map((query, queryIndex) => (
@@ -524,7 +537,13 @@ const ActivitySidebar = ({
             {allMiniQueries.related_terms &&
               allMiniQueries.related_terms.length > 0 && (
                 <div>
-                  <DialogTitle>Related Terms</DialogTitle>
+                  <DialogTitle>
+                    Related Terms (
+                    {allMiniQueries.related_terms.reduce((total, termGroup) => {
+                      return total + Object.values(termGroup).flat().length;
+                    }, 0)}
+                    )
+                  </DialogTitle>
                   <div className="flex flex-col gap-1 overflow-hidden mt-2">
                     {allMiniQueries.related_terms.map((termGroup, groupIndex) =>
                       Object.entries(termGroup).map(([key, terms]) => (

@@ -303,6 +303,7 @@ const Chat = () => {
   const [allMiniQueries, setAllMiniQueries] = useState<{
     items: string[];
     related_terms?: { [key: string]: string[] };
+    activity_index?: number;
   }>({ items: [] });
 
   // Custom hook for scrolling to bottom
@@ -1201,12 +1202,13 @@ const Chat = () => {
                         setAllMiniQueries({
                           items: queriesList,
                           related_terms: relatedTerms,
+                          activity_index: newEntry.id,
                         });
                       }}
                     >
                       {queriesList.length > 2
-                        ? 'View all queries'
-                        : 'View related terms'}
+                        ? `View all queries (${queriesList.length})`
+                        : `View related terms (${relatedTerms.length})`}
                     </Button>
                   )}
                 </div>
@@ -1244,7 +1246,7 @@ const Chat = () => {
                       setAllMiniSources(sources);
                     }}
                   >
-                    View all sources
+                    View all sources ({sources.length})
                   </Button>
                 </>
               ) : undefined,
@@ -1320,7 +1322,9 @@ const Chat = () => {
                             const allQueries = descriptionElements.map(
                               (element) => element.props.query.queryText,
                             );
-                            setAllMiniQueries({ items: allQueries });
+                            setAllMiniQueries({
+                              items: allQueries,
+                            });
                           }}
                         >
                           View all items
@@ -2156,7 +2160,12 @@ const Chat = () => {
         onOpenChange={(e) => setShowMiniSources(e)}
       >
         <DialogContent className="border-stroke-card">
-          <DialogTitle>Sources</DialogTitle>
+          <DialogTitle>
+            Sources
+            {allMiniSources &&
+              allMiniSources.length > 0 &&
+              ` (${allMiniSources.length})`}
+          </DialogTitle>
           {allMiniSources.length > 0 && (
             <div className="flex flex-wrap gap-1 w-full">
               {allMiniSources.map((source) => {
@@ -2180,7 +2189,11 @@ const Chat = () => {
           <div className="space-y-6 overflow-hidden">
             {allMiniQueries.items.length > 2 && (
               <div className="flex flex-col gap-2">
-                <DialogTitle>Queries</DialogTitle>
+                <DialogTitle>
+                  {allMiniQueries.activity_index
+                    ? `Queries (${allMiniQueries.items.length})`
+                    : 'Queries'}
+                </DialogTitle>
                 {allMiniQueries.items.length > 0 && (
                   <div className="gap-2 overflow-hidden">
                     {allMiniQueries.items
@@ -2200,7 +2213,16 @@ const Chat = () => {
 
             {allMiniQueries.related_terms && (
               <div>
-                <DialogTitle>Related Terms</DialogTitle>
+                <DialogTitle>
+                  Related Terms (
+                  {Object.values(allMiniQueries.related_terms || {}).reduce(
+                    (total, terms) => {
+                      return total + terms.length;
+                    },
+                    0,
+                  )}
+                  )
+                </DialogTitle>
                 <div className="flex flex-col gap-1 overflow-hidden mt-2">
                   {Object.entries(allMiniQueries.related_terms).map(
                     ([key, terms], groupIndex) => (
