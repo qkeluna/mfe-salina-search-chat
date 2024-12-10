@@ -380,8 +380,8 @@ const ChatBotModal = ({ agent }: Props) => {
   useEffect(() => {
     if (
       progressData &&
-      progressData.data === 100 &&
-      progressData.status === 'Done' &&
+      progressData.data.progress === 100 &&
+      progressData.data.status === 'Done' &&
       isRefetch
     ) {
       setChatBotFile({

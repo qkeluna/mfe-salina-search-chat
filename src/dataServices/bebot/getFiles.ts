@@ -49,8 +49,8 @@ export const useFileServices = () => {
       enabled: isEnabled,
 
       getNextPageParam: (lastPage: IFilesResponse) => {
-        const nextPage = (lastPage.meta.pagination.current_page || 0) + 1;
-        return nextPage <= lastPage.meta.pagination.total_pages
+        const nextPage = (lastPage.metadata.pagination.current_page || 0) + 1;
+        return nextPage <= lastPage.metadata.pagination.total_pages
           ? nextPage
           : null;
       },

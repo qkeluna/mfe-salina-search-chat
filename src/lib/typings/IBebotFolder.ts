@@ -1,5 +1,5 @@
 import { chatroomSchema } from '@/schema/bebot';
-import { ResponseMetaSchema } from '@/schema/common';
+import { ResponseMetaPaginationSchema } from '@/schema/common';
 import { z } from 'zod';
 import { IAgent } from './IAgentHomepage';
 
@@ -45,19 +45,19 @@ export type FoldersSort =
   | 'page-number-asc';
 
 export interface IFolderRequestPayload {
-  folder_type?: FolderType;
-  folder_sort?: FoldersSort;
-  file_sort?: string;
-  limit?: number;
+  fields?: string[]; // fields to return: description, folder_type
   page?: number;
+  limit?: number;
+  sort?: FoldersSort;
+  _id?: string;
   folder_name?: string;
-  folder_id?: string;
+  folder_type?: FolderType;
 }
 
 export interface IFolderResponsePayload {
   success: boolean;
   data: IFolder[];
-  meta: z.infer<typeof ResponseMetaSchema>;
+  metadata: z.infer<typeof ResponseMetaPaginationSchema>;
 }
 
 export interface IAddFolderRequestPayload {
@@ -73,13 +73,13 @@ export interface IAddFolderResponsePayload {
 
 export interface IUpdateFolderRequestPayload {
   folder_id: string;
-  new_folder_id?: string;
   folder_name?: string;
+  method?: 'add' | 'remove' | 'move';
   file_ids?: Array<string>;
   agents_id?: Array<string>;
   note_ids?: Array<string>;
   chat_room_ids?: Array<string>;
-  method?: 'add' | 'remove' | 'move';
+  new_folder_id?: string;
   folder_type?: 'chat_room' | 'file' | 'notes' | 'agent';
 }
 

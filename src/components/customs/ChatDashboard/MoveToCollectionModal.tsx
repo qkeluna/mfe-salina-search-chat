@@ -63,7 +63,7 @@ const MoveToCollectionModal = ({
   } = getInfiniteFolders(
     {
       folder_type: 'chat_room',
-      folder_sort: 'date-created-desc',
+      sort: 'date-created-desc',
       folder_name: folderName,
     },
     true,
@@ -253,6 +253,7 @@ const MoveToCollectionModal = ({
               folder_id: selectedFolderId as string,
               chat_room_ids: selectedChatId,
               method: 'add',
+              folder_type: 'chat_room',
             };
 
             if (!isInsideFolder) {

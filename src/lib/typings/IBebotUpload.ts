@@ -28,5 +28,7 @@ export type IUploadProgressResponsePayload = z.infer<
 >;
 
 export interface IGetUrlRequestPayload {
-  file_id: (string | undefined)[];
+  file_id: string;
+  limit?: number;
+  page?: number;
 }

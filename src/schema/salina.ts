@@ -449,25 +449,33 @@ export const SyncTranscriptionRequestSchema = z.object({
 });
 
 export const DocumentGetResponseSchema = z.object({
-  content: z.array(
+  success: z.boolean(),
+  server_response: z.string(),
+  data: z.array(
     z.object({
-      position_id: z.number(),
-      splits: z.array(
+      document_id: z.string(),
+      content: z.array(
         z.object({
           position_id: z.number(),
-          sentences: z.string(),
+          token_count: z.number(),
+          splits: z.array(
+            z.object({
+              position_id: z.number(),
+              sentences: z.string(),
+              chunk_number: z.number(),
+            }),
+          ),
         }),
       ),
-      token_count: z.number(),
     }),
   ),
-  info: z.object({
+  metadata: z.object({
+    total: z.number(),
+    count: z.number(),
+    per_page: z.number(),
     current_page: z.number(),
-    document_id: z.string(),
-    pages: z.number(),
-    paragraphs_per_page: z.number(),
+    total_pages: z.number(),
   }),
-  status: z.string(),
 });
 
 export const UpdateSentenceRequestSchema = z.object({

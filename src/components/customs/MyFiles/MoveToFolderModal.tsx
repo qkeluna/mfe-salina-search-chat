@@ -77,12 +77,12 @@ const MoveToFolderModal = ({
       limit: 10,
       page: 1,
       folder_name: filterFolder,
-      folder_sort: sort as FoldersSort, // date-created-desc
+      sort: sort as FoldersSort, // date-created-desc
       folder_type: folderType!,
     },
     true,
     'myFiles_infiniteFolders_fromModal',
-    0
+    0,
   );
 
   const { ref: bottomRef, inView: bottomInview } = useInView({
@@ -105,8 +105,6 @@ const MoveToFolderModal = ({
     return [];
   }, [getAllFolders]);
 
-  console.log(getFolderData);
-
   const handleMoveToFolder = async () => {
     let payload: IUpdateFolderRequestPayload | null = null;
 
@@ -116,6 +114,7 @@ const MoveToFolderModal = ({
         folder_id: folderIdPath,
         file_ids: [singleFile.fileId],
         new_folder_id: selectedFolder,
+        folder_type: 'file',
       };
     }
 
@@ -125,6 +124,7 @@ const MoveToFolderModal = ({
         folder_id: folderIdPath,
         agents_id: [agentId],
         new_folder_id: selectedFolder,
+        folder_type: 'agent',
       };
     }
 
@@ -134,6 +134,7 @@ const MoveToFolderModal = ({
         folder_id: folderIdPath,
         note_ids: [selectedNoteToMove],
         new_folder_id: selectedFolder,
+        folder_type: 'notes',
       };
     }
 
@@ -142,6 +143,7 @@ const MoveToFolderModal = ({
         method: 'add',
         folder_id: selectedFolder,
         file_ids: [singleFile.fileId],
+        folder_type: 'file',
       };
     }
 
@@ -150,6 +152,7 @@ const MoveToFolderModal = ({
         method: 'add',
         folder_id: selectedFolder,
         agents_id: [agentId],
+        folder_type: 'agent',
       };
     }
     if (!folderIdPath && selectedNoteToMove) {
@@ -157,6 +160,7 @@ const MoveToFolderModal = ({
         method: 'add',
         folder_id: selectedFolder,
         note_ids: [selectedNoteToMove],
+        folder_type: 'notes',
       };
     }
 
@@ -202,7 +206,7 @@ const MoveToFolderModal = ({
 
       setFilterFolder(value);
     },
-    []
+    [],
   );
 
   const debounceHandler = useCallback(_.debounce(handleInputChange, 500), [
@@ -283,7 +287,7 @@ const MoveToFolderModal = ({
                 'cursor-pointer rounded-md',
                 selectedFolder === folderItem._id && 'bg-home-card',
                 (fromFolder || folderIdPath) === folderItem._id &&
-                  'pointer-events-none bg-home-card opacity-50'
+                  'pointer-events-none bg-home-card opacity-50',
               )}
               onClick={() => setSelectedFolder(folderItem._id)}
             >

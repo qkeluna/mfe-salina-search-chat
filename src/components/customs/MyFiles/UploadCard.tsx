@@ -37,11 +37,12 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { chatLang } from '@/lib/lang/chatLang';
 import { useWebSocket } from '@/providers/WebsocketProvider';
+import { toast } from '@/components/ui/use-toast';
 import Avatar from '../Chat/Avatar';
 import ProgressBar from '../ProgressBar/ProgressBar';
 import BodyText from '../Typography/BodyText';
@@ -111,6 +112,7 @@ const UploadCard = ({
   const [isUploaded, setIsUploaded] = useState(false);
 
   const [currentStatus, setCurrentStatus] = useState<UploadStatus>();
+  const [fileId, setFileId] = useState('');
 
   const { getFileProgressDao } = uploadProgressService();
   const { useCreateVideoChat } = useCreateVideoChatService();
@@ -150,21 +152,21 @@ const UploadCard = ({
         file_id: fileId,
       });
 
-      setDisplayCurrentStatus(responseProgress.status);
+      setDisplayCurrentStatus(responseProgress.data.status);
 
-      setProgressBar((prev) => ({
-        ...prev,
-        transcriptProgress: responseProgress.data,
-      }));
+      // setProgressBar((prev) => ({
+      //   ...prev,
+      //   transcriptProgress: responseProgress.data,
+      // }));
 
-      if (responseProgress.data !== 100 || responseProgress.status !== 'Done') {
-        setTimeout(() => getUploadedProgess({ fileId }), 700);
+      // if (responseProgress.data !== 100 || responseProgress.status !== 'Done') {
+      //   setTimeout(() => getUploadedProgess({ fileId }), 700);
 
-        return;
-      }
+      //   return;
+      // }
 
-      setIsUploaded(true);
-      setCurrentStatus(undefined);
+      // setIsUploaded(true);
+      // setCurrentStatus(undefined);
     } catch (error) {
       // const { message } = extractServerErrorMessage(error);
       // toast({
@@ -228,19 +230,25 @@ const UploadCard = ({
 
     try {
       const response = await uploadMutation(commonPayload);
+      console.log(response);
 
-      getUploadedProgess({ fileId: response.files[0].file_id });
+      getUploadedProgess({ fileId: response.data.files[0].file_id });
 
       setCurrentStatus({
         status: 'inTranscript',
-        fileId: response.files[0].file_id,
+        fileId: response.data.files[0].file_id,
       });
+      setFileId(response.data.files[0].file_id);
+
+      socket.emit('join_room', response.data.files[0].file_id);
     } catch (error) {
       // const update = uploadToApp.UploadedFiles.filter(
       //   (item) => item.title !== upload.title,
       // );
 
-      handleFilterUploads();
+      if (uploadToApp.uploadedTo !== 'chatwithdocs') {
+        handleFilterUploads();
+      }
 
       // toast({
       //   variant: 'destructive',
@@ -715,45 +723,6 @@ const UploadCard = ({
   useEffect(() => {
     // * remove the file that is already successfully uploaded and do you neccesarry logic callback function is also provided
 
-    // if (isUploaded) {
-    //   const update = uploadToApp.UploadedFiles.filter(
-    //     (item) => item.title !== upload.title,
-    //   );
-
-    //   if (uploadFrom === 'myFiles') {
-    //     setTimeout(() => {
-    //       if (singleFile.refetch) {
-    //         singleFile.refetch();
-    //       }
-
-    //       handleFilterUploads()
-    //     }, 2000);
-    //   }
-
-    //   if (uploadFrom === 'homeBlock' && callBackFunc) {
-    //     setTimeout(() => {
-    //       navigate(
-    //         `${MAIN_ROUTES.TRANSCRIPTION}?processId=${upload.processId}&fileId=${upload.fileId}`,
-    //         { replace: true },
-    //       );
-    //     }, 200);
-
-    //     setTimeout(() => {
-    //       callBackFunc();
-    //       handleFilterUploads()
-    //     }, 100);
-    //   }
-
-    //   if (uploadFrom === 'chat' && callBackFunc) {
-    //     callBackFunc();
-    //     setUploadToApp({ UploadedFiles: update, currentChatRoomId: '' });
-
-    //     if (upload.fileId) {
-    //       setCurrentFileId(upload.fileId);
-    //     }
-    //   }
-    // }
-
     handleFinishedUpload();
 
     // console.log(upload, currentStatus);
@@ -836,6 +805,43 @@ const UploadCard = ({
       }
     }
   }, [dlpMessage]);
+
+  useEffect(() => {
+    if (fileId) {
+      socket.on(`extraction_status_${fileId}`, (data: any) => {
+        const parsedData = JSON.parse(data) as {
+          status: string;
+          progress_bar: number;
+          error?: boolean;
+        };
+        setProgressBar((prev) => ({
+          ...prev,
+          transcriptProgress: parsedData.progress_bar,
+        }));
+        setDisplayCurrentStatus(parsedData.status);
+
+        if (parsedData.progress_bar === 100 && parsedData.status === 'Done') {
+          socket.off(`extraction_status_${fileId}`);
+          setIsUploaded(true);
+          setCurrentStatus(undefined);
+        }
+
+        if (parsedData.error) {
+          socket.off(`extraction_status_${fileId}`);
+          handleFilterUploads();
+          toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: parsedData.error,
+          });
+        }
+      });
+    }
+
+    return () => {
+      socket.off(`extraction_status_${fileId}`);
+    };
+  }, [fileId]);
 
   // console.log(upload);
 
@@ -984,4 +990,4 @@ const UploadCard = ({
   );
 };
 
-export default UploadCard;
+export default memo(UploadCard);

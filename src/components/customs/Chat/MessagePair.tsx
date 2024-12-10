@@ -22,12 +22,13 @@ interface MessagePairProps {
   timelineData: ActivityItem[];
   progressData:
     | {
-        status: string;
-        message: string;
-        data: number;
         success: boolean;
         server_response: string;
-        file_url: string;
+        data: {
+          progress: number;
+          status: string;
+          message: string;
+        };
       }
     | undefined;
   errorMsg: string;
@@ -116,8 +117,8 @@ const MessagePair = ({
                 ...fileItem,
                 file_id: userMessage.file_id?.[fileIndex], // assuming the arrays have the same length
               }))}
-              fileStatus={progressData?.status}
-              fileProgress={progressData?.data}
+              fileStatus={progressData?.data.status}
+              fileProgress={progressData?.data.progress}
               refetch={refetch}
               fileProgressMessage={errorMsg}
               id={userMessage.id}

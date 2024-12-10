@@ -11,16 +11,9 @@ import { useQuery } from 'react-query';
 const { GET, POST } = useAxios();
 
 export const uploadProgressService = () => {
-  const getFileProgressDao = async (
-    payload?: IUploadProgressRequestPayload
-  ) => {
-    const transformedPayload = transformPayload(payload);
-
+  const getFileProgressDao = async (payload: IUploadProgressRequestPayload) => {
     const response = await GET<IUploadProgressResponsePayload>({
-      url: BEBOT.UPLOAD.PROGRESS,
-      params: {
-        token: transformedPayload,
-      },
+      url: BEBOT.UPLOAD.PROGRESS(payload.file_id),
     });
     return response.data;
   };
@@ -43,8 +36,8 @@ export const uploadProgressService = () => {
       () => getFileProgressDao({ file_id: id as string }),
       {
         refetchInterval: 900,
-        enabled: refetch,
-      }
+        enabled: refetch && !!id,
+      },
     );
   };
 
@@ -59,12 +52,12 @@ export const uploadProgressService = () => {
       {
         refetchInterval: 900,
         enabled: refetch,
-      }
+      },
     );
   };
 
   const triggerFileProcessReferenceDao = async (
-    payload?: IProcessReferencePayload
+    payload?: IProcessReferencePayload,
   ) => {
     const transformedPayload = transformPayload(payload);
 
@@ -80,7 +73,7 @@ export const uploadProgressService = () => {
   const triggerFileProcessReference = (
     type: string,
     id?: string,
-    refetch?: boolean
+    refetch?: boolean,
   ) => {
     return useQuery<IUploadProgressResponsePayload, Error>(
       ['file_progress', id],
@@ -92,12 +85,12 @@ export const uploadProgressService = () => {
       {
         refetchInterval: 900,
         enabled: refetch,
-      }
+      },
     );
   };
 
   const updateFileProcessReferenceDao = async (
-    payload?: IProcessReferencePayload
+    payload?: IProcessReferencePayload,
   ) => {
     const transformedPayload = transformPayload(payload);
 
@@ -113,7 +106,7 @@ export const uploadProgressService = () => {
   const updateFileProcessReference = (
     type: string,
     id?: string,
-    refetch?: boolean
+    refetch?: boolean,
   ) => {
     return useQuery<IUploadProgressResponsePayload, Error>(
       ['file_progress', id],
@@ -125,7 +118,7 @@ export const uploadProgressService = () => {
       {
         refetchInterval: 900,
         enabled: refetch,
-      }
+      },
     );
   };
 

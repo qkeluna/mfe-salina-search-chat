@@ -94,7 +94,7 @@ const ChatParent = () => {
   const isDesktopView = useMediaQuery('(min-width: 1024px)');
 
   const { apiResponse } = getUrlQuery({
-    payload: { file_id: [fileIdFromParams!] },
+    payload: { file_id: fileIdFromParams! },
   });
 
   const { mutateAsync: getUrlMutation } = useMutation(getURL);
@@ -110,7 +110,7 @@ const ChatParent = () => {
     if (!id) return;
 
     const params = {
-      file_id: [id],
+      file_id: id,
     };
 
     getUrlMutation(params, {
