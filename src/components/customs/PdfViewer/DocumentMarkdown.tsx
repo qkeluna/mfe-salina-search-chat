@@ -66,12 +66,11 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
     try {
       const response = await getPDFMarkdown({
         file_id: activePdfID.file._id,
-        page_number: currentPageIndexRef.current,
-        paragraphs_per_page: 5,
-        uploaded_by: user._id,
+        page: currentPageIndexRef.current,
+        limit: 10,
       });
 
-      const fullMarkdown = response.content.map((item) =>
+      const fullMarkdown = response.data[0].content.map((item) =>
         item.splits
           .map((split) => {
             const sentence = split.sentences;
@@ -89,7 +88,9 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
       paragraphs.current.set(currentPageIndexRef.current, fullMarkdown);
       currentPageIndexRef.current += 1;
 
-      setHasNextPage(currentPageIndexRef.current <= response.info.pages);
+      setHasNextPage(
+        currentPageIndexRef.current <= response.metadata.total_pages,
+      );
     } catch (error) {
       console.error(error);
     } finally {

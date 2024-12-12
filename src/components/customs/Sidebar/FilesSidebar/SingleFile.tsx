@@ -33,9 +33,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { MdErrorOutline } from 'react-icons/md';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import ProgressBar from '../../ProgressBar/ProgressBar';
 import FileCheckbox from './FileCheckbox';
-import { useWebSocket } from '@/providers/WebsocketProvider';
 
 type Props = {
   item: IFilesSideBar;
@@ -66,10 +66,10 @@ const SingleFile = ({
     useMutation(getFileProgressDao);
   const { mutateAsync: getNoteProgress } = useMutation(getNoteProgressDao);
   const { mutateAsync: triggerFileProcessReference } = useMutation(
-    triggerFileProcessReferenceDao
+    triggerFileProcessReferenceDao,
   );
   const { mutateAsync: updateFileProcessReference } = useMutation(
-    updateFileProcessReferenceDao
+    updateFileProcessReferenceDao,
   );
   const { mutateAsync: getUrlMutation, isLoading: isLoadingApiUrl } =
     useMutation(getURL);
@@ -92,7 +92,7 @@ const SingleFile = ({
   const { theme } = useTheme();
 
   const [displayCurrentStatus, setDisplayCurrentStatus] = useState(
-    chatLang.fileUploading
+    chatLang.fileUploading,
   );
 
   const [itemStatus, setitemStatus] = useState<String>(item.status);
@@ -122,7 +122,7 @@ const SingleFile = ({
 
   const handleShowPdfViewer = (id: string) => {
     const params = {
-      file_id: [id],
+      file_id: id,
     };
 
     setDisableClickFile(true);
@@ -163,11 +163,14 @@ const SingleFile = ({
         file_id: fileId,
       });
 
-      setDisplayCurrentStatus(responseProgress.status);
+      setDisplayCurrentStatus(responseProgress.data.status);
 
-      setProgressBar(responseProgress.data);
+      setProgressBar(responseProgress.data.progress);
 
-      if (responseProgress.data !== 100 || responseProgress.status !== 'Done') {
+      if (
+        responseProgress.data.progress !== 100 ||
+        responseProgress.data.status !== 'Done'
+      ) {
         setTimeout(() => getUploadedProgess({ fileId }), 700);
 
         return;
@@ -301,7 +304,7 @@ const SingleFile = ({
           'min-w-0 p-2 border rounded-md w-full cursor-pointer flex gap-2 items-center hover:bg-stroke-card',
           // !FILE_TYPES.includes(item?.file_type!) && 'cursor-default',
           (disableClickFile || isLoadingApiUrl) && 'pointer-events-none',
-          theme !== 'light' && 'border-stroke-card'
+          theme !== 'light' && 'border-stroke-card',
         )}
         onClick={() => {
           if (item.file_type !== 'note') {
@@ -325,7 +328,7 @@ const SingleFile = ({
                     ? 'w-[32px]'
                     : 'mx-1 w-[24px]',
 
-                  item?.file_type === 'audio' && 'w-[1.5rem]'
+                  item?.file_type === 'audio' && 'w-[1.5rem]',
                 )}
               >
                 {videoType[item.file_type || 'video'] ||
@@ -341,7 +344,7 @@ const SingleFile = ({
                 <div className="flex justify-between items-center">
                   <p
                     className={cn(
-                      'truncate font-semibold text-xs w-full bg-red-400/0'
+                      'truncate font-semibold text-xs w-full bg-red-400/0',
                     )}
                     title={item?.file_name}
                     onClick={() => {
@@ -364,7 +367,7 @@ const SingleFile = ({
                   <p
                     className={cn(
                       ' uppercase text-[.65rem]',
-                      item?.file_type === 'note' && 'text-black capitalize'
+                      item?.file_type === 'note' && 'text-black capitalize',
                     )}
                   >
                     {item.file_type}
@@ -392,7 +395,7 @@ const SingleFile = ({
                           'bg-red-500',
                           getProgressBarPercentage() < 50 && 'bg-[#FBCC42]',
                           getProgressBarPercentage() >= 50 && 'bg-[#3090FB]',
-                          getProgressBarPercentage() === 100 && 'bg-[#32D291]'
+                          getProgressBarPercentage() === 100 && 'bg-[#32D291]',
                         )}
                         progress={`${progressBar}`}
                         hasStatus
@@ -479,7 +482,7 @@ const SingleFile = ({
                     className={cn(
                       'bg-gray-400 hover:bg-gray-500 cursor-pointer',
                       (uploadToApp.UploadedFiles.length !== 0 || isBotTyping) &&
-                        'pointer-events-none opacity-50'
+                        'pointer-events-none opacity-50',
                     )}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -491,7 +494,7 @@ const SingleFile = ({
                               prevPath: `/chat?rid=${currentRoomId}`,
                               prevPathName: pathname,
                             },
-                          }
+                          },
                         );
                         return;
                       }
@@ -503,7 +506,7 @@ const SingleFile = ({
                             prevPath: `/chat?rid=${currentRoomId}`,
                             prevPathName: pathname,
                           },
-                        }
+                        },
                       );
                     }}
                   >

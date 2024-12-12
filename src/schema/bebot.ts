@@ -11,20 +11,21 @@ export const uploadSchema = z.object({
 export const uploadResponseSchema = z.object({
   success: z.boolean(),
   server_response: z.string(),
-  files: z.array(uploadSchema),
+  data: z.object({
+    files: z.array(uploadSchema),
+  }),
   chat_room_id: z.string(),
 });
 
 export const uploadProgressResponseSchema = z.object({
   success: z.boolean(),
   server_response: z.string(),
-  data: z.number(),
-  // status: z.enum(['Processing', 'Done', 'Error']),
-  status: z.string(),
-  message: z.string(),
-  file_url: z.string(),
+  data: z.object({
+    progress: z.number(),
+    status: z.string(),
+    message: z.string(),
+  }),
 });
-
 // Activity Metadata
 
 export const functionsUsedSchema = z.object({
@@ -370,9 +371,9 @@ export const fileSchema = z.object({
 
 export const getfileResponseSchema = z.object({
   success: z.string(),
-  data_response: z.string(),
+  server_response: z.string(),
   data: z.array(fileSchema),
-  meta: z.object({ pagination: ResponseMetaPaginationSchema }),
+  metadata: z.object({ pagination: ResponseMetaPaginationSchema }),
 });
 
 export const continueChatSchema = z.object({

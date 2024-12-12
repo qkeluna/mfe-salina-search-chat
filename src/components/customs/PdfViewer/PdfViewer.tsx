@@ -70,7 +70,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
 
   const handleGetDocumentUrl = async () => {
     try {
-      const response = await getURL({ file_id: [fileIdFromParams!] });
+      const response = await getURL({ file_id: fileIdFromParams! });
 
       if (response.data.length === 0) {
         setShowPdfViewer(false);

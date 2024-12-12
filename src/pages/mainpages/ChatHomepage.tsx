@@ -69,7 +69,7 @@ const ChatHomepage = () => {
     hasNextPage: hasNextFolders,
     refetch: refetchFolder,
   } = getInfiniteFolders(
-    { folder_type: 'chat_room', folder_sort: 'date-created-desc' },
+    { folder_type: 'chat_room', sort: 'date-created-desc' },
     true,
   );
 

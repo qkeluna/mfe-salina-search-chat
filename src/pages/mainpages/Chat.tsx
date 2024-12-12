@@ -491,7 +491,7 @@ const Chat = () => {
   };
 
   // Function to get PDF URL
-  const getPDFUrl = async (file_id: string[]) => {
+  const getPDFUrl = async (file_id: string) => {
     await getUrlMutation(
       { file_id },
       {
@@ -798,7 +798,8 @@ const Chat = () => {
             setBotResponse('');
 
             if (platform === 'bebot') {
-              getPDFUrl(Array.isArray(file_id) ? file_id : [file_id]);
+              // getPDFUrl(Array.isArray(file_id) ? file_id : [file_id]);
+              getPDFUrl(file_id);
             } else if (platform === 'salina') {
               setShowPdfViewer(false);
             }
@@ -1505,8 +1506,8 @@ const Chat = () => {
   useEffect(() => {
     if (
       progressData &&
-      progressData.data === 100 &&
-      progressData.status === 'Done' &&
+      progressData.data.progress === 100 &&
+      progressData.data.status === 'Done' &&
       refetch
       // getChatHistoryData &&
       // getChatHistoryData.length === 1
@@ -1521,10 +1522,14 @@ const Chat = () => {
       });
       handleShortSummarize({ callShortSummarize: true });
       setRefetch(false);
-    } else if (progressData && progressData?.status === 'Error' && refetch) {
+    } else if (
+      progressData &&
+      progressData?.data.status === 'Error' &&
+      refetch
+    ) {
       setRefetch(false);
       setFileList([]);
-      setErrorMsg(progressData?.message);
+      setErrorMsg(progressData?.data.message);
     } else if (isError && progressError) {
       const { message } = extractServerErrorMessage(progressError);
       setErrorMsg(message);
@@ -1558,8 +1563,8 @@ const Chat = () => {
       });
     }
   }, [
-    progressData?.status,
-    progressData?.data,
+    progressData?.data.status,
+    progressData?.data.progress,
     getChatHistoryData.length,
     refetch,
     isError,
@@ -1576,7 +1581,7 @@ const Chat = () => {
       chatRoomData?.data[0].title === 'New Chat'
     ) {
       // if chat
-      if (!generateImage) {
+      if (!generateImage && !selectedMode) {
         handleAutoGenerateChatroomName({
           chat_room_id: currentRoomId || '',
           chat: getChatHistoryData[0]?.content || '', // first assistant chat
@@ -1585,7 +1590,6 @@ const Chat = () => {
         });
       } else if (generateImage || selectedMode === 'image') {
         // if image generation
-
         handleAutoGenerateChatroomName({
           chat_room_id: currentRoomId || '',
           chat: getChatHistoryData[1].content || '', // first user chat
@@ -2010,8 +2014,8 @@ const Chat = () => {
                                       setMessages={setMessages}
                                       refetch={chatHistoryRefresh}
                                       refetchChatroom={chatRoomRefetch}
-                                      fileStatus={progressData?.status}
-                                      fileProgress={progressData?.data}
+                                      fileStatus={progressData?.data.status}
+                                      fileProgress={progressData?.data.progress}
                                       progressLoading={refetch}
                                       chatHistoryLength={
                                         getChatHistoryData.length > 1

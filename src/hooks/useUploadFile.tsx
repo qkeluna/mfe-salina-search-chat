@@ -201,10 +201,13 @@ const useUploadFile = () => {
         file_id: fileId,
       });
 
-      setCurrentStateInWords(responseProgress.status);
-      setUploadedTranscriptPercentage(responseProgress.data);
+      setCurrentStateInWords(responseProgress.data.status);
+      setUploadedTranscriptPercentage(responseProgress.data.progress);
 
-      if (responseProgress.data !== 100 && responseProgress.status !== 'Done') {
+      if (
+        responseProgress.data.progress !== 100 &&
+        responseProgress.data.status !== 'Done'
+      ) {
         setTimeout(
           () => getUploadedProgess({ fileId, roomId, processId, fileType }),
           700,

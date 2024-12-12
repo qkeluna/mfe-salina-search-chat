@@ -69,7 +69,7 @@ const FileAttachmentsCard = ({
 
   const handleShowPdfViewer = (id: string) => {
     const params = {
-      file_id: [id],
+      file_id: id,
     };
 
     setDisableClickFile(true);

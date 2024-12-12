@@ -16,7 +16,6 @@ import { useFolderService } from '@/dataServices/bebot/folder';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import {
-  IDeleteFolderRequestPayload,
   IFolderResponsePayload,
   IUpdateFolderRequestPayload,
 } from '@/lib/typings/IBebotFolder';
@@ -163,7 +162,7 @@ const CollectionSidebar = ({
     });
   };
 
-  const handleDeleteFolder = (payload: IDeleteFolderRequestPayload) => {
+  const handleDeleteFolder = (payload: string) => {
     deleteFolderMutation(payload, {
       onSuccess: (response) => {
         refetch();
@@ -460,9 +459,7 @@ const CollectionSidebar = ({
               disabled={deleteFolderLoading}
               variant="default"
               onClick={() => {
-                handleDeleteFolder({
-                  folder_id: (selectedFolderId as string) || '',
-                });
+                handleDeleteFolder((selectedFolderId as string) || '');
               }}
               // loading={deleteAgentIsloading}
             >

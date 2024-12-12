@@ -168,6 +168,7 @@ const BotChat = ({
 
   const [searchParams] = useSearchParams();
   const fileIdFromParams = searchParams.get('fileId');
+  const selectedMode = searchParams.get('mode');
 
   const {
     generateImage,
@@ -490,7 +491,7 @@ const BotChat = ({
           {message === '' &&
           (imageUrl === '' || !imageUrl) &&
           !imageErrorMsg ? (
-            useImageGenerator || generateImage ? (
+            useImageGenerator || generateImage || selectedMode === 'image' ? (
               <ImagePulseLoader />
             ) : (
               <div className="pb-6" id="lazy-loader-text-chatroom">
@@ -745,7 +746,7 @@ const BotChat = ({
                           ).get('reference');
 
                           const params = {
-                            file_id: [documentId!],
+                            file_id: documentId!,
                           };
 
                           setIsReferenceClicked(true);

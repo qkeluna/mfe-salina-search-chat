@@ -37,9 +37,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import LanguageDropdown from 'transcriptions/LanguageDropdown';
-import LanguageDropdownButton from 'transcriptions/LanguageDropdownButton';
+import LanguageDropdownButton from './LanguageDropdownButton';
 import ErrorPage from '../Errors/ErrorPage';
+import LanguageDropdown from './LanguageDropdown';
 import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
 import SingleTranslateDocument from './SingleTranslateDocument';
 
@@ -384,7 +384,7 @@ const TranslateDocument = () => {
   return (
     <div className="select-none bg-background-main px-4 w-full flex flex-col items-start justify-between border-b border-stroke-card h-full">
       <div className={cn('flex justify-between py-4 w-full')}>
-        {!hideTranslatedData && <LanguageDropdownButton isFor="docs" />}
+        {!hideTranslatedData && <LanguageDropdownButton />}
 
         {!hideTranslatedData && markdown.length > 0 && (
           <div className="flex items-center">
@@ -475,10 +475,7 @@ const TranslateDocument = () => {
             <p className="text-sm">{chatLang.translate.subheading}</p>
 
             <div className="flex w-full mt-5">
-              <LanguageDropdown
-                languageOptions={languageOptionsDocs}
-                isFor="docs"
-              />
+              <LanguageDropdown languageOptions={languageOptionsDocs} />
             </div>
           </div>
         ) : markdown.length > 0 ? (

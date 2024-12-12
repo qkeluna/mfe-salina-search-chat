@@ -116,7 +116,7 @@ const AgentSidebar = ({
       folder_type: 'agent',
       limit: 15,
       page: 1,
-      folder_sort: 'date-created-desc',
+      sort: 'date-created-desc',
     },
     true,
   );
@@ -136,9 +136,9 @@ const AgentSidebar = ({
   }, [getAllFolders]);
 
   const getNextFolderNumber = useMemo(() => {
-    const total = getAllFolders?.pages[0].meta.pagination.total;
+    const total = getAllFolders?.pages[0].metadata.total;
     const currentCount = folderData.length;
-    const perPage = getAllFolders?.pages[0].meta.pagination.per_page;
+    const perPage = getAllFolders?.pages[0].metadata.per_page;
 
     if (!total || !currentCount || !perPage) return 0;
 
@@ -155,7 +155,7 @@ const AgentSidebar = ({
 
   const { data: foldersData, isLoading: isFolderLoading } = getFolders(
     {
-      folder_id: folderId,
+      _id: folderId,
       limit: 20,
       folder_type: 'agent',
     },

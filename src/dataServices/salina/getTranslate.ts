@@ -8,9 +8,8 @@ const { GET, POST } = useAxios();
 
 type PDFMarkdownPayload = {
   file_id: string;
-  page_number: number;
-  paragraphs_per_page: number;
-  uploaded_by: string;
+  page: number;
+  limit: number;
 };
 
 type PDFMarkdownUpdatePayload = {
@@ -35,26 +34,18 @@ const getUserTranslateService = () => {
   };
 
   const getPDFMarkdown = async (payload: PDFMarkdownPayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await GET<IPDFMarkdownGetResponse>({
       url: BEBOT.DOCUMENT.ORIGINAL_MARKDOWN.ORIGINAL_DOCUMENT_PAGINATED,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
 
     return response.data;
   };
 
   const updatePDFMarkdown = async (payload: PDFMarkdownUpdatePayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST<any>({
       url: BEBOT.DOCUMENT.ORIGINAL_MARKDOWN.UPDATE_DOCUMENT,
-      data: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
 
     return response.data;

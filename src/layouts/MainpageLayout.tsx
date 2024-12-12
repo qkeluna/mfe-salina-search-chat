@@ -55,7 +55,8 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const isNotes = pathname.includes('/notes');
   const isInChatHomeRoute = pathname === '/chats/home';
   const isInConnectRoute = pathname === MAIN_ROUTES.CONNECT;
-  const isInChatPage = pathname === '/chat';
+  const isInChatPage =
+    pathname === '/chats/chat' || pathname === '/chats/document/chat';
   const isLearn = pathname.includes('/learn');
   const isInVideoChat = pathname.includes('/transcriptions/chat');
   const isInVideoShare = pathname === '/transcriptions/shared';

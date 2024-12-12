@@ -40,13 +40,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
-
 import {
   useNavigate,
   useOutletContext,
   useParams,
   useSearchParams,
 } from 'react-router-dom';
+import useMediaQuery from '@/hooks/useMediaQuery';
+import { cn } from '@/lib/utils';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -83,6 +84,8 @@ const ViewCollection = () => {
   const { collection } = useParams();
   const { toast } = useToast();
   const { refetchFolder } = useOutletContext<OutletContext>();
+
+  const isDesktopView = useMediaQuery('(min-width: 770px)');
 
   const {
     mutateAsync: updateFolderMutation,
@@ -189,7 +192,12 @@ const ViewCollection = () => {
 
   return (
     <div className="gap-4 flex flex-col w-full">
-      <div className="flex flex-col md:flex-row items-left md:items-center justify-between gap-3">
+      <div
+        className={cn(
+          'flex flex-col items-left justify-between gap-3',
+          isDesktopView && 'flex-row items-center',
+        )}
+      >
         <div className="flex items-center gap-3">
           <Breadcrumb>
             <BreadcrumbList className="flex items-center gap-4">
