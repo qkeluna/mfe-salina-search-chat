@@ -1581,7 +1581,7 @@ const Chat = () => {
       chatRoomData?.data[0].title === 'New Chat'
     ) {
       // if chat
-      if (!generateImage) {
+      if (!generateImage && !selectedMode) {
         handleAutoGenerateChatroomName({
           chat_room_id: currentRoomId || '',
           chat: getChatHistoryData[0]?.content || '', // first assistant chat
@@ -1590,7 +1590,6 @@ const Chat = () => {
         });
       } else if (generateImage || selectedMode === 'image') {
         // if image generation
-
         handleAutoGenerateChatroomName({
           chat_room_id: currentRoomId || '',
           chat: getChatHistoryData[1].content || '', // first user chat

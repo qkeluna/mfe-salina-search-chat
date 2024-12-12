@@ -49,12 +49,12 @@ export const useTranslateQuery = () => {
     return useQuery<any, Error>(
       ['translate_query', payload],
       () => getUserTranslate(payload),
-      { enabled, refetchInterval: 500 }
+      { enabled, refetchInterval: 500 },
     );
   };
 
   const getOnDemandTranslate = async (
-    payload: OnDemandTranslatePayloadType
+    payload: OnDemandTranslatePayloadType,
   ) => {
     const response = await POST<OnDemandTranslateResponse>({
       url: SALINA.ON_DEMAND_TRANSLATE,
@@ -77,7 +77,7 @@ export const useTranslateQuery = () => {
   };
 
   const getEditTranslateProgress = async (
-    payload: IDocumentsTranslateRequest
+    payload: IDocumentsTranslateRequest,
   ) => {
     const transformedPayload = transformPayload(payload);
     const response = await GET<ITranslateProgressResponse>({
@@ -91,7 +91,7 @@ export const useTranslateQuery = () => {
   };
 
   const getPaginatedTranslateDocs = async (
-    payload: IPaginatedTranslateDocsRequest
+    payload: IPaginatedTranslateDocsRequest,
   ) => {
     const transformedPayload = transformPayload(payload);
     const response = await GET<IPaginatedTranslateDocsResponse>({
@@ -105,7 +105,7 @@ export const useTranslateQuery = () => {
   };
 
   const updateTranslatedDocs = async (
-    payload: IUpdateTranslatedDocsRequest
+    payload: IUpdateTranslatedDocsRequest,
   ) => {
     const transformedPayload = transformPayload(payload);
 

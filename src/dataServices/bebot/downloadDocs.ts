@@ -1,5 +1,4 @@
 import { useAxios } from '@/hooks/useAxios';
-import { transformPayload } from '@/lib/transformPayload';
 import {
   IDownloadDocsAsDocxRequestPayload,
   IDownloadDocsAsDocxResponsePayload,
@@ -16,13 +15,9 @@ export const useDownloadDocsService = () => {
   const downloadTranslatedAsPDF = async (
     payload: IDownloadDocsAsPDFRequestPayload,
   ) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await GET<IDownloadDocsAsPDFResponsePayload>({
       url: BEBOT.DOCUMENT.DOWNLOAD_AS_PDF,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
       responseType: 'blob',
     });
 
@@ -32,13 +27,9 @@ export const useDownloadDocsService = () => {
   const downloadTranslatedAsTxt = async (
     payload: IDownloadDocsAsTxtRequestPayload,
   ) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await GET<IDownloadDocsAsTxtResponsePayload>({
       url: BEBOT.DOCUMENT.DOWNLOAD_AS_TEXT,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
 
     return response.data;
@@ -47,13 +38,9 @@ export const useDownloadDocsService = () => {
   const downloadTranslatedAsDocx = async (
     payload: IDownloadDocsAsDocxRequestPayload,
   ) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await GET<IDownloadDocsAsDocxResponsePayload>({
       url: BEBOT.DOCUMENT.DOWNLOAD_AS_DOC,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
       responseType: 'blob',
     });
 

@@ -100,13 +100,13 @@ export const BUBOY = {
 
 export const BEBOT = {
   UPLOAD: {
-    CREATE: `${CONFIG.BEBOT_API_URL}_v2/upload/create`,
-    DELETE: `${CONFIG.BEBOT_API_URL}_v2/upload/delete`,
-    FILES: `${CONFIG.BEBOT_API_URL}_v2/upload/files`,
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/upload/create`,
+    DELETE: `${CONFIG.BEBOT_API_URL_V2}/upload/delete`,
+    FILES: `${CONFIG.BEBOT_API_URL_V2}/upload/files`,
     PROGRESS: (fileId: string) =>
-      `${CONFIG.BEBOT_API_URL}_v2/upload/progress_bar/${fileId}`,
-    UPDATE: `${CONFIG.BEBOT_API_URL}_v2/upload/update`,
-    GET_URL: `${CONFIG.BEBOT_API_URL}_v2/upload/url`,
+      `${CONFIG.BEBOT_API_URL_V2}/upload/progress_bar/${fileId}`,
+    UPDATE: `${CONFIG.BEBOT_API_URL_V2}/upload/update`,
+    GET_URL: `${CONFIG.BEBOT_API_URL_V2}/upload/url`,
     PROCESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/process_reference`,
     UPDATE_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/update_reference`,
     PROGRESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/progress`,
@@ -151,11 +151,11 @@ export const BEBOT = {
     CHAPTERS: `${CONFIG.BEBOT_LLM_API_URL}/utils/chapterization`,
   },
   FOLDER: {
-    FOLDER: `${CONFIG.BEBOT_API_URL}_v2/folder/`,
-    CREATE: `${CONFIG.BEBOT_API_URL}_v2/folder/create`,
-    UPDATE: `${CONFIG.BEBOT_API_URL}_v2/folder/update`,
+    FOLDER: `${CONFIG.BEBOT_API_URL_V2}/folder/`,
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/folder/create`,
+    UPDATE: `${CONFIG.BEBOT_API_URL_V2}/folder/update`,
     DELETE: (folderId: string) =>
-      `${CONFIG.BEBOT_API_URL}_v2/folder/delete/${folderId}`,
+      `${CONFIG.BEBOT_API_URL_V2}/folder/delete/${folderId}`,
   },
   GOOGLE: {
     CALENDAR_OAUTH_SCREEN: `${CONFIG.BEBOT_API_URL}/google_calendar_oauth/url`,
@@ -171,12 +171,12 @@ export const BEBOT = {
     PAGINATED_TRANSLATED: `${CONFIG.BEBOT_API_URL}/document/paginated-translated`,
     ORIGINAL_MARKDOWN: {
       ORIGINAL_DOCUMENT: `${CONFIG.BEBOT_API_URL}/document/original_md`,
-      ORIGINAL_DOCUMENT_PAGINATED: `${CONFIG.BEBOT_API_URL}_v2/document-translate/document/translate/paginated-original`,
-      UPDATE_DOCUMENT: `${CONFIG.BEBOT_API_URL}_v2/document-translate/document/update`,
+      ORIGINAL_DOCUMENT_PAGINATED: `${CONFIG.BEBOT_API_URL_V2}/document/translate/paginated-original`,
+      UPDATE_DOCUMENT: `${CONFIG.BEBOT_API_URL_V2}/document/update`,
     },
-    DOWNLOAD_AS_PDF: `${CONFIG.BEBOT_API_URL}/document/download_as_pdf`,
-    DOWNLOAD_AS_DOC: `${CONFIG.BEBOT_API_URL}/document/download_as_doc`,
-    DOWNLOAD_AS_TEXT: `${CONFIG.BEBOT_API_URL}/document/download_as_text`,
+    DOWNLOAD_AS_PDF: `${CONFIG.BEBOT_API_URL_V2}/document/translate/download_as_pdf`,
+    DOWNLOAD_AS_DOC: `${CONFIG.BEBOT_API_URL_V2}/document/translate/download_as_doc`,
+    DOWNLOAD_AS_TEXT: `${CONFIG.BEBOT_API_URL_V2}/document/translate/download_as_txt`,
   },
 };
 

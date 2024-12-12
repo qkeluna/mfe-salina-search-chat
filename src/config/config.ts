@@ -1,6 +1,7 @@
 export const CONFIG = {
   API_URL: import.meta.env.VITE_API_URL || '',
   SALINA_API_URL: import.meta.env.VITE_SALINA_API_URL || '',
+  SALINA_API_URL_V1: import.meta.env.VITE_API_URL_V1 || '',
   AUTH_API_URL: import.meta.env.VITE_AUTH_API_URL || '',
   isDevelopment: import.meta.env.MODE === 'development',
   SALINA_TRANSCODER_URL: import.meta.env.VITE_SALINA_TRANSCODER_URL,
@@ -13,7 +14,9 @@ export const CONFIG = {
   DATE_ADD_HOUR: 8,
   APP_VERSION: import.meta.env.VITE_APP_VERSION || '',
   BUBOY_API_URL: import.meta.env.VITE_AGENT_BUBOY_API_URL || '',
+  BUBOY_API_URL_V2: import.meta.env.VITE_AGENT_BUBOY_API_URL_V2 || '',
   BEBOT_API_URL: import.meta.env.VITE_BEBOT_API_URL || '',
+  BEBOT_API_URL_V2: import.meta.env.VITE_BEBOT_API_URL_V2 || '',
   BEBOT_LLM_API_URL: import.meta.env.VITE_BEBOT_LLM_API_URL || '',
   WS_URL: import.meta.env.VITE_WS_BASE_URL || 'wss://dl-staging.salina.page/v1',
   WS_LLM_URL:

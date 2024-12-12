@@ -1,3 +1,5 @@
+/* eslint-disable consistent-return */
+/* eslint-disable no-underscore-dangle */
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import {
@@ -22,7 +24,7 @@ const userTranslateRequestService = () => {
   };
 
   const userTranslateDocsRequest = async (
-    payload: IDocumentsTranslateRequest
+    payload: IDocumentsTranslateRequest,
   ) => {
     const transformedPayload = transformPayload(payload);
     const response = await POST<IDocumentsTranslateResponse>({
@@ -35,9 +37,32 @@ const userTranslateRequestService = () => {
     return response.data;
   };
 
+  /**
+   * Translates documents in the queue.
+   *
+   * @param {IDocumentsTranslateRequest} payload - The request payload for document translation.
+   * @returns {Promise<IDocumentsTranslateResponse|undefined>} The response from the document translation request.
+   */
+  const docsQueueTranslate = async (
+    payload: IDocumentsTranslateRequest,
+  ): Promise<IDocumentsTranslateResponse | undefined> => {
+    try {
+      const response = await userTranslateDocsRequest({
+        _id: payload._id,
+        language_translation_iso_code: payload.language_translation_iso_code,
+        created_by: payload.created_by,
+      });
+
+      return response;
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   return {
     userTranslateRequest,
     userTranslateDocsRequest,
+    docsQueueTranslate,
   };
 };
 
