@@ -36,6 +36,8 @@ ENV VITE_BEBOT_LLM_API_URL=https://api-staging.salina.app/bebot-llm
 # SALINA WEBSOCKET
 ENV VITE_WS_BASE_URL=wss://api-staging.salina.app/downloader
 ENV VITE_WS_LLM_BASE_URL=ws://app-staging.salina.app/v1
+ENV VITE_API_URL_V1=https://api-staging.salina.app/salina_v1
+ENV VITE_BEBOT_API_URL_V2=https://api-staging.salina.app/bebot_v2
 
 RUN yarn build
 
