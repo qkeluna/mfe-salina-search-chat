@@ -75,7 +75,7 @@ const ViewChatsModal = ({ fileId, processId, fileType }: Props) => {
         platform: 'unified',
       });
 
-      const roomId = response.chat_room_id;
+      const roomId = response.data;
 
       closeModal();
       setCurrentRoomId(roomId);
@@ -92,7 +92,7 @@ const ViewChatsModal = ({ fileId, processId, fileType }: Props) => {
           {
             replace: true,
             // state: { prevPath: pathname, prevPathName: pathname },
-          }
+          },
         );
       }
 
@@ -155,7 +155,7 @@ const ViewChatsModal = ({ fileId, processId, fileType }: Props) => {
           variant="secondary"
           className={cn(
             'mt-4 disabled:opacity-1 bg-button-new-chat',
-            isCreatingChatroom && 'pointer-events-none'
+            isCreatingChatroom && 'pointer-events-none',
           )}
           loading={isCreatingChatroom}
           // disabled

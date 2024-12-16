@@ -112,24 +112,27 @@ export const BEBOT = {
     PROGRESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/progress`,
   },
   CHATROOM: {
-    CREATE: `${CONFIG.BEBOT_API_URL}/chatroom/create`,
-    UPDATE: `${CONFIG.BEBOT_API_URL}/chatroom/update`,
-    DELETE: `${CONFIG.BEBOT_API_URL}/chatroom/delete`,
-    ROOMS: `${CONFIG.BEBOT_API_URL}/chatroom/rooms`,
-    AUTO_GENERATE: `${CONFIG.BEBOT_API_URL}/chatroom/auto_generate`,
-    ADD_REFERENCE: `${CONFIG.BEBOT_API_URL}/chatroom/add_reference`,
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/create`,
+    UPDATE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/update`,
+    DELETE: (fileId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/chatroom/delete/${fileId}`,
+    ROOMS: `${CONFIG.BEBOT_API_URL_V2}/chatroom/rooms`,
+    AUTO_GENERATE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/auto-generate-title`,
+    ADD_REFERENCE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/add_reference`,
   },
   CHAT: {
-    HISTORY: `${CONFIG.BEBOT_API_URL}/chat/history`,
-    DELETE: `${CONFIG.BEBOT_API_URL}/chat/delete`,
-    UPDATE: `${CONFIG.BEBOT_API_URL}/chat/update`,
+    HISTORY: `${CONFIG.BEBOT_API_URL_V2}/chat/history`,
+    DELETE: (chatId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/chat/delete/${chatId}`,
+    UPDATE: `${CONFIG.BEBOT_API_URL_V2}/chat/update`,
     SHARE: {
-      CREATE: `${CONFIG.BEBOT_API_URL}/share/create`,
-      HISTORY: `${CONFIG.BEBOT_API_URL}/share/history`,
-      CONTINUE: `${CONFIG.BEBOT_API_URL}/share/continue`,
+      CREATE: `${CONFIG.BEBOT_API_URL_V2}/share/create`,
+      HISTORY: (shareId: string) =>
+        `${CONFIG.BEBOT_API_URL_V2}/share/history/${shareId}`,
+      CONTINUE: `${CONFIG.BEBOT_API_URL_V2}/share/continue`,
     },
-    FEEDBACK: `${CONFIG.BEBOT_API_URL}/chat/feedback`,
-    SELECT_AGENT: `${CONFIG.BEBOT_API_URL}/chat/select_agent`,
+    FEEDBACK: `${CONFIG.BEBOT_API_URL_V2}/chat/feedback`,
+    SELECT_AGENT: `${CONFIG.BEBOT_API_URL_V2}/chat/select_agent`,
   },
   LLM: {
     QUERY: `${CONFIG.BEBOT_LLM_API_URL}/input/query`,

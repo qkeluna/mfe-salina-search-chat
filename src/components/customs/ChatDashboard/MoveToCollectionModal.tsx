@@ -8,12 +8,11 @@ import { useFolderService } from '@/dataServices/bebot/folder';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IUpdateFolderRequestPayload } from '@/lib/typings/IBebotFolder';
-import { cn } from '@/lib/utils';
+import { cn, getRelativeDate } from '@/lib/utils';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import _ from 'lodash';
 import { CheckCircle2Icon, Clock } from 'lucide-react';
-import { DateTime } from 'luxon';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -198,12 +197,7 @@ const MoveToCollectionModal = ({
                     </div>
                     <div className="flex items-center gap-2 text-xxs">
                       <Clock className="h-[10px] w-[10px] mb-[2px]" />{' '}
-                      {DateTime.fromFormat(
-                        item.date_created,
-                        'yyyy-MM-dd HH:mm:ss',
-                      )
-                        .plus({ hour: 8 })
-                        .toRelative()}
+                      {getRelativeDate(item.date_created)}
                     </div>
                   </div>
 

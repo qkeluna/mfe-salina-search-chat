@@ -127,6 +127,7 @@ export const chatroomSchema = z.object({
 
 export const chatroomRequestSchema = z.object({
   file_id: z.string().optional(),
+  transcription_id: z.string().optional(),
   sort: z.string().optional(),
   limit: z.number().optional(),
   title: z.string().optional(),
@@ -139,7 +140,7 @@ export const chatroomRequestSchema = z.object({
 
 export const chatroomResponseSchema = z.object({
   data: z.array(chatroomSchema),
-  meta: z.object({ pagination: ResponseMetaPaginationSchema }),
+  metadata: ResponseMetaPaginationSchema,
 });
 
 export const scrapedLinkSchema = z.object({
@@ -202,6 +203,7 @@ export const chatHistoryRequestSchema = z.object({
   agent_name: z.string().optional(),
   page: z.number().optional(),
   limit: z.number().optional(),
+  sort: z.string().optional(),
 });
 
 export const chatHistoryResponseSchema = z.object({
@@ -209,7 +211,7 @@ export const chatHistoryResponseSchema = z.object({
   file_id: z.object({
     $oid: z.string(),
   }),
-  meta: z.object({ pagination: ResponseMetaPaginationSchema }),
+  metadata: ResponseMetaPaginationSchema,
 });
 
 export const createChatroomRequestSchema = z.object({
@@ -230,6 +232,7 @@ export const updateChatroomRequestSchema = z.object({
   is_summarized: z.boolean().optional(),
   file_id: z.array(z.string()).optional(),
   is_used: z.boolean().optional(),
+  method: z.string().optional(),
 });
 
 export const updateChatroomResponseSchema = z.object({
@@ -262,6 +265,7 @@ export const updateChatRequestSchema = z.object({
 
 export const updateActivityMetadataRequestSchema = z.object({
   chat_id: z.string(),
+  content: z.string().optional(),
   metadata: z.object({ activities: z.array(activityMetadataSchema) }),
 });
 
@@ -301,6 +305,24 @@ export const selectAgentSchema = z.object({
   agent_name: z.string().or(z.array(z.never())),
   chat_room_id: z.string(),
   file_id: z.array(z.string()).optional(),
+});
+
+export const shareChatDataSchema = z.object({
+  _id: z.string(),
+  share_id: z.string(),
+  messages: z.array(z.string()),
+  file_id: z.array(
+    z.object({
+      file_id: z.string(),
+      type: z.string(),
+      is_used: z.boolean(),
+    }),
+  ),
+  transcription_id: z.string().nullable(),
+  platform: z.string(),
+  file_type: z.string().nullable(),
+  date_created: z.string(),
+  date_updated: z.string(),
 });
 
 export const shareChatSchema = z.object({
@@ -383,6 +405,7 @@ export const continueChatSchema = z.object({
 
 export const addNotesToChatSchema = z.object({
   chat_room_id: z.string(),
+  file_ids: z.array(z.string()).optional(),
   note_ids: z.array(z.string()),
 });
 

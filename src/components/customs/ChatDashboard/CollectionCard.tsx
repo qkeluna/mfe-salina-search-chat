@@ -9,10 +9,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { getRelativeDate } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { Clock, MoreVertical } from 'lucide-react';
-import { DateTime } from 'luxon';
 import { useNavigate } from 'react-router-dom';
 
 interface Props {
@@ -39,19 +39,22 @@ const CollectionCard = ({
   const { setEditFolderOpen, setDeleteFolderOpen, setSelectedFolderId } =
     useChatDashboardStore();
 
-  const relativeDateCreated = DateTime.fromFormat(
-    dateCreated,
-    'yyyy-MM-dd HH:mm:ss',
-  )
-    .plus({ hour: 8 })
-    .toRelative();
+  // const relativeDateCreated = DateTime.fromFormat(
+  //   dateCreated,
+  //   'yyyy-MM-dd HH:mm:ss',
+  // )
+  //   .plus({ hour: 8 })
+  //   .toRelative();
+  const relativeDateCreated = getRelativeDate(dateCreated);
 
-  const relativeDateUpdated = DateTime.fromFormat(
-    dateUpdated,
-    'yyyy-MM-dd HH:mm:ss',
-  )
-    .plus({ hour: 8 })
-    .toRelative();
+  // const relativeDateUpdated = DateTime.fromFormat(
+  //   dateUpdated,
+  //   'yyyy-MM-dd HH:mm:ss',
+  // )
+  //   .plus({ hour: 8 })
+  //   .toRelative();
+
+  const relativeDateUpdated = getRelativeDate(dateUpdated);
 
   const handleViewFolder = () => {
     setTitle(folderName);

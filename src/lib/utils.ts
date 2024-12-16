@@ -10,6 +10,10 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+export const getRelativeDate = (createdDate: string) => {
+  return DateTime.fromISO(createdDate).plus({ hour: 8 }).toRelative();
+};
+
 export const getConvertedDate = (baseDate: Date) => {
   return addHours(new Date(baseDate), 8);
 };
@@ -17,7 +21,7 @@ export const getConvertedDate = (baseDate: Date) => {
 export const getFormattedDate = (baseDate: Date, format?: string) => {
   return fnsFormat(
     getConvertedDate(baseDate),
-    format || 'eee, LLL dd, yyyy hh:mm a'
+    format || 'eee, LLL dd, yyyy hh:mm a',
   );
 };
 
@@ -55,11 +59,11 @@ export const getDateDistanceV1 = (
   baseDate: string,
   plus?: { h?: number; s?: number },
   firstLetterOnly?: boolean,
-  hasAgoWords?: boolean
+  hasAgoWords?: boolean,
 ) => {
   const relativeDateUpdated = DateTime.fromFormat(
     baseDate,
-    'yyyy-MM-dd HH:mm:ss'
+    'yyyy-MM-dd HH:mm:ss',
   )
     .plus({ hour: plus?.h, seconds: plus?.s })
     .toRelative();
@@ -86,7 +90,7 @@ export const getDateComparisonResult = (dateCreated: string) => {
   // Convert date_created to Luxon DateTime object
   const createdDate = DateTime.fromFormat(
     dateCreated || '',
-    'yyyy-MM-dd HH:mm:ss'
+    'yyyy-MM-dd HH:mm:ss',
   ).plus({
     hours: 8,
   });

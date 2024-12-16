@@ -144,7 +144,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer }: Props) => {
         platform: 'unified',
       });
 
-      const roomId = response.chat_room_id;
+      const roomId = response.data;
 
       setCurrentRoomId(roomId);
       setCurrentFileId(file_id!);
@@ -176,8 +176,9 @@ const ChatWithDocumentChatrooms = ({ chatDrawer }: Props) => {
   };
 
   const handleDeleteChatRoom = () => {
+    const chatRoomIds = selectedChatrooms.join(',');
     deleteChatroomMutation(
-      { chat_room_ids: selectedChatrooms },
+      { chat_room_ids: chatRoomIds },
       {
         onSuccess: (response) => {
           if (refetch) {
@@ -479,7 +480,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer }: Props) => {
                     <ItemCard
                       name={item.title!}
                       description={item.description!}
-                      date_created={item.date_created}
+                      date_created={item.date_updated}
                       id={item._id}
                       refetchChatRooms={chatRoomRefetch}
                     />

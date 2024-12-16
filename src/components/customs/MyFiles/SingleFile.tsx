@@ -33,8 +33,8 @@ import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useNavigate } from 'react-router';
 import { useLocation, useParams } from 'react-router-dom';
-import DropdownSort from '../DropdownSort/DropdownSort';
 import { useWebSocket } from '@/providers/WebsocketProvider';
+import DropdownSort from '../DropdownSort/DropdownSort';
 import FileMenus from './FileMenus';
 import MoveToFolderModal from './MoveToFolderModal';
 import ViewChatsModal from './ViewChatsModal';
@@ -113,7 +113,7 @@ const SingleFile = (props: Props) => {
         platform: 'unified',
       });
 
-      const roomId = response.chat_room_id;
+      const roomId = response.data;
 
       setCurrentRoomId(roomId);
       setCurrentFileId(file_id!);
@@ -123,7 +123,7 @@ const SingleFile = (props: Props) => {
         {
           replace: true,
           // state: { prevPath: pathname, prevPathName: pathname },
-        }
+        },
       );
       setVideoLink('');
     } catch (error) {
@@ -166,7 +166,7 @@ const SingleFile = (props: Props) => {
           {
             replace: true,
             state: { prevPath: pathname, prevPathName: pathname },
-          }
+          },
         );
 
         socket.emit('join_room', transcription_id);
@@ -178,7 +178,7 @@ const SingleFile = (props: Props) => {
         {
           replace: true,
           state: { prevPath: pathname, prevPathName: pathname },
-        }
+        },
       );
 
       socket.emit('join_room', transcription_id);
@@ -209,7 +209,7 @@ const SingleFile = (props: Props) => {
         {
           replace: true,
           // state: { prevPath: pathname, prevPathName: pathname },
-        }
+        },
       );
       return;
     }
@@ -219,7 +219,7 @@ const SingleFile = (props: Props) => {
         {
           replace: true,
           // state: { prevPath: pathname, prevPathName: pathname },
-        }
+        },
       );
     }
 
@@ -338,7 +338,7 @@ const SingleFile = (props: Props) => {
           {
             replace: true,
             state: { prevPath: pathname, prevPathName: pathname },
-          }
+          },
         );
       } else {
         setShowDocumentChat(true);
@@ -395,7 +395,7 @@ const SingleFile = (props: Props) => {
               className={cn(
                 'w-[1.5rem] flex-shrink-0',
                 file_type === 'audio' && 'w-[1.1rem]',
-                file_type === 'facebook' && 'w-[2rem]'
+                file_type === 'facebook' && 'w-[2rem]',
               )}
             >
               {getFileTypeIcon(file_type!)}
@@ -435,14 +435,14 @@ const SingleFile = (props: Props) => {
             isSelectedToAddFiles && addMyFilesModalOpen && 'border-primary-500',
             addMyFilesModalOpen &&
               isFileInChatroom &&
-              'cursor-not-allowed opacity-30  hover:shadow-none'
+              'cursor-not-allowed opacity-30  hover:shadow-none',
           )}
           onClick={() => {
             if (!isSelectedToAddFiles && addMyFilesModalOpen) {
               setSelectedFiles([...selectedFiles, _id!]);
             } else if (isSelectedToAddFiles && addMyFilesModalOpen) {
               const filteredArray = selectedFiles.filter(
-                (item) => item !== _id
+                (item) => item !== _id,
               );
               setSelectedFiles(filteredArray);
             } else {
@@ -514,7 +514,7 @@ const SingleFile = (props: Props) => {
               'relative z-10 p-3 pt-1 bg-background-main hover:bg-hover-card border-t-2 border-stroke-card text-text-paragraph',
               isSelectedToAddFiles &&
                 addMyFilesModalOpen &&
-                `${theme === 'light' ? 'bg-[#FFF6F5]' : 'bg-hover-main'}`
+                `${theme === 'light' ? 'bg-[#FFF6F5]' : 'bg-hover-main'}`,
             )}
           >
             <div className="flex gap-[.5rem] bg-red-500/0 w-full items-center my-1">
@@ -526,7 +526,7 @@ const SingleFile = (props: Props) => {
                   file_type === 'mixcloud' && 'w-[2.5rem]',
                   file_type === 'soundcloud' && 'w-[2.5rem]',
                   file_type === 'bbc' && 'w-[3rem]',
-                  file_type === 'twitch' && 'w-[2rem]'
+                  file_type === 'twitch' && 'w-[2rem]',
                 )}
               >
                 {getFileTypeIcon(file_type!)}
@@ -535,7 +535,7 @@ const SingleFile = (props: Props) => {
               <div className="w-[80%] bg-red-500/0">
                 <p
                   className={cn(
-                    'truncate bg-red-500/0 flex-1 font-medium capitalize text-[.9rem]'
+                    'truncate bg-red-500/0 flex-1 font-medium capitalize text-[.9rem]',
                   )}
                 >
                   {!videoFiles.includes(file_type!) ? 'PDF' : file_type}
@@ -545,7 +545,7 @@ const SingleFile = (props: Props) => {
               <p
                 className={cn(
                   'font-medium text-[#606060] text-[.7rem] text-nowrap ',
-                  addMyFilesModalOpen && 'hidden'
+                  addMyFilesModalOpen && 'hidden',
                 )}
               >
                 Last Opened {getDateDistanceV1(date_updated!, { h: 8 }, true)}
@@ -664,7 +664,7 @@ const SingleFile = (props: Props) => {
                         icon={
                           <ThreeVerticalDots
                             className={cn(
-                              'w-[1rem] rotate-90 text-inherit text-icon-main'
+                              'w-[1rem] rotate-90 text-inherit text-icon-main',
                             )}
                           />
                         }

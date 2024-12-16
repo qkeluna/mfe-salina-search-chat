@@ -7,7 +7,6 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable consistent-return */
 /* eslint-disable array-callback-return */
-
 import SortIcon from '@/assets/icons/SortIcon';
 import { Input } from '@/components/ui';
 import { Separator } from '@/components/ui/separator';
@@ -222,7 +221,7 @@ const FilesSidebar = ({
                 value={searchQuery}
                 placeholder="Search"
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 w-full"
+                className="!pl-10 w-full"
               />
               <div className="absolute top-1/2 left-2 -translate-y-1/2">
                 <SearchIcon className="w-5" color="#7B7B80" />
@@ -251,7 +250,7 @@ const FilesSidebar = ({
                 <div className="bg-red-500/0" key={`file-side-bar-key-${idx}`}>
                   <p className="font-semibold text-sm">
                     {toTitleCase(
-                      DateTime.fromFormat(date || '', 'yyyy-MM-dd')
+                      DateTime.fromISO(date || '')
                         .plus({ hour: 8 })
                         .toRelativeCalendar() || '',
                     )}

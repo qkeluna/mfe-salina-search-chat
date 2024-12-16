@@ -1585,7 +1585,7 @@ const Chat = () => {
         handleAutoGenerateChatroomName({
           chat_room_id: currentRoomId || '',
           chat: getChatHistoryData[0]?.content || '', // first assistant chat
-          file_id: multipleFileId || currentFileId || '',
+          // file_id: multipleFileId || currentFileId || '',
           remaining_tokens: 100000,
         });
       } else if (generateImage || selectedMode === 'image') {
@@ -1593,7 +1593,7 @@ const Chat = () => {
         handleAutoGenerateChatroomName({
           chat_room_id: currentRoomId || '',
           chat: getChatHistoryData[1].content || '', // first user chat
-          file_id: multipleFileId || currentFileId || '',
+          // file_id: multipleFileId || currentFileId || '',
           remaining_tokens: 100000,
         });
       }
@@ -2041,7 +2041,7 @@ const Chat = () => {
                                       }
                                       hasFiles={
                                         chatRoomData &&
-                                        chatRoomData?.data[0].files &&
+                                        chatRoomData?.data[0]?.files &&
                                         chatRoomData?.data[0]?.files?.length > 0
                                       }
                                       filesData={chatRoomData}

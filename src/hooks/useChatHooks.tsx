@@ -83,7 +83,7 @@ const useChatHooks = () => {
 
   const handleUpdateSelectedAgent = (
     payload: ISelectAgentRequestPayload,
-    onSuccess?: (response: ISelectAgentResponsePayload) => void
+    onSuccess?: (response: ISelectAgentResponsePayload) => void,
   ) => {
     selectAgentMutation(payload, {
       onSuccess: (response: ISelectAgentResponsePayload) => {
@@ -101,7 +101,7 @@ const useChatHooks = () => {
 
   const handleCreateChatRoom = (
     payload: ICreateChatRoomRequestPayload,
-    onSuccess?: (response: ICreateChatRoomResponsePayload) => void
+    onSuccess?: (response: ICreateChatRoomResponsePayload) => void,
   ) => {
     createChatroomMutation(payload, {
       // console.log(response);
@@ -147,7 +147,7 @@ const useChatHooks = () => {
             prevPath: folderName ? pathname : '',
             prevPathName: folderName,
           },
-        }
+        },
       );
     };
 
@@ -185,12 +185,12 @@ const useChatHooks = () => {
     const redirectOnSuccess = (response: ICreateChatRoomResponsePayload) => {
       setChat({ ...chat, instructChatActive: false });
       navigate(
-        `/chat/agent?agent=${agentType}&chatRoomId=${response.chat_room_id}&agentId=${agent._id}`
+        `/chat/agent?agent=${agentType}&chatRoomId=${response.data}&agentId=${agent._id}`,
       );
     };
 
     const handleOnLearnFunction = (
-      response: ICreateChatRoomResponsePayload
+      response: ICreateChatRoomResponsePayload,
     ) => {
       return response;
     };
@@ -198,11 +198,11 @@ const useChatHooks = () => {
     const selectAgentOnSuccess = (response: ICreateChatRoomResponsePayload) => {
       const payload: ISelectAgentRequestPayload = {
         agent_name: agent.agent_name,
-        chat_room_id: response.chat_room_id,
+        chat_room_id: response.data,
       };
 
       handleUpdateSelectedAgent(payload, () =>
-        isLearn ? handleOnLearnFunction(response) : redirectOnSuccess(response)
+        isLearn ? handleOnLearnFunction(response) : redirectOnSuccess(response),
       );
     };
 
@@ -264,7 +264,7 @@ const useChatHooks = () => {
       remaining_tokens: number;
       user_id?: string;
     },
-    refetch?: () => void
+    refetch?: () => void,
   ) => {
     try {
       const response = await mutateGetSuggestedReply(payload);
@@ -345,7 +345,7 @@ const useChatHooks = () => {
       fileAttachment: File[];
       s3url: any;
     },
-    abortSignal?: AbortSignal
+    abortSignal?: AbortSignal,
   ) => {
     setChat({
       ...chat,
@@ -385,13 +385,13 @@ const useChatHooks = () => {
         },
         streamUrl: BUBOY.AGENTS.LLM.CHAT,
       },
-      abortSignal
+      abortSignal,
     );
   };
 
   const handleBuboyUpdateChat = async (
     payload: IMessageUpdatePayload,
-    onSuccess?: (response: any) => void
+    onSuccess?: (response: any) => void,
   ) => {
     try {
       const response = await mutateUpdateBuboyChat(payload);
@@ -407,7 +407,7 @@ const useChatHooks = () => {
   const handleBuboyDeleteChat = async (
     payload: IMessageDeletePayload,
     onSuccess?: (response: any) => void,
-    refetch?: () => void
+    refetch?: () => void,
   ) => {
     try {
       const response = await mutateDeleteBuboyChat(payload);

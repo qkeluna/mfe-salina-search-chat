@@ -85,9 +85,9 @@ const AddToChatroomContent = ({
       : [];
 
   const getNextPageNumber = useMemo(() => {
-    const total = chatRoomData?.pages[0].meta.pagination.total;
+    const total = chatRoomData?.pages[0].metadata.total;
     const currentCount = chatRoomAllItems.length;
-    const perPage = chatRoomData?.pages[0].meta.pagination.per_page;
+    const perPage = chatRoomData?.pages[0].metadata.per_page;
 
     if (!total || !currentCount || !perPage) return 0;
 
@@ -173,7 +173,7 @@ const AddToChatroomContent = ({
                         name={item.name! || 'New Chat'}
                         description={item.description || ''}
                         key={item.key}
-                        date_created={item.date_created || ''}
+                        date_created={item.date_updated || ''}
                         // refetch={refetchChatrooms}
                         // platform={item.platform!}
                         // process_id={item.processs_id}

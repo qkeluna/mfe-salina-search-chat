@@ -21,11 +21,13 @@ export type ICreateChatRoomRequestPayload = z.infer<
   typeof createChatroomRequestSchema
 >;
 export interface ICreateChatRoomResponsePayload {
-  chat_room_id: string;
+  server_response: string;
+  success: boolean;
+  data: string;
 }
 
 export interface IDeleteChatRoomRequestPayload {
-  chat_room_ids: string[];
+  chat_room_ids: string;
 }
 
 export interface IDeleteChatRoomResponsePayload {
@@ -35,7 +37,7 @@ export interface IDeleteChatRoomResponsePayload {
 export interface IChatroomAutoGenerateRequestPayload {
   chat_room_id: string;
   chat: string;
-  file_id: string;
+  // file_id: string;
   remaining_tokens: number;
 }
 

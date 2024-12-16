@@ -76,7 +76,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           setisDeletingNote(false);
           console.error(error);
         },
-      }
+      },
     );
   };
 
@@ -184,9 +184,9 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           >
             {format(
               new Date(item?.date_created).setHours(
-                new Date(item?.date_created).getHours() + 8
+                new Date(item?.date_created).getHours() + 8,
               ) || new Date(),
-              'MMMM d yyyy'
+              'MMMM d yyyy',
             )}
           </p>
           <div

@@ -149,7 +149,7 @@ const CustomTextArea = ({
       if (url) {
         setIsUploadingFile(true);
 
-        navigate(`${MAIN_ROUTES.CHAT}?rid=${response.chat_room_id}`, {
+        navigate(`${MAIN_ROUTES.CHAT}?rid=${response.data}`, {
           state: { link: url, type: 'link' },
           replace: true,
         });
@@ -164,12 +164,12 @@ const CustomTextArea = ({
 
         setUploadToApp({
           UploadedFiles: [videoLink],
-          currentChatRoomId: response.chat_room_id,
+          currentChatRoomId: response.data,
         });
       } else {
         const baseUrl = `${MAIN_ROUTES.CHAT}?query=${encodeURIComponent(
           query,
-        )}&search=true&rid=${response.chat_room_id}`;
+        )}&search=true&rid=${response.data}`;
 
         navigate(
           `${baseUrl}${

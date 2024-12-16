@@ -154,7 +154,7 @@ const MessageBar = ({
     pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
     pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI);
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
   const fileIdFromParams = searchParams.get('fileId');
   const selectedFocus = searchParams.get('source');
@@ -165,7 +165,6 @@ const MessageBar = ({
   const { selectAgent } = chatHistoryService();
   const { currentFileId, multipleFileId } = useFileStore();
   const { setStop } = useWebsocketStore();
-  // const { handleSelectFile } = useUpload();
   const { fileList, setFileList } = useFileStore();
   const { addMyFilesModalOpen, setAddMyFilesModalOpen } = useMyFilesStore();
   const {
@@ -177,7 +176,6 @@ const MessageBar = ({
     setIsSuggestReply,
   } = useChatroomStore();
   const {
-    // isBotTyping,
     isLoading,
     uploadFileModalOpen,
     setUploadFileModalOpen,
@@ -243,7 +241,7 @@ const MessageBar = ({
     'setModalConfig',
     'closeModal',
   ]);
-  // const { setPreviousButton } = shareStore();
+
   const { showNotes, setShowNotes } = transcribeStore([
     'showNotes',
     'setShowNotes',
@@ -316,19 +314,15 @@ const MessageBar = ({
     );
   };
 
-  // console.log('height', height);
-
   const autoResizeTextarea = () => {
     if (textareaRef.current) {
       // set the initial height of the textarea to 56px
-
       const maxHeight = 200; // Maximum height in pixels
       textareaRef.current.style.height = '56';
       const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
       textareaRef.current.style.height = `${newHeight}px`;
       textareaRef.current.style.overflowY =
         textareaRef.current.scrollHeight > maxHeight ? 'auto' : 'hidden';
-      // console.log(textareaRef.current.clientHeight);
 
       if (setClientHeight) {
         if (textareaRef.current.clientHeight > 60 && userQuery !== '') {
@@ -386,31 +380,20 @@ const MessageBar = ({
     chat_room_id: string;
     isSuggestedReplyOn: boolean;
   }) => {
-    updateChatroomMutation(
-      {
-        chat_room_id,
-        suggested_reply: isSuggestedReplyOn,
-      },
-      // {
-      //   onSuccess: () => {
-      //     queryClient.invalidateQueries(['chatrooms']);
-      //     if (chatRoomRefetch) {
-      //       chatRoomRefetch();
-      //     }
-      //   },
-      // },
-    );
+    updateChatroomMutation({
+      chat_room_id,
+      suggested_reply: isSuggestedReplyOn,
+    });
   };
 
   const handleShareChat = (payload: IShareChatRequestPayload) => {
     shareChatMutation(payload, {
       onSuccess: (response: IShareChatResponsePayload) => {
-        setShare({ ...share, shareLink: response._id, shareModalOpen: true });
-
-        // if (setShareModalOpen && setShareLink) {
-        //   setShareModalOpen(true);
-        //   setShareLink(response._id);
-        // }
+        setShare({
+          ...share,
+          shareLink: response.data._id,
+          shareModalOpen: true,
+        });
       },
       onError: (error: any) => {
         toast({
@@ -473,17 +456,6 @@ const MessageBar = ({
     setCurrentChatId(id);
   }, [id]);
 
-  // useEffect(() => {
-  //   if (stop) {
-  //     chatSocket?.send('stop');
-  //     setIsBotTyping(false);
-  //     setStop(false);
-  //     // refetch();
-
-  //     // currentWebsocket?.send('stop');
-  //   }
-  // }, [stop]);
-
   useEffect(() => {
     setUserQuery(defaultQuery.query);
   }, [defaultQuery]);
@@ -493,11 +465,6 @@ const MessageBar = ({
       setTimeout(() => {
         setSelectedPlatform('salina');
         handleAttachVideo(isQueryHasLink.url!);
-        // if (textareaRef && textareaRef.current) {
-        //   textareaRef.current.style.paddingTop = '21px';
-        //   textareaRef.current.style.paddingBottom = '0px';
-        //   setHeight('60px');
-        // }
         reset();
       }, 500);
     }
@@ -610,40 +577,18 @@ const MessageBar = ({
     }
   }, [transcription]);
 
+  // Sets generateImage to true and isSuggestReply to false if 'mode' exists in searchParams
+  useEffect(() => {
+    if (searchParams.has('mode')) {
+      setGenerateImage(true);
+      setIsSuggestReply(false);
+    }
+  }, [searchParams]);
+
   return (
     <div className="flex items-center justify-center ml-0 md:ml-8">
-      {/* {isBotTyping &&
-        botResponse !== '' &&
-        !generateImage &&
-        !useImageGenerator && (
-          <div
-            className={cn(
-              'fixed z-40 bottom-[167px] w-full h-[100px]',
-              (makewithairoute ||
-                isInSentenceRoute ||
-                isInDocumentTranslateAI) &&
-                'absolute bottom-32',
-              showPdfViewer && 'mr-[45px] bottom-[167px] mx-auto',
-              hasFiles && 'bottom-[216px]',
-            )}
-            style={{
-              // background:
-              //   'linear-gradient(to bottom, transparent, rgb(255,255,255,0.8))',
-              background: 'red',
-              backgroundSize: 'cover',
-            }}
-          />
-        )} */}
-
       <div
-        // className={cn(
-        //   'fixed left-0 bottom-0 p-4 pt-1 rounded-lg bg-background-500 max-w-none min-w-0 w-[95%] min-[1280px]:w-1/2 mr-0 min-[850px]:max-w-[706px] md:min-w-[596px] min-[850px]:left-auto min-[850px]:bottom-10 min-[850px]:mr-[45px]',
-        //   (makewithairoute || isInSentenceRoute) &&
-        //     '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0 bg-background-500 mr-8 rounded-none',
-        //   showPdfViewer && '!bottom-0 md:!w-[45%]',
-        // )}
         className={cn(
-          // 'fixed p-4 pt-1 rounded-lg w-1/2 bg-background-600 max-w-[706px] min-w-[596px] left-[13%] bottom-10 mr-[45px]',
           'fixed p-4 pt-1 rounded-lg w-1/2 bg-nav-main max-w-[725px] bottom-10 mr-[48px]',
           isInDocumentChatView &&
             (showPdfViewer ||
@@ -657,13 +602,6 @@ const MessageBar = ({
             'mr-[28px]',
           (makewithairoute || isInSentenceRoute || isInDocumentTranslateAI) &&
             '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-nav-main left-0',
-          // (makewithairoute ||
-          //   isInSentenceRoute ||
-          //   isInDocumentTranslateAI ||
-          //   (isInDocumentChatView &&
-          //     showPdfViewer &&
-          //     (showAgentSidebar || showFilesSidebar || showNotes))) &&
-          //   '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-background-600 left-0',
           isPortrait && 'max-[770px]:mr-0',
           hasFiles && 'bg-transparent bottom-7',
         )}
@@ -750,7 +688,6 @@ const MessageBar = ({
                   fileProgress <= 100 &&
                   fileStatus === 'Processing'
                 )
-                // isVideoAttaching
               }
             >
               <BroomIcon
@@ -779,7 +716,6 @@ const MessageBar = ({
               style={{
                 overflowY: 'auto',
                 fontFamily: 'Inter',
-                // backgroundColor: 'white',
                 outlineWidth: '0px',
                 height,
               }}
@@ -825,9 +761,6 @@ const MessageBar = ({
                         return;
                       }
                       if (isQueryHasLink.url) {
-                        // if (!isSuccess || result?.is_live) {
-                        //   return;
-                        // }
                         getVideoMetadata(isQueryHasLink.url || '');
                       } else {
                         setSelectedPlatform('bebot');
@@ -882,23 +815,6 @@ const MessageBar = ({
                         setHeight(56);
                         setUserQuery('');
 
-                        // if (textareaRef && textareaRef.current) {
-                        //   textareaRef.current.style.paddingTop = '21px';
-                        //   textareaRef.current.style.paddingBottom = '0px';
-                        //   textareaRef.current.style.height = '60px';
-                        //   textareaRef.current.value = '';
-                        //   setUserQuery('');
-                        // }
-                        // handleQuery(
-                        //   (multipleFileId as string) ||
-                        //     (currentFileId as string),
-                        //   currentRoomId as string,
-                        //   (useImageGenerator as boolean) ||
-                        //     (generateImage as boolean),
-                        //   undefined,
-                        //   userQuery,
-                        //   selectedAgent,
-                        // );
                         handleQueryState({
                           file_id:
                             (multipleFileId as string) || fileIdFromParams!,
@@ -969,9 +885,6 @@ const MessageBar = ({
                 (isSuccess && isValidationSuccess && !result?.is_live)
               }
               onClick={() => {
-                // if (isBotTyping) {
-
-                // }
                 if (
                   userQuery.trim() !== '' &&
                   !progressLoading &&
@@ -1051,14 +964,12 @@ const MessageBar = ({
               {modalLang.uploadVideo.err.link.url}
             </BodyText>
           )}
-          {/* <HorizontalScrollContainer> */}
           <div>
             {fileList.length > 0 && !isBotTyping && (
               <Button
                 title={fileList[0].name}
                 variant="outline"
                 className="flex items-center h-6 gap-1 px-2 py-1 my-1 text-xs font-medium bg-background-main"
-                // onClick={() => handleClick()}
                 icon={
                   <CloseCircleOutlined
                     className="hover:fill-primary-500"
@@ -1091,15 +1002,7 @@ const MessageBar = ({
             )}
             <div className="w-full flex flex-wrap md:flex-nowrap items-center justify-between gap-2 h-[2rem]">
               <div className="flex items-center justify-start h-full gap-2">
-                <div
-                  className={cn(
-                    'items-center px-3 py-1 border border-solid h-full rounded-md text-sm flex gap-2 bg-card-main hover:bg-hover-card border-stroke-main focus:stroke-main text-text-paragraph',
-                    // isHideCta && '!hidden',hover:bg-hover-card
-                    // videoDetails && !isHideCta
-                    //   ? 'min-[685px]:flex'
-                    //   : 'min-[455px]:flex',
-                  )}
-                >
+                <div className="items-center px-3 py-1 border border-solid h-full rounded-md text-sm flex gap-2 bg-card-main hover:bg-hover-card border-stroke-main focus:stroke-main text-text-paragraph">
                   <span className="flex items-center justify-center p-1 rounded-full bg-single-folder size-6 group-hover:bg-white">
                     {selectedModelLabel?.icon || (
                       <AiFillThunderbolt className="text-primary-500 size-full" />
@@ -1122,7 +1025,6 @@ const MessageBar = ({
                         }
                         variant="outline"
                         className="text-xs font-medium h-full px-2.5 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:text-text-paragraph rounded-md hover:bg-hover-card"
-                        // onClick={() => setSearchPopoverOpen(!searchPopoverOpen)}
                         icon={selectedSearchSource && selectedSearchSource.icon}
                         disabled={
                           !currentRoomId ||
@@ -1136,7 +1038,6 @@ const MessageBar = ({
                             fileProgress <= 100 &&
                             fileStatus === 'Processing'
                           ) ||
-                          // isVideoAttaching ||
                           uploadToApp.UploadedFiles.length !== 0 ||
                           disableMessageBar
                         }
@@ -1207,9 +1108,7 @@ const MessageBar = ({
                             uploadToApp.UploadedFiles.length !== 0 ||
                             disableMessageBar
                           }
-                        >
-                          {/* Media */}
-                        </Button>
+                        />
                       </DropdownMenuTrigger>
                     </TooltipWrapper>
                   </DropdownMenuTrigger>
@@ -1246,8 +1145,6 @@ const MessageBar = ({
                               <UploadCardModal
                                 fromChat
                                 callBackFunc={() => {
-                                  // refetchChatroom();
-                                  // refetch();
                                   closeModal();
                                 }}
                               />
@@ -1257,41 +1154,11 @@ const MessageBar = ({
                             onClose: () => reset(),
                             modalClass: 'w-full max-w-[570px]',
                           });
-                          // const signedToken = sign(
-                          //   { access_token: user.token },
-                          //   CONFIG.ACCESS_SECRET,
-                          // );
-                          // if (CONFIG.SALINA_TRANSCODER_URL) {
-                          //   window.location.href = `${
-                          //     CONFIG.SALINA_TRANSCODER_URL
-                          //   }?token=${signedToken}${
-                          //     pathname === '/chat'
-                          //       ? `&from=chat&rid=${currentRoomId}`
-                          //       : ''
-                          //   }`;
-                          // }
-                          // if (
-                          //   window.location.origin.includes('ai-dev.salina.app')
-                          // ) {
-                          //   window.location.href = `https://ai-dev.salina.app/transcoder?token=${sign({ access_token: user.token }, CONFIG.ACCESS_SECRET)}${pathname === '/chat' ? `&from=chat&rid=${currentRoomId}` : ''}`;
-                          // } else if (
-                          //   window.location.origin.includes('localhost')
-                          // ) {
-                          //   window.location.href = `http://localhost:5173/transcoder?token=${sign({ access_token: user.token }, CONFIG.ACCESS_SECRET)}${pathname === '/chat' ? `&from=chat&rid=${currentRoomId}` : ''}`;
-                          // } else if (
-                          //   window.location.origin.includes('staging')
-                          // ) {
-                          //   window.location.href = `https://ai-staging.salina.app/transcoder?token=${sign({ access_token: user.token }, CONFIG.ACCESS_SECRET)}${pathname === '/chat' ? `&from=chat&rid=${currentRoomId}` : ''}`;
-                          // } else if (window.location.origin.includes('beta')) {
-                          //   window.location.href = `https://ai-beta.salina.app/transcoder?token=${sign({ access_token: user.token }, CONFIG.ACCESS_SECRET)}${pathname === '/chat' ? `&from=chat&rid=${currentRoomId}` : ''}`;
-                          // }
                         }}
-                        // disabled
                         className="gap-2"
                       >
                         <Playlist width={20} height={20} color="#050505" />
                         {homeLang.searchBar.videoLabel}
-                        {/* </Button> */}
                       </DropdownMenuItem>
                     </DropdownMenuGroup>
                   </DropdownMenuContent>
@@ -1323,7 +1190,6 @@ const MessageBar = ({
                           fileProgress <= 100 &&
                           fileStatus === 'Processing'
                         ) ||
-                        // isVideoAttaching ||
                         uploadToApp.UploadedFiles.length !== 0 ||
                         disableMessageBar
                       }
@@ -1351,10 +1217,7 @@ const MessageBar = ({
                           setShowNotes(false);
                         }
                       }}
-                    >
-                      {/* <Astronaut /> */}
-                      {/* Agents */}
-                    </Button>
+                    />
                   </HoverCardTrigger>
                   <HoverCardContent className="px-2 py-1 w-fit" align="center">
                     <p>Select Agent</p>
@@ -1381,7 +1244,6 @@ const MessageBar = ({
                         fileProgress <= 100 &&
                         fileStatus === 'Processing'
                       ) ||
-                      // isVideoAttaching ||
                       uploadToApp.UploadedFiles.length !== 0
                     }
                   >
@@ -1413,13 +1275,10 @@ const MessageBar = ({
                                 fileProgress <= 100 &&
                                 fileStatus === 'Processing'
                               ) ||
-                              // isVideoAttaching ||
                               uploadToApp.UploadedFiles.length !== 0 ||
                               disableMessageBar
                             }
-                          >
-                            {/* Media */}
-                          </Button>
+                          />
                         </DropdownMenuTrigger>
                       </HoverCardTrigger>
                       <HoverCardContent
@@ -1446,13 +1305,25 @@ const MessageBar = ({
                               onCheckedChange={(checked) => {
                                 setGenerateImage(checked);
                                 setUseImageGenerator(checked);
+
+                                if (searchParams.has('mode') && !checked) {
+                                  searchParams.delete('mode');
+                                  setSearchParams(searchParams);
+                                } else {
+                                  setSearchParams(
+                                    (prev) => {
+                                      prev.set('mode', 'image');
+                                      return prev;
+                                    },
+                                    { replace: true },
+                                  );
+                                }
                               }}
                               disabled={
                                 isBotTyping ||
                                 isLoading ||
                                 !currentRoomId ||
                                 progressLoading ||
-                                // isVideoAttaching ||
                                 isFileAttaching
                               }
                             />
@@ -1467,19 +1338,7 @@ const MessageBar = ({
                           onClick={(e) => e.preventDefault()}
                           className="gap-2"
                         >
-                          <Flex
-                            variant="centered"
-                            className="gap-2"
-                            // className={cn(
-                            //   'gap-2 w-fit',
-                            //   (showPdfViewer ||
-                            //     showFilesSidebar ||
-                            //     showAgentSidebar) &&
-                            //     !isDesktopView &&
-                            //     !isPortrait &&
-                            //     'w-[95px]',
-                            // )}
-                          >
+                          <Flex variant="centered" className="gap-2">
                             <Switch
                               id="suggested-replies-toggle-button-chatroom"
                               checked={
@@ -1489,21 +1348,15 @@ const MessageBar = ({
                               }
                               onCheckedChange={(checked) => {
                                 setIsSuggestReply(checked);
-                                handleUpdateChatroom(
-                                  {
-                                    chat_room_id: chatroomIdFromParams!,
-                                    isSuggestedReplyOn: checked,
-                                  },
-                                  // (currentRoomId ||
-                                  //   payloads.chatRoomId) as string,
-                                  // checked,
-                                );
+                                handleUpdateChatroom({
+                                  chat_room_id: chatroomIdFromParams!,
+                                  isSuggestedReplyOn: checked,
+                                });
                               }} // update chatroom also
                               disabled={
                                 isLoading ||
                                 isBotTyping ||
                                 progressLoading ||
-                                // isVideoAttaching ||
                                 uploadToApp.UploadedFiles.length !== 0 ||
                                 generateImage ||
                                 useImageGenerator
@@ -1529,50 +1382,6 @@ const MessageBar = ({
                           }}
                           className="gap-2 cursor-pointer"
                         >
-                          {/* <Flex variant="centered" className="gap-2">
-                            <Button
-                              variant="outline"
-                              className={cn(
-                                'py-1 px-2 h-8 text-sm flex items-center gap-2 ml-2',
-                                // isHideCta && 'hidden',
-                              )}
-                              icon={<Share1Icon />}
-                              loading={isShareLoading}
-                              loaderColor="#27286d"
-                              onClick={() => {
-                                handleShareChat({
-                                  chat_room_id: chatroomIdFromParams!,
-                                });
-
-                                setPreviousButton('shareConversation');
-                              }}
-                              disabled={
-                                (messages && messages?.length === 0) ||
-                                isVideoAttaching ||
-                                uploadToApp.UploadedFiles.length !== 0 ||
-                                isLoading ||
-                                // isChatStoreLoading ||
-                                progressLoading ||
-                                isBotTyping ||
-                                isShareLoading
-                                // isDisabled
-                                // !chat.latestChat
-                              }
-                            >
-                              <div
-                                className={cn(
-                                  'w-fit',
-                                  // (showPdfViewer ||
-                                  //   showFilesSidebar ||
-                                  //   showAgentSidebar) &&
-                                  //   !isDesktopView &&
-                                  //   !isPortrait &&
-                                  //   'w-[80px]',
-                                )}
-                              >
-                              </div>
-                              </Button>
-                              </Flex> */}
                           <div className="flex items-center gap-2">
                             {isShareLoading ? (
                               <AnimatedLoader
@@ -1589,49 +1398,14 @@ const MessageBar = ({
                       </DropdownMenuGroup>
                     </DropdownMenuContent>
                   </DropdownMenu>
-
-                  {/* <Switch
-                    checked={generateImage || useImageGenerator}
-                    onCheckedChange={(checked) => {
-                      setGenerateImage(checked);
-                      setUseImageGenerator(checked);
-                    }}
-                    disabled={
-                      isBotTyping ||
-                      isLoading ||
-                      !currentRoomId ||
-                      progressLoading ||
-                      isVideoAttaching ||
-                      isFileAttaching
-                    }
-                  /> */}
-
-                  {/* <div
-                    className={cn(
-                      'w-full',
-                      (selectedAgent || isIpadView) && 'w-[70px]',
-                      // (makewithairoute || isInSentenceRoute) && 'w-[70px]',
-                    )}
-                  >
-                    <p
-                      className={cn(
-                        'truncate text-sm',
-                        (makewithairoute || isInSentenceRoute) && 'text-sm',
-                      )}
-                    >
-                      {homeLang.searchBar.generateToggle}
-                    </p>
-                  </div> */}
                 </div>
               </div>
             </div>
           </div>
-          {/* </HorizontalScrollContainer> */}
         </div>
       </div>
 
       {/* My Files Modal */}
-
       <Dialog
         open={addMyFilesModalOpen}
         onOpenChange={(open) => setAddMyFilesModalOpen(open)}
@@ -1658,8 +1432,6 @@ const MessageBar = ({
       >
         <DialogContent className="border-stroke-card">
           <UploadVideo canUploadVideos />
-
-          {/* <UploadFile refetch={refetch} /> */}
         </DialogContent>
       </Dialog>
     </div>

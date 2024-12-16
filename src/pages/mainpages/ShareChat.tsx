@@ -94,7 +94,7 @@ const ShareChat = () => {
       const chatroomresponse = await continueChatMutation({
         share_id: payload.share_id,
       });
-      navigate(`${MAIN_ROUTES.CHAT}?rid=${chatroomresponse.chat_room_id}`);
+      navigate(`${MAIN_ROUTES.CHAT}?rid=${chatroomresponse.data.chat_room_id}`);
     }
   };
 
@@ -223,23 +223,13 @@ const ShareChat = () => {
                     message={message.content.replace(/~/g, '')}
                     key={message._id}
                     suggestedReplies={message.suggested_replies}
-                    //   handleQuery={handleQuery}
-                    //   setMessages={setMessages}
-                    //   handleDeleteChat={handleDeleteChat}
-                    //   feedback={message.feedback}
-                    //   handleChatFeedback={handleChatFeedback}
                     imageUrl={message.image_url || ''}
                     imageErrorMsg={message.error_message || ''}
-                    // setImageModalOpen={setImageModalOpen}
-                    // setPreviewImageUrl={setPreviewImageUrl}
-                    //   isBotTyping={isBotTyping}
                     scrapedLinks={
                       message.scraped_links && message.scraped_links.length > 0
                         ? message.scraped_links
                         : undefined
                     }
-                    // setScrapedLinks={setScrapedLinks}
-                    // setOpenSourceModal={setOpenSourceModal}
                   />
                 )}
                 <div className="w-full">
@@ -263,27 +253,6 @@ const ShareChat = () => {
             <AnimatedLoader className="text-text-paragraph" />
           </div>
         )}
-        {/* {imageModalOpen && (
-          <Modal
-            open={imageModalOpen}
-            className="w-[75vh] h-[75vh] !p-0"
-            onClose={() => setImageModalOpen(false)}
-            children={
-              <Img
-                src={previewImageUrl}
-                loader={
-                  <div className="h-[300px] w-[300px] flex items-center justify-center border border-solid border-gray-500">
-                    <Icon icon="svg-spinners:3-dots-fade" />
-                  </div>
-                }
-                unloader={<img src="error.jpg" alt="Error" />}
-                height="100%"
-                width="100%"
-                decode={false}
-              />
-            }
-          />
-        )} */}
         {openSourceModal && (
           <Modal
             open={openSourceModal}

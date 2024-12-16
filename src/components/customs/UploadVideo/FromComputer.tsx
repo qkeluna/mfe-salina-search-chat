@@ -186,7 +186,7 @@ const FromComputer = ({
           platform: 'unified',
         });
 
-        const roomId = chatroomResponse.chat_room_id;
+        const roomId = chatroomResponse.data;
 
         setCurrentRoomId(roomId);
         setIsUploadingFile(true);
@@ -218,16 +218,16 @@ const FromComputer = ({
       {
         onSuccess: (response: ICreateChatRoomResponsePayload) => {
           setSelectedPlatform('salina');
-          setCurrentRoomId(response.chat_room_id);
+          setCurrentRoomId(response.data);
           if (files[0].type === 'video') {
             closeModal();
-            navigate(`/chat?rid=${response.chat_room_id}`, {
+            navigate(`/chat?rid=${response.data}`, {
               state: { file: files[0].file, type: 'video' },
               replace: true,
             });
             setUploadToApp({
               UploadedFiles: files,
-              currentChatRoomId: response.chat_room_id,
+              currentChatRoomId: response.data,
               uploadedTo: 'chat',
             });
           }

@@ -43,8 +43,8 @@ const useGetChatrooms = () => {
   }, [chatRoomData]);
 
   const getNextPageNumber = useMemo(() => {
-    const currentPage = chatRoomData?.pages[0].meta.pagination.current_page;
-    const totalPages = chatRoomData?.pages[0].meta.pagination.total_pages;
+    const currentPage = chatRoomData?.pages[0].metadata.current_page;
+    const totalPages = chatRoomData?.pages[0].metadata.total_pages;
 
     if (!currentPage || !totalPages) return 0;
 

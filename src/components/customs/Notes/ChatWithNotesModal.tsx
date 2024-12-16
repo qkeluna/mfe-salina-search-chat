@@ -136,7 +136,7 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
         is_ai_search: true,
       });
 
-      handleAddNotesToChatroom(response.chat_room_id); // Add notes to the created room after creating it.
+      handleAddNotesToChatroom(response.data); // Add notes to the created room after creating it.
     } catch (error) {
       const { message } = extractServerErrorMessage(error);
       toast({
@@ -183,7 +183,7 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
                   'bg-background-main border-stroke-card hover:bg-hover-card',
                 theme !== 'light' &&
                   (isInDocument || IsInChat) &&
-                  'bg-home-card'
+                  'bg-home-card',
               )}
               icon={<Plus color="white" className="size-4" />}
               disabled={isButtonDisabled}

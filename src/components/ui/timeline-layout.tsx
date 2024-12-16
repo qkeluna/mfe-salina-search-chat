@@ -95,7 +95,6 @@ export const TimelineLayout = ({
                     !isProcessing &&
                       !(isFirstItem || index >= items.length - 2) &&
                       'ml-8',
-                    isProcessing && 'ml-1',
                   )}
                 >
                   {isTimeline && getDisplayTime ? (
