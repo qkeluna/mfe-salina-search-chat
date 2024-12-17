@@ -11,11 +11,12 @@ import { File } from '@/assets/icons';
 // import { videoFiles } from '@/lib/static/myFiles/fileType';
 import { videoType } from '@/lib/static/videoType';
 import { cn } from '@/lib/utils';
+import { useEffect, useState } from 'react';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 // import { useFileStore } from '@/zustand/stores/fileStore';
 
 interface Props {
   file: FileItem;
-  fileStatus?: string;
   fileProgress?: number;
   refetch?: boolean;
   fileProgressMessage?: string;
@@ -24,16 +25,46 @@ interface Props {
 
 const FileCard = ({
   file,
-  fileStatus,
+
   fileProgress,
   refetch,
   fileProgressMessage,
-}: // inTranscriptChat,
-Props) => {
+  // inTranscriptChat,
+}: Props) => {
   // const { fileList } = useFileStore();
 
+  const { socket } = useWebSocket();
+
+  const [fileProgressBar, setFileProgressBar] = useState(0);
+  const [fileCurrentStatus, setFileCurrentStatus] = useState('');
+
+  useEffect(() => {
+    socket.on(`extraction_status_${file.file_id}`, (data: any) => {
+      // setFileProgressBar(data);
+      const parsedData = JSON.parse(data) as {
+        status: string;
+        progress_bar: number;
+      };
+      setFileProgressBar(parsedData.progress_bar);
+      setFileCurrentStatus(parsedData.status);
+
+      if (parsedData.progress_bar === 100 && parsedData.status === 'Done') {
+        socket.off('extraction_status');
+      }
+    });
+
+    return () => {
+      socket.off('extraction_status');
+    };
+  }, []);
+
   return (
-    <div className="flex flex-col w-full px-4 py-2 my-2 border border-solid rounded-md bg-background-main border-stroke-main">
+    <div
+      className={cn(
+        'flex flex-col w-full px-4 py-2 my-2 border border-solid rounded-md bg-background-main border-stroke-main',
+        fileProgress !== undefined && 'min-w-[300px]',
+      )}
+    >
       <div className="flex items-center justify-start">
         <div
           className={cn('w-[2.5rem]', file.file_type === 'audio' && 'w-[2rem]')}
@@ -81,25 +112,27 @@ Props) => {
         {file && fileProgress !== 100 && (
           <div className="flex items-end w-full gap-4">
             <div className="flex flex-col w-full gap-1">
-              <span className="w-full font-bold break-words">{fileStatus}</span>
+              <span className="w-full font-bold break-words">
+                {fileCurrentStatus}
+              </span>
 
               <div className="flex items-center gap-2">
                 <Progress
-                  value={fileProgress}
+                  value={fileProgressBar}
                   className="relative w-full h-2"
                   indicatorColor={
-                    fileProgress === 100
+                    fileProgressBar === 100
                       ? 'bg-[#32D291]'
-                      : fileProgress && fileProgress <= 40
+                      : fileProgressBar && fileProgressBar <= 40
                         ? 'bg-[#FBCC42]'
-                        : fileProgress &&
-                            fileProgress <= 99 &&
-                            fileProgress > 40
+                        : fileProgressBar &&
+                            fileProgressBar <= 99 &&
+                            fileProgressBar > 40
                           ? 'bg-[#3090FB]'
                           : 'bg-[#27286D]'
                   }
                 />
-                <span className="font-bold">{fileProgress}%</span>
+                <span className="font-bold">{fileProgressBar}%</span>
               </div>
             </div>
           </div>

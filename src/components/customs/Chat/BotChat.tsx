@@ -45,7 +45,7 @@ import { chatWithVideo } from '@/lib/lang/chatWithVideoLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { assistantActions } from '@/lib/static/AssistantActions/assistantActions';
 import { HandleQueryType } from '@/lib/typings/ISalina';
-import { cn } from '@/lib/utils';
+import { cn, getRelativeDate } from '@/lib/utils';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
@@ -250,15 +250,10 @@ const BotChat = ({
     document.body.removeChild(a);
   };
 
-  const relativeDateCreated = DateTime.fromFormat(
-    createdDate || '',
-    'yyyy-MM-dd HH:mm:ss',
-  )
-    .plus({ hour: 8 })
-    .toRelative();
+  const relativeDateCreated = getRelativeDate(createdDate || '');
 
   const duration = DateTime.now().diff(
-    DateTime.fromFormat(createdDate || '', 'yyyy-MM-dd HH:mm:ss').plus({
+    DateTime.fromISO(createdDate || '').plus({
       hour: 8,
     }),
     'days',
@@ -971,10 +966,7 @@ const BotChat = ({
               {!isBotTyping && (
                 <span className="text-left text-xxs opacity-40 text-text-paragraph">
                   {duration > 7
-                    ? DateTime.fromFormat(
-                        createdDate || '',
-                        'yyyy-MM-dd HH:mm:ss',
-                      )
+                    ? DateTime.fromISO(createdDate || '')
                         .plus({ hour: 8 })
                         .toLocaleString()
                     : relativeDateCreated}

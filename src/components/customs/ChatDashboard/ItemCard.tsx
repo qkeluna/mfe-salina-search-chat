@@ -16,10 +16,10 @@ import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { MoreVertical } from 'lucide-react'; // Bookmark
-import { DateTime } from 'luxon';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/utils';
+import { getRelativeDate } from '@/lib/utils';
 import {
   useLocation,
   useOutletContext,
@@ -85,11 +85,11 @@ const ItemCard = ({
   const context = isInChat ? null : useOutletContext<OutletContext>();
   const refetchFolder = context ? context.refetchFolder : undefined;
 
-  const createdDate = DateTime.fromFormat(
-    date_created,
-    'yyyy-MM-dd HH:mm:ss',
-  ).plus({ hour: 8 });
-  const relativeCreatedDate = createdDate.toRelative();
+  // const createdDate = DateTime.fromFormat(
+  //   date_created,
+  //   'yyyy-MM-dd HH:mm:ss',
+  // ).plus({ hour: 8 });
+  const relativeCreatedDate = getRelativeDate(date_created);
 
   const isSelectedForBulkDelete = selectedChatrooms.includes(id);
 

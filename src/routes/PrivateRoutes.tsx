@@ -9,6 +9,7 @@ import {
   ChatHomepage,
   // Home,
   PrivacyPolicy,
+  ShareChat,
   TermsOfService,
 } from '@/pages/mainpages';
 import ViewCollection from '@/pages/mainpages/ViewCollection';
@@ -42,6 +43,8 @@ const PrivateRoutes = () => {
             element={<MakeWithAiDashboard />}
           />
         </Route>
+
+        <Route path={PUBLIC_ROUTES.SHARED_CHAT} element={<ShareChat />} />
 
         <Route
           path={MAIN_ROUTES.ACCOUNT_SETTINGS}

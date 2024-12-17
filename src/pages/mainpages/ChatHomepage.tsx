@@ -75,8 +75,9 @@ const ChatHomepage = () => {
 
   // Handle delete chat room
   const handleDeleteChatRoom = () => {
+    const chatRoomIds = selectedChatrooms.join(',');
     deleteChatroomMutation(
-      { chat_room_ids: selectedChatrooms },
+      { chat_room_ids: chatRoomIds },
       {
         onSuccess: (response) => {
           if (refetch) {

@@ -96,7 +96,7 @@ const PasteToChatModal = ({ content, disabled }: Props) => {
         is_ai_search: true,
       });
 
-      handleAddToChatroom(response.chat_room_id); // Add notes to the created room after creating it.
+      handleAddToChatroom(response.data); // Add notes to the created room after creating it.
     } catch (error) {
       const { message } = extractServerErrorMessage(error);
       toast({

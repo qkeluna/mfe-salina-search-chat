@@ -108,7 +108,7 @@ const MessageActions = ({
             className={cn(
               'size-5 p-0 flex items-center justify-center hover:bg-stroke-main',
               agent && 'hidden',
-              isLoadingAction && 'pointer-events-none'
+              isLoadingAction && 'pointer-events-none',
             )}
             onClick={() => {
               if (!feedback) {
@@ -123,7 +123,7 @@ const MessageActions = ({
               isLiked={feedback!}
               className={cn(
                 'text-icon-main text-base size-full',
-                feedback && 'text-primary-500'
+                feedback && 'text-primary-500',
               )}
             />
           </Button>
@@ -133,7 +133,7 @@ const MessageActions = ({
             className={cn(
               'size-5 p-0 flex items-center justify-center hover:bg-stroke-main',
               agent && 'hidden',
-              isLoadingAction && 'pointer-events-none'
+              isLoadingAction && 'pointer-events-none',
             )}
             onClick={() => {
               if (feedback === null || feedback) {
@@ -147,7 +147,7 @@ const MessageActions = ({
             <Dislike
               className={cn(
                 'text-icon-main text-base size-full',
-                feedback === false && 'text-primary-500'
+                feedback === false && 'text-primary-500',
               )}
             />
           </Button>
@@ -226,7 +226,7 @@ const MessageActions = ({
               variant="default"
               onClick={() => {
                 const filteredArray = selectedChatIds.filter(
-                  (item) => item !== chatId
+                  (item) => item !== chatId,
                 );
                 setSelectedChatIds(filteredArray);
                 handleDeleteChat({ chat_id: chatId });

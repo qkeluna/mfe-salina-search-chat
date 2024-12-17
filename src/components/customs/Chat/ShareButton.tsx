@@ -71,7 +71,7 @@ const ShareButton = ({ isDeleting }: Props) => {
       onSuccess: (response: IShareChatResponsePayload) => {
         setShare({
           shareModalOpen: true,
-          shareLink: response._id,
+          shareLink: response.data.share_id,
           isShareMode: false,
         });
         setSelectedChatIds([]);

@@ -9,10 +9,12 @@ import {
   scrapedLinkSchema,
   selectAgentSchema,
   shareChatSchema,
+  shareChatDataSchema,
   unifiedQueryRequestSchema,
   updateActivityMetadataRequestSchema,
   updateChatRequestSchema,
 } from '@/schema/bebot';
+import { ResponseMetaPaginationSchema } from '@/schema/common';
 import { z } from 'zod';
 
 export interface FileItem {
@@ -107,12 +109,12 @@ export type IShareChatRequestPayload = z.infer<typeof shareChatSchema>;
 export type IShareChatResponsePayload = {
   success: boolean;
   server_response: string;
-  _id: string;
+  data: z.infer<typeof shareChatDataSchema>;
 };
 
 export interface ISharedChatRequestPayload {
-  share_id?: string;
-  page: number;
+  share_id: string;
+  page?: number;
   limit?: number;
 }
 
@@ -120,18 +122,10 @@ export interface ISharedChatResponsePayload {
   success: boolean;
   server_response: string;
   data: IChat[];
-  file_id: string;
-  file_url: string;
-  sharer_id: string;
-  meta: {
-    pagination: {
-      total: number;
-      count: number;
-      per_page: number;
-      current_page: number;
-      total_pages: number;
-    };
-  };
+  // file_id: string;
+  // file_url: string;
+  // sharer_id: string;
+  metadata: z.infer<typeof ResponseMetaPaginationSchema>;
 }
 
 export type IContinueChatRequestPayload = z.infer<typeof continueChatSchema>;
@@ -139,8 +133,10 @@ export type IContinueChatRequestPayload = z.infer<typeof continueChatSchema>;
 export interface IContinueChatResponsePayload {
   success: boolean;
   server_response: string;
-  chat_room_id: string;
-  file_id?: string;
+  data: {
+    chat_room_id: string;
+    file_id?: string;
+  };
 }
 
 export interface ActivityItem {
