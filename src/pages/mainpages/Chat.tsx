@@ -101,9 +101,6 @@ const Chat = () => {
 
   const isInDocumentView = pathname.includes(MAIN_ROUTES.DOCUMENT.VIEW);
   const isInChat = pathname === MAIN_ROUTES.CHAT;
-  const isInDocumentTranslateAI =
-    pathname.includes('document/translate') ||
-    pathname.includes('document/makewithai');
 
   const { toast } = useToast();
 
@@ -265,7 +262,7 @@ const Chat = () => {
   // const file = searchParams.get('file');
   const aiSearch = searchParams.get('search');
   const rid = searchParams.get('rid') || searchParams.get('roomId');
-  const fileID = isInDocumentTranslateAI
+  const fileID = isInDocumentView
     ? searchParams.get('fileId')
     : searchParams.get('fileID');
   const processId = searchParams.get('processId');
@@ -331,7 +328,10 @@ const Chat = () => {
     data: progressData,
     isError,
     error: progressError,
-  } = getFileProgress(currentFileId, refetch);
+  } = getFileProgress(
+    isInDocumentView && fileID ? fileID : currentFileId,
+    refetch,
+  );
 
   const { data: audioVideoLinks } = getVideoLinks({
     payload: { process_id: processId || '', file_type: 'mp4' },
