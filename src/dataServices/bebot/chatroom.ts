@@ -41,7 +41,12 @@ export const bebotChatroomService = () => {
     return useQuery<IChatRoomResponsePayload, Error>(
       ['chatrooms', payload],
       () => getChatRoomDao(payload),
-      { enabled, staleTime: Infinity, retry, refetchOnWindowFocus },
+      {
+        enabled,
+        staleTime: Infinity,
+        retry,
+        refetchOnWindowFocus,
+      },
     );
   };
 

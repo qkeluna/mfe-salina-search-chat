@@ -1414,6 +1414,7 @@ const Chat = () => {
     if (
       getChatHistoryData &&
       getChatHistoryData.length > 0 &&
+      getChatHistoryData[0].agent_name &&
       getChatHistoryData[0].agent_name.length > 0
     ) {
       if (
