@@ -230,7 +230,6 @@ const UploadCard = ({
 
     try {
       const response = await uploadMutation(commonPayload);
-      console.log(response);
 
       getUploadedProgess({ fileId: response.data.files[0].file_id });
 
