@@ -38,6 +38,7 @@ ENV VITE_WS_BASE_URL=wss://api.salina.app/downloader
 ENV VITE_WS_LLM_BASE_URL=ws://app.salina.app/v1
 ENV VITE_API_URL_V1=https://api.salina.app/salina_v1
 ENV VITE_BEBOT_API_URL_V2=https://api.salina.app/bebot_v2
+ENV VITE_AUTH_API_URL_V1=https://api.salina.app/auth/v1
 
 RUN yarn build
 
