@@ -27,7 +27,7 @@ import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
-import { Login } from '../auths';
+import Login from '../auths/Login';
 
 const ShareChat = () => {
   const { getSharedChat, continueChat } = chatHistoryService();
