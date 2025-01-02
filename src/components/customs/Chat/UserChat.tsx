@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable no-nested-ternary */
-import { File, ProfileAvatar } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Checkbox } from '@/components/ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { CONFIG } from '@/config/config';
@@ -139,7 +139,7 @@ Props) => {
               alt="user"
             />
             <AvatarFallback>
-              <ProfileAvatar className="w-8" />
+              <Icon.ProfileAvatar className="w-8" />
             </AvatarFallback>
           </Avatar>
         </div>
@@ -286,7 +286,11 @@ Props) => {
                 {file.map((file: any) => (
                   // p-2 bg-white border rounded-md w-full max-w-[200px] flex items-center gap-2
                   <div className="p-2 bg-background-main border rounded-md w-[200px] flex items-center gap-2">
-                    <File width={30} height={30} className="text-[#3090FB]" />
+                    <Icon.File
+                      width={30}
+                      height={30}
+                      className="text-[#3090FB]"
+                    />
                     <div className="">
                       <h1 className="font-semibold text-[.8rem]">
                         {ellipseText(file.file_name || '', 10)}

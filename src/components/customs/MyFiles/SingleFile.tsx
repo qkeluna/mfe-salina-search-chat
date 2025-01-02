@@ -4,7 +4,7 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable @typescript-eslint/naming-convention */
-import { Audio2, ChatBubbleIcon, ThreeVerticalDots } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { getFileTypeIcon, videoFiles } from '@/lib/static/myFiles/fileType';
@@ -26,7 +26,6 @@ import { getVideoThumnailIDB } from '@/lib/helpers/localforagehelper';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 // import { IVideoDataDB } from '@/zustand/stores/videoStore';
-import Move from '@/assets/icons/Move';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/providers/ThemeProvider';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
@@ -419,7 +418,9 @@ const SingleFile = (props: Props) => {
             <DropdownSort
               disabled={refetch}
               icon={
-                <ThreeVerticalDots className={cn('w-[1rem] text-black/90')} />
+                <Icon.ThreeVerticalDots
+                  className={cn('w-[1rem] text-black/90')}
+                />
               }
               sortChildren={<FileMenus {...props} />}
               buttonClassName="border-none shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-transparent p-0"
@@ -464,7 +465,7 @@ const SingleFile = (props: Props) => {
           >
             {file_type === 'audio' ? (
               <div className="bg-background-main h-[10rem] flex justify-center items-center">
-                <Audio2 className="w-[10rem]" />
+                <Icon.Audio2 className="w-[10rem]" />
               </div>
             ) : (
               <Img
@@ -617,7 +618,7 @@ const SingleFile = (props: Props) => {
                       variant="ghost"
                       className="h-fit w-fit p-1 rounded-full hover:bg-hover-main hover:text-text-paragraph"
                       icon={
-                        <ChatBubbleIcon className="size-4 stroke-icon-main" />
+                        <Icon.ChatBubbleIcon className="size-4 stroke-icon-main" />
                       }
                       onClick={(e) => {
                         e.stopPropagation();
@@ -640,7 +641,7 @@ const SingleFile = (props: Props) => {
                       id="move-button-single-file"
                       variant="ghost"
                       className="p-1 rounded-full h-fit w-fit hover:bg-hover-main hover:text-text-paragraph"
-                      icon={<Move className="w-4 h-4 text-icon-main" />}
+                      icon={<Icon.Move className="w-4 h-4 text-icon-main" />}
                       onClick={(e) => {
                         e.stopPropagation();
                         setVideoLink('');
@@ -662,7 +663,7 @@ const SingleFile = (props: Props) => {
                       <DropdownSort
                         disabled={refetch}
                         icon={
-                          <ThreeVerticalDots
+                          <Icon.ThreeVerticalDots
                             className={cn(
                               'w-[1rem] rotate-90 text-inherit text-icon-main',
                             )}

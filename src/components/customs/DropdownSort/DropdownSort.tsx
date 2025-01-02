@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import SortIcon from '@/assets/icons/SortIcon';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   DropdownMenu,
@@ -48,10 +48,10 @@ const DropdownSort = ({
           variant={variant || 'outline'}
           icon={
             icon || (
-              <SortIcon
+              <Icon.SortIcon
                 className={cn(
                   'w-[16px] h-[16px] flex-shrink-0 text-inherit',
-                  iconClassName
+                  iconClassName,
                 )}
               />
             )

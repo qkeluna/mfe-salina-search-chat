@@ -1,5 +1,6 @@
 import ChatParent from '@/components/customs/ChatWithDocs/ChatParent';
 import TranslateDocument from '@/components/customs/ChatWithDocs/TranslateDocument';
+import MakeWithAiDashboard from '@/components/customs/MakeWithAi/MakeWithAiDashboard';
 import UnderConstruction from '@/components/customs/UnderConstruction/UnderConstruction';
 import MainpageLayout from '@/layouts/MainpageLayout';
 import {
@@ -12,7 +13,6 @@ import ViewCollection from '@/pages/mainpages/ViewCollection';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { PUBLIC_ROUTES } from '@/routings/publicRoutes';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import MakeWithAiDashboard from 'transcriptions/MakeWithAiDashboard';
 
 const PrivateRoutes = () => {
   return (

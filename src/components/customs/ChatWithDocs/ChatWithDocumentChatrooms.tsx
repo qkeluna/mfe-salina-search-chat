@@ -2,9 +2,7 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/jsx-no-undef */
 /* eslint-disable no-underscore-dangle */
-import { Close } from '@/assets/icons';
-import DeleteIcon from '@/assets/icons/DeleteIcon';
-import SortIcon from '@/assets/icons/SortIcon';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   AlertDialog,
@@ -291,7 +289,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer }: Props) => {
                   setSelectedChatrooms([]);
                 }}
               >
-                <Close className="h-3 w-4 text-text-paragraph" />
+                <Icon.Close className="h-3 w-4 text-text-paragraph" />
               </Button>
               <span>
                 {selectedChatrooms.length} Chat
@@ -304,7 +302,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer }: Props) => {
               onClick={() => setOpenDeleteDialog(true)}
               disabled={selectedChatrooms.length === 0}
             >
-              <DeleteIcon className="h-4 w-4" />
+              <Icon.DeleteIcon className="h-4 w-4" />
             </Button>
           </div>
         ) : (
@@ -325,7 +323,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer }: Props) => {
                   id="bulk-delete-button-document"
                   variant="outline"
                   className="bg-background-main hover:bg-hover-main text-xs text-text-paragraph hover:text-text-paragraph border-stroke-main"
-                  icon={<DeleteIcon className="h-3 w-3" />}
+                  icon={<Icon.DeleteIcon className="h-3 w-3" />}
                   onClick={() => setIsBulkDelete(true)}
                 >
                   Bulk Delete
@@ -347,7 +345,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer }: Props) => {
                       className="text-xs font-medium h-6 p-1 flex items-center gap-1 ml-2 hover:bg-hover-main hover:text-text-paragraph"
                       onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                     >
-                      <SortIcon className="w-5 h-5" />
+                      <Icon.SortIcon className="w-5 h-5" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-auto" align="end">

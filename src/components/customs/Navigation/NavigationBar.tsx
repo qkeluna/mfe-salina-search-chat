@@ -1,12 +1,10 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import Menu from '@/assets/icons/Menu';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 // import LogoWord from '@/assets/New Salina Logo Words.svg';
-import { ProfileAvatar } from '@/assets/icons';
-import SalinaLogo from '@/assets/icons/SalinaLogo';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   AvatarFallback,
@@ -186,7 +184,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         className="min-[850px]:hidden flex cursor-pointer items-center"
         onClick={() => setSidebarOpen(!isSidebarOpen)}
       >
-        <Menu className="text-text-main" />
+        <Icon.Menu className="text-text-main" />
       </div>
 
       <a
@@ -209,7 +207,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
           }}
           alt="unified-salina-logo-word"
         /> */}
-        <SalinaLogo className="text-text-main" />
+        <Icon.SalinaLogo className="text-text-main" />
       </a>
       {/* </Link> */}
       <div className="flex items-center justify-end">
@@ -268,7 +266,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
                     alt="user"
                   />
                   <AvatarFallback>
-                    <ProfileAvatar className="w-7" />
+                    <Icon.ProfileAvatar className="w-7" />
                   </AvatarFallback>
                 </ImageAvatar>
               </NavigationMenuTrigger>

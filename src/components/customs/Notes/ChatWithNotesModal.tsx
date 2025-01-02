@@ -2,7 +2,7 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
-import Plus from '@/assets/icons/Plus';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   DropdownMenu,
@@ -185,7 +185,7 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
                   (isInDocument || IsInChat) &&
                   'bg-home-card',
               )}
-              icon={<Plus color="white" className="size-4" />}
+              icon={<Icon.Plus color="white" className="size-4" />}
               disabled={isButtonDisabled}
             >
               <p>Chat with Note</p>
@@ -217,7 +217,7 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
                 className="bg-home-card cursor-pointer mx-2 text-xs rounded-md font-medium text-text-paragraph"
               >
                 {' '}
-                <Plus className="w-4 h-4 mr-2" /> New Chat
+                <Icon.Plus className="w-4 h-4 mr-2" /> New Chat
               </DropdownMenuItem>
             </HoverCardTrigger>
             <HoverCardContent

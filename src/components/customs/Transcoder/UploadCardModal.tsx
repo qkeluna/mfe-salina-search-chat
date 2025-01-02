@@ -12,7 +12,7 @@ import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { useSearchParams } from 'react-router-dom';
 import { useVideoChunk } from '@/hooks/useChunkVideo';
 import { IPart } from '@/lib/typings/ISalina';
-import UploadCircle from '@/assets/icons/UploadCircle';
+import Icon from '@/assets/icons/Icon';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { IVid } from '@/lib/typings/ILinkUpload';
@@ -687,7 +687,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
                   //   uploadFrom === "/chat" && "[&>path]:fill-primary-500"
                 )} // [&>path]:fill-primary-500
               /> */}
-                <UploadCircle
+                <Icon.UploadCircle
                   className={cn(
                     'text-[#141B34]',
                     theme !== 'light' && 'text-icon-main',

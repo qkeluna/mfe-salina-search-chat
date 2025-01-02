@@ -1,5 +1,4 @@
-import Back from '@/assets/icons/Back';
-import MagicWand from '@/assets/icons/MagicWand';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { chatLang } from '@/lib/lang/chatLang';
 import { cn } from '@/lib/utils';
@@ -67,7 +66,7 @@ const ChatWithDocumentHeader = () => {
     <div className="flex h-full gap-4 items-center bg-red-500/0">
       <Button
         variant="ghost"
-        icon={<Back className="size-[1.5rem]" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
+        icon={<Icon.Back className="size-[1.5rem]" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
         id="back-button-chatroom"
         className=""
         size="sm"
@@ -119,7 +118,7 @@ const ChatWithDocumentHeader = () => {
             >
               {link.path === 'makewithai' ? (
                 <span className="flex gap-1">
-                  <MagicWand className="w-4 h-4" />
+                  <Icon.MagicWand className="w-4 h-4" />
                   {link.label}
                 </span>
               ) : (

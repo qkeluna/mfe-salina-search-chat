@@ -3,8 +3,7 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-underscore-dangle */
-import CopyWithAi from '@/assets/icons/CopyWithAi';
-import Download from '@/assets/icons/Download';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   DropdownMenu,
@@ -394,7 +393,9 @@ const TranslateDocument = () => {
                   id="copy-button-results"
                   className="rounded-full p-0 px-2 hover:bg-hover-main"
                   variant="ghost"
-                  icon={<CopyWithAi className="w-5 h-5 text-text-paragraph" />}
+                  icon={
+                    <Icon.CopyWithAi className="w-5 h-5 text-text-paragraph" />
+                  }
                   onClick={() => copyText(fullTranslatedMarkdownText || '')}
                 />
               </HoverCardTrigger>
@@ -411,7 +412,7 @@ const TranslateDocument = () => {
                       className="rounded-full p-0 px-2 hover:bg-hover-main"
                       variant="ghost"
                       icon={
-                        <Download className="w-5 h-5 text-text-paragraph" />
+                        <Icon.Download className="w-5 h-5 text-text-paragraph" />
                       }
                     />
                   </HoverCardTrigger>

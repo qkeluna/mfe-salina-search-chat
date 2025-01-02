@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import Stack from '@/assets/icons/Stack';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   DropdownMenu,
@@ -125,7 +125,7 @@ const CollectionCard = ({
         className="flex items-center gap-2"
         onClick={() => handleViewFolder()}
       >
-        <Stack className="h-3 w-3 text-text-paragraph" />{' '}
+        <Icon.Stack className="h-3 w-3 text-text-paragraph" />{' '}
         <span className="text-xs">
           {folderItemCount} {folderItemCount > 1 ? 'Chats' : 'Chat'} available
         </span>

@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import Stack from '@/assets/icons/Stack';
+import Icon from '@/assets/icons/Icon';
 import { Button, Input } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { useFolderService } from '@/dataServices/bebot/folder';
@@ -188,7 +188,7 @@ const MoveToCollectionModal = ({
                       {item.folder_name}
                     </p>
                     <div className="flex items-center gap-2">
-                      <Stack className="h-3 w-3" />{' '}
+                      <Icon.Stack className="h-3 w-3" />{' '}
                       <span className="text-xs">
                         {item.chat_rooms.length}{' '}
                         {item.chat_rooms.length > 1 ? 'Chats' : 'Chat'}{' '}

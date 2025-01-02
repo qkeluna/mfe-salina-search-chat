@@ -29,10 +29,10 @@ import { useQueryClient } from 'react-query';
 // import { useNavigate } from 'react-router-dom';
 import { useAgentListStore } from '@/zustand/stores/agentStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { Icon } from '@iconify/react';
+import { Icon as Iconify } from '@iconify/react';
 // import { useSendMessage } from '@/hooks/useSendMessage';
 // import { useLocation, useSearchParams } from 'react-router-dom';
-import SortIcon from '@/assets/icons/SortIcon';
+import Icon from '@/assets/icons/Icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFolderService } from '@/dataServices/bebot/folder';
 import { IFolder } from '@/lib/typings/IBebotFolder';
@@ -337,7 +337,7 @@ const AgentSidebar = ({
                     className="text-xs font-medium h-6 p-1 flex items-center gap-1 ml-2 hover:bg-hover-main"
                     onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                   >
-                    <SortIcon className="w-5 h-5 text-icon-main" />
+                    <Icon.SortIcon className="w-5 h-5 text-icon-main" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-auto" align="end">
@@ -495,7 +495,7 @@ const AgentSidebar = ({
                                         </div>
                                       ) : isFolderLoading ? (
                                         <div className="flex items-center justify-center w-full h-full">
-                                          <Icon icon="svg-spinners:3-dots-fade" />
+                                          <Iconify icon="svg-spinners:3-dots-fade" />
                                         </div>
                                       ) : (
                                         <div className="flex items-center justify-center text-xs text-placeholder-main">

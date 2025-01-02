@@ -1,6 +1,6 @@
 /* eslint-disable react/jsx-no-useless-fragment */
 import SalinaLogo from '@/assets/Unified-logo.svg';
-import { ProfileAvatar, SalinaBot } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import {
   AvatarFallback,
   AvatarImage,
@@ -36,7 +36,7 @@ const Avatar = ({ isFor }: Props) => {
         {isFor === 'Assistant' && (
           <ImageAvatar className="h-8 w-8 !border-0">
             <AvatarImage asChild src={SalinaLogo}>
-              <SalinaBot className="h-4 w-4" />
+              <Icon.SalinaBot className="h-4 w-4" />
             </AvatarImage>
             <AvatarFallback className="flex items-center justify-center bg-white w-full border">
               {getInitials('Salina')}
@@ -51,7 +51,7 @@ const Avatar = ({ isFor }: Props) => {
               alt="user"
             />
             <AvatarFallback>
-              <ProfileAvatar className="w-8" />
+              <Icon.ProfileAvatar className="w-8" />
             </AvatarFallback>
           </ImageAvatar>
         )}

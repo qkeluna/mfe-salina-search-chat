@@ -69,7 +69,7 @@ export const agentSchema = z.object({
     z.object({
       category_name: z.string(),
       _id: z.object({ $oid: z.string() }),
-    })
+    }),
   ),
   is_suggest_replies: z.boolean(),
   date_created: z.string(),
@@ -111,7 +111,7 @@ export const agentSchema = z.object({
       user_id: z.string(),
       date_created: z.string(),
       date_updated: z.string().nullable(),
-    })
+    }),
   ),
   reference_links: z.array(z.string()).optional(),
   make_with_ai: makewithaiSchema,
@@ -491,7 +491,7 @@ export const getGuestMessagesData = z.object({
       user_id: z.string(),
       date_created: z.string(),
       date_updated: z.string().nullable(),
-    })
+    }),
   ),
   is_context_cleared: z.boolean(),
   role: z.enum(['user', 'assistant']),

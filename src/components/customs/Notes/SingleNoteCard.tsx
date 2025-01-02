@@ -4,12 +4,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 
-// import { Avatar } from '@/components/ui/avatar';
-import { DeleteOutlined } from '@/assets/icons';
-import Move from '@/assets/icons/Move';
-import PencilOutlined from '@/assets/icons/PencilOutlined';
-import SalinaFavicon from '@/assets/icons/SalinaFavicon';
-import Tags from '@/assets/icons/Tags';
+import Icon from '@/assets/icons/Icon';
 import Logo from '@/assets/New Salina Favicon.svg';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
@@ -147,7 +142,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
       <div className="rounded-b-md flex items-center justify-between border-b border-x border-stroke-card min-h-[33px] p-2 bg-background-main">
         <div className="flex items-center gap-2">
           {item?.article_url === '' ? (
-            <SalinaFavicon
+            <Icon.SalinaFavicon
               className="w-5 h-5 rounded-full"
               fill={isHover ? '#E05044' : '#939393'}
             />
@@ -206,7 +201,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                 }
               }}
             >
-              <Tags className="w-4 h-4 text-icon-main" />
+              <Icon.Tags className="w-4 h-4 text-icon-main" />
             </div>
             <div
               onClick={() => {
@@ -220,7 +215,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                 }
               }}
             >
-              <PencilOutlined className="w-4 h-4 text-icon-main" />
+              <Icon.PencilOutlined className="w-4 h-4 text-icon-main" />
             </div>
             <div
               onClick={(e) => {
@@ -241,7 +236,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                 }
               }}
             >
-              <Move className="w-4 h-4 text-icon-main" />
+              <Icon.Move className="w-4 h-4 text-icon-main" />
             </div>
             <button
               id="delete-button-singlenote"
@@ -261,7 +256,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
                   <AiOutlineLoading3Quarters className="w-4 h-4 text-icon-main" />
                 </motion.div>
               ) : (
-                <DeleteOutlined className="w-4 h-4 text-icon-main" />
+                <Icon.DeleteOutlined className="w-4 h-4 text-icon-main" />
               )}
             </button>
           </div>

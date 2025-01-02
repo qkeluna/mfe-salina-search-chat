@@ -4,16 +4,7 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable no-underscore-dangle */
-import {
-  Astronaut,
-  BroomIcon,
-  CloseCircleOutlined,
-  File,
-  Navigation,
-  Playlist,
-  SalinaBot,
-  ThreeVerticalDots,
-} from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import {
@@ -66,7 +57,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 // import { shareStore } from '@/zustand/stores/shareStore';
-import Folder2 from '@/assets/icons/Folder2';
 import {
   HoverCard,
   HoverCardContent,
@@ -639,7 +629,11 @@ const MessageBar = ({
               >
                 <p className="flex items-center gap-2 text-xs font-medium text-text-paragraph">
                   <span>
-                    <File className="text-[#3090FB]" width={20} height={20} />
+                    <Icon.File
+                      className="text-[#3090FB]"
+                      width={20}
+                      height={20}
+                    />
                   </span>
                   {getFilesData.length} Attachments
                 </p>
@@ -690,7 +684,7 @@ const MessageBar = ({
                 )
               }
             >
-              <BroomIcon
+              <Icon.BroomIcon
                 height={24}
                 width={20}
                 className={cn(
@@ -934,9 +928,9 @@ const MessageBar = ({
               }}
             >
               {isBotTyping ? (
-                <Navigation className="text-card-main" />
+                <Icon.Navigation className="text-card-main" />
               ) : (
-                <Navigation className="text-card-main" />
+                <Icon.Navigation className="text-card-main" />
               )}
             </button>
 
@@ -971,7 +965,7 @@ const MessageBar = ({
                 variant="outline"
                 className="flex items-center h-6 gap-1 px-2 py-1 my-1 text-xs font-medium bg-background-main"
                 icon={
-                  <CloseCircleOutlined
+                  <Icon.CloseCircleOutlined
                     className="hover:fill-primary-500"
                     onClick={() => {
                       setFileList([]);
@@ -1058,7 +1052,7 @@ const MessageBar = ({
                                 'hidden',
                             )}
                           >
-                            <SalinaBot className="size-4" />
+                            <Icon.SalinaBot className="size-4" />
                             <span
                               className={cn(
                                 'hidden',
@@ -1121,7 +1115,7 @@ const MessageBar = ({
                         disabled={fileList.length >= 3 || !!generateImage}
                         className="gap-2"
                       >
-                        <Folder2 className="size-5" />
+                        <Icon.Folder2 className="size-5" />
                         {homeLang.searchBar.myFilesLabel}
                       </DropdownMenuItem>
                       <DropdownMenuItem
@@ -1130,7 +1124,7 @@ const MessageBar = ({
                         disabled={fileList.length >= 3 || !!generateImage}
                         className="gap-2"
                       >
-                        <File
+                        <Icon.File
                           width={20}
                           height={20}
                           className="text-text-paragraph"
@@ -1157,7 +1151,7 @@ const MessageBar = ({
                         }}
                         className="gap-2"
                       >
-                        <Playlist width={20} height={20} color="#050505" />
+                        <Icon.Playlist width={20} height={20} color="#050505" />
                         {homeLang.searchBar.videoLabel}
                       </DropdownMenuItem>
                     </DropdownMenuGroup>
@@ -1169,7 +1163,7 @@ const MessageBar = ({
                     <Button
                       id="add-agents-button-chatroom"
                       variant="outline"
-                      icon={<Astronaut className="h-full" />}
+                      icon={<Icon.Astronaut className="h-full" />}
                       className={cn(
                         'text-xs font-medium h-full px-2 py-1 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-card hover:text-icon-main',
                         (makewithairoute ||
@@ -1260,7 +1254,7 @@ const MessageBar = ({
                             id="open-menu-button-chatroom"
                             variant="outline"
                             icon={
-                              <ThreeVerticalDots
+                              <Icon.ThreeVerticalDots
                                 className={cn('w-[1rem] rotate-90')}
                               />
                             }

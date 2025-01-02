@@ -15,7 +15,7 @@ import {
   CreateLinkButton,
 } from '@blocknote/react';
 import { Menu, Button } from '@mantine/core';
-import NoteWithAi from '@/assets/icons/NoteWithAi';
+import Icon from '@/assets/icons/Icon';
 // import NotesDropdownContent from '@/components/customs/MakeWithAi/NotesDropdownContent';
 
 const ToolbarContext = createContext({ isTranslate: false, selectedText: '' });
@@ -97,7 +97,7 @@ const FormattingToolbarContent = () => {
               className="rounded-full p-0 px-2"
               variant="ghost"
             >
-              <NoteWithAi className="w-5 h-5" />
+              <Icon.NoteWithAi className="w-5 h-5" />
             </Button>
           </Menu.Target>
           <Menu.Dropdown>

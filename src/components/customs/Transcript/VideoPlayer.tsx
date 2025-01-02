@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable react/no-find-dom-node */
-import { AudioSound, Drag, PictureInPictureExit } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import getFileLinksService from '@/dataServices/salina/getFileLink';
 import { TRANSCRIPT_YT, playerConfig } from '@/lib/constants';
@@ -252,7 +252,7 @@ const VideoPlayer = ({ isPip = false }: Props) => {
       </button> */}
 
       {(type || videoDetails?.upload_file_type) === 'audio' && (
-        <AudioSound
+        <Icon.AudioSound
           className={cn(
             'w-[5rem] aspect-square absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[70%] text-icon-main',
             isPip && '-translate-y-1/2',
@@ -287,11 +287,11 @@ const VideoPlayer = ({ isPip = false }: Props) => {
               }}
               variant="ghost"
               className="h-fit p-0 hover:bg-tranparent"
-              icon={<PictureInPictureExit className="w-[1.5rem]" />}
+              icon={<Icon.PictureInPictureExit className="w-[1.5rem]" />}
             />
           )}
 
-          <Drag
+          <Icon.Drag
             className={cn(
               'w-8 h-8 cursor-grab fill-white active:cursor-grabbing',
               // ((type || videoDetails?.upload_file_type) === 'audio' ||

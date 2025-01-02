@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CaretDownIcon } from '@radix-ui/react-icons';
 import { getActiveSortName } from '@/lib/helpers/stringHelpers';
-import SortIcon from '@/assets/icons/SortIcon';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useSearchParams } from 'react-router-dom';
 import { myFilesLang } from '@/lib/lang/myFilesLang';
 import { Button } from '@/components/ui';
-import { Close } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { IUpdateChatRoomRequestPayload } from '@/lib/typings/IBebotChatroom';
@@ -18,7 +17,6 @@ import { toastLang } from '@/lib/lang/toastLang';
 import { toast } from '@/components/ui/use-toast';
 import { errorLang } from '@/lib/lang/errorLang';
 import { useFolderStore } from '@/zustand/stores/folderStore';
-import Back from '@/assets/icons/Back';
 import { chatThreadService } from '@/dataServices/buboy/chatThread';
 import { IUpdateChatThreadFileRequestPayload } from '@/lib/typings/IAgentChatThread';
 import { useChatBotResponseStore } from '@/zustand/stores/chatBotResponse';
@@ -196,7 +194,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
           <div>
             <DropdownSort
               icon={
-                <SortIcon className="w-[16px] h-[16px] flex-shrink-0 mr-auto" />
+                <Icon.SortIcon className="w-[16px] h-[16px] flex-shrink-0 mr-auto" />
               }
               innerChildClass="mr-auto block"
               disabled={!singleFile.hasFiles}
@@ -219,7 +217,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
             <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
-                icon={<Back className="w-4 h-4" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
+                icon={<Icon.Back className="w-4 h-4" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
                 id="my-files-modal-back-button"
                 className=""
                 size="sm"
@@ -257,7 +255,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
         >
           <div className="flex items-center gap-2 font-semibold">
             <button onClick={() => setSelectedFiles([])}>
-              <Close className="size-4 " />
+              <Icon.Close className="size-4 " />
             </button>
             <p>{selectedFiles.length} files selected</p>
           </div>
