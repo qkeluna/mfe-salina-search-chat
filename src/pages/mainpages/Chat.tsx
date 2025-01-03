@@ -259,7 +259,7 @@ const Chat = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('query'); // state?.prevQuery
-  // const file = searchParams.get('file');
+  // const fileParams = searchParams.get('file');
   const aiSearch = searchParams.get('search');
   const rid = searchParams.get('rid') || searchParams.get('roomId');
   const fileID = isInDocumentView
@@ -323,7 +323,6 @@ const Chat = () => {
     refetchOnWindowFocus: false,
   });
 
-  // Fetch file progress data
   const {
     data: progressData,
     isError,

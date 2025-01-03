@@ -6,11 +6,16 @@ import {
   updateTranslatedDocsRequestSchema,
   paginatedTranslateDocsRequestSchema,
   paginatedTranslateDocsResponseSchema,
+  translateDocsProgressRequestSchema,
 } from '@/schema/bebot';
 import { z } from 'zod';
 
 export type IDocumentsTranslateRequest = z.infer<
   typeof translateDocsRequestSchema
+>;
+
+export type IDocumentsTranslateProgressRequest = z.infer<
+  typeof translateDocsProgressRequestSchema
 >;
 
 export type IDocumentsTranslateResponse = z.infer<

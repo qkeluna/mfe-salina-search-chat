@@ -12,7 +12,6 @@ import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
 import { languageOptionsDocs } from '@/lib/static/languages/Languages';
 import { useSearchParams } from 'react-router-dom';
 import userTranslateRequestService from '@/dataServices/salina/postTranslate';
-import { useAuthStore } from '@/zustand/stores/authStore';
 import RenderColumn from './RenderColumn';
 
 interface LanguageDropdownProps {
@@ -29,7 +28,6 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
   const hasTranslationLanguage = searchParams.get('translationLanguage');
 
   const { docsQueueTranslate } = userTranslateRequestService();
-  const { user } = useAuthStore();
 
   const {
     setSelectedLanguageValue,
@@ -71,8 +69,9 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
         await docsQueueTranslate({
           _id: fileIdFromParams!,
           language_translation_iso_code: language.value,
-          created_by: user?._id,
         });
+
+        setIsTranslatingTranscript(true);
       }
 
       setSearchParams(
@@ -86,9 +85,8 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
         { replace: true },
       );
 
-      setIsTranslatingTranscript(true);
       setTranslatedProgress(0);
-      setHideTranslatedData(false);
+      setHideTranslatedData(true);
       setTranslatedMarkdownData({
         splits: [],
         _id: '',

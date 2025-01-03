@@ -24,7 +24,6 @@ import { chatLang } from '@/lib/lang/chatLang';
 import { languageOptionsDocs } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
-import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import {
@@ -52,6 +51,7 @@ const TranslateDocument = () => {
     setTranslatedMarkdownData,
     setTranslatedProgress,
     setHideTranslatedData,
+    fileTranslatedData,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'hideTranslatedData',
@@ -61,6 +61,7 @@ const TranslateDocument = () => {
     'setTranslatedMarkdownData',
     'setTranslatedProgress',
     'setHideTranslatedData',
+    'fileTranslatedData',
   ]);
   const { uploadToApp } = useUploadStore();
   const { isUploadingFile } = useChatStore(['isUploadingFile']);
@@ -77,14 +78,12 @@ const TranslateDocument = () => {
   } = useDownloadDocsService();
 
   const [searchParams] = useSearchParams();
-  const hasTranslationLanguage = searchParams.get('translationLanguage');
-  // const [hasSplits, setHasSplits] = useState<boolean>(false);
+  const translationLanguage = searchParams.get('translationLanguage');
   const fileIdFromParams = searchParams.get('fileId');
 
   const parentRef = useRef<HTMLDivElement>(null);
   const [markdown, setMarkdown] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState<boolean>(false);
-  // const [currentPageIndex, setCurrentPageIndex] = useState<number>(1);
   const [hasNextPage, setHasNextPage] = useState<boolean>(true);
   const paragraphs = useRef<Map<number, string[]>>(new Map());
   const currentPageIndexRef = useRef<number>(1);
@@ -107,16 +106,12 @@ const TranslateDocument = () => {
     downloadTranslatedAsDocx,
   );
 
-  const { user } = useAuthStore();
-  // const [searchParams] = useSearchParams();
-  // const documentFromParams = searchParams.get('fileId');
   const fullTranslatedMarkdownText = parentRef.current?.innerText || '';
 
   const handlePdfDownload = () => {
     downloadTranslatedAsPDFMutation(
       {
         document_id: translatedMarkdownData._id,
-        created_by: user?._id,
       },
       {
         onSuccess: (response: any) => {
@@ -139,7 +134,6 @@ const TranslateDocument = () => {
     downloadTranslatedAsTxtMutation(
       {
         document_id: translatedMarkdownData._id,
-        created_by: user?._id,
       },
       {
         onSuccess: (response: any) => {
@@ -162,7 +156,6 @@ const TranslateDocument = () => {
     downloadTranslatedAsDocxMutation(
       {
         document_id: translatedMarkdownData._id,
-        created_by: user?._id,
       },
       {
         onSuccess: (response: any) => {
@@ -191,30 +184,26 @@ const TranslateDocument = () => {
       return;
 
     try {
-      if (hasTranslationLanguage) {
+      if (translationLanguage) {
         const response = await getPaginatedTranslateDocs({
           file_id: fileIdFromParams,
-          target_translation_iso_code: hasTranslationLanguage,
-          page_number: currentPageIndexRef.current,
-          paragraphs_per_page: 5,
-          created_by: user?._id,
+          target_translation_iso_code: translationLanguage,
+          page: currentPageIndexRef.current,
+          limit: 5,
         });
 
-        if (response.splits.status === 'failed' && response.splits.message) {
-          hasSplitsRef.current = false;
-          setIsTranslatingTranscript(true);
-          return;
-        }
+        const translationData = response.data[0];
+
         setIsTranslatingTranscript(false);
         setTranslatedMarkdownData({
-          _id: response.splits.info._id,
-          original_document_id: response.splits.info.document_id,
+          _id: translationData._id,
+          original_document_id: translationData.document_id,
         });
 
-        if (currentPageIndexRef.current <= response.splits.info.pages) {
+        if (currentPageIndexRef.current <= response.metadata.total_pages) {
           hasSplitsRef.current = true;
 
-          const fullMarkdown = response.splits.content.map((item) =>
+          const fullMarkdown = translationData.content.map((item) =>
             item.splits
               .map((split) => {
                 const { sentence } = split;
@@ -239,7 +228,7 @@ const TranslateDocument = () => {
     } catch (error) {
       console.error(error);
     }
-  }, [isSaving, hasNextPage, fileIdFromParams, hasTranslationLanguage]);
+  }, [isSaving, hasNextPage, fileIdFromParams, translationLanguage]);
 
   const abortController = new AbortController();
 
@@ -253,16 +242,15 @@ const TranslateDocument = () => {
           }
 
           const response = await getTranslateProgress({
-            _id: fileIdFromParams!,
-            language_translation_iso_code: language.value,
-            created_by: user?._id,
+            process_id: fileIdFromParams!,
+            language: language.value,
           });
 
           setTranslatedProgress(
-            getTotalPercentage([response.data.progress_percentage_whole || 0]),
+            getTotalPercentage([response.data.progress_percent_whole || 0]),
           );
 
-          if (response.data.progress_percentage_whole === 100) {
+          if (response.data.progress_percent_whole === 100) {
             setIsTranslatingTranscript(false);
             paragraphs.current.clear();
             currentPageIndexRef.current = 1;
@@ -289,35 +277,40 @@ const TranslateDocument = () => {
   };
 
   useEffect(() => {
-    if (isTranslatingTranscript && hasTranslationLanguage) {
+    const isTranslated = fileTranslatedData?.some(
+      (file) => file.language_code === translationLanguage,
+    );
+
+    if (isTranslatingTranscript && !isTranslated && translationLanguage) {
       const language = languageOptionsDocs.find(
-        (lang) => lang.value.toLocaleLowerCase() === hasTranslationLanguage,
+        (lang) => lang.value.toLocaleLowerCase() === translationLanguage,
       );
 
-      // getNextParagraphs. If none, handle translation progress
       if (language) {
         handleGetTranslationProgress(language);
       }
     }
-
     return () => abortController.abort();
-  }, [isTranslatingTranscript, hasTranslationLanguage]);
+  }, [isTranslatingTranscript, translationLanguage]);
 
   useEffect(() => {
-    if (hasTranslationLanguage) {
+    if (translationLanguage && !isTranslatingTranscript) {
       paragraphs.current.clear();
       currentPageIndexRef.current = 1;
       setMarkdown([]);
       getNextParagraph();
-
-      if (!hasSplitsRef.current) {
-        setIsTranslatingTranscript(true);
-      }
+      setHideTranslatedData(false);
+    } else if (translationLanguage && isTranslatingTranscript) {
+      setIsTranslatingTranscript(true);
       setHideTranslatedData(false);
     } else {
+      paragraphs.current.clear();
+      setMarkdown([]);
+
+      setIsTranslatingTranscript(false);
       setHideTranslatedData(true);
     }
-  }, [hasTranslationLanguage, fileIdFromParams]);
+  }, [translationLanguage, fileIdFromParams]);
 
   useEffect(() => {
     if (bottomInView && hasNextPage) {
@@ -330,25 +323,22 @@ const TranslateDocument = () => {
     editedParagraph: UpdatedTranslatedMarkdownText[],
   ) => {
     const payload = {
-      _id: fileIdFromParams || '',
+      language_translation_iso_code: translationLanguage!,
       object_id: objectId,
       edited_sentence: editedParagraph,
-      language_translation_iso_code: hasTranslationLanguage!,
-      created_by: user._id,
     };
 
     try {
-      await updateTranslatedDocs(payload);
+      await updateTranslatedDocs(payload, fileIdFromParams!);
 
       const pollEditProgress = async (retryInterval: number = 1000) => {
         try {
           const response = await getEditTranslateProgress({
             _id: fileIdFromParams!,
-            language_translation_iso_code: hasTranslationLanguage!,
-            created_by: user?._id,
+            language_translation_iso_code: translationLanguage!,
           });
 
-          if (response.data.progress_percentage_whole === 100) {
+          if (response.data.progress_percent_whole === 100) {
             paragraphs.current.clear();
             currentPageIndexRef.current = 1;
             setMarkdown([]);

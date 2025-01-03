@@ -1,5 +1,7 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
+/* eslint-disable consistent-return */
+/* eslint-disable no-underscore-dangle */
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import {
@@ -26,12 +28,9 @@ const userTranslateRequestService = () => {
   const userTranslateDocsRequest = async (
     payload: IDocumentsTranslateRequest,
   ) => {
-    const transformedPayload = transformPayload(payload);
     const response = await POST<IDocumentsTranslateResponse>({
       url: BEBOT.DOCUMENT.CREATE_TRANSLATION,
-      params: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
 
     return response.data;
@@ -50,7 +49,6 @@ const userTranslateRequestService = () => {
       const response = await userTranslateDocsRequest({
         _id: payload._id,
         language_translation_iso_code: payload.language_translation_iso_code,
-        created_by: payload.created_by,
       });
 
       return response;

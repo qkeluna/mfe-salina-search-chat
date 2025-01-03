@@ -7,11 +7,11 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useCallback, useEffect } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import UploadInProgressModal from '@/components/customs/ChatWithDocs/UploadInProgressModal';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 
 const ChatWithDocumentHeader = () => {
-  const navigate = useNavigate();
   const { state, search, pathname } = useLocation();
   const {
     setShowDocumentChat,
@@ -70,7 +70,9 @@ const ChatWithDocumentHeader = () => {
         id="back-button-chatroom"
         className=""
         size="sm"
-        onClick={() => navigate('/files')}
+        onClick={() => {
+          window.location.href = MAIN_ROUTES.FILES;
+        }}
       />
       {chatLang.links.map((link) => {
         return (

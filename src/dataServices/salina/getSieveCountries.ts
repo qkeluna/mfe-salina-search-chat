@@ -6,7 +6,7 @@ const { GET } = useAxios();
 export const useSieveSupportedLanguages = () => {
   const getSieveSupportedLanguagesDao = async () => {
     const response = await GET<any>({
-      url: `${window.location.origin}/sieve.json`,
+      url: `${window.location.origin}${import.meta.env.BASE_URL}/sieve.json`,
     });
     return response.data;
   };
