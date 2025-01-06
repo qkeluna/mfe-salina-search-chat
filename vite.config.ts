@@ -68,7 +68,7 @@ const vitestConfig = defineVitestConfig({
 
 // https://vitejs.dev/config/
 const viteConfig = defineViteConfig({
-  // base: '/chats',
+  base: '/chats',
   plugins: [
     react({ plugins: [['@swc/plugin-styled-components', {}]] }),
     // tsconfigPaths(),
@@ -79,10 +79,6 @@ const viteConfig = defineViteConfig({
     federation({
       name: 'chats',
       filename: 'remoteEntry.js',
-      // remotes: {
-      //   myAgents:
-      //     'https://mfe-staging.salina.app/my-agents/assets/remoteEntry.js',
-      // },
       exposes: {
         // Chat Components
         './AgentSelected': './src/components/customs/Chat/AgentSelected.tsx',

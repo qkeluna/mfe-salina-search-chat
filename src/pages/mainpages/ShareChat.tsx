@@ -88,6 +88,7 @@ const ShareChat = () => {
   // Process continue chat
   const processContinueChat = async (payload: IContinueChatRequestPayload) => {
     const isOwner = user._id === chatHistory[0]?.user_id;
+
     if (isOwner) {
       navigate(`${MAIN_ROUTES.CHAT}?rid=${payload.chat_room_id}`);
     } else {
@@ -165,7 +166,7 @@ const ShareChat = () => {
 
   if (isLoading) {
     return (
-      <div className="h-screen w-screen -mt-20 flex justify-center items-center bg-white">
+      <div className="h-screen w-screen -mt-20 flex justify-center items-center bg-input-and-foreground-main">
         <AnimatedLoader
           className="!me-0 aspect-square text-text-paragraph"
           height={25}
@@ -177,7 +178,7 @@ const ShareChat = () => {
 
   if (isWaitingContinueChat) {
     return (
-      <div className="h-screen w-screen -mt-20 flex justify-center items-center bg-white" />
+      <div className="h-screen w-screen -mt-20 flex justify-center items-center bg-input-and-foreground-main" />
     );
   }
 
@@ -186,9 +187,9 @@ const ShareChat = () => {
   }
 
   return (
-    <div className="relative flex justify-center w-full bg-input-and-foreground-main">
+    <div className="relative flex justify-center w-full bg-input-and-foreground-main h-screen">
       <div
-        className={`${user.token ? 'h-[calc(100vh-150px)] px-4' : 'h-[calc(100vh-150px)] px-8 2xl:ml-16 md:px-0'}  w-full rounded-md justify-center flex overflow-x-hidden ${
+        className={`${user.token ? 'h-[calc(100vh-150px)] px-4' : 'h-[calc(100vh-150px)] px-8 2xl:ml-16 md:px-0'} w-full rounded-md justify-center flex overflow-x-hidden ${
           showPdfViewer ? '2xl:px-[100px]' : '2xl:px-[400px]'
         } pt-3 scrollbar`}
         ref={chatRef}

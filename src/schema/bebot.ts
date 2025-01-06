@@ -469,6 +469,12 @@ export const translateProgressResponseSchema = z.object({
   }),
 });
 
+export const editTranslateProgressResponseSchema = z.object({
+  success: z.boolean(),
+  server_response: z.string(),
+  data: z.array(z.number(), z.string()),
+});
+
 export const paginatedTranslateDocsRequestSchema = z.object({
   file_id: z.string(),
   target_translation_iso_code: z.string(),

@@ -338,7 +338,7 @@ const TranslateDocument = () => {
             language_translation_iso_code: translationLanguage!,
           });
 
-          if (response.data.progress_percent_whole === 100) {
+          if (response.data.length === 2 && response.data[0] === 100) {
             paragraphs.current.clear();
             currentPageIndexRef.current = 1;
             setMarkdown([]);

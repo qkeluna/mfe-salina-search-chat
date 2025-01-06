@@ -5,7 +5,6 @@
 import { modalLang } from '@/lib/lang/modalLang';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from '@/providers/ThemeProvider';
-
 import { UploadedFileProps } from '@/lib/typings/IUpload';
 import { useStopwatch } from 'react-timer-hook';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
@@ -34,6 +33,7 @@ import {
 import blobToBase64 from '@/lib/helpers/blobToBase64';
 import { IVideo } from '@/schema/video';
 import { LuLoader2 } from 'react-icons/lu';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import Heading from '../Typography/Heading';
 import SubHeading from '../Typography/SubHeading';
 import BodyText from '../Typography/BodyText';
@@ -130,9 +130,12 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     // toBlobURL is used to bypass CORS issue, urls with the same
     // domain can be used directly.
     await ffmpeg.load({
-      coreURL: await toBlobURL(`/ffmpeg-core.js`, 'text/javascript'),
-      wasmURL: await toBlobURL(`/ffmpeg-core.wasm`, 'application/wasm'),
-      workerURL: await toBlobURL(`/ffmpeg-core.worker.js`, 'text/javascript'),
+      coreURL: await toBlobURL(`/chats/ffmpeg-core.js`, 'text/javascript'),
+      wasmURL: await toBlobURL(`/chats/ffmpeg-core.wasm`, 'application/wasm'),
+      workerURL: await toBlobURL(
+        `/chats/ffmpeg-core.worker.js`,
+        'text/javascript',
+      ),
     });
     setLoaded(true);
   };
@@ -533,7 +536,8 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
                   callBackFunc();
                 }
               } else {
-                window.location.href = `http://localhost:5174/transcriptions/transcription?processId=${processId}`;
+                // window.location.href = `http://localhost:5174/transcriptions/transcription?processId=${processId}`;
+                window.location.href = `${MAIN_ROUTES.VIDEO_UPLOAD}/transcription?processId=${processId}`;
               }
             }, 2000);
           });

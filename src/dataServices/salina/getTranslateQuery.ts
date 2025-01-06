@@ -3,6 +3,7 @@ import { transformPayload } from '@/lib/transformPayload';
 import {
   IDocumentsTranslateProgressRequest,
   IDocumentsTranslateRequest,
+  IEditTranslateProgressResponse,
   IPaginatedTranslateDocsRequest,
   IPaginatedTranslateDocsResponse,
   ITranslateProgressResponse,
@@ -81,7 +82,7 @@ export const useTranslateQuery = () => {
   const getEditTranslateProgress = async (
     payload: IDocumentsTranslateRequest,
   ) => {
-    const response = await GET<ITranslateProgressResponse>({
+    const response = await GET<IEditTranslateProgressResponse>({
       url: BEBOT.DOCUMENT.EDIT_TRANSLATION_PROGRESS,
       params: payload,
     });
