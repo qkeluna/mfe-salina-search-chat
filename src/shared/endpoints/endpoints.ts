@@ -27,7 +27,7 @@ export const BUBOY = {
     LEARN: `${CONFIG.BUBOY_API_URL}/agents/unified_agents`,
     TAGS: `${CONFIG.BUBOY_API_URL}/agents/tags`,
     TAG: `${CONFIG.BUBOY_API_URL}/agents/agent-tags`,
-    ALL: `${CONFIG.BUBOY_API_URL}/agents`,
+    ALL: `${CONFIG.BUBOY_API_URL_V2}/buboy/agents`,
     CREATE: `${CONFIG.BUBOY_API_URL}/agents/create`,
     UPDATE: `${CONFIG.BUBOY_API_URL}/agents/update`,
     DELETE: `${CONFIG.BUBOY_API_URL}/agents/delete`,

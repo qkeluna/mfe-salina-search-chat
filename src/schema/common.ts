@@ -16,6 +16,13 @@ export const ResponseMetaPaginationSchema = z.object({
   total_pages: z.number(),
 });
 
+export const ResponseMetaPaginationSchemav1 = z.object({
+  limit: z.number(),
+  page: z.number(),
+  total: z.number(),
+  total_pages: z.number(),
+});
+
 export const MetaSchemaResponse = z.object({
   total_number_of_files: z.number(),
   page: z.number(),
@@ -25,4 +32,8 @@ export const MetaSchemaResponse = z.object({
 
 export const ResponseMetaSchema = z.object({
   pagination: ResponseMetaPaginationSchema,
+});
+
+export const ResponseMetaSchemaV1 = z.object({
+  pagination: ResponseMetaPaginationSchemav1,
 });

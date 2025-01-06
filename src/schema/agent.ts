@@ -1,6 +1,10 @@
 /* eslint-disable no-lonely-if */
 import { z } from 'zod';
-import { MetaSchemaResponse, ResponseMetaSchema } from './common';
+import {
+  MetaSchemaResponse,
+  ResponseMetaPaginationSchemav1,
+  ResponseMetaSchema,
+} from './common';
 
 export const personaSchema = z.object({
   date_created: z.string().nullable(),
@@ -144,7 +148,7 @@ export const agentHomepageRequestSchema = z.object({
 
 export const agentHomepageResponseSchema = z.object({
   data: z.array(agentSchema),
-  meta: ResponseMetaSchema,
+  meta: ResponseMetaPaginationSchemav1,
 });
 
 export const agentTags = z.object({
