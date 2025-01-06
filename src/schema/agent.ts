@@ -1,6 +1,10 @@
 /* eslint-disable no-lonely-if */
 import { z } from 'zod';
-import { MetaSchemaResponse, ResponseMetaSchema } from './common';
+import {
+  MetaSchemaResponse,
+  ResponseMetaPaginationSchemav1,
+  ResponseMetaSchema,
+} from './common';
 
 export const personaSchema = z.object({
   date_created: z.string().nullable(),
@@ -69,7 +73,7 @@ export const agentSchema = z.object({
     z.object({
       category_name: z.string(),
       _id: z.object({ $oid: z.string() }),
-    })
+    }),
   ),
   is_suggest_replies: z.boolean(),
   date_created: z.string(),
@@ -111,7 +115,7 @@ export const agentSchema = z.object({
       user_id: z.string(),
       date_created: z.string(),
       date_updated: z.string().nullable(),
-    })
+    }),
   ),
   reference_links: z.array(z.string()).optional(),
   make_with_ai: makewithaiSchema,
@@ -144,7 +148,7 @@ export const agentHomepageRequestSchema = z.object({
 
 export const agentHomepageResponseSchema = z.object({
   data: z.array(agentSchema),
-  meta: ResponseMetaSchema,
+  meta: ResponseMetaPaginationSchemav1,
 });
 
 export const agentTags = z.object({
@@ -491,7 +495,7 @@ export const getGuestMessagesData = z.object({
       user_id: z.string(),
       date_created: z.string(),
       date_updated: z.string().nullable(),
-    })
+    }),
   ),
   is_context_cleared: z.boolean(),
   role: z.enum(['user', 'assistant']),
