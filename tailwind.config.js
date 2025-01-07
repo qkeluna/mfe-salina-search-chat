@@ -148,6 +148,8 @@ module.exports = {
         'hover-suggested-replies':
           'rgb(var(--color-hover-suggested-replies) / <alpha-value>)',
         'hover-card': 'rgb(var(--color-hover-card) / <alpha-value>)',
+        'hover-collection-modal':
+          'rgb(var(--color-hover-collection-modal) / <alpha-value>)',
 
         // shadow
         'shadow-main': 'rgb(var(--color-shadow-main) / <alpha-value>)',

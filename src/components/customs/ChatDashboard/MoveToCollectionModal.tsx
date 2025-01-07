@@ -175,11 +175,11 @@ const MoveToCollectionModal = ({
                 <div
                   key={`chatroom-inside-collection-modal-key-${item._id}`}
                   className={cn(
-                    'cursor-pointer border border-solid border-gray-200 p-4 flex items-center justify-between gap-2 rounded-md',
-
+                    'cursor-pointer border border-solid border-stroke-card p-4 flex items-center justify-between gap-2 rounded-md',
                     currentFolderId === item._id &&
-                      'pointer-events-none bg-gray-400',
-                    selectedFolderId === item._id && 'bg-[#F6F8FC]',
+                      'pointer-events-none bg-hover-dropdown',
+                    selectedFolderId === item._id &&
+                      'bg-hover-collection-modal',
                   )}
                   onClick={() => setSelectedFolderId(item._id)}
                 >

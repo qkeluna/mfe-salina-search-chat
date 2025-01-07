@@ -75,6 +75,7 @@
     --color-hover-dropdown: 235 234 233;
     --color-hover-suggested-replies: 15 23 43;
     --color-hover-card: 255 255 255;
+    --color-hover-collection-modal: 246 248 252;
 
     /* shadow */
     --color-shadow-main: 0 0 0;
@@ -122,6 +123,7 @@
     --color-hover-dropdown: 45 45 45;
     --color-hover-suggested-replies: 108 106 96;
     --color-hover-card: 44 44 43;
+    --color-hover-collection-modal: 45 45 45;
 
     /* shadow */
     --color-shadow-main: 0 0 0;

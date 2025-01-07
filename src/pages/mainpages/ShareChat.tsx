@@ -18,20 +18,27 @@ import { IContinueChatRequestPayload } from '@/lib/typings/IBebotChatHistory';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { scrapedLinkSchema } from '@/schema/bebot';
 import '@/styles/scrollbar.css';
-import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { shareStore } from '@/zustand/stores/shareStore';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GrAdd, GrLinkNext } from 'react-icons/gr';
 import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
+import { cn } from '@/lib/utils';
+import { IUser } from '@/lib/typings/IUser';
 import Login from '../auths/Login';
+
+interface SalinaUser {
+  state: {
+    user: IUser;
+  };
+}
 
 const ShareChat = () => {
   const { getSharedChat, continueChat } = chatHistoryService();
-  const { user } = useAuthStore();
+  // const { user } = useAuthStore();
   const {
     isWaitingContinueChat,
     setIsWaitingContinueChat,
@@ -42,12 +49,8 @@ const ShareChat = () => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('shareid');
 
-  // const [isHistoryLoaded, setisHistoryLoaded] = useState(false);
-  // const [imageModalOpen, setImageModalOpen] = useState(false);
   const [openSourceModal, setOpenSourceModal] = useState(false);
   const [scrapedLinks] = useState<Array<z.infer<typeof scrapedLinkSchema>>>();
-  // const [previewImageUrl, setPreviewImageUrl] = useState('');
-  // const [isUserVerified, setIsUserVerified] = useState(false);
 
   const { ref: bottomRef, inView: bottomInview } = useInView({
     threshold: 0,
@@ -75,7 +78,6 @@ const ShareChat = () => {
     return [];
   }, [sharedHistory]);
 
-  const navigate = useNavigate();
   const shareid = searchParams.get('shareid');
   const { setModalConfig, showPdfViewer } = useMainStore([
     'setModalConfig',
@@ -85,24 +87,36 @@ const ShareChat = () => {
   const { mutateAsync: continueChatMutation, isLoading: isContinueLoading } =
     useMutation(continueChat);
 
+  // Get current user from local storage instead of using auth store
+  const getCurrentUser = () => {
+    const userDetails = localStorage.getItem('unified_salina_user');
+    return userDetails
+      ? (JSON.parse(userDetails) as SalinaUser).state.user
+      : null;
+  };
+
   // Process continue chat
   const processContinueChat = async (payload: IContinueChatRequestPayload) => {
-    const isOwner = user._id === chatHistory[0]?.user_id;
+    const currentUser = getCurrentUser();
+    const isOwner = currentUser?._id === chatHistory[0]?.user_id;
 
     if (isOwner) {
-      navigate(`${MAIN_ROUTES.CHAT}?rid=${payload.chat_room_id}`);
+      window.location.href = `${MAIN_ROUTES.CHAT}?rid=${payload.chat_room_id}`;
     } else {
       const chatroomresponse = await continueChatMutation({
         share_id: payload.share_id,
       });
-      navigate(`${MAIN_ROUTES.CHAT}?rid=${chatroomresponse.data.chat_room_id}`);
+
+      window.location.href = `${MAIN_ROUTES.CHAT}?rid=${chatroomresponse.data.chat_room_id}`;
     }
   };
 
   // Handle continue chat
   const handleContinueChat = async (payload: IContinueChatRequestPayload) => {
     try {
-      if (!user.is_user_verified) {
+      const currentUser = getCurrentUser();
+
+      if (!currentUser?.is_user_verified || !currentUser?._id) {
         sessionStorage.setItem('continueChatPayload', JSON.stringify(payload)); // Store payload in session storage
         setModalConfig({
           modalOpen: true,
@@ -152,7 +166,7 @@ const ShareChat = () => {
     };
 
     fetchContinueChatPayload();
-  }, [user.is_user_verified, !isNewChatClicked]);
+  }, [getCurrentUser()?.is_user_verified, !isNewChatClicked]);
 
   useEffect(() => {
     if (chatRef && chatRef.current) {
@@ -189,9 +203,15 @@ const ShareChat = () => {
   return (
     <div className="relative flex justify-center w-full bg-input-and-foreground-main h-screen">
       <div
-        className={`${user.token ? 'h-[calc(100vh-150px)] px-4' : 'h-[calc(100vh-150px)] px-8 2xl:ml-16 md:px-0'} w-full rounded-md justify-center flex overflow-x-hidden ${
-          showPdfViewer ? '2xl:px-[100px]' : '2xl:px-[400px]'
-        } pt-3 scrollbar`}
+        // className={`${user.token ? 'h-[calc(100vh-150px)] px-4' : 'h-[calc(100vh-150px)] px-8 2xl:ml-16 md:px-0'} w-full rounded-md justify-center flex overflow-x-hidden ${
+        //   showPdfViewer ? '2xl:px-[100px]' : '2xl:px-[400px]'
+        // } pt-3 scrollbar`}
+        className={cn(
+          'w-full rounded-md justify-center flex overflow-x-hidden h-[calc(100vh-150px)] px-4 2xl:px-[400px] pt-3 scrollbar',
+          !getCurrentUser()?.token &&
+            'h-[calc(100vh-150px)] px-8 2xl:ml-16 md:px-0',
+          showPdfViewer && '2xl:px-[100px]',
+        )}
         ref={chatRef}
       >
         <div className="w-full h-full max-w-[40rem] flex flex-col">
@@ -323,8 +343,8 @@ const ShareChat = () => {
               <Button
                 id="new-chat-button-sharechat"
                 onClick={() => {
-                  if (user.is_user_verified) {
-                    navigate(`${MAIN_ROUTES.HOME}`);
+                  if (getCurrentUser()?.is_user_verified) {
+                    window.location.href = MAIN_ROUTES.HOME;
                   } else {
                     setModalConfig({
                       modalOpen: true,
