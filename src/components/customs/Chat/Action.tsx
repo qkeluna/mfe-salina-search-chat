@@ -1,5 +1,5 @@
 /* eslint-disable no-underscore-dangle */
-import { Send } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { transcriptionTabs } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -100,7 +100,7 @@ const Action = ({
         {action}
       </BodyText>
       <div className="w-5">
-        <Send className="w-4 h-4 invisible group-hover:visible text-icon-main" />
+        <Icon.Send className="w-4 h-4 invisible group-hover:visible text-icon-main" />
       </div>
     </Flex>
   );

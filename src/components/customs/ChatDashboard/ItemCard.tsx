@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import { Attachment, ClockOutlined } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   DropdownMenu,
@@ -17,14 +17,13 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { MoreVertical } from 'lucide-react'; // Bookmark
 import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { cn } from '@/lib/utils';
-import { getRelativeDate } from '@/lib/utils';
 import {
   useLocation,
   useOutletContext,
   useSearchParams,
 } from 'react-router-dom';
+import remarkGfm from 'remark-gfm';
+import { cn, getRelativeDate } from '@/lib/utils';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import AttachmentModal from './AttachmentModal';
 import EditCard from './EditCard';
@@ -182,7 +181,7 @@ const ItemCard = ({
                         // isInChatWithDocumentRoute && 'hidden',
                       )}
                       variant="ghost"
-                      icon={<Attachment className="w-[1.5rem]" />}
+                      icon={<Icon.Attachment className="w-[1.5rem]" />}
                       onClick={(e) => {
                         e.stopPropagation();
                         setModalConfig({
@@ -214,7 +213,7 @@ const ItemCard = ({
 
         <div className="flex items-center justify-between w-full">
           <span className="flex items-center justify-center gap-1 text-xxs">
-            <ClockOutlined
+            <Icon.ClockOutlined
               width={12}
               height={12}
               className="text-text-paragraph"

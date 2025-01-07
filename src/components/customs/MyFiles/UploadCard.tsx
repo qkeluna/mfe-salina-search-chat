@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-underscore-dangle */
-import { Unknown } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { uploadProgressService } from '@/dataServices/bebot/uploadProgress';
 import {
@@ -881,7 +881,7 @@ const UploadCard = ({
                     (upload.type === 'file' && 'file') ||
                     'video'
                 ] || (
-                  <Unknown className="w-full -mt-2 aspect-square fill-icon-main" />
+                  <Icon.Unknown className="w-full -mt-2 aspect-square fill-icon-main" />
                 )}
               </div>
               <div className="w-9/12 mb-1">

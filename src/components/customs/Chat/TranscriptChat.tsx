@@ -1,0 +1,1259 @@
+/* eslint-disable react/jsx-no-useless-fragment */
+/* eslint-disable react/no-array-index-key */
+/* eslint-disable no-nested-ternary */
+/* eslint-disable no-underscore-dangle */
+import { Button } from '@/components/ui';
+import Icon from '@/assets/icons/Icon';
+import { ToastAction } from '@/components/ui/toast';
+import { toast } from '@/components/ui/use-toast';
+import newTokenService from '@/dataServices/auth/newToken';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
+import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
+import { uploadProgressService } from '@/dataServices/bebot/uploadProgress';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import {
+  IChat,
+  IChatFeedbackRequestPayload,
+  IDeleteChatRequestPayload,
+  MessageType,
+} from '@/lib/typings/IBebotChatHistory';
+import { IChatroomAutoGenerateRequestPayload } from '@/lib/typings/IBebotChatroom';
+import { HandleQueryType } from '@/lib/typings/ISalina';
+import { cn } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { BEBOT } from '@/shared/endpoints/endpoints';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useChatStore } from '@/zustand/stores/chatStore';
+import { useFileStore } from '@/zustand/stores/fileStore';
+import { useLogStore } from '@/zustand/stores/logStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import { useTimelineStore } from '@/zustand/stores/timelineStore';
+import { useUploadStore } from '@/zustand/stores/uploadStore';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useInView } from 'react-intersection-observer';
+import { useMutation, useQueryClient } from 'react-query';
+import { useLocation, useSearchParams } from 'react-router-dom';
+
+import ShareButton from '@/components/customs/Chat/ShareButton';
+import UserChat from '@/components/customs/Chat/UserChat';
+import BotChat from '@/components/customs/Chat/BotChat';
+import AgentSelected from '@/components/customs/Chat/AgentSelected';
+import ContextCleared from '@/components/customs/Chat/ContextCleared';
+import MessageBar from '@/components/customs/Chat/MessageBar';
+import UploadCard from '@/components/customs/MyFiles/UploadCard';
+
+import Bugsnag from '@bugsnag/js';
+import { createXHRError } from '@/lib/lang/xhrErrors';
+import { useWebSocket } from '@/providers/WebsocketProvider';
+import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
+import ErrorPage from '../Errors/ErrorPage';
+
+const TranscriptChat = () => {
+  const xhr = new XMLHttpRequest();
+  const { pathname } = useLocation();
+  const queryClient = useQueryClient();
+  const chatRef = useRef<HTMLDivElement>(null);
+  const { socket } = useWebSocket();
+  const isInSentenceRoute = pathname.includes('/sentence');
+  const isInDocumentTranslateAI =
+    pathname.includes('document/translate') ||
+    pathname.includes('document/makewithai');
+
+  const isInMakeWithAIVideo = pathname.includes('transcriptions/makewithai');
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const fileId = searchParams.get('fileId');
+  const aiSearch = searchParams.get('search');
+  const chatRoomId = searchParams.get('rid') || searchParams.get('roomId');
+
+  const {
+    getChatRoom,
+    updateChatRoom,
+    autoGenerateChatroomName,
+    createChatRoom,
+  } = bebotChatroomService();
+  const { getChatHistory, chatFeedback, deleteChat } = chatHistoryService();
+  const { getFileProgress } = uploadProgressService();
+
+  const [refetch, setRefetch] = useState(false);
+  const [isBotTyping, setIsBotTyping] = useState(false);
+  const [createChatroomLoading, setCreateChatroomLoading] = useState(false);
+
+  const [botResponse, setBotResponse] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [clientHeight, setClientHeight] = useState(0);
+  const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
+
+  const { showTimeline } = useTimelineStore(['showTimeline']);
+
+  const { ref: topRef, inView: topInview } = useInView({
+    threshold: 0,
+  });
+
+  const { ref: bottomRef, inView: bottomInView } = useInView({
+    threshold: 0,
+  });
+
+  const { mutateAsync: deleteChatMutation } = useMutation(deleteChat);
+  const { mutateAsync: chatFeedbackMutation } = useMutation(chatFeedback);
+  const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
+  const {
+    mutateAsync: autoGenerateChatroomNameMutation,
+    isLoading: autoGenerateLoading,
+  } = useMutation(autoGenerateChatroomName);
+  const {
+    mutateAsync: createChatroomMutation,
+    isLoading: isCreateChatroomLoading,
+  } = useMutation(createChatRoom);
+
+  const {
+    resetState: resetUploadState,
+    uploadToApp,
+    setUploadToApp,
+  } = useUploadStore();
+  const {
+    currentRoomId,
+    setIsSuggestReply,
+    isSuggestReply,
+    setSelectedAgent,
+    setCurrentRoomId,
+  } = useChatroomStore();
+  const {
+    setChat,
+    chat,
+    setIsDoneFetching,
+    isVideoAttaching,
+    setIsVideoAttaching,
+    setIsBotTyping: setChatStoreBotTyping,
+    setIsLoading,
+    defaultQuery,
+    setDefaultQuery,
+    setIsUploadingFile,
+  } = useChatStore([
+    'setIsUploadingFile',
+    'isVideoAttaching',
+    'setIsBotTyping',
+    'setIsLoading',
+    'defaultQuery',
+    'setDefaultQuery',
+    'setIsDoneFetching',
+    'setIsVideoAttaching',
+    'chat',
+    'setChat',
+  ]);
+
+  const {
+    selectedModel,
+    generateImage,
+    share,
+    selectedSearchSource,
+    useImageGenerator,
+    selectedPlatform,
+    setSelectedPlatform,
+    showPdfViewer,
+    setShowPdfViewer,
+    setShowMakeWithAiContent,
+  } = useMainStore([
+    'showPdfViewer',
+    'setShowPdfViewer',
+    'setShowMakeWithAiContent',
+    'selectedModel',
+    'generateImage',
+    'share',
+    'selectedSearchSource',
+    'useImageGenerator',
+    'selectedPlatform',
+    'setSelectedPlatform',
+  ]);
+  const { fileList, currentFileId, setFileList, setCurrentFileId } =
+    useFileStore();
+  const { user, salinaToken, setSalinaToken } = useAuthStore();
+  const { getNewToken } = newTokenService();
+  const { logsParameter } = useLogStore();
+
+  const {
+    data: chatRoomData,
+    refetch: chatRoomRefetch,
+    isRefetching: isRefetchingChatroom,
+    isLoading: chatroomIsLoading,
+    isError: errorChatRoom,
+  } = getChatRoom({
+    payload: {
+      ...(chatRoomId ? { chat_room_id: chatRoomId! } : { file_id: fileId! }),
+      view_in_chat_room: true,
+    },
+    enabled: !!fileId,
+    retry: 1,
+  });
+
+  const {
+    data: progressData,
+    isError,
+    error: progressError,
+  } = getFileProgress(currentFileId!, refetch);
+
+  const {
+    data: chatHistory,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isRefetching: isRefetchingChatHistory,
+    refetch: chatHistoryRefresh,
+    isError: chatHistoryError,
+  } = getChatHistory({
+    payload: {
+      chat_room_id: chatRoomId!,
+      page: 1,
+      limit: 10,
+    },
+    enabled: !!chatRoomId,
+  });
+
+  const getChatHistoryData = useMemo(() => {
+    if (chatHistory) {
+      return chatHistory.pages.flatMap((queryPage) => queryPage.data);
+    }
+    return [];
+  }, [chatHistory]);
+
+  const chatData = useMemo(() => {
+    return (
+      getChatHistoryData &&
+      getChatHistoryData.length > 0 &&
+      getChatHistoryData
+        .map((item: IChat) => {
+          return {
+            id: item._id,
+            message: item.content,
+            type: item.role,
+            sources:
+              item.sources && item.sources.length > 0 ? item.sources : [],
+            suggestion: item.suggested_replies,
+            file: item.files && item.files.length > 0 ? item.files : undefined,
+            file_id: item.file_id,
+            isContextCleared: item.is_context_cleared,
+            feedback: item.feedback,
+            isAgentSelected: item.is_agent_selected,
+            agentName: item.agent_name,
+            imageUrl: item.image_url,
+            imageErrorMsg: item.error_message,
+            scrapedLinks: item.scraped_links,
+            createdDate: item.date_created,
+            platform: item.platform,
+            isSummary: item.is_summary,
+          };
+        })
+        .reverse()
+    );
+  }, [getChatHistoryData]);
+
+  const [messages, setMessages] = useState<MessageType[]>(
+    chatData || [
+      {
+        type: 'user',
+        id: '0',
+        message: '',
+        file: undefined,
+        feedback: null,
+      },
+    ],
+  );
+  const handleUpdateChatroom = async (
+    chat_room_id: string,
+    isSummarized?: boolean,
+    model?: string,
+  ) => {
+    let modelId: string;
+
+    switch (model) {
+      case 'gpt-4o':
+        modelId = '6662627d7f832d199c661416';
+        break;
+      case 'gpt-4':
+        modelId = '6526414bb9e834b0b9cfc996';
+        break;
+      case 'Mixtral-8x7B-Instruct-v0.1':
+        modelId = '6629c4cc8f24c808cfa00bf1';
+        break;
+      case 'groq/mixtral-8x7b-32768':
+        modelId = '6629c4fd8f24c808cfa00bf3';
+        break;
+      case 'anthropic/claude-3-opus-20240229':
+        modelId = '6629c53f8f24c808cfa00bf6';
+        break;
+      case 'groq/llama3-70b-8192':
+        modelId = '6629c57a8f24c808cfa00bf9';
+        break;
+      default:
+        modelId = '';
+    }
+
+    // model === 'gpt-4'
+    //         ? '6526414bb9e834b0b9cfc996'
+    //         : model === 'Mixtral-8x7B-Instruct-v0.1'
+    //           ? '6629c4cc8f24c808cfa00bf1'
+    //           : model === 'groq/mixtral-8x7b-32768'
+    //             ? '6629c4fd8f24c808cfa00bf3'
+    //             : model === 'anthropic/claude-3-opus-20240229'
+    //               ? '6629c53f8f24c808cfa00bf6'
+    //               : model === 'groq/llama3-70b-8192'
+    //                 ? '6629c57a8f24c808cfa00bf9'
+    //                 : undefined,
+
+    try {
+      await updateChatroomMutation({
+        chat_room_id,
+        is_summarized: isSummarized,
+        model_id: modelId,
+      });
+      queryClient.invalidateQueries(['chatrooms']);
+      chatRoomRefetch();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleQuery = ({
+    platform = 'bebot',
+    chat_room_id,
+    file_id,
+    isGenerateImage,
+    agent_name,
+    file_type,
+    message,
+    mode,
+    transcribed_id,
+    video_source,
+    is_suggest_reply = false,
+  }: HandleQueryType) => {
+    socket.emit('join_room', chatRoomId || '');
+
+    setIsBotTyping(true);
+    setChatStoreBotTyping(true);
+    setBotResponse('');
+    setRefetch(false);
+
+    const formData = new FormData();
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        type: 'assistant',
+        id: '1',
+        message: '',
+        feedback: null,
+      },
+    ]);
+
+    if (fileList.length > 0 && !mode) {
+      formData.append('files', fileList[0]);
+    }
+
+    if (transcribed_id) {
+      formData.append('transcribed_id', transcribed_id!);
+    }
+
+    if (
+      file_type !== 'video' &&
+      file_type !== 'audio' &&
+      file_type !== 'pdf' &&
+      video_source
+    ) {
+      formData.append('youtube_link', video_source!);
+    }
+
+    if (file_id) {
+      formData.append('file_id', file_id);
+    }
+    formData.append('user_id', user ? user._id : '');
+    formData.append('chat_room_id', chat_room_id);
+    formData.append('message', message || '');
+    if (mode) {
+      formData.append('mode', mode);
+    }
+    formData.append('remaining_tokens', (100000).toString());
+    formData.append('model', selectedModel);
+    formData.append('access_token', user.token);
+    if (logsParameter) {
+      formData.append('timezone', logsParameter.timezone);
+    }
+    if (isGenerateImage) {
+      formData.append('use_image_generator', 'true');
+      formData.append('is_ai_search', 'false');
+      formData.append('selected_focus', 'any');
+    } else if (agent_name && agent_name !== '' && !isGenerateImage) {
+      formData.append('agent_name', agent_name);
+    } else if (
+      !selectedSearchSource ||
+      selectedSearchSource.key === 'salina' ||
+      (file_id !== '' && mode === 'short_summarize')
+    ) {
+      formData.append('is_ai_search', 'false');
+    } else if (
+      (aiSearch || selectedSearchSource) &&
+      !isGenerateImage &&
+      fileList.length === 0
+    ) {
+      formData.append('is_ai_search', 'true');
+      if (selectedSearchSource) {
+        formData.append('selected_focus', selectedSearchSource.key);
+      }
+    } else if (aiSearch && file_id === '' && fileList.length > 0) {
+      formData.append('is_ai_search', 'false');
+    } else {
+      formData.append('use_image_generator', 'false');
+      formData.append('selected_focus', 'any');
+    }
+
+    if (platform || selectedPlatform) {
+      formData.append('platform', platform || selectedPlatform);
+    }
+    formData.append('is_suggest_reply', `${is_suggest_reply}`);
+    xhr.open('POST', BEBOT.LLM.UNIFIED_QUERY);
+    xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
+    xhr.timeout = 300000;
+    xhr.onerror = () => {
+      const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
+
+      window.location.reload();
+      setIsBotTyping(false);
+      setChatStoreBotTyping(false);
+      if (fileList.length > 0) {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: 'The file you uploaded is too large.',
+          duration: 2500,
+        });
+        setFileList([]);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: xhr.statusText || errorLang.tryAgain,
+          duration: 2500,
+        });
+      }
+      const removeFile = messages.splice(-2);
+      setMessages(removeFile);
+
+      Bugsnag.notify(error);
+    };
+    xhr.ontimeout = () => {
+      setIsBotTyping(false);
+      setChatStoreBotTyping(false);
+    };
+    xhr.onprogress = async () => {
+      if (xhr.status === 401) {
+        const token = await getNewToken();
+
+        setSalinaToken({
+          access_token: token.access_token,
+          refresh_token: token.refresh_token,
+        });
+
+        handleQuery({
+          platform,
+          chat_room_id,
+          file_id,
+          isGenerateImage,
+          agent_name,
+          file_type,
+          message,
+          mode,
+          transcribed_id,
+          video_source,
+          is_suggest_reply,
+        });
+
+        return;
+      }
+      if (xhr.status >= 400 && xhr.status !== 401) {
+        const parse: { message: string; data: []; success: boolean } =
+          JSON.parse(xhr.responseText);
+
+        if (parse.message === 'Chatroom ID does not exist.') {
+          chatRoomRefetch();
+        }
+
+        setErrorMsg(parse.message);
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: xhr.statusText || parse.message || errorLang.tryAgain,
+          duration: 2500,
+        });
+
+        setIsBotTyping(false);
+        setChatStoreBotTyping(false);
+        setFileList([]);
+        const removeFile = messages.splice(-2);
+        setMessages(removeFile);
+        return;
+      }
+      if (xhr.status >= 500) {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: xhr.statusText || errorLang.tryAgain,
+          duration: 2500,
+        });
+        setIsBotTyping(false);
+        setChatStoreBotTyping(false);
+        setFileList([]);
+
+        const removeFile = messages.splice(-2);
+        setMessages(removeFile);
+        return;
+      }
+      if (
+        xhr.responseText.includes('{"data": [{"file_id":') ||
+        xhr.responseText.includes('"data": ["file_id":') ||
+        xhr.responseText.includes('"data": [{') ||
+        xhr.responseText.includes('image_url')
+      ) {
+        queryClient.invalidateQueries(['chat_history']);
+        chatHistoryRefresh();
+
+        if (fileList.length > 0) {
+          setFileList([]);
+        }
+
+        if (xhr.responseText.includes('image_url')) {
+          setIsBotTyping(false);
+          setChatStoreBotTyping(false);
+        }
+      } else {
+        const splitText = xhr.responseText.split('}{');
+        const cleanText = splitText.map((item) =>
+          item
+            .replace(`"content": "`, '')
+            .replace(/"$/, '')
+            .replace('\\"', '"')
+            .replace('\\n\\n', '\n\n')
+            .replace('\\n', '\n')
+            .replace(/^{/, '')
+            .replace(/}$/, '')
+            .replace(/"$/, ''),
+        );
+        const finalText = cleanText.join('').replace(/"$/, '');
+        const joinText = finalText.replace(/\\u([\dA-Fa-f]{4})/g, (_, p1) => {
+          return String.fromCharCode(parseInt(p1, 16));
+        });
+        setBotResponse(joinText);
+      }
+    };
+    xhr.send(formData);
+  };
+
+  const handleAutoGenerateChatroomName = (
+    payload: IChatroomAutoGenerateRequestPayload,
+  ) => {
+    autoGenerateChatroomNameMutation(payload, {
+      onSuccess: () => {
+        queryClient.invalidateQueries(['chatrooms']);
+        chatRoomRefetch();
+        setIsBotTyping(false);
+        setChatStoreBotTyping(false);
+
+        setSearchParams(
+          (prev) => {
+            prev.delete('query');
+            return prev;
+          },
+          { replace: true },
+        );
+      },
+      onError: () => {
+        setIsBotTyping(false);
+        setChatStoreBotTyping(false);
+      },
+    });
+  };
+
+  const handleDeleteChat = (payload: IDeleteChatRequestPayload) => {
+    setIsLoading(true);
+    deleteChatMutation(payload, {
+      onSuccess: () => {
+        queryClient.invalidateQueries(['chat_history']);
+        chatHistoryRefresh().then(() => {
+          setIsLoading(false);
+        });
+      },
+      onError: (error: any) => {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: error.response?.data.message || errorLang.tryAgain,
+        });
+      },
+    });
+  };
+
+  const handleChatFeedback = (payload: IChatFeedbackRequestPayload) => {
+    chatFeedbackMutation(payload, {
+      onSuccess: () => {
+        queryClient.invalidateQueries(['chat_history']);
+        chatHistoryRefresh();
+      },
+      onError: (error: any) => {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: error.response?.data.message || errorLang.tryAgain,
+        });
+      },
+    });
+  };
+
+  const handleShortSummarize = async ({
+    callShortSummarize,
+  }: {
+    callShortSummarize?: boolean;
+  }) => {
+    if (
+      chatRoomData &&
+      chatRoomData.data.length !== 0 &&
+      chatRoomData.data[0].files &&
+      chatRoomData.data[0].files.length !== 0 &&
+      getChatHistoryData &&
+      getChatHistoryData.length !== 0 &&
+      getChatHistoryData[0].files &&
+      getChatHistoryData[0].files.length === 1
+    ) {
+      if (callShortSummarize) {
+        setIsUploadingFile(false);
+        setRefetch(false);
+        const chatroomDataFiles = chatRoomData.data[0].files || [];
+        const latestFile =
+          chatRoomData?.data?.[0]?.files[chatroomDataFiles.length - 1];
+
+        setRefetch(false);
+        handleQuery({
+          platform: getChatHistoryData[0].platform,
+          file_id: latestFile._id,
+          chat_room_id: chatRoomData.data[0]._id,
+          isGenerateImage: generateImage as boolean,
+          mode: 'short_summarize',
+          transcribed_id:
+            getChatHistoryData[0].files?.[0].transcription_id || '',
+          file_type: getChatHistoryData[0].files?.[0].file_type || '',
+          video_source: getChatHistoryData[0].files?.[0].video_source || '',
+          is_suggest_reply: isSuggestReply,
+        });
+      } else if (!isInDocumentTranslateAI) {
+        setUploadToApp({
+          UploadedFiles: [],
+          currentChatRoomId: '',
+          uploadedTo: '',
+        });
+      }
+    }
+  };
+
+  const handleCreateChatroom = async () => {
+    try {
+      const response = await createChatroomMutation({
+        file_id: fileId!,
+      });
+      setCurrentRoomId(response.data);
+      setSearchParams(
+        (prev) => {
+          prev.set('rid', response.data!);
+          return prev;
+        },
+        { replace: true },
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    if (chatRoomData && chatRoomData.data.length > 0) {
+      setIsSuggestReply(chatRoomData.data[0].is_suggested_reply_on);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (
+      getChatHistoryData &&
+      getChatHistoryData.length > 0 &&
+      getChatHistoryData[0].agent_name.length > 0
+    ) {
+      if (
+        typeof getChatHistoryData[0].agent_name[0] === 'string' &&
+        getChatHistoryData[0].agent_name.length === 1
+      ) {
+        setSelectedAgent(getChatHistoryData[0].agent_name[0] as string);
+      } else if (
+        typeof getChatHistoryData[0].agent_name[1] === 'string' &&
+        getChatHistoryData[0].agent_name.length === 2 &&
+        getChatHistoryData[0].agent_name[0].length === 0
+      ) {
+        setSelectedAgent(getChatHistoryData[0].agent_name[1] as string);
+      } else if (
+        getChatHistoryData[0].agent_name.length === 2 &&
+        typeof getChatHistoryData[0].agent_name[1] === 'string'
+      ) {
+        setSelectedAgent(getChatHistoryData[0].agent_name[1] as string);
+      } else if (
+        getChatHistoryData[0].agent_name.length === 2 &&
+        Array.isArray(getChatHistoryData[0].agent_name[1])
+      ) {
+        setSelectedAgent('');
+      } else if (
+        Array.isArray(getChatHistoryData[0].agent_name) &&
+        getChatHistoryData[0].agent_name.length === 0
+      ) {
+        setSelectedAgent('');
+      } else {
+        setSelectedAgent('');
+      }
+    }
+
+    if (
+      getChatHistoryData &&
+      getChatHistoryData.length !== 0 &&
+      getChatHistoryData[0].files &&
+      getChatHistoryData[0].files.length === 1
+    ) {
+      setRefetch(true);
+    }
+
+    if (getChatHistoryData && getChatHistoryData.length > 0) {
+      setSelectedPlatform(getChatHistoryData[0].platform);
+      setCurrentFileId(
+        getChatHistoryData[0].file_id &&
+          getChatHistoryData[0].file_id.length > 0
+          ? getChatHistoryData[0].file_id[0]
+          : '',
+      );
+      setCurrentFileId(
+        getChatHistoryData[0].file_id &&
+          getChatHistoryData[0].file_id.length > 0
+          ? getChatHistoryData[0].file_id[0]
+          : '',
+      );
+      setSelectedPlatform(getChatHistoryData[0].platform);
+    }
+    handleShortSummarize({});
+  }, [getChatHistoryData]);
+
+  useEffect(() => {
+    if (
+      progressData &&
+      progressData.data.progress === 100 &&
+      progressData.data.status === 'Done' &&
+      refetch
+    ) {
+      setFileList([]);
+      resetUploadState();
+      handleShortSummarize({ callShortSummarize: true });
+      setRefetch(false);
+    } else if (
+      progressData &&
+      progressData?.data.status === 'Error' &&
+      refetch
+    ) {
+      setRefetch(false);
+      setFileList([]);
+      setErrorMsg(progressData?.data.message);
+    } else if (isError && progressError) {
+      toast({
+        variant: 'destructive',
+        title: toastLang.error,
+        description: (progressError as any).response?.data.message,
+        duration: Infinity,
+        action: (
+          <ToastAction
+            altText="Upload again"
+            onClick={() => {
+              window.location.href = MAIN_ROUTES.DEFAULT;
+            }}
+          >
+            Upload again
+          </ToastAction>
+        ),
+      });
+    }
+  }, [
+    progressData?.data.status,
+    progressData?.data,
+    getChatHistoryData.length,
+    refetch,
+    isError,
+    progressError,
+    getChatHistoryData,
+  ]);
+
+  useEffect(() => {
+    if (
+      getChatHistoryData.length === 3 &&
+      !autoGenerateLoading &&
+      chatRoomData &&
+      chatRoomData?.data.length > 0 &&
+      chatRoomData?.data[0].title === 'New Chat'
+    ) {
+      // if chat
+      if (!generateImage) {
+        handleAutoGenerateChatroomName({
+          chat_room_id: currentRoomId || '',
+          chat: getChatHistoryData[0].content, // first assistant chat
+          // file_id: multipleFileId || currentFileId || '',
+          remaining_tokens: 100000,
+        });
+      } else if (generateImage) {
+        // if image generation
+        handleAutoGenerateChatroomName({
+          chat_room_id: currentRoomId || '',
+          chat: getChatHistoryData[1].content, // first user chat
+          // file_id: multipleFileId || currentFileId || '',
+          remaining_tokens: 100000,
+        });
+      }
+      handleUpdateChatroom(currentRoomId!, undefined, selectedModel);
+    }
+  }, [getChatHistoryData, generateImage, useImageGenerator]);
+
+  useEffect(() => {
+    if (getChatHistoryData && getChatHistoryData.length > 0) {
+      setMessages(chatData as MessageType[]);
+      setChat({ ...chat, refetch: chatHistoryRefresh });
+
+      if (
+        (getChatHistoryData[0].suggested_replies.length > 0 &&
+          isSuggestReply) ||
+        (getChatHistoryData[0].suggested_replies.length === 0 &&
+          !isSuggestReply)
+      ) {
+        setIsBotTyping(false);
+        setChatStoreBotTyping(false);
+        setBotResponse('');
+        setIsDoneFetching(true);
+      }
+    }
+  }, [getChatHistoryData, hasNextPage, generateImage]);
+
+  useEffect(() => {
+    if (botResponse !== '') {
+      setMessages((prev) =>
+        prev.map((item, index) =>
+          index === prev.length - 1 ? { ...item, message: botResponse } : item,
+        ),
+      );
+    }
+  }, [botResponse, isVideoAttaching]);
+
+  useEffect(() => {
+    if (chatRoomData && chatRoomData.data.length === 0) {
+      setCreateChatroomLoading(true);
+      handleCreateChatroom().then(() => {
+        chatHistoryRefresh();
+        setCreateChatroomLoading(false);
+      });
+    }
+  }, [chatRoomData?.data[0]?._id, chatRoomData]);
+
+  useEffect(() => {
+    if (topInview) return;
+
+    if (chatRef && chatRef.current) {
+      if (
+        isBotTyping ||
+        uploadToApp.UploadedFiles.length !== 0 ||
+        isVideoAttaching ||
+        fileList.length > 0 ||
+        chatHistory
+      ) {
+        const { scrollHeight } = chatRef.current;
+        chatRef.current.scrollTop = scrollHeight;
+      }
+    }
+  }, [
+    chatRef,
+    messages,
+    isBotTyping,
+    chatHistory,
+    uploadToApp.UploadedFiles.length,
+    clientHeight,
+  ]);
+
+  useEffect(() => {
+    if (topInview) {
+      if (chatRef && chatRef.current && hasNextPage) {
+        fetchNextPage();
+
+        setTimeout(() => {
+          if (chatRef && chatRef.current) {
+            chatRef.current.scrollTop = 10;
+          }
+        }, 0);
+      }
+    }
+  }, [topInview, chatRef, hasNextPage]);
+
+  useEffect(() => {
+    socket.emit('join_room', chatRoomId || '');
+
+    socket.on('footnotes', (data: string) => {
+      const parsedData = JSON.parse(data) as {
+        sources: any[];
+      };
+
+      setInitialFootnotes(parsedData.sources || []);
+    });
+
+    return () => {
+      socket.off('footnotes');
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      getChatHistoryData.length >= 2 &&
+      defaultQuery.aiSearch &&
+      chatRoomId &&
+      defaultQuery.query
+    ) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: prev.length.toString(),
+          message: defaultQuery.query,
+          type: 'user',
+          feedback: null,
+        },
+      ]);
+
+      handleQuery({
+        file_id: '',
+        chat_room_id: chatRoomId!,
+        message: defaultQuery.query,
+        isGenerateImage: generateImage || false,
+        mode: 'search',
+        is_suggest_reply: isSuggestReply,
+      });
+
+      setDefaultQuery({ query: '' });
+    }
+  }, [defaultQuery.query, chatRoomId, getChatHistoryData.length]);
+
+  useEffect(() => {
+    if (chatRoomId) {
+      setCurrentRoomId(chatRoomId);
+    }
+  }, [chatRoomId]);
+
+  if (
+    (chatRoomData === undefined && !chatroomIsLoading) ||
+    (chatHistoryError && !isLoading) ||
+    errorChatRoom
+  ) {
+    return (
+      <ErrorPage
+        buttonText={
+          isInDocumentTranslateAI
+            ? `Back to homepage`
+            : 'Choose a different room'
+        }
+        redirectPath={() => {
+          if (isInDocumentTranslateAI) {
+            return '/home';
+          }
+          return '/home';
+        }}
+        callback={() => {
+          setSearchParams(
+            (prev) => {
+              prev.delete('rid');
+              return prev;
+            },
+            { replace: true },
+          );
+        }}
+      />
+    );
+  }
+
+  return (
+    <>
+      {(getChatHistoryData.length === 0 && chatroomIsLoading) ||
+      isLoading ||
+      isCreateChatroomLoading ||
+      createChatroomLoading ? (
+        <div
+          className={cn(
+            'h-full flex justify-center items-center',
+            (isInDocumentTranslateAI || isInMakeWithAIVideo) &&
+              'pt-5 h-[calc(100vh-56px)]',
+          )}
+        >
+          <AnimatedLoader
+            className="!me-0 aspect-square text-text-paragraph"
+            height={25}
+            width={25}
+          />
+        </div>
+      ) : (
+        <div className="relative flex flex-col w-full">
+          <div
+            className={cn(
+              'bg-input-and-foreground-main h-[calc(100vh-50px)] flex flex-col items-center justify-start relative rounded-t-lg',
+              isInSentenceRoute && 'h-[calc(100vh-75px)]',
+              showTimeline && isInSentenceRoute && 'h-[calc(100vh-210px)]',
+            )}
+            style={{ paddingBottom: `${clientHeight}px` }}
+          >
+            <div className="sticky top-0 w-full -ml-6 z-[1]">
+              {(isInDocumentTranslateAI || isInMakeWithAIVideo) && (
+                <div className="py-1 pl-4">
+                  <Button
+                    variant="ghost"
+                    icon={
+                      <Icon.Back className="size-[1.5rem] text-icon-main" />
+                    }
+                    id="back-button-chatroom"
+                    className="hover:bg-hover-main"
+                    size="sm"
+                    disabled={isBotTyping}
+                    onClick={() => {
+                      if (isInDocumentTranslateAI && showPdfViewer) {
+                        setShowPdfViewer(false);
+                        setShowMakeWithAiContent(true);
+                      }
+                      setSearchParams(
+                        (prev) => {
+                          prev.delete('rid');
+                          return prev;
+                        },
+                        { replace: true },
+                      );
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+            <div
+              className={cn(
+                'w-full flex flex-col py-4 px-8 mb-[130px] h-full overflow-x-hidden scrollbar overflow-y-auto relative',
+                isInSentenceRoute && 'h-[81%] pb-[3.5rem]',
+                showTimeline && 'h-[75%] ',
+                share.isShareMode && 'xl:pb-20 pb-32',
+              )}
+              ref={chatRef}
+            >
+              {getChatHistoryData.length >= 10 && hasNextPage && !isLoading ? (
+                <div ref={topRef} />
+              ) : null}
+
+              <div>
+                {messages.filter((item) => item.id !== '').length > 0 ? (
+                  messages.map((message, index) => (
+                    <div key={index}>
+                      {message.type === 'user' ? (
+                        <div>
+                          {isLoading ? (
+                            // <AnimatedLoader />
+                            <AnimatedLoader className="text-text-paragraph" />
+                          ) : (
+                            <UserChat
+                              message={message.message}
+                              key={message.id}
+                              file={message.file}
+                              fileStatus={progressData?.data.status}
+                              fileProgress={progressData?.data.progress}
+                              refetch={refetch}
+                              fileProgressMessage={errorMsg}
+                              id={message.id}
+                              handleDeleteChat={handleDeleteChat}
+                              feedback={message.feedback}
+                              handleChatFeedback={handleChatFeedback}
+                              createdDate={message.createdDate}
+                              isLoading={isBotTyping}
+                              pairIndex={index}
+                              isBotTyping={isBotTyping}
+                              inTranscriptChat
+                              // @ts-ignore
+                              // isMultiple={
+                              //   chatRoomData?.data[0].files.length > 1
+                              // }
+                              // multipleFiles={chatRoomData?.data[0].files}
+                            />
+                          )}
+                        </div>
+                      ) : (
+                        <BotChat
+                          userChat={messages[index - 1]?.message}
+                          id={message.id}
+                          message={message.message.replace(/~/g, '')}
+                          key={message.id}
+                          suggestedReplies={message.suggestion}
+                          handleQuery={handleQuery}
+                          setMessages={setMessages}
+                          handleDeleteChat={handleDeleteChat}
+                          feedback={message.feedback}
+                          handleChatFeedback={handleChatFeedback}
+                          imageUrl={message.imageUrl || ''}
+                          imageErrorMsg={message.imageErrorMsg || ''}
+                          isBotTyping={isBotTyping}
+                          scrapedLinks={
+                            message.scrapedLinks &&
+                            message.scrapedLinks.length > 0
+                              ? message.scrapedLinks
+                              : undefined
+                          }
+                          createdDate={message.createdDate}
+                          chatRef={chatRef}
+                          index={index}
+                          platform={message.platform}
+                          files={
+                            messages.length > 0 &&
+                            messages[index - 1] &&
+                            messages[index - 1].file
+                              ? messages[index - 1].file
+                              : []
+                          }
+                          isSummary={message.isSummary}
+                          // clientHeight={clientHeight}
+                          sourceContent={message.sources}
+                          isHideAction
+                          isLastMessage={index === messages.length - 1}
+                          botResponse={botResponse}
+                          initialFootnotes={initialFootnotes}
+                        />
+                      )}
+
+                      <div className="w-full">
+                        {message.isAgentSelected &&
+                          message.agentName &&
+                          message.agentName.length > 0 && (
+                            <div className="w-full py-3">
+                              <AgentSelected
+                                agentName={
+                                  message.agentName as Array<string | string[]>
+                                }
+                              />
+                            </div>
+                          )}
+                      </div>
+                      <div className="w-full">
+                        {message.isContextCleared && <ContextCleared />}
+                      </div>
+                    </div>
+                  ))
+                ) : !isLoading &&
+                  getChatHistoryData.length === 0 &&
+                  chatRoomData ? (
+                  <p className="px-4 py-2 mt-2 text-xs text-center bg-red-100 border border-red-200 border-solid rounded-md text-black/70">
+                    Your action was interrupted, please try again.
+                  </p>
+                ) : null}
+              </div>
+
+              {uploadToApp.UploadedFiles &&
+                uploadToApp.UploadedFiles.length !== 0 &&
+                uploadToApp.uploadedTo === 'chat' &&
+                uploadToApp.UploadedFiles.map((item) => {
+                  return (
+                    <UploadCard
+                      callBackFunc={async ({
+                        clearUpload,
+                      }: {
+                        clearUpload: () => void;
+                      }) => {
+                        const response = await chatHistoryRefresh();
+                        await chatRoomRefetch();
+
+                        clearUpload();
+
+                        if (response.data) {
+                          const historyData = response.data.pages.flatMap(
+                            (queryPage) => queryPage.data,
+                          );
+
+                          if (historyData[0].files?.length) {
+                            setRefetch(true);
+                            setIsBotTyping(true);
+                            setIsVideoAttaching(false);
+                          } else {
+                            setIsBotTyping(false);
+                          }
+                        }
+                      }}
+                      uploadFrom="chat"
+                      key={item.title}
+                      upload={item}
+                      currentChatRoomId={uploadToApp.currentChatRoomId}
+                    />
+                  );
+                })}
+
+              <div ref={bottomRef} />
+            </div>
+          </div>
+          {!bottomInView && (
+            <ScrollToBottom
+              scrollToBottom={() => {
+                if (chatRef && chatRef.current) {
+                  chatRef.current.scrollTop = chatRef.current.scrollHeight;
+                }
+              }}
+              classname={cn(
+                'right-2 bottom-28 absolute',
+                !share.isShareMode && 'xl:bottom-[150px] bottom-40 absolute',
+              )}
+            />
+          )}
+          {share.isShareMode ? (
+            <ShareButton />
+          ) : (
+            // TODO: connect to MessageBar endpoint
+
+            <MessageBar
+              refetchChatroom={chatRoomRefetch}
+              id={
+                getChatHistoryData && getChatHistoryData.length > 0
+                  ? getChatHistoryData[0]._id
+                  : ''
+              }
+              handleQuery={handleQuery}
+              setMessages={setMessages}
+              refetch={chatHistoryRefresh}
+              fileStatus={progressData?.data.status}
+              fileProgress={progressData?.data.progress}
+              progressLoading={refetch}
+              chatHistoryLength={getChatHistoryData.length > 2}
+              isBotTyping={isBotTyping}
+              messages={messages}
+              botResponse={botResponse}
+              setClientHeight={setClientHeight}
+              disableMessageBar={
+                (chatRoomData &&
+                  chatRoomData.data.length !== 0 &&
+                  chatRoomData.data[0].files &&
+                  chatRoomData.data[0].files.length !== 0 &&
+                  !chatRoomData?.data?.[0].files?.some(
+                    (fileItem) => fileItem.progress_bar === 100,
+                  )) ||
+                isRefetchingChatHistory ||
+                isRefetchingChatroom ||
+                chatroomIsLoading
+              }
+              isTranscriptChat
+            />
+
+            // <div className="bg-red-400 text-white flex items-center justify-center w-full h-[140px] max-w-full !min-w-0 absolute md:mr-8 !bottom-0 mr-8 rounded-none left-0">
+            //   Connect to MessageBar endpoint
+            // </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+};
+
+export default TranscriptChat;

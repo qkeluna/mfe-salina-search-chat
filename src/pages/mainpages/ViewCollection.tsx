@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-underscore-dangle */
-import { ArrowDownHalfTriangle } from '@/assets/icons';
-import Plus from '@/assets/icons/Plus';
+import Icon from '@/assets/icons/Icon';
 // import DocLoader from '@/assets/lottie-files/lottie-doc-loader.json';
 import SortData from '@/components/customs/DropdownSort/SortData';
 // import LottieLoader from '@/components/customs/AnimatedLoader/LottieLoader';
@@ -227,7 +226,7 @@ const ViewCollection = () => {
                       className="cursor-pointer"
                     >
                       <span className="hover:bg-gray-200 rounded-full p-0.5 flex items-center duration-300">
-                        <ArrowDownHalfTriangle className="w-5 text-textPrimary-500" />
+                        <Icon.ArrowDownHalfTriangle className="w-5 text-textPrimary-500" />
                       </span>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
@@ -306,7 +305,7 @@ const ViewCollection = () => {
         </div>
         <Button
           id="add-chatroom-button-collection"
-          icon={<Plus className="h-4 w-4 " color="white" />}
+          icon={<Icon.Plus className="h-4 w-4 " color="white" />}
           size="sm"
           className="font-semibold text-xs max-w-32"
           onClick={() => setAddToChatroomOpen(true)}

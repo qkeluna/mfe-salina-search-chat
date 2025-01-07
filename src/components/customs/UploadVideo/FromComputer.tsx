@@ -5,7 +5,7 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable prefer-destructuring */
 /* eslint-disable jsx-a11y/label-has-associated-control */
-import Upload from '@/assets/icons/Upload';
+import Icon from '@/assets/icons/Icon';
 import SelectedVideo from '@/components/customs/UploadVideo/SelectedVideo';
 import { Button } from '@/components/ui';
 import { MAXIMUM_UPLOADS } from '@/lib/constants';
@@ -564,7 +564,7 @@ const FromComputer = ({
           // onDrop={dropHandler}
         >
           <Flex variant="startCentered" className="w-full gap-2">
-            <Upload
+            <Icon.Upload
               className={cn(
                 'w-[5rem] [&>path]:fill-icon-main',
                 uploadFrom === '/chat' && '[&>path]:fill-primary-500',

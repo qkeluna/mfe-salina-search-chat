@@ -78,6 +78,7 @@ export const useAxios = () => {
       if (
         error.response?.status === 401 &&
         (error.response?.data?.error === 'Token expired' ||
+          error.response?.data?.error === 'Token has expired' ||
           error.response?.data?.error === 'Token not provided' ||
           error.response?.data?.server_response ===
             'Could not validate credentials' ||

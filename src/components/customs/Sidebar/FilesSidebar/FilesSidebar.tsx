@@ -7,7 +7,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable consistent-return */
 /* eslint-disable array-callback-return */
-import SortIcon from '@/assets/icons/SortIcon';
+import Icon from '@/assets/icons/Icon';
 import { Input } from '@/components/ui';
 import { Separator } from '@/components/ui/separator';
 import useMediaQuery from '@/hooks/useMediaQuery';
@@ -233,7 +233,9 @@ const FilesSidebar = ({
               <DropdownSort
                 buttonClassName="hover:bg-hover-main bg-transparent"
                 variant="ghost"
-                icon={<SortIcon className="h-5 w-5 ml-auto text-icon-main" />}
+                icon={
+                  <Icon.SortIcon className="h-5 w-5 ml-auto text-icon-main" />
+                }
                 sortChildren={
                   <FileTypeSort
                     itemNumber={Object.entries(filteredData).length}

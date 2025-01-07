@@ -1,6 +1,6 @@
 /* eslint-disable no-nested-ternary */
 import { IFolder } from '@/lib/typings/IBebotFolder';
-import { ClockOutlined, File } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { useLocation } from 'react-router-dom';
 
 const SingleFolderForModal = ({
@@ -21,15 +21,20 @@ const SingleFolderForModal = ({
         {folder_name}
       </p>
       <div className="flex gap-1 items-center">
-        <File className="font-light" height={15} width={15} color="black" />
+        <Icon.File
+          className="font-light"
+          height={15}
+          width={15}
+          color="black"
+        />
 
         <p className="flex gap-1 text-[.85rem]">
           <span>
             {myNotes
               ? notes?.length
               : myAgents
-              ? agents?.length
-              : files?.length}
+                ? agents?.length
+                : files?.length}
           </span>
           {myAgents && (agents?.length > 1 ? 'Agents' : 'Agent')}
           {!myAgents && !myNotes && (files?.length > 1 ? 'Files' : 'File')}
@@ -38,7 +43,7 @@ const SingleFolderForModal = ({
       </div>
 
       <div className="flex items-center gap-1">
-        <ClockOutlined width={12} height={12} color="black" />
+        <Icon.ClockOutlined width={12} height={12} color="black" />
         <p className="text-[.8rem]">1d ago</p>
       </div>
     </div>

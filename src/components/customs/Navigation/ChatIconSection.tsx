@@ -1,12 +1,5 @@
 /* eslint-disable consistent-return */
-import {
-  Astronaut,
-  ChatBubbleIcon,
-  File,
-  PictureInPicture,
-} from '@/assets/icons';
-import Folder2 from '@/assets/icons/Folder2';
-import Note from '@/assets/icons/Note';
+import Icon from '@/assets/icons/Icon';
 import Button from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 // import { useChatBotResponseStore } from '@/zustand/stores/chatBotResponse';
@@ -239,7 +232,7 @@ const ChatIconSection = ({
   const VIDEOCONTAINERS: IContainer[] = [
     {
       icon: (
-        <ChatBubbleIcon
+        <Icon.ChatBubbleIcon
           className={cn(
             'text-icon-main stroke-icon-main',
             showDocumentChat && 'text-primary-500 stroke-primary-500',
@@ -257,7 +250,7 @@ const ChatIconSection = ({
     },
     {
       icon: (
-        <Astronaut
+        <Icon.Astronaut
           className={cn(
             'w-5 h-5 text-icon-main',
             showAgentSidebar && 'text-primary-500',
@@ -270,7 +263,7 @@ const ChatIconSection = ({
     },
     {
       icon: (
-        <PictureInPicture
+        <Icon.PictureInPicture
           className={cn(
             'w-5 h-5 text-icon-main',
             showPip && 'text-primary-500',
@@ -284,7 +277,7 @@ const ChatIconSection = ({
     },
     {
       icon: (
-        <File
+        <Icon.File
           width={20}
           height={20}
           className={cn('text-icon-main', showPdfViewer && 'text-[#E05044]')}
@@ -297,7 +290,7 @@ const ChatIconSection = ({
     },
     {
       icon: (
-        <Note
+        <Icon.Note
           className={cn(
             'w-5 h-5 text-icon-main',
             showNotes && 'text-primary-500',
@@ -311,7 +304,7 @@ const ChatIconSection = ({
     },
     {
       icon: (
-        <Folder2
+        <Icon.Folder2
           className={cn(
             'w-5 h-5 text-icon-main',
             showFilesSidebar && 'text-primary-500',

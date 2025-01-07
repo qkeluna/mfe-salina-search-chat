@@ -1,10 +1,7 @@
 /* eslint-disable import/order */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
-import { Close, DeleteOutlined } from '@/assets/icons';
-import CheckboxDeselect from '@/assets/icons/CheckboxDeselect';
-import CheckboxUnchecked from '@/assets/icons/CheckboxUnchecked';
-import Move from '@/assets/icons/Move';
+import Icon from '@/assets/icons/Icon';
 import SortData from '@/components/customs/DropdownSort/SortData';
 import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
 import MoveToCollectionModal from '@/components/customs/ChatDashboard/MoveToCollectionModal';
@@ -146,7 +143,7 @@ const ChatDashboard = () => {
                   setSelectedChatrooms([]);
                 }}
               >
-                <Close className="h-3 w-4 text-text-paragraph" />
+                <Icon.Close className="h-3 w-4 text-text-paragraph" />
               </Button>
               <span className="font-medium">
                 {selectedChatrooms.length} Chat
@@ -164,7 +161,7 @@ const ChatDashboard = () => {
                 }}
                 disabled={selectedChatrooms.length === 0}
               >
-                <CheckboxDeselect className="size-4 text-text-paragraph" />
+                <Icon.CheckboxDeselect className="size-4 text-text-paragraph" />
               </Button>
               <Button
                 id="move-button-chatdashboard"
@@ -189,7 +186,7 @@ const ChatDashboard = () => {
                 }}
                 disabled={selectedChatrooms.length === 0}
               >
-                <Move className="size-5 text-text-paragraph" />
+                <Icon.Move className="size-5 text-text-paragraph" />
               </Button>
               <Button
                 id="delete-button-chatdashboard"
@@ -198,22 +195,13 @@ const ChatDashboard = () => {
                 onClick={() => setOpenDeleteDialog(true)}
                 disabled={selectedChatrooms.length === 0}
               >
-                <DeleteOutlined className="size-5 text-text-paragraph" />
+                <Icon.DeleteOutlined className="size-5 text-text-paragraph" />
               </Button>
             </div>
           </div>
         ) : (
           <div className="flex justify-between w-full max-[615px]:flex-wrap max-[615px]:gap-3">
             <div className="w-full flex gap-2">
-              {/* <Input
-                  type="search"
-                  placeholder="Search"
-                  className="pl-10 w-[min(320px,100%)] mb-6 bg-white"
-                  onChange={(e) => setSearchTitle(e.target.value)}
-                />
-                <div className="absolute top-[30%] left-2 -translate-y-1/2">
-                  <SearchThinIcon className="w-[1.5rem] aspect-square text-black/50" />
-                </div> */}
               <Searchbar className="max-[600px]:w-full" />
               <SortData
                 selectTriggerClassName="font-normal min-w-0 bg-background-main text-text-paragraph border-stroke-main"
@@ -226,7 +214,7 @@ const ChatDashboard = () => {
                 id="select-button-chatdashboard"
                 variant="outline"
                 className="bg-background-main text-text-paragraph border-stroke-main text-sm px-3 py-2 hover:bg-hover-main hover:text-text-paragraph"
-                icon={<CheckboxUnchecked className="size-4" />}
+                icon={<Icon.CheckboxUnchecked className="size-4" />}
                 onClick={() => setIsBulkDelete(true)}
               >
                 Select

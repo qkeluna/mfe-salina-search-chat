@@ -1,5 +1,4 @@
-import Back from '@/assets/icons/Back';
-import MagicWand from '@/assets/icons/MagicWand';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { chatLang } from '@/lib/lang/chatLang';
 import { cn } from '@/lib/utils';
@@ -8,11 +7,11 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useCallback, useEffect } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import UploadInProgressModal from '@/components/customs/ChatWithDocs/UploadInProgressModal';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 
 const ChatWithDocumentHeader = () => {
-  const navigate = useNavigate();
   const { state, search, pathname } = useLocation();
   const {
     setShowDocumentChat,
@@ -67,11 +66,13 @@ const ChatWithDocumentHeader = () => {
     <div className="flex h-full gap-4 items-center bg-red-500/0">
       <Button
         variant="ghost"
-        icon={<Back className="size-[1.5rem]" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
+        icon={<Icon.Back className="size-[1.5rem]" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
         id="back-button-chatroom"
         className=""
         size="sm"
-        onClick={() => navigate('/files')}
+        onClick={() => {
+          window.location.href = MAIN_ROUTES.FILES;
+        }}
       />
       {chatLang.links.map((link) => {
         return (
@@ -119,7 +120,7 @@ const ChatWithDocumentHeader = () => {
             >
               {link.path === 'makewithai' ? (
                 <span className="flex gap-1">
-                  <MagicWand className="w-4 h-4" />
+                  <Icon.MagicWand className="w-4 h-4" />
                   {link.label}
                 </span>
               ) : (

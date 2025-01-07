@@ -1,6 +1,5 @@
 /* eslint-disable react/no-array-index-key */
-import { GlobalSearch } from '@/assets/icons/GlobalSearch';
-import { AiIdea } from '@/assets/icons/AiIdea';
+import Icon from '@/assets/icons/Icon';
 import { CheckCircledIcon } from '@radix-ui/react-icons';
 import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -32,11 +31,11 @@ export const getActivityIcon = (
   if (!activity) return undefined;
 
   if (!prev || prev.length === 0 || index === 0) {
-    return <GlobalSearch className="-ml-[2px]" />;
+    return <Icon.GlobalSearch className="-ml-[2px]" />;
   }
 
   if (containsKeywords(activity, processGeneratingKeywords)) {
-    return <AiIdea className="-ml-[2px]" />;
+    return <Icon.AiIdea className="-ml-[2px]" />;
   }
 
   if (containsKeywords(activity, processDoneKeywords)) {

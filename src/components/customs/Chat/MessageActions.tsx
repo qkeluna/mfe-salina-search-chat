@@ -1,4 +1,4 @@
-import { Copy, Dislike, Like, Share, Trash } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   AlertDialog,
@@ -119,7 +119,7 @@ const MessageActions = ({
             }}
             disabled={isLoading}
           >
-            <Like
+            <Icon.Like
               isLiked={feedback!}
               className={cn(
                 'text-icon-main text-base size-full',
@@ -144,7 +144,7 @@ const MessageActions = ({
             }}
             disabled={isLoading}
           >
-            <Dislike
+            <Icon.Dislike
               className={cn(
                 'text-icon-main text-base size-full',
                 feedback === false && 'text-primary-500',
@@ -163,7 +163,7 @@ const MessageActions = ({
         onClick={() => setShare({ ...share, isShareMode: !share.isShareMode })}
         disabled={isLoading || isBotTyping || isSharing}
       >
-        <Share className="text-icon-main text-base size-full" />
+        <Icon.Share className="text-icon-main text-base size-full" />
       </Button>
       <Button
         id="copy-button-chatroute"
@@ -174,7 +174,7 @@ const MessageActions = ({
         }}
         disabled={isLoading || isBotTyping || isSharing}
       >
-        <Copy className="text-icon-main text-base size-full" />
+        <Icon.Copy className="text-icon-main text-base size-full" />
       </Button>
 
       {!isSummary && displayDeleteButton() ? (
@@ -189,7 +189,7 @@ const MessageActions = ({
           }}
           disabled={isDeleting || isBotTyping || isSharing}
         >
-          <Trash className="text-icon-main text-base size-full" />
+          <Icon.Trash className="text-icon-main text-base size-full" />
         </Button>
       ) : null}
 

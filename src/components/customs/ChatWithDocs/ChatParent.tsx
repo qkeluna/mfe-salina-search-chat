@@ -24,7 +24,7 @@ import ErrorPage from '@/components/customs/Errors/ErrorPage';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import ChatIconSection from '@/components/customs/Navigation/ChatIconSection';
 import FilesSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
-import TranscriptChat from 'transcriptions/TranscriptChat';
+import TranscriptChat from '@/components/customs/Chat/TranscriptChat';
 import TranscriptNotes from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
 import ChatroomProvider from '@/components/customs/Wrappers/ChatroomProvider';
 import ChatWithDocsRooms from './ChatWithDocsRooms';

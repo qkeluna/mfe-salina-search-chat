@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import Stack from '@/assets/icons/Stack';
+import Icon from '@/assets/icons/Icon';
 import { Button, Input } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { useFolderService } from '@/dataServices/bebot/folder';
@@ -175,11 +175,11 @@ const MoveToCollectionModal = ({
                 <div
                   key={`chatroom-inside-collection-modal-key-${item._id}`}
                   className={cn(
-                    'cursor-pointer border border-solid border-gray-200 p-4 flex items-center justify-between gap-2 rounded-md',
-
+                    'cursor-pointer border border-solid border-stroke-card p-4 flex items-center justify-between gap-2 rounded-md',
                     currentFolderId === item._id &&
-                      'pointer-events-none bg-gray-400',
-                    selectedFolderId === item._id && 'bg-[#F6F8FC]',
+                      'pointer-events-none bg-hover-dropdown',
+                    selectedFolderId === item._id &&
+                      'bg-hover-collection-modal',
                   )}
                   onClick={() => setSelectedFolderId(item._id)}
                 >
@@ -188,7 +188,7 @@ const MoveToCollectionModal = ({
                       {item.folder_name}
                     </p>
                     <div className="flex items-center gap-2">
-                      <Stack className="h-3 w-3" />{' '}
+                      <Icon.Stack className="h-3 w-3" />{' '}
                       <span className="text-xs">
                         {item.chat_rooms.length}{' '}
                         {item.chat_rooms.length > 1 ? 'Chats' : 'Chat'}{' '}

@@ -1,7 +1,7 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-underscore-dangle */
-import Tiktok from '@/assets/icons/Tiktok';
+import Icon from '@/assets/icons/Icon';
 import SourceCard from '@/components/customs/Chat/SourceCard';
 import Heading from '@/components/customs/Typography/Heading';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -45,7 +45,7 @@ const ChatScrapedLinksModal = () => {
                           src={`https://www.google.com/s2/favicons?sz=128&domain=${item.source}`}
                         >
                           {item.source.includes('tiktok') ? (
-                            <Tiktok width={16} height={16} />
+                            <Icon.Tiktok width={16} height={16} />
                           ) : (
                             <img
                               src={`https://www.google.com/s2/favicons?sz=128&domain=${item.source}`}

@@ -7,6 +7,17 @@ import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { IPart, IUploadUrl } from '@/lib/typings/IBuboyUpload';
 import useInstructBotFileStore from '@/zustand/stores/instructBotFileStore';
 
+/**
+ * Manages video upload by handling chunked uploads.
+ *
+ * @param {File} file - The video file to upload.
+ * @param {string[]} urls - The presigned URLs for each chunk.
+ * @param {IUploadUrl} data - Metadata for the upload process.
+ * @param {function} setProgressBar - Function to update the upload progress.
+ * @param {function} setAbortUpload - Function to signal if the upload should be aborted.
+ * @param {function} setVideoStatusMessage - Function to set the status message for the upload.
+ * @returns {Promise<number>} The total number of chunks uploaded.
+ */
 const useUploadVideo = () => {
   const { promisedUploadRequest, completeUpload, getPresignedUrl } =
     buboyFileUploadService();
@@ -16,9 +27,9 @@ const useUploadVideo = () => {
     file: File,
     urls: string[],
     data: IUploadUrl,
-    setProgressBar: any,
-    setAbortUpload: any,
-    setVideoStatusMessage: any
+    setProgressBar: (progress: number) => void,
+    setAbortUpload: (abort: boolean) => void,
+    setVideoStatusMessage: (message: string) => void,
   ) => {
     const parts: IPart[] = [];
     const CHUNK_SIZE = 10 * 1024 * 1024; // 10MB chunks
@@ -36,7 +47,7 @@ const useUploadVideo = () => {
             parts.push({ PartNumber: new_i, ETag: etag_value });
             currentChunk++;
             setProgressBar((currentChunk / totalChunks) * 100 - 5);
-          })
+          }),
         );
       }
 

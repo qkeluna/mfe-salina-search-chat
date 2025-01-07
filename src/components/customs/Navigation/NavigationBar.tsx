@@ -1,12 +1,10 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import Menu from '@/assets/icons/Menu';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 // import LogoWord from '@/assets/New Salina Logo Words.svg';
-import { ProfileAvatar } from '@/assets/icons';
-import SalinaLogo from '@/assets/icons/SalinaLogo';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   AvatarFallback,
@@ -25,7 +23,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { CONFIG } from '@/config/config';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { mainLang } from '@/lib/lang/mainLang';
-import { AUTH_ROUTES, PUBLIC_ROUTES } from '@/routings/publicRoutes';
+import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import { useAppEvents } from '@/zustand/stores/AppEvents';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -91,13 +89,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
           <hr className="w-full m-1 border-stroke-card" />
         </div>
       ),
-      // className: 'hover:bg-slate-100 p-2 cursor-pointer',
-      // onClick: () => {
-      //   window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
-      // },
-      // icon: (
-      //   <UserOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
-      // ),
     },
     {
       key: '2',
@@ -107,20 +98,8 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => {
-        // window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
-        resetMainStore();
-        reset();
-        resetChatroom();
-        resetFiles();
-        setIsVideoAttaching(false);
-        setVideoDetails(undefined);
-        setShowPdfViewer(false);
-        setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.ACCOUNT_SETTINGS);
+        window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
       },
-      // icon: (
-      //   <UserOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
-      // ),
     },
     {
       key: '6',
@@ -130,20 +109,8 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => {
-        // window.location.href = MAIN_ROUTES.CREDITS;
-        resetMainStore();
-        reset();
-        resetChatroom();
-        resetFiles();
-        setIsVideoAttaching(false);
-        setVideoDetails(undefined);
-        setShowPdfViewer(false);
-        setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.CREDITS);
+        window.location.href = MAIN_ROUTES.CREDITS;
       },
-      // icon: (
-      //   <UserOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
-      // ),
     },
     {
       key: '3',
@@ -153,20 +120,8 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         theme !== 'light' && 'hover:bg-card-main',
       ),
       onClick: () => {
-        // window.location.href = MAIN_ROUTES.RELEASE_NOTES;
-        resetMainStore();
-        reset();
-        resetChatroom();
-        resetFiles();
-        setIsVideoAttaching(false);
-        setVideoDetails(undefined);
-        setShowPdfViewer(false);
-        setActivePdfID(undefined);
-        navigate(MAIN_ROUTES.RELEASE_NOTES);
+        window.location.href = MAIN_ROUTES.RELEASE_NOTES;
       },
-      // icon: (
-      //   <BulbOutlined className=" text-base hover:text-primary-500 hover:bg-transparent" />
-      // ),
     },
     {
       key: '7',
@@ -175,7 +130,9 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         'hover:bg-slate-100 p-2 cursor-pointer',
         theme !== 'light' && 'hover:bg-card-main',
       ),
-      onClick: () => navigate(PUBLIC_ROUTES.TERMS_OF_SERVICE),
+      onClick: () => {
+        window.location.href = MAIN_ROUTES.TERMS_OF_SERVICE;
+      },
     },
     {
       key: '8',
@@ -184,7 +141,9 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         'hover:bg-slate-100 p-2 cursor-pointer',
         theme !== 'light' && 'hover:bg-card-main',
       ),
-      onClick: () => navigate(PUBLIC_ROUTES.PRIVACY_POLICY),
+      onClick: () => {
+        window.location.href = MAIN_ROUTES.PRIVACY_POLICY;
+      },
     },
     {
       key: '4',
@@ -225,7 +184,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         className="min-[850px]:hidden flex cursor-pointer items-center"
         onClick={() => setSidebarOpen(!isSidebarOpen)}
       >
-        <Menu className="text-text-main" />
+        <Icon.Menu className="text-text-main" />
       </div>
 
       <a
@@ -248,7 +207,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
           }}
           alt="unified-salina-logo-word"
         /> */}
-        <SalinaLogo className="text-text-main" />
+        <Icon.SalinaLogo className="text-text-main" />
       </a>
       {/* </Link> */}
       <div className="flex items-center justify-end">
@@ -307,7 +266,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
                     alt="user"
                   />
                   <AvatarFallback>
-                    <ProfileAvatar className="w-7" />
+                    <Icon.ProfileAvatar className="w-7" />
                   </AvatarFallback>
                 </ImageAvatar>
               </NavigationMenuTrigger>

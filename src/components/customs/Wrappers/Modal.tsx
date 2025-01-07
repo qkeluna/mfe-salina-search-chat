@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-import Close from '@/assets/icons/Close';
+import Icon from '@/assets/icons/Icon';
 import { useAnimation } from '@/hooks/useAnimation';
 import { ls } from '@/lib/ls';
 import { cn } from '@/lib/utils';
@@ -66,7 +66,7 @@ const Modal = ({
       }}
       className={cn(
         'fixed parent inset-0 w-full z-[50] !bg-trans-200 isolate overflow-auto flex justify-center items-center',
-        rootClassName
+        rootClassName,
       )}
       // className={`fixed parent invisible fade z-[50] isolate !bg-trans-200 inset-0 w-full h-full ${rootClassName} overflow-auto px-2`}
     >
@@ -75,7 +75,7 @@ const Modal = ({
       <div
         className={cn(
           'bg-background-main scale scale-0 rounded-md p-2 child text-text-paragraph',
-          className
+          className,
         )}
 
         // className={` bg-[#FFFFFF] scale scale-0  rounded-md p-2 child ${className}`}
@@ -86,14 +86,14 @@ const Modal = ({
           onClick={closeModal}
           className={cn(
             'absolute top-4 right-4 cursor-pointer',
-            isUploadingFile && isVideoAttaching && 'pointer-events-none'
+            isUploadingFile && isVideoAttaching && 'pointer-events-none',
           )}
         >
-          <Close
+          <Icon.Close
             className={cn(
               'w-4',
               closeButtonClassName,
-              isUploadingFile && isVideoAttaching && 'text-icon-main/50'
+              isUploadingFile && isVideoAttaching && 'text-icon-main/50',
             )}
           />
         </div>

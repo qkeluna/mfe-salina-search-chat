@@ -2,8 +2,7 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
-import { File } from '@/assets/icons';
-import Note from '@/assets/icons/Note';
+import Icon from '@/assets/icons/Icon';
 import { Badge } from '@/components/ui/badge';
 import { useTheme } from '@/providers/ThemeProvider';
 import { toast } from '@/components/ui/use-toast';
@@ -333,10 +332,14 @@ const SingleFile = ({
               >
                 {videoType[item.file_type || 'video'] ||
                   (item.file_type !== 'video' && item.file_type !== 'note' ? (
-                    <File width={40} height={40} className="text-[#3090FB]" />
+                    <Icon.File
+                      width={40}
+                      height={40}
+                      className="text-[#3090FB]"
+                    />
                   ) : null) ||
                   (item?.file_type === 'note' && (
-                    <Note className="size-6 text-[#3090FB]" />
+                    <Icon.Note className="size-6 text-[#3090FB]" />
                   ))}
               </div>
 

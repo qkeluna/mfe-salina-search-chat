@@ -7,7 +7,7 @@ import { FileItem } from '@/lib/typings/IBebotChatHistory';
 // import { FileIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
 
-import { File } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 // import { videoFiles } from '@/lib/static/myFiles/fileType';
 import { videoType } from '@/lib/static/videoType';
 import { cn } from '@/lib/utils';
@@ -70,7 +70,7 @@ const FileCard = ({
           className={cn('w-[2.5rem]', file.file_type === 'audio' && 'w-[2rem]')}
         >
           {videoType[file.file_type || 'video'] || (
-            <File width={40} height={40} className="text-[#3090FB]" />
+            <Icon.File width={40} height={40} className="text-[#3090FB]" />
           )}
         </div>
         {/* <File width={40} height={40} color="#3090FB" /> */}

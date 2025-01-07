@@ -10,7 +10,7 @@ import './styles/scrollbar.css';
 import ErrorPage from './components/customs/Errors/ErrorPage.tsx';
 
 Bugsnag.start({
-  apiKey: 'b6955dcb263847e9bbda97d42f2408eb',
+  apiKey: 'b6955dcb263847e9bbda97d42f2408eb', // TODO: change to actual key
   plugins: [new BugsnagPluginReact(React)],
 });
 
