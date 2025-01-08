@@ -14,7 +14,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { ArrowDownHalfTriangle } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 // import useTranslate from '@/hooks/useTranslate';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import LanguageDropdown from './LanguageDropdown';
@@ -199,7 +199,7 @@ const LanguageDropdownButton = () => {
           id="target-language-button-dropdown"
           className="bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-card"
           variant="outline"
-          icon={<ArrowDownHalfTriangle className="w-4" />}
+          icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
           childClass="flex-row-reverse"
           disabled={
             isTranslatingTranscript || processStatus?.statusInPercentage !== ''

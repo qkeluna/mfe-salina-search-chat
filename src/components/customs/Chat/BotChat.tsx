@@ -8,7 +8,7 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-unstable-nested-components */
 import SalinaLogo from '@/assets/New Salina Favicon.svg';
-import { DownloadOutlinedThin, SyncOutlined } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import LogoLoader from '@/assets/lottie-files/animation-logo-30x30.json';
 import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
 import { Button, Checkbox } from '@/components/ui';
@@ -576,7 +576,7 @@ const BotChat = ({
                           }
                         }}
                       >
-                        <SyncOutlined className="text-base text-icon-main" />
+                        <Icon.SyncOutlined className="text-base text-icon-main" />
                       </Button>
                       <Button
                         id="download-button-bot"
@@ -584,7 +584,7 @@ const BotChat = ({
                         className="hover:bg-hover-main"
                         onClick={() => handleDownload(imageUrl || '')}
                       >
-                        <DownloadOutlinedThin className="text-base text-icon-main" />
+                        <Icon.DownloadOutlinedThin className="text-base text-icon-main" />
                       </Button>
                     </div>
                   )}

@@ -18,13 +18,11 @@ import { useToast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { uploadProgressService } from '@/dataServices/bebot/uploadProgress';
-// import { useLinkProcess, userVideoInfo } from '@/dataServices/salina';
 import useUploadFile from '@/hooks/useUploadFile';
 import {
   extractServerErrorMessage,
   secondsToDuration,
 } from '@/lib/helpers/stringHelpers';
-// import { chatWithVideo } from '@/lib/lang/chatWithVideoLang';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import {
@@ -41,7 +39,6 @@ import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
-// import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -51,11 +48,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-// import { useVideo } from '@/hooks/useVideo';
-// import sendFirstMessage from '@/lib/helpers/sendFirstMessage';
 import { HandleQueryType } from '@/lib/typings/ISalina';
-// import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-// import { TRANSCRIPT_YT } from '@/lib/constants';
 import UploadCard from '@/components/customs/MyFiles/UploadCard';
 import ActivitySidebar from '@/components/customs/Sidebar/ActivitySidebar/ActivitySidebar';
 import NotesSidebar from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
@@ -97,28 +90,21 @@ import { createXHRError } from '@/lib/helpers/xhrErrors';
 const Chat = () => {
   const queryClient = useQueryClient();
   const { pathname } = useLocation();
-  // const { socket } = useSocket();
+  const { socket } = useWebSocket();
 
   const isInDocumentView = pathname.includes(MAIN_ROUTES.DOCUMENT.VIEW);
   const isInChat = pathname === MAIN_ROUTES.CHAT;
 
   const { toast } = useToast();
 
-  const { ref: topRef, inView: topInview } = useInView({
-    threshold: 0,
-  });
+  // Stores
 
-  const { ref: bottomRef, inView: bottomInView } = useInView({
-    threshold: 0,
-  });
-
-  const { getFileProgress } = uploadProgressService();
-  // const { requestPayload } = sendFirstMessage();
   const {
     resetState: resetUploadState,
     uploadToApp,
     setUploadToApp,
   } = useUploadStore();
+
   const { videoLink, setVideoLink, showNotes, setShowNotes, isNotesClicked } =
     transcribeStore([
       'videoLink',
@@ -127,50 +113,26 @@ const Chat = () => {
       'setShowNotes',
       'isNotesClicked',
     ]);
-  const { getChatRoom, updateChatRoom, autoGenerateChatroomName } =
-    bebotChatroomService();
-  const { deleteChat, chatFeedback, getChatHistory } = chatHistoryService();
-  // const { generateSuggestedReplies } = suggestReplyService();
-  const { getURL } = bebotUploadService();
-
-  const { getNewToken } = newTokenService();
-
-  const {
-    mutateAsync: autoGenerateChatroomNameMutation,
-    isLoading: autoGenerateLoading,
-  } = useMutation(autoGenerateChatroomName);
-  const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
-  // const { mutateAsync: generateSuggestedRepliesMutation } = useMutation(
-  //   generateSuggestedReplies,
-  // );
-  const { mutateAsync: deleteChatMutation } = useMutation(deleteChat);
-  const {
-    mutateAsync: chatFeedbackMutation,
-    // isSuccess: isChatFeedbackSuccess,
-    isLoading: isLoadingFeedback,
-  } = useMutation(chatFeedback);
-  const { mutateAsync: getUrlMutation } = useMutation(getURL);
-
-  const { getVideoLinks } = useUploadVideo();
-
-  // const { mutateAsync: mutateAsyncProcessVid } = useMutation(useLinkProcess);
 
   const { transcodedData, setTranscodedData } = useVideoStore([
     'transcodedData',
     'setTranscodedData',
   ]);
+
   const {
     fileList,
-    currentFileId,
     setFileList,
+    currentFileId,
     setCurrentFileId,
     multipleFileId,
     setMultipleFileId,
     fileIdError,
     setFileIdError,
   } = useFileStore();
+
   const { user, setSalinaToken, salinaToken } = useAuthStore();
   const { logsParameter } = useLogStore();
+
   const {
     currentRoomId,
     setCurrentRoomId,
@@ -179,6 +141,7 @@ const Chat = () => {
     setSelectedAgent,
     selectedAgent,
   } = useChatroomStore();
+
   const {
     showAgentSidebar,
     showFilesSidebar,
@@ -196,7 +159,6 @@ const Chat = () => {
     showActivitySidebar,
     setShowActivitySidebar,
     setShowFilesSidebar,
-    // setSelectedSearchSource,
     showPdfViewer,
     setShowPdfViewer,
   } = useMainStore([
@@ -223,7 +185,6 @@ const Chat = () => {
   const {
     setChat,
     chat,
-
     setIsDoneFetching,
     isVideoAttaching,
     setIsVideoAttaching,
@@ -250,16 +211,55 @@ const Chat = () => {
     'agentQuery',
     'setIsDoneGeneratingActivity',
   ]);
-  const { videoInfo } = useUploadFile();
 
   const { setShowPip, setResetPlayerState } = videoPlayerStore([
     'setShowPip',
     'setResetPlayerState',
   ]);
 
+  // Hooks
+
+  const { getVideoLinks } = useUploadVideo();
+  const { videoInfo } = useUploadFile();
+  const scrollToBottom = useScrollToBottom();
+
+  const { ref: topRef, inView: topInview } = useInView({
+    threshold: 0,
+  });
+
+  const { ref: bottomRef, inView: bottomInView } = useInView({
+    threshold: 0,
+  });
+
+  // Services
+
+  const { getFileProgress } = uploadProgressService();
+  const { getChatRoom, updateChatRoom, autoGenerateChatroomName } =
+    bebotChatroomService();
+  const { deleteChat, chatFeedback, getChatHistory } = chatHistoryService();
+  const { getURL } = bebotUploadService();
+  const { getNewToken } = newTokenService();
+
+  // Mutations
+
+  const {
+    mutateAsync: autoGenerateChatroomNameMutation,
+    isLoading: autoGenerateLoading,
+  } = useMutation(autoGenerateChatroomName);
+  const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
+  const { mutateAsync: deleteChatMutation } = useMutation(deleteChat);
+  const {
+    mutateAsync: chatFeedbackMutation,
+    // isSuccess: isChatFeedbackSuccess,
+    isLoading: isLoadingFeedback,
+  } = useMutation(chatFeedback);
+  const { mutateAsync: getUrlMutation } = useMutation(getURL);
+
+  // States
+
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('query'); // state?.prevQuery
-  // const file = searchParams.get('file');
+  // const fileParams = searchParams.get('file');
   const aiSearch = searchParams.get('search');
   const rid = searchParams.get('rid') || searchParams.get('roomId');
   const fileID = isInDocumentView
@@ -269,8 +269,6 @@ const Chat = () => {
   const selectedFocus =
     searchParams.get('source') || selectedSearchSource?.key || undefined;
   const selectedMode = searchParams.get('mode');
-  // const uid = searchParams.get('uid');
-  // const isProcessed = searchParams.get('isProcessed');
 
   const isPortrait = useMediaQuery('(orientation: portrait)');
   const isDesktopView = useMediaQuery('(min-width: 1024px)');
@@ -303,12 +301,6 @@ const Chat = () => {
     activity_index?: number;
   }>({ items: [] });
 
-  // Custom hook for scrolling to bottom
-  const scrollToBottom = useScrollToBottom();
-
-  // WebSocket connection
-  const { socket } = useWebSocket();
-
   // Fetch chat room data
   const {
     data: chatRoomData,
@@ -323,7 +315,6 @@ const Chat = () => {
     refetchOnWindowFocus: false,
   });
 
-  // Fetch file progress data
   const {
     data: progressData,
     isError,
@@ -336,12 +327,6 @@ const Chat = () => {
   const { data: audioVideoLinks } = getVideoLinks({
     payload: { process_id: processId || '', file_type: 'mp4' },
   });
-
-  // const [chatRoomFiles, setChatRoomFiles] = useState(
-  //   chatRoomData?.data[0].files,
-  // );
-
-  // const [isFilesMultiple, setIsFilesMultiple] = useState(false);
 
   // Fetch chat history data
   const {
@@ -503,9 +488,6 @@ const Chat = () => {
             setShowActivitySidebar(false);
             setIsBotTyping(false);
           }
-          // setTimeout(() => {
-
-          // }, 500);
 
           setShowAgentSidebar(false);
         },
@@ -561,11 +543,6 @@ const Chat = () => {
 
       const formData = new FormData();
 
-      // if (
-      //   (messages.length > 1 && !aiSearch) ||
-      //   mode === 'short_summarize' ||
-      //   (messages.length > 2 && isGenerateImage)
-      // ) {
       setMessages((prev) => [
         ...prev,
         {
@@ -576,7 +553,6 @@ const Chat = () => {
           feedback: null,
         },
       ]);
-      //
 
       if (fileList.length > 0 && !mode) {
         formData.append('files', fileList[0]);
@@ -598,18 +574,23 @@ const Chat = () => {
       if (file_id) {
         formData.append('file_id', file_id);
       }
+
       formData.append('user_id', user ? user._id : '');
       formData.append('chat_room_id', chat_room_id);
       formData.append('message', message || query || '');
+
       if (mode) {
         formData.append('mode', mode);
       }
+
       formData.append('remaining_tokens', (100000).toString());
       formData.append('model', selectedModel);
       formData.append('access_token', user.token);
+
       if (logsParameter) {
         formData.append('timezone', logsParameter.timezone);
       }
+
       if (isGenerateImage) {
         formData.append('use_image_generator', 'true');
         formData.append('is_ai_search', 'false');
@@ -641,14 +622,8 @@ const Chat = () => {
       if (platform || selectedPlatform) {
         formData.append('platform', platform || selectedPlatform);
       }
+
       formData.append('is_suggest_reply', `${is_suggest_reply}`);
-      // formData.append('is_on_demand', 'false');
-      // const { setSalinaToken, salinaToken } = useAuthStore.getState();
-
-      // const tokens = localStorage.getItem('unified_salina_user');
-
-      // const accessToken = JSON.parse(tokens as string).state.salinaToken
-      //   .access_token;
 
       xhr.open('POST', BEBOT.LLM.UNIFIED_QUERY);
 
@@ -661,7 +636,6 @@ const Chat = () => {
       xhr.onerror = () => {
         const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
         Bugsnag.notify(error);
-        // window.location.reload();
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
         setTimelineData([]);
@@ -682,6 +656,7 @@ const Chat = () => {
             duration: 2500,
           });
         }
+
         const removeFile = messages.splice(-2);
         setMessages(removeFile);
         reject(new Error(xhr.statusText || errorLang.tryAgain));
@@ -737,23 +712,17 @@ const Chat = () => {
             description: xhr.statusText || parse.message || errorLang.tryAgain,
             duration: 4000,
           });
-          // navigate(`${MAIN_ROUTES.CHAT}?rid=${chat_room_id}`);
-          // console.log('navigate');
-          // setTimeout(() => {
-          //   window.location.reload();
-          // }, 500);
+
           setIsBotTyping(false);
           setChatStoreBotTyping(false);
           setFileList([]);
           setTimelineData([]);
 
-          // (document.getElementById('fileupload') as HTMLInputElement).value = '';
-          // (document.getElementById('videoupload') as HTMLInputElement).value = '';
           const removeFile = messages.splice(-2);
           setMessages(removeFile);
-          // setSelectedSearchSource(undefined);
           return;
         }
+
         if (xhr.status >= 500) {
           const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
           Bugsnag.notify(error);
@@ -772,7 +741,6 @@ const Chat = () => {
           const removeFile = messages.splice(-2);
           setMessages(removeFile);
           reject(new Error(xhr.statusText || errorLang.tryAgain));
-          // setSelectedSearchSource(undefined);
           return;
         }
         if (
@@ -781,24 +749,16 @@ const Chat = () => {
           xhr.responseText.includes('"data": [{') ||
           xhr.responseText.includes('image_url')
         ) {
-          // if (!currentRoomId) {
-          //   setCurrentRoomId(chat_room_id);
-          //   setSearchParams((prev) => [...prev.entries(), ['rid', chat_room_id]]);
-          // } else {
           queryClient.invalidateQueries(['chat_history']);
           await chatHistoryRefresh();
           setIsDoneGeneratingActivity(true);
 
-          // }
-
-          // setSelectedSearchSource(undefined);
           if (mode === 'short_summarize') {
             handleUpdateChatroom(currentRoomId as string, true);
             window.history.replaceState({}, '');
             setBotResponse('');
 
             if (platform === 'bebot') {
-              // getPDFUrl(Array.isArray(file_id) ? file_id : [file_id]);
               getPDFUrl(file_id);
             } else if (platform === 'salina') {
               setShowPdfViewer(false);
@@ -808,21 +768,6 @@ const Chat = () => {
           if (fileList.length > 0) {
             setFileList([]);
           }
-
-          // if (timelineData.length > 0) {
-          //   setTimelineData([]);
-          // }
-
-          // if (query && inChatRoom) {
-          //   console.log(inChatRoom);
-          //   setSearchParams(
-          //     (prev) => {
-          //       prev.delete('query');
-          //       return prev;
-          //     },
-          //     { replace: true },
-          //   );
-          // }
 
           if (xhr.responseText.includes('image_url')) {
             setIsBotTyping(false);
@@ -943,9 +888,6 @@ const Chat = () => {
       const getVideoBlob = await getVideo.blob();
       const videoUrl = URL.createObjectURL(getVideoBlob);
 
-      // const finalVideoB64 = await blobToBase64(getVideoBlob) as ArrayBuffer;
-      // const finalAudioB64 = await blobToBase64(getAudioBlob) as ArrayBuffer;
-
       setVideoLink(videoUrl);
 
       if (processId && rid) {
@@ -1021,9 +963,6 @@ const Chat = () => {
             chatRoomData?.data?.[0]?.files[chatroomDataFiles.length - 1];
         }
 
-        // console.log(latestFile.progress_bar);
-        // console.log(chatRoomData?.data?.[0]?.files[0].progress_bar);
-        // console.log({ getChatHistoryData });
         setRefetch(false);
         await handleQuery({
           platform: getChatHistoryData[0].platform,
@@ -1368,6 +1307,7 @@ const Chat = () => {
     };
   }, []);
 
+  // Fetches video data and updates the application state when audioVideoLinks are available.
   useEffect(() => {
     if (processId && rid && audioVideoLinks) {
       setCurrentRoomId(rid);
@@ -1391,11 +1331,8 @@ const Chat = () => {
     }
   }, [audioVideoLinks]);
 
+  // Initialize player state and suggest reply setting based on chat room data.
   useEffect(() => {
-    // if (aiSearch) {
-    //   setCurrentRoomId(undefined);
-    // }
-
     setResetPlayerState();
     setVideoLink('');
     setShowPip(false);
@@ -1403,13 +1340,9 @@ const Chat = () => {
     if (chatRoomData && chatRoomData.data.length > 0) {
       setIsSuggestReply(chatRoomData.data[0].is_suggested_reply_on);
     }
-
-    // upload card > go to files (clears the upload card)
-    // return () => {
-    //   setUploadToApp({ UploadedFiles: [], currentChatRoomId: '' });
-    // };
   }, []);
 
+  // Update selected agent and platform based on chat history data, and trigger refetch if a single file is present.
   useEffect(() => {
     if (
       getChatHistoryData &&
@@ -1454,16 +1387,7 @@ const Chat = () => {
       getChatHistoryData[0].files &&
       getChatHistoryData[0].files.length === 1
     ) {
-      // setTimeout(() => {
-      //   handleQuery(
-      //     getChatHistoryData[0].file_id || '', // dito mag eedit
-      //     currentRoomId as string,
-      //     generateImage as boolean,
-      //     'short_summarize',
-      //   );
-      // }, 1000);
       setRefetch(true);
-      // setShowFilesSidebar(false);
     }
 
     if (getChatHistoryData && getChatHistoryData.length > 0) {
@@ -1486,6 +1410,7 @@ const Chat = () => {
     handleShortSummarize({});
   }, [getChatHistoryData]);
 
+  // Update messages with the bot's response when it is available, regardless of video attachment status.
   useEffect(() => {
     if (
       (botResponse !== '' && !isVideoAttaching) ||
@@ -1510,8 +1435,6 @@ const Chat = () => {
       progressData.data.progress === 100 &&
       progressData.data.status === 'Done' &&
       refetch
-      // getChatHistoryData &&
-      // getChatHistoryData.length === 1
     ) {
       setFileList([]);
       resetUploadState();
@@ -1540,7 +1463,6 @@ const Chat = () => {
       chatHistoryRefresh();
       chatRoomRefetch();
       setShowActivitySidebar(false);
-      // setErrorMsg('Failed');
       if (!refetch) {
         return;
       }

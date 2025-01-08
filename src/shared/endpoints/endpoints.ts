@@ -27,7 +27,7 @@ export const BUBOY = {
     LEARN: `${CONFIG.BUBOY_API_URL}/agents/unified_agents`,
     TAGS: `${CONFIG.BUBOY_API_URL}/agents/tags`,
     TAG: `${CONFIG.BUBOY_API_URL}/agents/agent-tags`,
-    ALL: `${CONFIG.BUBOY_API_URL}/agents`,
+    ALL: `${CONFIG.BUBOY_API_URL_V2}/buboy/agents`,
     CREATE: `${CONFIG.BUBOY_API_URL}/agents/create`,
     UPDATE: `${CONFIG.BUBOY_API_URL}/agents/update`,
     DELETE: `${CONFIG.BUBOY_API_URL}/agents/delete`,
@@ -169,9 +169,13 @@ export const BEBOT = {
     UNLINK_EMAIL: `${CONFIG.BEBOT_API_URL}/email/unlink_account`,
   },
   DOCUMENT: {
-    CREATE_TRANSLATION: `${CONFIG.BEBOT_API_URL}/document/translate/create`,
-    EDIT_TRANSLATION: `${CONFIG.BEBOT_API_URL}/document/translate/edit`,
-    PAGINATED_TRANSLATED: `${CONFIG.BEBOT_API_URL}/document/paginated-translated`,
+    CREATE_TRANSLATION: `${CONFIG.BEBOT_API_URL_V2}/document/translate/create`,
+    EDIT_TRANSLATION: (fileId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/document/translate/edit/${fileId}`,
+    EDIT_TRANSLATION_PROGRESS: `${CONFIG.BEBOT_API_URL_V2}/document/translate/edit`,
+    PAGINATED_TRANSLATED: `${CONFIG.BEBOT_API_URL_V2}/document/translate/paginated-translated`,
+    TRANSLATION_PROGRESS: (processId: string, language: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/document/process_id/${processId}/${language}`,
     ORIGINAL_MARKDOWN: {
       ORIGINAL_DOCUMENT: `${CONFIG.BEBOT_API_URL}/document/original_md`,
       ORIGINAL_DOCUMENT_PAGINATED: `${CONFIG.BEBOT_API_URL_V2}/document/translate/paginated-original`,

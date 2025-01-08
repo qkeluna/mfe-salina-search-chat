@@ -79,12 +79,6 @@ const viteConfig = defineViteConfig({
     federation({
       name: 'chats',
       filename: 'remoteEntry.js',
-      remotes: {
-        transcriptions:
-          'https://mfe-staging.salina.app/transcriptions/assets/remoteEntry.js',
-        myAgents:
-          'https://mfe-staging.salina.app/my-agents/assets/remoteEntry.js',
-      },
       exposes: {
         // Chat Components
         './AgentSelected': './src/components/customs/Chat/AgentSelected.tsx',
@@ -134,20 +128,20 @@ const viteConfig = defineViteConfig({
       'Cross-Origin-Opener-Policy': 'same-origin',
       'Cross-Origin-Embedder-Policy': 'require-corp',
     },
-    port: 3001,
-    proxy: {
-      '^/chats/node_modules/(.*)': {
-        target: 'http://localhost:3001',
-        changeOrigin: true,
-        rewrite: (newPath) =>
-          newPath.replace(/^\/chats\/node_modules/, '/node_modules'),
-      },
-      // '^/chats/(.*)': {
-      //   target: 'http://localhost:3001',
-      //   changeOrigin: true,
-      //   rewrite: (newPath) => newPath.replace(/^\/chats/, ''),
-      // },
-    },
+    // port: 3001,
+    // proxy: {
+    //   '^/chats/node_modules/(.*)': {
+    //     target: 'http://localhost:3001',
+    //     changeOrigin: true,
+    //     rewrite: (newPath) =>
+    //       newPath.replace(/^\/chats\/node_modules/, '/node_modules'),
+    //   },
+    //   // '^/chats/(.*)': {
+    //   //   target: 'http://localhost:3001',
+    //   //   changeOrigin: true,
+    //   //   rewrite: (newPath) => newPath.replace(/^\/chats/, ''),
+    //   // },
+    // },
   },
 });
 

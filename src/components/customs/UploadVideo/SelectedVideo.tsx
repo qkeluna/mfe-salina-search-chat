@@ -1,4 +1,4 @@
-import CircledClose from '@/assets/icons/CircledClose';
+import Icon from '@/assets/icons/Icon';
 import { IVid } from '@/lib/typings/ILinkUpload';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
@@ -42,7 +42,7 @@ const SelectedVideo = ({
           </a>
           <BodyText level={5}>{vidInfo.duration}</BodyText>
         </div>
-        <CircledClose
+        <Icon.CircledClose
           className={cn(
             'w-4 cursor-pointer hover:fill-red-400 duration-300 transition-colors fill-text-paragraph',
             (isLoading || isUploadingFile) && 'pointer-events-none opacity-50',

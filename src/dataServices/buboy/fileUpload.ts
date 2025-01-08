@@ -15,7 +15,16 @@ import axios from 'axios';
 
 const { GET, POST } = useAxios();
 
+/**
+ * Creates a service for handling file uploads.
+ * @returns {Object} An object containing methods for file upload operations.
+ */
 export const buboyFileUploadService = () => {
+  /**
+   * Retrieves the upload URL.
+   * @param {IBuboyUploadUrlRequestPayload} [payload] - The request payload for getting the upload URL.
+   * @returns {Promise<IBuboyUploadUrlResponsePayload>} The response containing the upload URL.
+   */
   const getUploadUrl = async (payload?: IBuboyUploadUrlRequestPayload) => {
     const transformedPayload = transformPayload(payload);
     const response = await GET<IBuboyUploadUrlResponsePayload>({
@@ -27,8 +36,13 @@ export const buboyFileUploadService = () => {
     return response.data;
   };
 
+  /**
+   * Completes the file upload process.
+   * @param {IBuboyCompleteUploadRequestPayload} [payload] - The request payload for completing the upload.
+   * @returns {Promise<IBuboyCompleteUploadResponsePayload>} The response confirming the upload completion.
+   */
   const completeUpload = async (
-    payload?: IBuboyCompleteUploadRequestPayload
+    payload?: IBuboyCompleteUploadRequestPayload,
   ) => {
     const transformedPayload = transformPayload(payload);
     const response = await POST<IBuboyCompleteUploadResponsePayload>({
@@ -40,6 +54,11 @@ export const buboyFileUploadService = () => {
     return response.data;
   };
 
+  /**
+   * Gets a presigned URL for file upload.
+   * @param {IBuboyPresignedUrlRequestPayload} payload - The request payload for getting the presigned URL.
+   * @returns {Promise<IBuboyPresignedUrlResponsePayload>} The response containing the presigned URL.
+   */
   const getPresignedUrl = async (payload: IBuboyPresignedUrlRequestPayload) => {
     const transformedPayload = transformPayload(payload);
     const response = await GET<IBuboyPresignedUrlResponsePayload>({
@@ -51,6 +70,11 @@ export const buboyFileUploadService = () => {
     return response.data;
   };
 
+  /**
+   * Aborts an ongoing file upload.
+   * @param {IBuboyAbortUploadRequestPayload} payload - The request payload for aborting the upload.
+   * @returns {Promise<IBuboyAbortUploadResponsePayload>} The response confirming the upload abortion.
+   */
   const abortUpload = async (payload: IBuboyAbortUploadRequestPayload) => {
     const transformedPayload = transformPayload(payload);
     const response = await POST<IBuboyAbortUploadResponsePayload>({
@@ -62,6 +86,13 @@ export const buboyFileUploadService = () => {
     return response.data;
   };
 
+  /**
+   * Performs the upload request to the specified URL.
+   * @param {string} url - The URL to upload the file to.
+   * @param {any} file - The file to be uploaded.
+   * @returns {Promise<string>} The ETag from the response headers.
+   * @throws {Error} If the upload fails or ETag is not found.
+   */
   const promisedUploadRequest = async (url: string, file: any) => {
     try {
       const response = await axios.put(`${url}`, file, {

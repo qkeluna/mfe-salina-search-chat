@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import { ChatIcon } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { getDateDistanceV1 } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -45,7 +45,7 @@ const SingleChatForModal = ({
       className="border border-stroke-card rounded-md px-2 py-2 flex items-start gap-3 cursor-pointer"
       onClick={handleViewChat}
     >
-      <ChatIcon className="w-[1.5rem] aspect-square" />
+      <Icon.ChatIcon className="w-[1.5rem] aspect-square" />
       <div className="">
         <p className="font-semibold">
           {name === 'New Chat' ? 'Chat with this file' : name}

@@ -1,4 +1,4 @@
-import { Close } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -20,7 +20,7 @@ const NotificationBanner = () => {
         id="close-button-notification"
         className="absolute top-1/2 h-fit right-0 -translate-y-1/2"
         variant="link"
-        icon={<Close className="w-4 text-white" />}
+        icon={<Icon.Close className="w-4 text-white" />}
         onClick={() => {
           setIsOpen(false);
         }}

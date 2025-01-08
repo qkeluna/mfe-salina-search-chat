@@ -1,6 +1,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-array-index-key */
-import { CheckCalendar } from '@/assets/icons/CheckCalendar';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { TimelineLayout } from '@/components/ui/timeline-layout';
@@ -400,7 +400,7 @@ const ActivitySidebar = ({
         // type="tasks"
         headerTitle={
           <div className="flex items-center gap-2">
-            <CheckCalendar />
+            <Icon.CheckCalendar />
             <span className="font-semibold text-base text-text-paragraph">
               Tasks
             </span>

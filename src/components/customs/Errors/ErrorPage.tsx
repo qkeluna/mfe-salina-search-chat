@@ -1,4 +1,4 @@
-import { ErrorPageIcon } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 
 type ErrorPageProps = {
@@ -27,7 +27,7 @@ const ErrorPage = ({
   };
   return (
     <div className="flex flex-col items-center gap-4 justify-center w-full h-[35rem]">
-      <ErrorPageIcon className="w-[20rem] aspect-auto text-text-paragraph" />
+      <Icon.ErrorPageIcon className="w-[20rem] aspect-auto text-text-paragraph" />
       <div className="text-center">
         <p className="font-semibold text-text-paragraph text-[1.4rem]">
           Something went wrong.

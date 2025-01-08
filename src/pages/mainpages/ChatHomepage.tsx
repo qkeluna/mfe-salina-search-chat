@@ -149,7 +149,7 @@ const ChatHomepage = () => {
       <div className="py-4 px-6 bg-red-500/0 w-full">
         <Outlet context={{ refetchFolder }} />
       </div>
-      <div className="bg-red-300/0 border-l space-y-4 border-stroke-card px-5 pt-5 min-w-0 mb-5 w-full min-[965px]:mb-0 order-first min-[965px]:order-last">
+      <div className="bg-red-300/0 min-[965px]:border-l space-y-4 border-stroke-card px-5 pt-5 min-w-0 mb-5 w-full min-[965px]:mb-0 order-first min-[965px]:order-last">
         <Heading className="font-semibold mb-1" level={4}>
           My Collections
         </Heading>

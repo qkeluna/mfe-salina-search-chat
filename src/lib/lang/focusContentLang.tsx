@@ -1,7 +1,5 @@
-import { RedditNew, SalinaBot, YoutubeNew } from '@/assets/icons';
-import Arxiv from '@/assets/icons/Arxiv';
-import WikipediaLogo from '@/assets/icons/WikipediaLogo';
-import { Icon } from '@iconify/react';
+import Icon from '@/assets/icons/Icon';
+import { Icon as Iconify } from '@iconify/react';
 
 interface ContentItems {
   key: string;
@@ -14,13 +12,13 @@ interface ContentItems {
 export const CONTENT_ITEMS: Array<ContentItems> = [
   {
     key: 'salina',
-    icon: <SalinaBot className="size-4" />,
+    icon: <Icon.SalinaBot className="size-4" />,
     title: 'Salina Assistant',
     description: 'General-purpose assistant bot',
   },
   {
     key: 'any',
-    icon: <Icon icon="noto:globe-showing-americas" className="h-4 w-4" />,
+    icon: <Iconify icon="noto:globe-showing-americas" className="h-4 w-4" />,
     title: 'Web Search',
     description: `Uncover the web's secrets`,
   },
@@ -28,7 +26,7 @@ export const CONTENT_ITEMS: Array<ContentItems> = [
     key: 'academic',
     icon: (
       <div className="h-[15px] w-[30px] rounded-full flex items-center justify-center">
-        <Arxiv />
+        <Icon.Arxiv />
       </div>
     ),
     title: 'Arxiv',
@@ -36,13 +34,13 @@ export const CONTENT_ITEMS: Array<ContentItems> = [
   },
   {
     key: 'reddit',
-    icon: <RedditNew />,
+    icon: <Icon.RedditNew />,
     title: 'Reddit',
     description: `Explore the internet's heartbeat`,
   },
   {
     key: 'youtube',
-    icon: <YoutubeNew />,
+    icon: <Icon.YoutubeNew />,
     title: 'Youtube',
     description: 'Embark on a visual journey',
   },
@@ -50,7 +48,7 @@ export const CONTENT_ITEMS: Array<ContentItems> = [
     key: 'wikipedia',
     icon: (
       <div className="h-4 w-4 rounded-full  flex items-center justify-center">
-        <WikipediaLogo className="size-full" />
+        <Icon.WikipediaLogo className="size-full" />
       </div>
     ),
     title: 'Wikipedia',

@@ -412,7 +412,11 @@ export const addNotesToChatSchema = z.object({
 export const translateDocsRequestSchema = z.object({
   _id: z.string(),
   language_translation_iso_code: z.string(),
-  created_by: z.string(),
+});
+
+export const translateDocsProgressRequestSchema = z.object({
+  process_id: z.string(),
+  language: z.string(),
 });
 
 export const translateDocsResponseSchema = z.object({
@@ -450,51 +454,58 @@ export const TranslatedMarkdownTextSchema = z.object({
   token_count: z.number(),
 });
 
-export const UpdatedTranslatedMarkdownTextSchema = z.array(
-  z.object({
-    position_id: z.number(),
-    sentences: z.string(),
-  }),
-);
+export const UpdatedTranslatedMarkdownTextSchema = z.object({
+  position_id: z.number(),
+  sentences: z.string(),
+});
 
 export const translateProgressResponseSchema = z.object({
-  status: z.string(),
-  // file_exists: z.boolean(),
+  success: z.boolean(),
+  server_response: z.string(),
   data: z.object({
     _id: z.string().nullable(),
-    translation_exists: z.boolean(),
-    progress_percentage_whole: z.number(),
-    is_translation_finished: z.boolean(),
-    is_process_started: z.boolean(),
+    language_code: z.string(),
+    progress_percent_whole: z.number(),
   }),
+});
+
+export const editTranslateProgressResponseSchema = z.object({
+  success: z.boolean(),
+  server_response: z.string(),
+  data: z.array(z.number(), z.string()),
 });
 
 export const paginatedTranslateDocsRequestSchema = z.object({
   file_id: z.string(),
   target_translation_iso_code: z.string(),
-  page_number: z.number(),
-  paragraphs_per_page: z.number(),
-  created_by: z.string(),
+  page: z.number(),
+  limit: z.number(),
 });
 
 export const paginatedTranslateDocsResponseSchema = z.object({
-  splits: z.object({
-    info: z.object({
+  success: z.boolean(),
+  server_response: z.string(),
+  data: z.array(
+    z.object({
       _id: z.string(),
       document_id: z.string(),
-      pages: z.number(),
-      current_page: z.number(),
-      paragraphs_per_page: z.number(),
+      content: z.array(TranslatedMarkdownTextSchema),
+      splits: z.object({
+        info: z.object({
+          pages: z.number(),
+          current_page: z.number(),
+          paragraphs_per_page: z.number(),
+        }),
+        status: z.string(),
+        message: z.string().optional(),
+      }),
     }),
-    content: z.array(TranslatedMarkdownTextSchema),
-    status: z.string(),
-    message: z.string().optional(),
-  }),
+  ),
+  metadata: ResponseMetaPaginationSchema,
 });
 
 const downloadDocsRequestSchema = z.object({
   document_id: z.string(),
-  created_by: z.string(),
 });
 
 // Reusable response schema
@@ -513,9 +524,7 @@ export const downloadDocsAsDocxResponseSchema = downloadDocsResponseSchema;
 export const downloadDocsAsTxtResponseSchema = downloadDocsResponseSchema;
 
 export const updateTranslatedDocsRequestSchema = z.object({
-  _id: z.string(),
-  object_id: z.number(),
-  edited_sentence: UpdatedTranslatedMarkdownTextSchema,
   language_translation_iso_code: z.string(),
-  created_by: z.string(),
+  object_id: z.number(),
+  edited_sentence: z.array(UpdatedTranslatedMarkdownTextSchema),
 });

@@ -1,7 +1,9 @@
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import {
+  IDocumentsTranslateProgressRequest,
   IDocumentsTranslateRequest,
+  IEditTranslateProgressResponse,
   IPaginatedTranslateDocsRequest,
   IPaginatedTranslateDocsResponse,
   ITranslateProgressResponse,
@@ -64,13 +66,14 @@ export const useTranslateQuery = () => {
     return response.data;
   };
 
-  const getTranslateProgress = async (payload: IDocumentsTranslateRequest) => {
-    const transformedPayload = transformPayload(payload);
+  const getTranslateProgress = async (
+    payload: IDocumentsTranslateProgressRequest,
+  ) => {
     const response = await GET<ITranslateProgressResponse>({
-      url: BEBOT.DOCUMENT.CREATE_TRANSLATION,
-      params: {
-        token: transformedPayload,
-      },
+      url: BEBOT.DOCUMENT.TRANSLATION_PROGRESS(
+        payload.process_id,
+        payload.language,
+      ),
     });
 
     return response.data;
@@ -79,12 +82,9 @@ export const useTranslateQuery = () => {
   const getEditTranslateProgress = async (
     payload: IDocumentsTranslateRequest,
   ) => {
-    const transformedPayload = transformPayload(payload);
-    const response = await GET<ITranslateProgressResponse>({
-      url: BEBOT.DOCUMENT.EDIT_TRANSLATION,
-      params: {
-        token: transformedPayload,
-      },
+    const response = await GET<IEditTranslateProgressResponse>({
+      url: BEBOT.DOCUMENT.EDIT_TRANSLATION_PROGRESS,
+      params: payload,
     });
 
     return response.data;
@@ -93,12 +93,9 @@ export const useTranslateQuery = () => {
   const getPaginatedTranslateDocs = async (
     payload: IPaginatedTranslateDocsRequest,
   ) => {
-    const transformedPayload = transformPayload(payload);
     const response = await GET<IPaginatedTranslateDocsResponse>({
       url: BEBOT.DOCUMENT.PAGINATED_TRANSLATED,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
 
     return response.data;
@@ -106,14 +103,12 @@ export const useTranslateQuery = () => {
 
   const updateTranslatedDocs = async (
     payload: IUpdateTranslatedDocsRequest,
+    fileId: string,
   ) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await PUT({
-      url: BEBOT.DOCUMENT.EDIT_TRANSLATION,
-      params: {
-        token: transformedPayload,
-      },
+      // eslint-disable-next-line no-underscore-dangle
+      url: BEBOT.DOCUMENT.EDIT_TRANSLATION(fileId),
+      data: payload,
     });
 
     return response.data;

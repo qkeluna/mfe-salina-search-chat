@@ -5,8 +5,7 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable react/no-unstable-nested-components */
-import Closable from '@/assets/icons/Closable';
-import SalinaLogo from '@/assets/icons/SalinaLogo';
+import Icon from '@/assets/icons/Icon';
 import Logo from '@/assets/New_Salina_WebP.webp';
 import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
 import NavigationBar from '@/components/customs/Navigation/NavigationBar';
@@ -236,14 +235,14 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                             }}
                             alt="unified-salina-logo-word"
                           /> */}
-                          <SalinaLogo className="w-14 h-14 text-icon-main" />
+                          <Icon.SalinaLogo className="w-14 h-14 text-icon-main" />
                         </a>
                       </div>
                       <div
                         className="cursor-pointer"
                         onClick={() => setSidebarOpen(!isSidebarOpen)}
                       >
-                        <Closable className="w-6 h-6 text-icon-main cursor-pointer" />
+                        <Icon.Closable className="w-6 h-6 text-icon-main cursor-pointer" />
                       </div>
                     </div>
                   </div>

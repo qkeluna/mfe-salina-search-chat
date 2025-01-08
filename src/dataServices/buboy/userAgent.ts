@@ -20,14 +20,9 @@ export const userAgentService = () => {
   const { setIsError } = useChatBotBuilderStore();
   const [shouldRefetch, setShouldRefetch] = useState(true);
   const getAgentsDao = async (payload?: IAgentHompageRequestPayload) => {
-    const transformedPayload =
-      transformPayload<IAgentHompageRequestPayload>(payload);
-
     const response = await GET<IAgentHomepageResponsePayload>({
       url: BUBOY.AGENTS.ALL,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };
@@ -71,10 +66,8 @@ export const userAgentService = () => {
       },
       {
         getNextPageParam: (lastPage) => {
-          const nextPage = lastPage.meta.pagination.current_page + 1;
-          return nextPage <= lastPage.meta.pagination.total_pages
-            ? nextPage
-            : undefined;
+          const nextPage = lastPage.meta.page + 1;
+          return nextPage <= lastPage.meta.total_pages ? nextPage : undefined;
         },
         enabled,
         retry,
@@ -91,7 +84,7 @@ export const userAgentService = () => {
             setShouldRefetch(false);
           }
         },
-      }
+      },
     );
   };
 
@@ -112,7 +105,7 @@ export const userAgentService = () => {
     token?: ICreateAgentRequestPayload;
   }) => {
     const transformedPayload = transformPayload<ICreateAgentRequestPayload>(
-      payload?.token
+      payload?.token,
     );
 
     const formData = new FormData();

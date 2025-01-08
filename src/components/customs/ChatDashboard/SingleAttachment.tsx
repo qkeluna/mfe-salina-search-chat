@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import { ClockOutlined, ThreeVerticalDots } from '@/assets/icons';
+import Icon from '@/assets/icons/Icon';
 import { IFiles } from '@/lib/typings/IFile';
 import { cn, getDateDistanceV1 } from '@/lib/utils';
 import { getFileTypeIconForAttachment } from '@/lib/static/myFiles/fileType';
@@ -31,7 +31,7 @@ const SingleAttachment = (props: IFiles) => {
         </p>
         <div className="flex items-center justify-between">
           <p className="flex items-center gap-1">
-            <ClockOutlined width={12} height={12} color="black" />
+            <Icon.ClockOutlined width={12} height={12} color="black" />
             <span className="text-[.8rem]">
               {getDateDistanceV1(date_updated!, { h: 8 }, true, true)}
             </span>
@@ -40,7 +40,7 @@ const SingleAttachment = (props: IFiles) => {
           <DropdownSort
             // disabled={refetch}
             icon={
-              <ThreeVerticalDots
+              <Icon.ThreeVerticalDots
                 className={cn('w-[1rem] rotate-90 text-text-paragraph')}
               />
             }
