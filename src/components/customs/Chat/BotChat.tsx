@@ -166,7 +166,7 @@ const BotChat = ({
 }: Props) => {
   const { toast } = useToast();
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const fileIdFromParams = searchParams.get('fileId');
   const selectedMode = searchParams.get('mode');
 
@@ -215,6 +215,7 @@ const BotChat = ({
     selectedAgent,
     selectedChatIds,
     setSelectedChatIds,
+    setReferenceClick,
   } = useChatroomStore();
   const { setShowPip, setIsVideoPlaying } = videoPlayerStore([
     'setShowPip',
@@ -235,6 +236,7 @@ const BotChat = ({
 
   const { pathname } = useLocation();
   const isInDocumentView = pathname.includes('/document');
+  const isInTranscriptView = pathname.includes('/transcriptions');
 
   const handleImageLoad = () => {
     setImageLoaded(true);
@@ -781,6 +783,27 @@ const BotChat = ({
                                 ),
                             );
 
+                            setReferenceClick({
+                              chat_room_id: currentRoomId as string,
+                              file_details: {
+                                file_id: documentId!,
+                                file_name: activePdfID.file.file_name,
+                                file_url: activePdfID.file.url,
+                              },
+                              page: page!,
+                              query_sentence: queryParams?.cleaned_sentence,
+                            });
+
+                            if (isInTranscriptView) {
+                              setSearchParams(
+                                (prev) => {
+                                  prev.set('showPdfViewer', 'true');
+                                  return prev;
+                                },
+                                { replace: true },
+                              );
+                            }
+
                             return;
                           }
 
@@ -802,6 +825,17 @@ const BotChat = ({
 
                             setClickDisabled(false);
                             setShowAgentSidebar(false);
+
+                            setReferenceClick({
+                              chat_room_id: currentRoomId as string,
+                              file_details: {
+                                file_id: documentId!,
+                                file_name: response.data[0].file_name,
+                                file_url: response.data[0].url!,
+                              },
+                              page: page!,
+                              query_sentence: queryParams?.cleaned_sentence,
+                            });
                           } catch (error) {
                             toast({
                               variant: 'destructive',

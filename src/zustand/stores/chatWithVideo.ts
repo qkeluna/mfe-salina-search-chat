@@ -64,8 +64,8 @@ export const useChatWithVideo = create<Set>()(
     partialize: (state) =>
       Object.fromEntries(
         Object.entries(state).filter(
-          ([key]) => !['chatWithVideoHistory', 'videoProcessId'].includes(key)
-        )
+          ([key]) => !['chatWithVideoHistory', 'videoProcessId'].includes(key),
+        ),
       ),
-  })
+  }),
 );

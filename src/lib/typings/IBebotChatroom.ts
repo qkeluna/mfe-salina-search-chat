@@ -56,3 +56,14 @@ export interface IAddNotesToChatResponsePayload {
   success: boolean;
   message: string;
 }
+
+export interface IReferenceClickPayload {
+  chat_room_id: string;
+  file_details: {
+    file_id: string;
+    file_name: string;
+    file_url: string;
+  };
+  page: string;
+  query_sentence: string[];
+}
