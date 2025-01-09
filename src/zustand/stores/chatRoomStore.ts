@@ -1,6 +1,19 @@
 import { agentInitialValue } from '@/lib/constants';
 import { IAgent } from '@/lib/typings/IAgentHomepage';
+import { IReferenceClickPayload } from '@/lib/typings/IBebotChatroom';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { create } from 'zustand';
+
+const defaultReferenceClick: IReferenceClickPayload = {
+  chat_room_id: '',
+  file_details: {
+    file_id: '',
+    file_name: '',
+    file_url: '',
+  },
+  page: '',
+  query_sentence: [],
+};
 
 export interface ChatroomStoreState {
   currentChatId: string;
@@ -23,47 +36,72 @@ export interface ChatroomStoreState {
   setTimers: (timers: number[]) => void;
   updateTimer: (index: number, value: number) => void;
   resetTimers: () => void;
+
+  // reference click
+  referenceClick: IReferenceClickPayload;
+  setReferenceClick: (value: IReferenceClickPayload) => void;
+  clearReferenceClick: () => void;
 }
 
-export const useChatroomStore = create<ChatroomStoreState>()((set) => {
-  const initialCurrentRoomId = sessionStorage.getItem('currentRoomId');
-  return {
-    currentRoomId: initialCurrentRoomId || undefined,
-    setCurrentRoomId: (value?: string) => {
-      set({ currentRoomId: value });
-      sessionStorage.setItem('currentRoomId', value || '');
-    },
-    isSuggestReply: true,
-    setIsSuggestReply: (value: boolean) => set({ isSuggestReply: value }),
-    selectedAgent: undefined,
-    setSelectedAgent: (value?: string) => set({ selectedAgent: value }),
-    currentChatId: '',
-    setCurrentChatId: (value: string) => set({ currentChatId: value }),
-    selectedChatIds: [],
-    setSelectedChatIds: (value: Array<string>) =>
-      set({ selectedChatIds: value }),
-
-    currentAgent: agentInitialValue,
-    setCurrentAgent: (value: IAgent) => set({ currentAgent: value }),
-    reset: () => {
-      set({
-        currentChatId: '',
-        selectedChatIds: [],
-        currentRoomId: '',
+export const useChatroomStore = create<ChatroomStoreState>()(
+  persist(
+    (set) => {
+      const initialCurrentRoomId = sessionStorage.getItem('currentRoomId');
+      return {
+        currentRoomId: initialCurrentRoomId || undefined,
+        setCurrentRoomId: (value?: string) => {
+          set({ currentRoomId: value });
+          sessionStorage.setItem('currentRoomId', value || '');
+        },
         isSuggestReply: true,
+        setIsSuggestReply: (value: boolean) => set({ isSuggestReply: value }),
         selectedAgent: undefined,
-      });
-    },
+        setSelectedAgent: (value?: string) => set({ selectedAgent: value }),
+        currentChatId: '',
+        setCurrentChatId: (value: string) => set({ currentChatId: value }),
+        selectedChatIds: [],
+        setSelectedChatIds: (value: Array<string>) =>
+          set({ selectedChatIds: value }),
 
-    // timeline
-    timers: [],
-    setTimers: (timers: number[]) => set({ timers }),
-    updateTimer: (index: number, value: number) =>
-      set((state) => {
-        const newTimers = [...state.timers];
-        newTimers[index] = value;
-        return { timers: newTimers };
+        currentAgent: agentInitialValue,
+        setCurrentAgent: (value: IAgent) => set({ currentAgent: value }),
+        reset: () => {
+          set({
+            currentChatId: '',
+            selectedChatIds: [],
+            currentRoomId: '',
+            isSuggestReply: true,
+            selectedAgent: undefined,
+          });
+        },
+
+        // timeline
+        timers: [],
+        setTimers: (timers: number[]) => set({ timers }),
+        updateTimer: (index: number, value: number) =>
+          set((state) => {
+            const newTimers = [...state.timers];
+            newTimers[index] = value;
+            return { timers: newTimers };
+          }),
+        resetTimers: () => set({ timers: [] }),
+
+        referenceClick: defaultReferenceClick,
+        setReferenceClick: (response: IReferenceClickPayload) =>
+          set((state) => ({
+            ...state,
+            referenceClick: { ...state.referenceClick, ...response },
+          })),
+        clearReferenceClick: () =>
+          set({ referenceClick: defaultReferenceClick }),
+      };
+    },
+    {
+      name: 'salina-chatroom-reference',
+      storage: createJSONStorage(() => sessionStorage),
+      partialize: (state) => ({
+        referenceClick: state.referenceClick,
       }),
-    resetTimers: () => set({ timers: [] }),
-  };
-});
+    },
+  ),
+);

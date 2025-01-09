@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
 import {
@@ -16,7 +17,7 @@ import ChatScrapedLinksModal from '@/components/customs/Agents/ChatBot/ChatScrap
 import { Modal } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/providers/ThemeProvider';
-import { PrivateRoutes, PublicRoutes } from '@/routes';
+import { PrivateRoutes } from '@/routes';
 import Provider from './Provider';
 import { copyText } from './lib/helpers/copyText';
 import { chatLang } from './lib/lang/chatLang';
@@ -47,10 +48,6 @@ const App = () => {
   const { theme } = useTheme();
 
   const renderRoutes = () => {
-    if (!user?.token) {
-      return <PublicRoutes />;
-    }
-
     if (window.opener && !fileID) {
       window.opener.postMessage(
         JSON.stringify({
@@ -61,8 +58,10 @@ const App = () => {
       );
       window.close();
     }
+
     return <PrivateRoutes />;
   };
+
   const { logsParameter, setLogsParameter } = useLogStore();
 
   const fetchData = useCallback(async () => {
@@ -83,6 +82,11 @@ const App = () => {
       fetchData();
     }
   }, [logsParameter]);
+
+  if (!user.token && !user._id) {
+    window.location.href = '/login';
+    return null;
+  }
 
   return (
     <Provider>
