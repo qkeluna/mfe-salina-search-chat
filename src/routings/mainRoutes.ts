@@ -14,8 +14,8 @@ export const MAIN_ROUTES = {
   CHAT_WITH_AGENTS: '/chat/agent',
   AGENTS: {
     MY_AGENTS: '/my-agents',
-    CREATE_CHAT: '/my-agents/create/chat-bot',
-    INSTRUCT_CHAT: '/my-agents/create/instruct-bot',
+    CREATE_CHAT: '/my-agents/agents/create/chat-bot',
+    INSTRUCT_CHAT: '/my-agents/agents/create/instruct-bot',
   },
 
   FILES: '/files',
