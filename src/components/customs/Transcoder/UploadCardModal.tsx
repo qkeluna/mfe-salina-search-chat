@@ -10,7 +10,7 @@ import { useStopwatch } from 'react-timer-hook';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { useSearchParams } from 'react-router-dom';
 import { useVideoChunk } from '@/hooks/useChunkVideo';
-import { IPart } from '@/lib/typings/ISalina';
+import { IPart, IPushAudioToSieveRequestPayload } from '@/lib/typings/ISalina';
 import Icon from '@/assets/icons/Icon';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
@@ -509,7 +509,12 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
 
   // Function to push audio to sieve
   const PushToSieveProcess = async (presigned_url: string) => {
-    await pushAudioToSieve(presigned_url, processId!)
+    const payload: IPushAudioToSieveRequestPayload = {
+      url: presigned_url,
+      process_id: processId!,
+    };
+
+    await pushAudioToSieve(payload)
       .then(async () => {
         if (videoBase64 && audioBase64) {
           const videoUrl = URL.createObjectURL(videoBase64 as Blob);

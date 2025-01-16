@@ -229,7 +229,10 @@ const MessageActions = ({
                   (item) => item !== chatId,
                 );
                 setSelectedChatIds(filteredArray);
-                handleDeleteChat({ chat_id: chatId });
+
+                if (chatId.trim().length > 1) {
+                  handleDeleteChat({ chat_id: chatId });
+                }
               }}
             >
               Continue

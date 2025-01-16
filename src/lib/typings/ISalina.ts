@@ -155,6 +155,11 @@ export type IGetLinksResponse = {
   success: boolean;
 };
 
+export type IPushAudioToSieveRequestPayload = {
+  url: string;
+  process_id: string;
+};
+
 export type IAbortUploadRequestPayload = z.infer<
   typeof abortUploadRequestPayload
 >;

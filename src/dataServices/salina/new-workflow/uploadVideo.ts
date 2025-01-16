@@ -12,6 +12,7 @@ import {
   IGetLinksResponse,
   IProcessVideoRequestPayload,
   IProcessVideoResponse,
+  IPushAudioToSieveRequestPayload,
 } from '@/lib/typings/ISalina';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { IWaveform } from '@/zustand/stores/videoStore';
@@ -21,23 +22,17 @@ import axios from 'axios';
 const { GET, POST, DELETE } = useAxios();
 export const useUploadVideo = () => {
   const createProcessId = async (payload: ICreateProcessIdRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
     const response = await POST<ICreateProcessIdResponsePayload>({
       url: SALINA.NEW_WORKFLOW.CREATE_PROCESS_ID,
-      params: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
     return response.data;
   };
 
   const getUploadLinks = async (payload: ICreateUploadLinksRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
     const response = await GET<ICreateUploadLinksResponsePayload>({
       url: SALINA.NEW_WORKFLOW.UPLOAD_VIDEO,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };
@@ -45,12 +40,9 @@ export const useUploadVideo = () => {
   const completeUploadRequest = async (
     payload: ICompleteUploadRequestPayload,
   ) => {
-    const transformedPayload = transformPayload(payload);
     const response = await POST<ICompleteUploadResponse>({
       url: SALINA.NEW_WORKFLOW.COMPLETE_UPLOAD,
-      params: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
     return response.data;
   };
@@ -120,20 +112,18 @@ export const useUploadVideo = () => {
     return response.data;
   };
 
-  const pushAudioToSieve = async (file_url: string, process_id: string) => {
-    const transformedPayload = transformPayload({
-      url: file_url,
-      process_id,
-    });
+  const pushAudioToSieve = async (payload: IPushAudioToSieveRequestPayload) => {
+    // const transformedPayload = transformPayload({
+    //   url: file_url,
+    //   process_id,
+    // });
 
-    const formData = new FormData();
-    formData.append('token', transformedPayload);
+    // const formData = new FormData();
+    // formData.append('token', transformedPayload);
 
     const response = await POST<any>({
       url: SALINA.NEW_WORKFLOW.SIEVE,
-      params: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
 
     return response.data;
