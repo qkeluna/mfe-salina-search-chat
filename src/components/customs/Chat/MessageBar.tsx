@@ -381,7 +381,7 @@ const MessageBar = ({
       onSuccess: (response: IShareChatResponsePayload) => {
         setShare({
           ...share,
-          shareLink: response.data._id,
+          shareLink: response.data.share_id,
           shareModalOpen: true,
         });
       },
@@ -704,7 +704,7 @@ const MessageBar = ({
               rows={1}
               placeholder={homeLang.placeholders.searchBar}
               className={cn(
-                'bg-input-and-foreground-main text-text-paragraph placeholder-placeholder-main max-h-[300px] p-4 !pr-14 scrollbar !pl-12 rounded-md text-start w-full m-0 resize-none placeholder-opacity-30 focus:ring-0 focus-visible:ring-0 text-[16px] md:text-sm',
+                'bg-input-and-foreground-main text-text-paragraph placeholder-placeholder-main max-h-[300px] p-4 !pr-[6.5rem] scrollbar !pl-12 rounded-md text-start w-full m-0 resize-none placeholder-opacity-30 focus:ring-0 focus-visible:ring-0 text-[16px] md:text-sm',
                 theme === 'light' && 'border border-solid border-stroke-card',
               )}
               style={{
@@ -860,7 +860,7 @@ const MessageBar = ({
             <button
               id="send-button-chatroom"
               className={cn(
-                'absolute transform top-1/2 -translate-y-1/2 bg-icon-main p-1 rounded-full md:p-2 right-3 md:right-2 border-0 transition-all duration-300 disabled:opacity-20',
+                'absolute transform top-1/2 -translate-y-1/2 bg-icon-main p-1 rounded-full md:p-2 right-5 md:right-[14px] border-0 transition-all duration-300 disabled:opacity-20',
               )}
               type="button"
               disabled={

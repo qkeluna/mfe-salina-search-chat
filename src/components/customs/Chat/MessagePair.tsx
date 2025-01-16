@@ -56,6 +56,8 @@ interface MessagePairProps {
     assistant: MessageType[];
   }[];
   messages?: MessageType[];
+  query?: string;
+  fileParams?: boolean;
 }
 
 const MessagePair = ({
@@ -81,6 +83,8 @@ const MessagePair = ({
   chatRoomData,
   messagePair,
   messages,
+  query,
+  fileParams,
 }: MessagePairProps) => {
   const isLastMessage = isLastPair;
 
@@ -132,6 +136,18 @@ const MessagePair = ({
               isDeleting={isDeleting}
               messagePair={messagePair}
             />
+
+            {query && fileParams && (
+              <UserChat
+                message={query}
+                id={userMessage.id}
+                key={userMessage.id}
+                isLoading={isBotTyping}
+                handleChatFeedback={handleChatFeedback}
+                handleDeleteChat={handleDeleteChat}
+                isFileAttachmentQuery
+              />
+            )}
 
             {/* Assistant Messages */}
             {assistantMessages.map((assistantMessage, assistantIndex) => (

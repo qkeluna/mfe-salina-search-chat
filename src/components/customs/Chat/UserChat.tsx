@@ -50,6 +50,7 @@ interface Props {
     user: MessageType;
     assistant: MessageType[];
   }[];
+  isFileAttachmentQuery?: boolean;
 }
 
 const UserChat = ({
@@ -69,6 +70,7 @@ const UserChat = ({
   isBotTyping,
   isDeleting,
   messagePair,
+  isFileAttachmentQuery,
 }: // inTranscriptChat,
 Props) => {
   const { user } = useAuthStore();
@@ -129,7 +131,12 @@ Props) => {
           isInDocument && 'w-full min-[1190px]:w-[24rem]',
         )}
       >
-        <div className="flex items-center gap-2">
+        <div
+          className={cn(
+            'flex items-center gap-2',
+            isFileAttachmentQuery && 'hidden',
+          )}
+        >
           <span className="text-text-paragraph text-[0.938rem] leading-7 font-medium ">
             {ellipseText(user?.username || '', 20)}
           </span>

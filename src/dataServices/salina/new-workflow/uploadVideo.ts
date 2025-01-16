@@ -84,13 +84,9 @@ export const useUploadVideo = () => {
   };
 
   const getVideoLinksDao = async (payload: IGetLinks) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await GET<IGetLinksResponse>({
       url: SALINA.NEW_WORKFLOW.GET_FILE_URL,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };

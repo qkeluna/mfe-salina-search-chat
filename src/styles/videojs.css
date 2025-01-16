@@ -1,0 +1,388 @@
+.video-js {
+  height: 100% !important;
+  padding: 0px !important;
+
+  .vjs-modal-dialog.vjs-text-track-settings {
+    height: 100% !important;
+    background-color: black !important;
+
+    .vjs-track-settings-controls {
+      text-align: left;
+
+      > button {
+        height: 2rem !important;
+        width: 3rem !important;
+        background-image: none !important;
+        border-radius: 5px;
+      }
+      .vjs-done-button {
+        background-color: red !important;
+
+        color: white !important;
+      }
+
+      .vjs-default-button {
+        background-color: white !important;
+      }
+    }
+
+    .vjs-modal-dialog-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: none !important;
+    }
+
+    fieldset {
+      span {
+        display: block !important;
+        > select {
+          width: 100% !important;
+          height: 1.2rem !important;
+          font-size: 0.8rem !important;
+          font-weight: 500 !important;
+          border-radius: 3px;
+          padding-left: 0.3rem !important;
+        }
+
+        > label {
+          font-size: 0.8rem !important;
+        }
+      }
+      legend {
+        margin-bottom: 0.5rem !important;
+      }
+    }
+
+    .vjs-label {
+      display: inline-block;
+      width: 4rem !important;
+    }
+  }
+
+  .vjs-modal-dialog .vjs-track-settings-font {
+    background-color: black !important;
+    fieldset select {
+      width: 6rem !important;
+      height: 1.2rem !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.8rem !important;
+      border-radius: 3px;
+      padding-left: 0.3rem !important;
+    }
+  }
+
+  .vjs-layout-small .vjs-text-track-settings .vjs-modal-dialog-content {
+    background-color: red !important;
+  }
+
+  /* .vjs-layout-small .vjs-text-track-settings.vjs-modal-dialog-content {
+    grid-template-columns: none !important;
+  }
+
+  .vjs-layout-small .vjs-text-track-settings .vjs-modal-dialog-content,
+  .vjs-layout-x-small .vjs-text-track-settings .vjs-modal-dialog-content,
+  .vjs-layout-tiny .vjs-text-track-settings .vjs-modal-dialog-content {
+    grid-template-columns: none !important;
+  } */
+}
+
+@supports (display: grid) {
+  .vjs-layout-small .vjs-text-track-settings .vjs-modal-dialog-content,
+  .vjs-layout-x-small .vjs-text-track-settings .vjs-modal-dialog-content,
+  .vjs-layout-tiny .vjs-text-track-settings .vjs-modal-dialog-content {
+    grid-template-columns: none !important;
+  }
+}
+
+.videojs-audio {
+  background-color: transparent !important;
+}
+
+.vjs-track-settings-colors select,
+.vjs-track-settings-font select {
+  color: black;
+}
+
+.vjs-text-track-cue > div {
+  padding-inline: 10px;
+  padding-block: 3px;
+}
+
+/* chapters button */
+
+.vjs-chapters-button .vjs-menu-content {
+  padding-top: 2px;
+}
+.vjs-chapters-button .vjs-menu-item {
+  border-top: 1px solid #e4e4e4;
+  padding-block: 2px;
+  padding-inline: 2px;
+  width: 10rem;
+}
+
+.vjs-chapters-button .vjs-menu .vjs-menu-content {
+  background-color: white;
+  border-radius: 5px;
+  scrollbar-gutter: auto;
+}
+
+.videojs-audio .vjs-chapters-button .vjs-menu .vjs-menu-content {
+  box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+  -webkit-box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+  -moz-box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+}
+
+.vjs-chapters-button .vjs-menu .vjs-menu-content > li {
+  color: black;
+}
+
+/* big play button */
+
+.video-js .vjs-big-play-button {
+  display: block;
+  line-height: 50px;
+  height: 50px;
+  width: 50px;
+  left: 50%;
+  top: 50%;
+  margin-left: -25px;
+  margin-top: -25px;
+  border-radius: 100%;
+  border: none;
+  /* background-color: $blackLight !important; */
+}
+
+.video-js:hover .vjs-big-play-button,
+.video-js .vjs-big-play-button:focus {
+  /* background-color: $blackDark !important; */
+}
+
+.video-js .vjs-big-play-button .vjs-icon-placeholder:before {
+  content: '';
+  background-image: url('https://img.freepik.com/free-psd/cloud-png-isolated-transparent-background_191095-18056.jpg?w=740&t=st=1726631497~exp=1726632097~hmac=789a010e33d4257c106f039dadf7fe67394244f77f4235c7f88b1bbc1ab5b9fc');
+  background-repeat: no-repeat;
+  background-size: 46px;
+  background-position: 55% calc(50% - 0px);
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.video-js .vjs-big-play-button .vjs-icon-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vjs-button.custom-play-button {
+  align-items: center;
+  justify-content: center;
+}
+
+.video-js button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vjs-control-bar {
+  background-color: hsl(240, 83%, 2%, 0.9) !important;
+}
+
+/* caption button */
+
+.custom-captions-button {
+  position: relative;
+}
+
+.vjs-subs-caps-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vjs-subs-caps-button .vjs-menu .vjs-menu-content {
+  background-color: white;
+  border-radius: 5px;
+  scrollbar-gutter: auto;
+}
+
+.videojs-audio .vjs-subs-caps-button .vjs-menu .vjs-menu-content {
+  box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+  -webkit-box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+  -moz-box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+}
+
+.vjs-subs-caps-button .vjs-menu .vjs-menu-content .vjs-menu-item {
+  gap: 0.5rem;
+  justify-content: space-between;
+  padding: 0.2rem;
+  text-transform: capitalize;
+}
+.vjs-subs-caps-button .vjs-menu .vjs-menu-content .vjs-menu-item-text {
+  color: black;
+}
+
+.vjs-subs-caps-button
+  .vjs-menu
+  .vjs-menu-content
+  .vjs-menu-item.vjs-texttrack-settings
+  .vjs-menu-item-text {
+  width: 100% !important;
+}
+
+/* playback rate button*/
+
+.vjs-playback-rate .vjs-menu .vjs-menu-content {
+  background-color: white;
+  border-radius: 5px;
+
+  box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+  -webkit-box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+  -moz-box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+}
+.videojs-audio .vjs-playback-rate .vjs-menu .vjs-menu-content {
+  box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+  -webkit-box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+  -moz-box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+}
+
+.vjs-playback-rate .vjs-menu .vjs-menu-content .vjs-menu-item-text {
+  color: black;
+}
+
+/* scrollbar overflow menu content*/
+
+.vjs-menu .vjs-menu-content {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.vjs-menu .vjs-menu-content-hide::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
+
+/* Set the width and height of the scrollbar */
+.vjs-menu .vjs-menu-content::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  scrollbar-width: none;
+}
+
+.vjs-menu .vjs-menu-content:hover::-webkit-scrollbar-track {
+  background-color: rgba(241, 241, 241, 0.5);
+  scrollbar-width: auto;
+  width: 6px;
+  height: 6px;
+}
+
+/* Style the thumb of the scrollbar */
+.vjs-menu .vjs-menu-content::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 8px;
+  cursor: auto;
+}
+
+.vjs-menu .vjs-menu-content:hover::-webkit-scrollbar-thumb {
+  background-color: #e4e4e7;
+  border-radius: 8px;
+  cursor: auto;
+}
+
+/* Style the track of the scrollbar */
+.vjs-menu .vjs-menu-content::-webkit-scrollbar-track {
+  background-color: transparent;
+  border-radius: 8px;
+}
+
+/* progress bar */
+
+.video-js .vjs-progress-control .vjs-slider {
+  background-color: hsl(var(--vjs-theme-city--secondary) / 0.9);
+}
+
+.video-js .vjs-load-progress div {
+  background-color: hsl(var(--vjs-theme-city--secondary) / 0.9);
+}
+
+.vjs-theme-city {
+  --vjs-theme-city--primary: 0 100% 50%;
+  --vjs-theme-city--secondary: 0 0% 100%;
+}
+
+.vjs-theme-city .vjs-progress-control {
+  position: absolute;
+  top: -10px;
+  right: 0;
+  left: 0;
+  width: 100%;
+  height: 20px;
+}
+
+.video-js
+  .vjs-progress-control
+  .vjs-progress-holder
+  .vjs-play-progress
+  .vjs-icon-placeholder.vjs-svg-icon {
+  color: red;
+}
+
+.vjs-theme-city .vjs-play-progress {
+  background-color: hsl(var(--vjs-theme-city--primary));
+}
+
+/* .video-js .vjs-slider {
+    margin: 0px 50px !important;
+    padding: 0px !important;
+  } */
+
+.video-js .vjs-volume-panel .vjs-volume-control.vjs-volume-vertical {
+  background-color: hsl(var(--vjs-theme-city--secondary) / 0.9);
+
+  border-radius: 5px;
+
+  box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+  -webkit-box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+  -moz-box-shadow: 0px 0px 10px 2px rgba(0, 0, 0, 0.75);
+}
+
+.video-js .vjs-volume-control .vjs-volume-bar .vjs-volume-level {
+  background-color: hsl(var(--vjs-theme-city--primary));
+}
+
+.video-js
+  .vjs-volume-control
+  .vjs-volume-bar
+  .vjs-volume-level
+  .vjs-icon-placeholder.vjs-svg-icon {
+  color: red;
+}
+
+.video-js.vjs-layout-x-small .vjs-progress-control,
+.video-js.vjs-layout-x-small .vjs-current-time,
+.video-js.vjs-layout-small .vjs-current-time,
+.video-js.vjs-layout-small .vjs-duration,
+.video-js.vjs-layout-small .vjs-time-divider,
+.video-js.vjs-layout-x-small .vjs-time-divider,
+.video-js.vjs-layout-small .vjs-volume-control,
+.video-js.vjs-layout-x-small .vjs-volume-control,
+.video-js.vjs-layout-x-small .vjs-duration {
+  display: inline-flex;
+}
+
+/* videoJS time display */
+
+.video-js .vjs-time-divider,
+.video-js .vjs-current-time,
+.video-js .vjs-duration {
+  display: inline-flex;
+}
+
+.video-js .vjs-current-time {
+  margin-left: auto;
+}
+.video-js .vjs-duration {
+  margin-right: auto;
+}

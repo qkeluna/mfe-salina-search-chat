@@ -558,7 +558,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
       {
         onSuccess: async (response) => {
           if (response.data) {
-            PushToSieveProcess(response.data.presigned_url.converted);
+            PushToSieveProcess(response.data.presigned_urls.converted);
           }
         },
         onError: async (err: any) => {

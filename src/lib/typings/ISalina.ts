@@ -146,7 +146,7 @@ export type IGetLinks = {
 
 export type IGetLinksResponse = {
   data: {
-    presigned_url: {
+    presigned_urls: {
       converted: string;
       raw: string;
     };
