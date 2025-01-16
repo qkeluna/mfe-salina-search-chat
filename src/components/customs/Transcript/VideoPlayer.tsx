@@ -1,338 +1,561 @@
+/* eslint-disable no-plusplus */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable react/no-find-dom-node */
-import Icon from '@/assets/icons/Icon';
-import { Button } from '@/components/ui';
-import getFileLinksService from '@/dataServices/salina/getFileLink';
-import { TRANSCRIPT_YT, playerConfig } from '@/lib/constants';
-import { cn } from '@/lib/utils';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { useEffect, useRef } from 'react';
-import ReactPlayer from 'react-player';
-import { OnProgressProps } from 'react-player/base';
-import { useLocation, useSearchParams } from 'react-router-dom';
-import { Flex } from '../Wrappers';
+import { memo, useEffect, useRef } from 'react';
+import videoJS from 'video.js';
+import 'video.js/dist/video-js.css';
 
-interface Props {
-  isPip?: boolean;
+import '@/styles/videojs.css';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+
+// Define the options type based on the Video.js documentation
+
+export type Track = {
+  default?: boolean;
+  kind: string;
+  label: string;
+  src: string;
+  srclang: string;
+};
+interface VideoPlayerOptions {
+  autoplay?: boolean;
+  controls?: boolean;
+  sources: Array<{ src: string; type: string }>;
+  tracks: Track[];
+  // Add other Video.js options as needed
 }
 
-const VideoPlayer = ({ isPip = false }: Props) => {
-  const [searchParams] = useSearchParams();
-  const type = searchParams.get('type');
-  const processId = searchParams.get('processId');
-  const { pathname } = useLocation();
-  const isInTranscription = pathname.includes('/transcription');
-  const isInVideoRoute = pathname.includes('/transcriptions');
-  const isInShareRoute = pathname.includes('/transcriptions/shared');
-  // const { videoInfo } = useUploadFile();
-  const { waveformIsReady } = useTimelineStore(['waveformIsReady']);
-  const { getFileLinks } = getFileLinksService();
-  const {
-    videoPlayer,
-    setVideoPlayer,
-    isVideoPlaying,
-    setIsVideoPlaying,
-    setShowPip,
-    setShowVideo,
-    showPip,
-    setPlayerRef,
-    setVideoCurrentTime,
-    videoCurrentTime,
-    // setResetPlayerState,
-  } = videoPlayerStore([
-    'videoPlayer',
-    'setVideoPlayer',
-    'isVideoPlaying',
-    'setIsVideoPlaying',
-    'setShowPip',
-    'setShowVideo',
-    'showPip',
-    'setPlayerRef',
-    'setVideoCurrentTime',
-    'videoCurrentTime',
-  ]);
-  const ref = useRef<ReactPlayer>(null);
+interface VideoPlayerProps {
+  options: VideoPlayerOptions;
+  onReady?: (player: any) => void;
+}
 
-  const videoContainerRef = useRef<HTMLDivElement | null>(null);
-  const animationFrameId = useRef<number | null>(null);
+const createCustomButton = ({
+  player,
+  innerHTML,
+  onClick,
+  onMouseEnter,
+  onMouseLeave,
+  additionalClassname,
+  index = 0,
+  buttonName,
+}: {
+  player: any;
+  innerHTML: string;
+  onClick?: () => void;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
+  additionalClassname?: string;
+  index: number;
+  buttonName: string;
+}) => {
+  // const controlbarChildren = player.controlBar.children();
 
-  const {
-    videoLink,
-    setVideoLink,
-    videoDetails,
-    setClickedProgress,
-    setShowNotes,
-    setShowTranscriptWithCC,
-    setShowChatroom,
-  } = transcribeStore([
-    'videoLink',
-    'setVideoLink',
-    'videoDetails',
-    'setClickedProgress',
-    'setShowNotes',
-    'setShowTranscriptWithCC',
-    'setShowChatroom',
-  ]);
+  const myButton = player.controlBar.addChild(
+    'button',
+    {
+      name_: buttonName,
+    },
+    index,
+  );
 
-  // const { getVideoLinks } = useUploadVideo();
+  // There are many functions available for button component
+  // like below mentioned in this docs
+  // https://docs.videojs.com/button.
+  // You can set attributes and clasess as well.
 
-  // const { data: audioVideoLinks } = getVideoLinks({
-  //   payload: { process_id: videoDetails?._id || '', file_type: 'mp4' },
-  // });
+  // Getting html DOM
+  const myButtonDom = myButton.el();
+  // Since now you have the html dom element
+  // you can add click events
 
-  // Setting Current time
-  const handleOnDuration = (duration: number) => {
-    if (ref && ref.current && videoCurrentTime !== 0) {
-      ref.current.seekTo(videoCurrentTime);
-    }
-    setIsVideoPlaying(isVideoPlaying);
-    setVideoPlayer({
-      ...videoPlayer,
-      // videoIsPlaying: videoPlayer.videoIsPlaying,
-      videoDuration: duration,
-      videoIsReady: true,
+  // Now I am setting the text as you needed.
+  myButtonDom.innerHTML = innerHTML;
+  myButtonDom.name_ = 'custom-button';
+
+  if (additionalClassname) {
+    myButtonDom.classList.add(additionalClassname);
+  }
+
+  // Adding a click event function
+
+  if (onClick) {
+    myButtonDom.addEventListener('click', () => {
+      onClick();
     });
-  };
+  }
 
-  // eslint-disable-next-line consistent-return
-  const handleOnSeek = (seconds: any) => {
-    if (videoLink?.includes('twitch')) {
-      // return setVideoPlayer({
-      //   ...videoPlayer,
-      //   videoIsReady: true,
-      //   videoCurrentTime: seconds?.position,
+  if (onMouseEnter) {
+    myButtonDom.addEventListener('mouseenter', () => {
+      // const customControlButton = document.querySelector(
+      //   '.custom-captions-button',
+      // );
+      // console.log(customControlButton);
+
+      onMouseEnter();
+    });
+  }
+
+  if (onMouseLeave) {
+    myButtonDom.addEventListener('mouseleave', () => {
+      // console.log('mouseleave');
+      const customDiv = document.querySelector('.customDiv');
+      if (customDiv) {
+        myButtonDom.removeChild(customDiv);
+      }
+      onMouseLeave();
+    });
+  }
+};
+
+const handleKeydown = (event: KeyboardEvent, player: videojs.VideoJsPlayer) => {
+  if (player.paused()) return;
+
+  switch (event.code) {
+    case 'Space':
+      // Toggle play/pause
+      player.paused() ? player.play() : player.pause();
+      break;
+    case 'ArrowRight':
+      // Jump forward 10 seconds
+      player.currentTime(player.currentTime() + 10);
+      break;
+    case 'ArrowLeft':
+      // Jump backward 10 seconds
+      player.currentTime(player.currentTime() - 10);
+      break;
+    case 'ArrowUp':
+      // Increase volume
+      player.volume(Math.min(player.volume() + 0.1, 1));
+      break;
+    case 'ArrowDown':
+      // Decrease volume
+      player.volume(Math.max(player.volume() - 0.1, 0));
+      break;
+    case 'KeyM':
+      // Toggle mute
+      player.muted(!player.muted());
+      break;
+    default:
+      break;
+  }
+};
+
+const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
+  const videoRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<any>(null);
+  const animationFrameId = useRef<number>();
+
+  // const [isLoading, setIsLoading] = useState(false);
+
+  // const { transcodedData } = useVideoStore(['transcodedData']);
+  const { videoDetails } = transcribeStore(['videoDetails']);
+  const { setVideoCurrentTime, setVideoDuration, videoPlayer, setVideoPlayer } =
+    videoPlayerStore([
+      'setVideoCurrentTime',
+      'setVideoDuration',
+      // 'videoCurrentTime',
+      'setVideoPlayer',
+      'videoPlayer',
+    ]);
+
+  useEffect(() => {
+    // Make sure Video.js player is only initialized once
+
+    if (!playerRef.current) {
+      const mediaType =
+        uploadFileTypeChecker(videoDetails?.transcription_name) === 'audio';
+
+      const videoElement = document.createElement('video-js');
+      // const videoElement = document.createElement(
+      //   options.sources[0].type.includes('audio') ? 'audio' : 'video-js',
+      // );
+
+      videoElement.classList.add('vjs-big-play-centered', 'vjs-theme-city'); // Add video-specific classes
+      if (mediaType) {
+        videoElement.classList.add('vjs-default-skin', 'videojs-audio');
+      }
+
+      // videoElement.classList.add('vjs-big-play-centered');
+      if (videoRef.current) {
+        videoRef.current.appendChild(videoElement);
+      }
+
+      // Initialize the player
+      const player = videoJS(videoElement, options, () => {
+        videoJS.log('player is ready');
+        onReady && onReady(player);
+      }) as any;
+
+      // player.on('seeking', function () {
+      //   player.currentTime(player.previousTime_); // Reset to the last recorded time
       // });
-      return setVideoCurrentTime(seconds?.position);
+
+      // player.on('seeking', (event: any) => {
+      //   event.preventDefault();
+      //   console.log(event);
+      // });
+
+      player.on('ready', () => {
+        // Change the SVG of the existing play button
+        window.addEventListener('keydown', (event) =>
+          handleKeydown(event, player),
+        );
+
+        const element = document.querySelector(
+          '.video-js .vjs-progress-control .vjs-progress-holder',
+        ) as HTMLElement;
+
+        if (element) {
+          element.style.margin = '0px';
+        }
+
+        const bigPlayButtonIcon = player.bigPlayButton.el().childNodes[1];
+
+        const captionsButton = player.controlBar.getChild('SubsCapsButton');
+        const pip = player.controlBar.getChild('PictureInPictureToggle');
+        // const chapterButton = player.controlBar.getChild('ChaptersButton');
+
+        // const as = document.querySelector('.vjs-chapters-button');
+
+        // const a = chapterButton.el().childNodes[1].childNodes[0].classList;
+        // a.add('scrollbar');
+        // console.log(a);
+
+        // console.log(as?.childNodes[1], chapterButton.el().childNodes[1]);
+
+        const pipSvg = pip.el().childNodes[1];
+        const svg = captionsButton.el().childNodes[0].childNodes[1];
+
+        if (bigPlayButtonIcon) {
+          bigPlayButtonIcon.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M17.8749 10.9024C17.4709 12.3349 15.5619 13.3472 11.7436 15.3718C8.05256 17.3289 6.20708 18.3076 4.7198 17.9142C4.10491 17.7515 3.54467 17.4427 3.09284 17.0173C2 15.9881 2 13.9921 2 9.99999C2 6.00789 2 4.01184 3.09284 2.98274C3.54467 2.55728 4.10491 2.24841 4.7198 2.08578C6.20708 1.69243 8.05256 2.67101 11.7436 4.62819C15.5619 6.65276 17.4709 7.66506 17.8749 9.09759C18.0417 9.68895 18.0417 10.311 17.8749 10.9024Z" fill="white"/>
+</svg>`;
+        }
+
+        if (svg) {
+          svg.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          // <path d="M1.66602 10C1.66602 6.68361 1.66602 5.02541 2.54335 3.91834C2.68367 3.74128 2.83833 3.57752 3.00557 3.42894C4.05112 2.5 5.6172 2.5 8.74935 2.5H11.2493C14.3815 2.5 15.9476 2.5 16.9931 3.42894C17.1603 3.57752 17.315 3.74128 17.4553 3.91834C18.3327 5.02541 18.3327 6.68361 18.3327 10C18.3327 13.3164 18.3327 14.9746 17.4553 16.0817C17.315 16.2587 17.1603 16.4225 16.9931 16.5711C15.9476 17.5 14.3815 17.5 11.2493 17.5H8.74935C5.6172 17.5 4.05112 17.5 3.00557 16.5711C2.83833 16.4225 2.68367 16.2587 2.54335 16.0817C1.66602 14.9746 1.66602 13.3164 1.66602 10Z" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          // <path d="M8.75065 7.5H8.33398C7.55742 7.5 7.16913 7.5 6.86284 7.62687C6.45447 7.79602 6.13001 8.12048 5.96085 8.52883C5.83398 8.83517 5.83398 9.22342 5.83398 10C5.83398 10.7766 5.83398 11.1648 5.96085 11.4712C6.13001 11.8795 6.45447 12.204 6.86284 12.3732C7.16913 12.5 7.55742 12.5 8.33398 12.5H8.75065M14.1673 7.5H13.7507C12.9741 7.5 12.5858 7.5 12.2795 7.62687C11.8712 7.79602 11.5467 8.12048 11.3775 8.52883C11.2507 8.83517 11.2507 9.22342 11.2507 10C11.2507 10.7766 11.2507 11.1648 11.3775 11.4712C11.5467 11.8795 11.8712 12.204 12.2795 12.3732C12.5858 12.5 12.9741 12.5 13.7507 12.5H14.1673" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          // </svg>`;
+        }
+
+        if (pipSvg) {
+          pipSvg.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M9.58464 16.6693H8.33464C5.19194 16.6693 3.62059 16.6693 2.64428 15.6929C1.66797 14.7167 1.66797 13.1453 1.66797 10.0026C1.66797 6.8599 1.66797 5.28856 2.64428 4.31225C3.62059 3.33594 5.19194 3.33594 8.33464 3.33594H11.668C14.8106 3.33594 16.3821 3.33594 17.3583 4.31225C18.2905 5.24442 18.3326 6.71905 18.3346 9.58594" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M17.0846 11.6641H12.918C12.2276 11.6641 11.668 12.2237 11.668 12.9141V15.4141C11.668 16.1044 12.2276 16.6641 12.918 16.6641H17.0846C17.775 16.6641 18.3346 16.1044 18.3346 15.4141V12.9141C18.3346 12.2237 17.775 11.6641 17.0846 11.6641Z" stroke="white" stroke-width="1.5"/>
+<path d="M9.16667 7.91406V9.9974C9.20625 10.4761 8.83617 10.8506 8.33333 10.8307H6.25M5 6.66406L8.33333 9.9974" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+        }
+
+        const controlGroup = document.createElement('div');
+
+        controlGroup.appendChild(
+          player.controlBar.getChild('customPlayforwardButton').el(),
+        );
+        controlGroup.appendChild(
+          player.controlBar.getChild('customPlaybackButton').el(),
+        );
+        controlGroup.appendChild(
+          player.controlBar.getChild('customPlayButton').el(),
+        );
+        controlGroup.appendChild(
+          player.controlBar.getChild('customPlaybackButton').el(),
+        );
+      });
+
+      player.on('loadedmetadata', () => {
+        const videoDuration = player.duration();
+        setVideoDuration(videoDuration || 0); // Assuming setVideoDuration updates the store with the duration
+        setVideoPlayer({
+          ...videoPlayer,
+          videoDuration: videoDuration || 0,
+        });
+      });
+
+      const controlbarChildren = player.controlBar.children();
+
+      const updateTime = () => {
+        setVideoCurrentTime(player.currentTime());
+        animationFrameId.current = requestAnimationFrame(updateTime); // Loop the updates
+      };
+
+      player.on('play', () => {
+        if (animationFrameId.current) {
+          cancelAnimationFrame(animationFrameId.current);
+        }
+
+        animationFrameId.current = requestAnimationFrame(updateTime); // Loop the updates
+        // player.off('timeupdate', () => {});
+        player.bigPlayButton.hide();
+        const pausedButton = controlbarChildren.filter(
+          (button: any) => button.options_.name_ === 'customPausedButton',
+        );
+        const playButton = controlbarChildren.filter(
+          (button: any) => button.options_.name_ === 'customPlayButton',
+        );
+
+        playButton[0].show();
+        pausedButton[0].hide();
+      });
+
+      player.on('pause', () => {
+        player.bigPlayButton.show();
+        // controlbarChildren[1].show();
+        // controlbarChildren[2].hide();
+
+        // console.log(controlbarChildren);
+
+        const pausedButton = controlbarChildren.filter(
+          (button: any) => button.options_.name_ === 'customPausedButton',
+        );
+        const playButton = controlbarChildren.filter(
+          (button: any) => button.options_.name_ === 'customPlayButton',
+        );
+
+        playButton[0].hide();
+        pausedButton[0].show();
+      });
+
+      // custom button for paused
+      createCustomButton({
+        player,
+        innerHTML: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M17.8749 10.9024C17.4709 12.3349 15.5619 13.3472 11.7436 15.3718C8.05256 17.3289 6.20708 18.3076 4.7198 17.9142C4.10491 17.7515 3.54467 17.4427 3.09284 17.0173C2 15.9881 2 13.9921 2 9.99999C2 6.00789 2 4.01184 3.09284 2.98274C3.54467 2.55728 4.10491 2.24841 4.7198 2.08578C6.20708 1.69243 8.05256 2.67101 11.7436 4.62819C15.5619 6.65276 17.4709 7.66506 17.8749 9.09759C18.0417 9.68895 18.0417 10.311 17.8749 10.9024Z" fill="white"/>
+</svg>`,
+        onClick: () => {
+          player.play();
+        },
+        additionalClassname: 'custom-paused-button',
+        index: 1,
+        buttonName: 'customPausedButton',
+      });
+
+      // custom button for play
+      createCustomButton({
+        player,
+        innerHTML: ` <svg
+  width="20" height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4 7C4 5.58579 4 4.87868 4.43934 4.43934C4.87868 4 5.58579 4 7 4C8.41421 4 9.12132 4 9.56066 4.43934C10 4.87868 10 5.58579 10 7V17C10 18.4142 10 19.1213 9.56066 19.5607C9.12132 20 8.41421 20 7 20C5.58579 20 4.87868 20 4.43934 19.5607C4 19.1213 4 18.4142 4 17V7Z"
+        fill="currentColor"
+      />
+      <path
+        d="M14 7C14 5.58579 14 4.87868 14.4393 4.43934C14.8787 4 15.5858 4 17 4C18.4142 4 19.1213 4 19.5607 4.43934C20 4.87868 20 5.58579 20 7V17C20 18.4142 20 19.1213 19.5607 19.5607C19.1213 20 18.4142 20 17 20C15.5858 20 14.8787 20 14.4393 19.5607C14 19.1213 14 18.4142 14 17V7Z"
+        fill="currentColor"
+      />
+    </svg>`,
+        onClick: () => {
+          player.pause();
+        },
+        additionalClassname: 'custom-play-button',
+        index: 1,
+        buttonName: 'customPlayButton',
+      });
+
+      // custom button for playback
+      createCustomButton({
+        player,
+        innerHTML: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.00065 3.33203L7.26472 2.30176C6.99072 1.9181 6.85365 1.72628 6.94018 1.5481C7.02672 1.36992 7.24658 1.35972 7.68638 1.33931C7.79052 1.33448 7.89532 1.33203 8.00065 1.33203C11.6825 1.33203 14.6673 4.3168 14.6673 7.9987C14.6673 11.6806 11.6825 14.6654 8.00065 14.6654C4.31875 14.6654 1.33398 11.6806 1.33398 7.9987C1.33398 5.8176 2.38139 3.88115 4.00065 2.66488" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5.32812 7.33441C5.68012 7.05441 6.00013 6.5927 6.20013 6.67841C6.40013 6.76415 6.33613 7.04641 6.33613 7.48641C6.33613 7.92641 6.33613 9.78821 6.33613 10.6704" stroke="white" stroke-linecap="round"/>
+<path d="M10.6681 8.39925C10.6681 7.47925 10.7121 7.23125 10.5361 6.93525C10.3601 6.63925 9.92012 6.66485 9.48012 6.66485C9.04012 6.66485 8.72013 6.63925 8.50813 6.87925C8.24813 7.15925 8.36013 7.67925 8.32812 8.39925C8.40013 9.35925 8.20412 10.1192 8.50412 10.4392C8.72012 10.7032 9.10353 10.6632 9.56013 10.6712C10.0134 10.6657 10.2881 10.6872 10.5121 10.4312C10.7601 10.2072 10.6401 9.31925 10.6681 8.39925Z" stroke="white" stroke-linecap="round"/>
+</svg>`,
+        onClick: () => {
+          player.currentTime(player.currentTime() - 10);
+        },
+        additionalClassname: 'custom-playback-button',
+        index: 0,
+        buttonName: 'customPlaybackButton',
+      });
+
+      // custom button for playforward
+      createCustomButton({
+        player,
+        innerHTML: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.00065 3.33203L8.73658 2.30176C9.01058 1.9181 9.14765 1.72628 9.06112 1.5481C8.97458 1.36992 8.75472 1.35972 8.31492 1.33931C8.21078 1.33448 8.10598 1.33203 8.00065 1.33203C4.31878 1.33203 1.33398 4.3168 1.33398 7.9987C1.33398 11.6806 4.31878 14.6654 8.00065 14.6654C11.6826 14.6654 14.6673 11.6806 14.6673 7.9987C14.6673 5.8176 13.6199 3.88115 12.0007 2.66488" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5.32812 7.33441C5.68012 7.05441 6.00013 6.5927 6.20013 6.67841C6.40013 6.76415 6.33613 7.04641 6.33613 7.48641C6.33613 7.92641 6.33613 9.78821 6.33613 10.6704" stroke="white" stroke-linecap="round"/>
+<path d="M10.6681 8.39925C10.6681 7.47925 10.7121 7.23125 10.5361 6.93525C10.3601 6.63925 9.92012 6.66485 9.48012 6.66485C9.04012 6.66485 8.72013 6.63925 8.50813 6.87925C8.24813 7.15925 8.36013 7.67925 8.32812 8.39925C8.40013 9.35925 8.20412 10.1192 8.50412 10.4392C8.72012 10.7032 9.10353 10.6632 9.56013 10.6712C10.0134 10.6657 10.2881 10.6872 10.5121 10.4312C10.7601 10.2072 10.6401 9.31925 10.6681 8.39925Z" stroke="white" stroke-linecap="round"/>
+</svg>`,
+        onClick: () => {
+          player.currentTime(player.currentTime() + 10);
+        },
+        additionalClassname: 'custom-playforward-button',
+        index: 4,
+        buttonName: 'customPlayforwardButton',
+      });
+
+      // player.on('loadstart', () => {
+      //   console.log('Video started loading');
+      //   setIsLoading(true);
+      // });
+
+      // player.on('canplay', () => {
+      //   console.log('Video can play now');
+      //   setIsLoading(false); // Video is ready to play
+      // });
+
+      // add button on controler
+      //       const fullscreen = player.controlBar.getChild('FullscreenToggle');
+      //       const index = player.controlBar.children().indexOf(fullscreen);
+
+      //       createCustomButton({
+      //         player,
+      //         innerHTML: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      // <path d="M8.33203 12C8.33203 12 12.332 9.05407 12.332 8C12.332 6.94587 8.33203 4 8.33203 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      // <path d="M3.668 12C3.668 12 7.66797 9.05407 7.66797 8C7.66797 6.94587 3.66797 4 3.66797 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      // </svg>`,
+      //         onClick: () => {
+      //           const captionsButton = controlbarChildren.filter(
+      //             (button: any) => button.options_.name === 'SubsCapsButton',
+      //           );
+
+      //           const newDiv = document.createElement('div');
+      //           console.log('mouseenter');
+      //           newDiv.classList.add('customDiv');
+
+      //           // Insert the new div inside the hoverDiv
+      //         },
+      //         onMouseEnter: () => {
+      //           const captionsButton = controlbarChildren.filter(
+      //             (button: any) => button.options_.name === 'SubsCapsButton',
+      //           );
+
+      //           const customControlButton = document.querySelector(
+      //             '.custom-captions-button',
+      //           );
+      //           const customDiv = document.createElement('div');
+      //           customDiv.classList.add('customDiv');
+
+      //           customControlButton?.appendChild(customDiv);
+
+      //           console.log(captionsButton);
+
+      //           <div className="size-[10rem]">asd</div>;
+      //         },
+
+      //         onMouseLeave: () => {},
+      //         additionalClassname: 'custom-captions-button',
+      //         index,
+      //         buttonName: 'asdd',
+      //       });
+
+      // console.log(fullscreen, index);
+
+      // myButtonDom.addEventListener('mouseenter', () => {
+      //   console.log(player.textTracks()); // Log available text tracks on hover
+      // });
+
+      // const updateTime = () => {
+      //   if (player) {
+      //     // setCurrentTime(playerRef.current.currentTime());
+
+      //     console.log(player.currentTime());
+      //   }
+      // };
+      // const timeUpdateInterval = setInterval(updateTime, 1000);
+
+      playerRef.current = player;
     }
+  }, [options, onReady]);
 
-    setVideoPlayer({
-      ...videoPlayer,
-      videoIsReady: true,
-      // videoCurrentTime: seconds,
-    });
-
-    setVideoCurrentTime(seconds);
-
-    setClickedProgress(true);
+  const removeAllTracks = (player: any) => {
+    const existingTracks = player.textTracks();
+    for (let i = existingTracks.length - 1; i >= 0; i--) {
+      const track = existingTracks[i];
+      player.removeRemoteTextTrack(track); // Removes the track from the player
+    }
   };
 
-  // Setting Duration
-  // const handleOnProgress = (progress: OnProgressProps) => {
-  //   if (videoPlayer.videoIsPlaying) {
-  //     setVideoCurrentTime(progress.playedSeconds);
+  const trackExists = (player: any, language: string) => {
+    const existingTracks = player.textTracks(); // Get all tracks in the player
+
+    for (let i = 0; i < existingTracks.length; i++) {
+      if (existingTracks[i].language === language) {
+        // Check if the language matches
+        return true;
+      }
+    }
+    return false;
+  };
+
+  useEffect(() => {
+    const player = playerRef.current;
+
+    removeAllTracks(player);
+
+    if (player && options.tracks.length !== 0) {
+      // const existingTracks = player.textTracks();
+      // // player.removeRemoteTextTrack(existingTracks[existingTracks.length - 1]);
+      options.tracks.forEach((track) => {
+        if (!trackExists(player, track.srclang)) {
+          player.addRemoteTextTrack(track);
+        }
+      });
+
+      const captionsButton = player.controlBar.getChild('SubsCapsButton');
+
+      const settingsButton = captionsButton.items[0].el().lastElementChild;
+
+      if (settingsButton) {
+        settingsButton.innerHTML = `<div 
+        style="display: flex; justify-content: space-between; width: 100%;">
+  <div>CC</div>
+  <div><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12.6587 5.5707L12.4119 5.1424C12.2253 4.81848 12.132 4.65653 11.9732 4.59194C11.8144 4.52736 11.6348 4.57832 11.2756 4.68024L10.6655 4.85209C10.4362 4.90497 10.1956 4.87497 9.9863 4.7674L9.81785 4.67021C9.6383 4.55522 9.5002 4.38567 9.42375 4.18637L9.2568 3.68768C9.147 3.35767 9.0921 3.19267 8.9614 3.09829C8.83075 3.00391 8.65715 3.00391 8.30995 3.00391H7.75255C7.4054 3.00391 7.2318 3.00391 7.1011 3.09829C6.97042 3.19267 6.91553 3.35767 6.80574 3.68768L6.63876 4.18637C6.56232 4.38567 6.42422 4.55522 6.24468 4.67021L6.07624 4.7674C5.86687 4.87497 5.62629 4.90497 5.39699 4.85209L4.78687 4.68024C4.4277 4.57832 4.24812 4.52736 4.08933 4.59194C3.93054 4.65653 3.83722 4.81848 3.65057 5.1424L3.40378 5.5707C3.22883 5.87432 3.14135 6.02614 3.15833 6.18775C3.1753 6.34936 3.29241 6.47959 3.52663 6.74006L4.04215 7.3164C4.16815 7.4759 4.2576 7.7539 4.2576 8.00385C4.2576 8.2539 4.16818 8.5318 4.04216 8.69135L3.52663 9.2677C3.29241 9.5282 3.17531 9.6584 3.15833 9.82005C3.14135 9.98165 3.22883 10.1335 3.40378 10.4371L3.65057 10.8654C3.83721 11.1893 3.93054 11.3513 4.08933 11.4158C4.24812 11.4804 4.42771 11.4295 4.78688 11.3275L5.39697 11.1557C5.62631 11.1028 5.86693 11.1328 6.07633 11.2404L6.24475 11.3376C6.42425 11.4526 6.56232 11.6221 6.63875 11.8214L6.80574 12.3202C6.91553 12.6502 6.97042 12.8152 7.1011 12.9096C7.2318 13.0039 7.4054 13.0039 7.75255 13.0039H8.30995C8.65715 13.0039 8.83075 13.0039 8.9614 12.9096C9.0921 12.8152 9.147 12.6502 9.2568 12.3202L9.4238 11.8214C9.5002 11.6221 9.63825 11.4526 9.8178 11.3376L9.9862 11.2404C10.1956 11.1328 10.4362 11.1028 10.6655 11.1557L11.2756 11.3275C11.6348 11.4295 11.8144 11.4804 11.9732 11.4158C12.132 11.3513 12.2253 11.1893 12.4119 10.8654L12.6587 10.4371C12.8337 10.1335 12.9211 9.98165 12.9042 9.82005C12.8872 9.6584 12.7701 9.5282 12.5359 9.2677L12.0203 8.69135C11.8943 8.5318 11.8049 8.2539 11.8049 8.00385C11.8049 7.7539 11.8944 7.4759 12.0203 7.3164L12.5359 6.74006C12.7701 6.47959 12.8872 6.34936 12.9042 6.18775C12.9211 6.02614 12.8337 5.87432 12.6587 5.5707Z" stroke="#01010B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M9.75975 8C9.75975 8.9665 8.97625 9.75 8.00975 9.75C7.04325 9.75 6.25977 8.9665 6.25977 8C6.25977 7.0335 7.04325 6.25 8.00975 6.25C8.97625 6.25 9.75975 7.0335 9.75975 8Z" stroke="#01010B" stroke-width="1.5"/>
+</svg></div>
+
+</div>`;
+      }
+    }
+  }, [options.tracks]);
+
+  // const handleJumpToTime = () => {
+  //   const player = playerRef.current;
+  //   console.log({ player });
+  //   if (player) {
+  //     player.currentTime(10); // Jump to 10 seconds
+  //     player.play();
   //   }
   // };
 
-  const handleOnProgress = (progress: OnProgressProps) => {
-    if (videoPlayer.videoIsPlaying) {
-      // Use requestAnimationFrame for smoother updates
-      if (animationFrameId.current !== null) {
-        cancelAnimationFrame(animationFrameId.current); // Cancel previous frame
-      }
-      animationFrameId.current = requestAnimationFrame(() => {
-        setVideoCurrentTime(progress.playedSeconds);
-      });
-    }
-  };
-
-  const getVideoLink = async () => {
-    if (!processId || videoLink !== '') return;
-
-    const link = await getFileLinks({ process_id: processId! });
-    setVideoLink(link.data[0].stream_video_url);
-  };
-
-  const handleOnError = () => {
-    // eslint-disable-next-line no-console
-    if (videoDetails?.file_type === TRANSCRIPT_YT) {
-      setVideoPlayer({
-        ...videoPlayer,
-        playerKey: videoPlayer.playerKey + 1,
-      });
-    } else {
-      getVideoLink();
-    }
-  };
-
-  // const handleOnClick = () => {
-  //   if (!playerRef?.current?.seekTo) return;
-
-  // playerRef.current.seekTo(videoPlayer.videoCurrentTime);
-
-  //   setVideoPlayer({
-  //     ...videoPlayer,
-  //     videoCurrentTime: videoPlayer.videoCurrentTime,
-  //     videoIsPlaying: !videoPlayer.videoIsPlaying,
-  //   });
-  // };
-
-  const handleOnClick = () => {
-    if (!ref.current || !ref || isPip) return;
-
-    setVideoCurrentTime(ref.current?.getCurrentTime() as number);
-    setIsVideoPlaying(!ref.current.props.playing);
-    setVideoPlayer({
-      ...videoPlayer,
-      // videoIsPlaying: !ref.current.props.playing,
-      videoDuration: ref.current?.getDuration() as number,
-      // videoCurrentTime: ref.current?.getCurrentTime() as number,
-      videoIsReady: true,
-    });
-
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   videoIsPlaying: !videoPlayer.videoIsPlaying,
-    //   videoDuration: videoPlayer.videoDuration,
-    //   videoCurrentTime: videoPlayer.videoCurrentTime,
-    //   videoIsReady: true,
-    // });
-  };
-
-  const handleOnReady = () => {
-    setIsVideoPlaying(true);
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   videoIsReady: true,
-    // });
-  };
-
-  const handleOnPause = () => {
-    setIsVideoPlaying(false);
-    // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
-  };
-
-  const handleOnPlay = () => {
-    if (!ref?.current?.seekTo) return;
-    setIsVideoPlaying(true);
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   videoIsPlaying: true,
-    // });
-    // setVideoPlayer({ ...videoPlayer, videoIsPlaying: true });
-  };
-
+  // Dispose the Video.js player when the functional component unmounts
   useEffect(() => {
-    if (ref?.current) {
-      setPlayerRef(ref);
-    }
-  }, [ref]);
+    const player = playerRef.current;
 
-  useEffect(() => {
     return () => {
-      if (animationFrameId.current !== null) {
-        cancelAnimationFrame(animationFrameId.current); // Cleanup on unmount
+      // window.removeEventListener('keydown', (event) =>
+      //   handleKeydown(event, playerRef.current),
+      // );
+
+      if (player && !player.isDisposed()) {
+        player.dispose();
+        playerRef.current = null;
+        cancelAnimationFrame(animationFrameId.current!);
       }
     };
   }, []);
 
   // useEffect(() => {
-  //   console.log(videoLink);
-  //   if (videoLink !== '') return;
-  //   setResetPlayerState();
-  //   videoInfo({ processId: processId!, stopProcess: true, hasPIP: false });
-  // }, [videoLink]);
+  //   const player = playerRef.current;
+  //   if (jumpTime && player) {
+  //     player.currentTime(jumpTime);
+  //     setJumpTime(0);
+  //   }
+  // }, [jumpTime]);
 
   return (
-    <div
-      ref={videoContainerRef}
-      className={cn(
-        ' relative isolate group rounded-md h-full w-full bg-red-500/0',
-        // (type || videoDetails?.upload_file_type || videoDetails?.file_type) ===
-        //   'audio' && 'bg-white overflow-hidden',
-        // isPip && type === 'audio' && 'shadow-2xl',
-      )}
-      // onMouseEnter={() => console.log('asd')}
-      // onMouseMove={() => console.log('moving')}
-    >
-      {/* <button type="button" onClick={handleEnablePiP}>
-        Toggle PiP
-      </button> */}
-
-      {(type || videoDetails?.upload_file_type) === 'audio' && (
-        <Icon.AudioSound
-          className={cn(
-            'w-[5rem] aspect-square absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[70%] text-icon-main',
-            isPip && '-translate-y-1/2',
-          )}
-        />
-      )}
-
-      {isPip && (
-        <Flex
-          variant={`${
-            isInTranscription || isInVideoRoute
-              ? 'betweenCentered'
-              : 'endCentered'
-          }`}
-          className={cn(
-            'w-full absolute px-2 z-10 group-hover:visible invisible duration-150 transition-all top-0 bg-black/50',
-            (type || videoDetails?.upload_file_type) !== 'audio' && 'top-1',
-            !showPip && 'hidden',
-          )}
-        >
-          {(isInTranscription || isInVideoRoute) && (
-            <Button
-              id="video-controller-for-exit-PIP"
-              onClick={() => {
-                // setVideoPlayer({ ...videoPlayer, videoIsPlaying: false });
-                setIsVideoPlaying(false);
-                setShowVideo(true);
-                setShowPip(false);
-                setShowChatroom(false);
-                setShowNotes(false);
-                setShowTranscriptWithCC(false);
-              }}
-              variant="ghost"
-              className="h-fit p-0 hover:bg-tranparent"
-              icon={<Icon.PictureInPictureExit className="w-[1.5rem]" />}
-            />
-          )}
-
-          <Icon.Drag
-            className={cn(
-              'w-8 h-8 cursor-grab fill-white active:cursor-grabbing',
-              // ((type || videoDetails?.upload_file_type) === 'audio' ||
-              //   (type || videoDetails?.upload_file_type) === 'video') &&
-              //   'fill-black',
-            )}
-          />
-        </Flex>
-      )}
-
-      <ReactPlayer
-        style={{
-          ...((!waveformIsReady || videoDetails?.file_type === 'audio') &&
-            (isInTranscription || isInShareRoute) &&
-            !isPip && {
-              pointerEvents: 'none',
-            }),
-          minHeight: '10rem',
-          aspectRatio: 'unset',
-        }}
-        url={videoLink}
-        height={`100% `} // ${isPip || isFullscreen ? `100%` : '100%'}
-        width="100%"
-        ref={ref}
-        playing={isVideoPlaying}
-        volume={videoPlayer.videoVolume}
-        onDuration={handleOnDuration}
-        onProgress={handleOnProgress}
-        onPause={handleOnPause}
-        onPlay={handleOnPlay}
-        onSeek={handleOnSeek}
-        onError={handleOnError}
-        onClick={handleOnClick}
-        onReady={handleOnReady}
-        progressInterval={0.01}
-        key={videoPlayer.playerKey}
-        config={playerConfig}
-        controls={isPip}
-      />
+    <div data-vjs-player className="size-full ">
+      <div ref={videoRef} className="size-full video-container" />
     </div>
   );
 };
 
-export default VideoPlayer;
+export default memo(VideoPlayer);

@@ -1,47 +1,60 @@
 import { cn } from '@/lib/utils';
+import { motion, useDragControls } from 'framer-motion';
+import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
+import { useVideoStore } from '@/zustand/stores/videoStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { motion } from 'framer-motion';
-
 import { useChatStore } from '@/zustand/stores/chatStore';
-import VideoPlayer from '../Transcript/VideoPlayer';
+import { useTheme } from '@/providers/ThemeProvider';
+import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 
 type Props = {
   parentRef?: any;
 };
 
 const PictureInPicture = ({ parentRef }: Props) => {
-  const { videoDetails } = transcribeStore(['videoDetails']);
-  const { uploadVideoModalOpen, uploadFileModalOpen } = useChatStore([
-    'uploadVideoModalOpen',
-    'uploadFileModalOpen',
-  ]);
+  const { theme } = useTheme();
+  const { transcodedData } = useVideoStore(['transcodedData']);
   const { modalConfig, isInactiveModalOpen, share } = useMainStore([
     'modalConfig',
     'isInactiveModalOpen',
     'share',
   ]);
+  const dragControls = useDragControls();
+
+  const { uploadVideoModalOpen, uploadFileModalOpen } = useChatStore([
+    'uploadVideoModalOpen',
+    'uploadFileModalOpen',
+  ]);
 
   return (
     <motion.div
+      style={{
+        overflow: 'hidden',
+        minWidth: '24rem',
+        minHeight: '13.5rem',
+      }}
+      dragListener={false}
+      dragControls={dragControls}
       drag
       dragConstraints={parentRef}
       // dragElastic={0.5}
       dragMomentum={false}
       className={cn(
-        'absolute h-[190px] z-[999] bg-black rounded-md w-80 max-w-80 group bottom-5 right-5 border border-stroke-card',
-        videoDetails?.upload_file_type === 'audio' && 'bg-white shadow-2xl',
+        'absolute z-[999] bg-black rounded-md aspect-video group bottom-5 right-5 border border-stroke-card',
+        uploadFileTypeChecker(transcodedData.file_name) === 'audio' &&
+          'bg-white shadow-2xl',
+        theme !== 'light' && 'bg-black',
         // (isLearn || isInVideoChat || isInChatPage) && videoLink && 'block',
         (modalConfig.modalOpen ||
           isInactiveModalOpen ||
           uploadVideoModalOpen ||
           uploadFileModalOpen ||
           share.shareModalOpen) &&
-          'z-[1]'
+          'z-[1]',
         // showPip && videoLink && 'block',
       )}
     >
-      <VideoPlayer isPip />
+      <VideoUploadPlayer isPip />
     </motion.div>
   );
 };

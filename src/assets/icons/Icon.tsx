@@ -52,6 +52,7 @@ import NoteWithAi from './NoteWithAi';
 import PencilOutlined from './PencilOutlined';
 import PictureInPicture from './PictureInPicture';
 import PictureInPictureExit from './PictureInPictureExit';
+import PlayIcon from './PlayIcon';
 import Playlist from './Playlist';
 import Plus from './Plus';
 import ProfileAvatar from './profileAvatar';
@@ -145,6 +146,7 @@ const Icon = {
   PencilOutlined,
   PictureInPicture,
   PictureInPictureExit,
+  PlayIcon,
   Playlist,
   Plus,
   ProfileAvatar,

@@ -146,13 +146,18 @@ export type IGetLinks = {
 
 export type IGetLinksResponse = {
   data: {
-    presigned_url: {
+    presigned_urls: {
       converted: string;
       raw: string;
     };
     file_name: string;
   };
   success: boolean;
+};
+
+export type IPushAudioToSieveRequestPayload = {
+  url: string;
+  process_id: string;
 };
 
 export type IAbortUploadRequestPayload = z.infer<

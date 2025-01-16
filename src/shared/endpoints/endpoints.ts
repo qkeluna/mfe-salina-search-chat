@@ -240,7 +240,7 @@ export const SALINA = {
     UPLOAD_LINK: `${CONFIG.API_URL}/transcribed/upload_video_url`,
     PROCESS_LINK: `${CONFIG.API_URL}/transcribed/process_video_url`,
     REPROCESS_LINK: `${CONFIG.API_URL}/transcribed/reprocess_yt`,
-    GET_INFO: `${CONFIG.API_URL}/transcribed`,
+    GET_INFO: `${CONFIG.SALINA_API_URL_V1}/transcribe/`,
     FILE_UPLOAD: `${CONFIG.API_URL}/transcribed/create`,
     GET_FILE_URL: `${CONFIG.API_URL}/transcribed/video_stream`,
     UPDATE_PROOFREAD: `${CONFIG.API_URL}/transcribed/update/proofread_timestamps`,
@@ -305,17 +305,18 @@ export const SALINA = {
   },
 
   NEW_WORKFLOW: {
-    CREATE_PROCESS_ID: `${CONFIG.API_URL}/transcribed/process_id`,
-    UPLOAD_VIDEO: `${CONFIG.API_URL}/transcribed/upload_file`,
-    COMPLETE_UPLOAD: `${CONFIG.API_URL}/transcribed/complete_upload`,
+    CREATE_PROCESS_ID: `${CONFIG.SALINA_API_URL_V1}/transcribe/process_id`,
+    UPLOAD_VIDEO: `${CONFIG.SALINA_API_URL_V1}/transcribe/upload_file`,
+    COMPLETE_UPLOAD: `${CONFIG.SALINA_API_URL_V1}/transcribe/complete_upload`,
     PROCESS_VIDEO: `${CONFIG.API_URL}/transcribed/process_video`,
-    GET_FILE_URL: `${CONFIG.API_URL}/transcribed/get_file_url`,
+    GET_FILE_URL: `${CONFIG.SALINA_API_URL_V1}/transcribe/get_file_url`,
     ABORT_UPLOAD: `${CONFIG.API_URL}/transcribed/abort_upload`,
     GET_JSON_WAVEFORM: `${CONFIG.API_URL}/api-services/waveform/json`,
     WS_PROGRESSIVE_RESPONSE: `${CONFIG.API_URL}/ws`,
-    SIEVE: `${CONFIG.API_URL}/sieve/job/push`,
+    SIEVE: `${CONFIG.SALINA_API_URL_V1}/transcribe/sieve/job/push`,
     GENERATE_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL}/utils/summarization`,
     SYNC_TRANSCRIPTION: `${CONFIG.API_URL}/sync/transcript`,
+    VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/subtitle`,
   },
 };
 

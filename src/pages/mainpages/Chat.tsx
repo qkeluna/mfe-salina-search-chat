@@ -259,7 +259,7 @@ const Chat = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('query'); // state?.prevQuery
-  // const fileParams = searchParams.get('file');
+  const fileParams = searchParams.get('file');
   const aiSearch = searchParams.get('search');
   const rid = searchParams.get('rid') || searchParams.get('roomId');
   const fileID = isInDocumentView
@@ -313,19 +313,6 @@ const Chat = () => {
     enabled: !!currentRoomId,
     retry: 1,
     refetchOnWindowFocus: false,
-  });
-
-  const {
-    data: progressData,
-    isError,
-    error: progressError,
-  } = getFileProgress(
-    isInDocumentView && fileID ? fileID : currentFileId,
-    refetch,
-  );
-
-  const { data: audioVideoLinks } = getVideoLinks({
-    payload: { process_id: processId || '', file_type: 'mp4' },
   });
 
   // Fetch chat history data
@@ -401,6 +388,37 @@ const Chat = () => {
         .reverse()
     );
   }, [getChatHistoryData]);
+
+  const {
+    data: progressData,
+    isError,
+    error: progressError,
+  } = getFileProgress(
+    isInDocumentView && fileID
+      ? fileID
+      : currentFileId?.length === 1 &&
+          chatRoomData?.data?.[0]?.files?.length &&
+          chatRoomData?.data?.[0]?.files?.length > 0
+        ? (() => {
+            const filesLength = chatRoomData?.data?.[0]?.files?.length || 0;
+            return chatRoomData?.data?.[0]?.files?.[filesLength - 1]?._id;
+          })()
+        : currentFileId,
+    refetch,
+  );
+
+  // const {
+  //   data: progressData,
+  //   isError,
+  //   error: progressError,
+  // } = getFileProgress(
+  //   isInDocumentView && fileID ? fileID : currentFileId,
+  //   refetch,
+  // );
+
+  const { data: audioVideoLinks } = getVideoLinks({
+    payload: { process_id: processId || '', file_type: 'mp4' },
+  });
 
   // State for messages
   const [messages, setMessages] = useState<MessageType[]>(
@@ -882,9 +900,9 @@ const Chat = () => {
   // Function to fetch data for video processing
   const fetchData = async () => {
     if (audioVideoLinks) {
-      setVideoLink(audioVideoLinks.data.presigned_url.raw);
+      setVideoLink(audioVideoLinks.data.presigned_urls.raw);
 
-      const getVideo = await fetch(audioVideoLinks.data.presigned_url.raw);
+      const getVideo = await fetch(audioVideoLinks.data.presigned_urls.raw);
       const getVideoBlob = await getVideo.blob();
       const videoUrl = URL.createObjectURL(getVideoBlob);
 
@@ -964,19 +982,40 @@ const Chat = () => {
         }
 
         setRefetch(false);
-        await handleQuery({
-          platform: getChatHistoryData[0].platform,
-          file_id: latestFile._id,
-          chat_room_id: chatRoomData.data[0]._id,
-          isGenerateImage:
-            selectedMode === 'image' ? true : (generateImage as boolean),
-          mode: 'short_summarize',
-          transcribed_id:
-            getChatHistoryData[0].files?.[0].transcription_id || '',
-          file_type: getChatHistoryData[0].files?.[0].file_type || '',
-          video_source: getChatHistoryData[0].files?.[0].video_source || '',
-          is_suggest_reply: isSuggestReply,
-        });
+
+        if (query && fileParams) {
+          await handleQuery({
+            platform: getChatHistoryData[0].platform,
+            file_id: latestFile._id,
+            chat_room_id: chatRoomData.data[0]._id,
+            isGenerateImage:
+              selectedMode === 'image' ? true : (generateImage as boolean),
+            message: query,
+            is_suggest_reply: isSuggestReply,
+          });
+
+          setSearchParams(
+            (prev) => {
+              prev.delete('query');
+              return prev;
+            },
+            { replace: true },
+          );
+        } else {
+          await handleQuery({
+            platform: getChatHistoryData[0].platform,
+            file_id: latestFile._id,
+            chat_room_id: chatRoomData.data[0]._id,
+            isGenerateImage:
+              selectedMode === 'image' ? true : (generateImage as boolean),
+            mode: 'short_summarize',
+            transcribed_id:
+              getChatHistoryData[0].files?.[0].transcription_id || '',
+            file_type: getChatHistoryData[0].files?.[0].file_type || '',
+            video_source: getChatHistoryData[0].files?.[0].video_source || '',
+            is_suggest_reply: isSuggestReply,
+          });
+        }
 
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
@@ -1062,6 +1101,8 @@ const Chat = () => {
         chatRoomData={chatRoomData}
         messagePair={messagePairs}
         messages={messages}
+        query={query || ''}
+        fileParams={!!fileParams}
       />
     ));
   };
