@@ -794,6 +794,8 @@ const BotChat = ({
                               query_sentence: queryParams?.cleaned_sentence,
                             });
 
+                            window.dispatchEvent(new Event('referenceClick'));
+
                             if (isInTranscriptView) {
                               setSearchParams(
                                 (prev) => {
@@ -836,6 +838,8 @@ const BotChat = ({
                               page: page!,
                               query_sentence: queryParams?.cleaned_sentence,
                             });
+
+                            window.dispatchEvent(new Event('referenceClick'));
                           } catch (error) {
                             toast({
                               variant: 'destructive',
