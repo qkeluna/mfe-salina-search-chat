@@ -10,7 +10,7 @@ export const AUTH_ROUTES = {
 
 export const PUBLIC_ROUTES = {
   AGENTS: '/agents',
-  SHARED_CHAT: '/chat/shared',
+  SHARED_CHAT: '/chats/chat/shared',
   AGENTS_MESSAGES: '/messages/shared',
   AGENTS_SHARE: '/shared',
   VIDEO_SHARE: '/video/shared',

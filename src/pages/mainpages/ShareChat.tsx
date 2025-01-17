@@ -126,6 +126,7 @@ const ShareChat = () => {
       } else {
         await processContinueChat(payload);
       }
+      // await processContinueChat(payload);
     } catch (error) {
       console.error(error);
     }

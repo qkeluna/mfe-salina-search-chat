@@ -134,7 +134,9 @@ const App = () => {
                   const param =
                     window.location.pathname.includes('/agents') ||
                     window.location.pathname.includes('/shared');
-                  const basePath = param ? 'messages/shared' : 'chat/shared';
+                  const basePath = param
+                    ? 'messages/shared'
+                    : 'chats/chat/shared';
                   const agentIdParam = param ? `&agentId=${agentId}` : '';
                   copyText(
                     `${window.location.origin}/${basePath}?shareid=${share.shareLink}${agentIdParam}`,
