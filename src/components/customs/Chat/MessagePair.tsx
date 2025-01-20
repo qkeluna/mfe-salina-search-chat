@@ -1,3 +1,4 @@
+/* eslint-disable react/no-array-index-key */
 import React from 'react';
 import { cn } from '@/lib/utils';
 import {
@@ -14,7 +15,7 @@ import ContextCleared from './ContextCleared';
 import ActivitySidebar from '../Sidebar/ActivitySidebar/ActivitySidebar';
 
 interface MessagePairProps {
-  userMessage: MessageType;
+  userMessages: MessageType[];
   assistantMessages: MessageType[];
   index: number;
   isLastPair: boolean;
@@ -52,7 +53,7 @@ interface MessagePairProps {
   chatRef: React.RefObject<HTMLDivElement>;
   chatRoomData: any;
   messagePair: {
-    user: MessageType;
+    user: MessageType[];
     assistant: MessageType[];
   }[];
   messages?: MessageType[];
@@ -61,7 +62,7 @@ interface MessagePairProps {
 }
 
 const MessagePair = ({
-  userMessage,
+  userMessages,
   assistantMessages,
   index,
   isLastPair,
@@ -90,7 +91,7 @@ const MessagePair = ({
 
   return (
     <div
-      key={`pair-${userMessage.id}`}
+      key={`pair-${userMessages[0].id}`}
       className={cn(
         'flex items-stretch relative w-full snap-mandatory border-t border-stroke-card snap-y h-full',
         index === 0 && !isLastMessage && 'pb-4 border-t-0',
@@ -112,36 +113,38 @@ const MessagePair = ({
       >
         <div className="w-full">
           <div className="flex-col max-w-[600px] mx-auto pt-10 max-[1100px]:px-4">
-            {/* User Message */}
-            <UserChat
-              message={userMessage.message}
-              key={userMessage.id}
-              // file={userMessage.file}
-              file={userMessage.file?.map((fileItem, fileIndex) => ({
-                ...fileItem,
-                file_id: userMessage.file_id?.[fileIndex], // assuming the arrays have the same length
-              }))}
-              fileStatus={progressData?.data.status}
-              fileProgress={progressData?.data.progress}
-              refetch={refetch}
-              fileProgressMessage={errorMsg}
-              id={userMessage.id}
-              handleDeleteChat={handleDeleteChat}
-              feedback={userMessage.feedback}
-              handleChatFeedback={handleChatFeedback}
-              createdDate={userMessage.createdDate}
-              isLoading={isBotTyping}
-              pairIndex={index + 1}
-              isBotTyping={isBotTyping}
-              isDeleting={isDeleting}
-              messagePair={messagePair}
-            />
+            {/* User Messages */}
+            {userMessages.map((userMessage, userIndex) => (
+              <UserChat
+                message={userMessage.message}
+                key={`${userMessage.id}-${userIndex}`}
+                // file={userMessage.file}
+                file={userMessage.file?.map((fileItem, fileIndex) => ({
+                  ...fileItem,
+                  file_id: userMessage.file_id?.[fileIndex], // assuming the arrays have the same length
+                }))}
+                fileStatus={progressData?.data.status}
+                fileProgress={progressData?.data.progress}
+                refetch={refetch}
+                fileProgressMessage={errorMsg}
+                id={userMessage.id}
+                handleDeleteChat={handleDeleteChat}
+                feedback={userMessage.feedback}
+                handleChatFeedback={handleChatFeedback}
+                createdDate={userMessage.createdDate}
+                isLoading={isBotTyping}
+                pairIndex={index + 1}
+                isBotTyping={isBotTyping}
+                isDeleting={isDeleting}
+                messagePair={messagePair}
+              />
+            ))}
 
             {query && fileParams && (
               <UserChat
                 message={query}
-                id={userMessage.id}
-                key={userMessage.id}
+                id={userMessages[userMessages.length - 1].id}
+                key={`query-${userMessages[userMessages.length - 1].id}`}
                 isLoading={isBotTyping}
                 handleChatFeedback={handleChatFeedback}
                 handleDeleteChat={handleDeleteChat}
@@ -153,7 +156,7 @@ const MessagePair = ({
             {assistantMessages.map((assistantMessage, assistantIndex) => (
               <div key={assistantMessage.id}>
                 <BotChat
-                  userChat={userMessage.message}
+                  userChat={userMessages[userMessages.length - 1].message}
                   id={assistantMessage.id}
                   assistantIndex={assistantIndex}
                   message={(assistantMessage.message || '').replace(/~/g, '')}

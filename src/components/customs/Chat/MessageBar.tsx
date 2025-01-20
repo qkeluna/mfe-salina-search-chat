@@ -811,7 +811,9 @@ const MessageBar = ({
 
                         handleQueryState({
                           file_id:
-                            (multipleFileId as string) || fileIdFromParams!,
+                            multipleFileId && multipleFileId !== '[]'
+                              ? multipleFileId
+                              : currentFileId || fileIdFromParams!,
                           chat_room_id:
                             (currentRoomId as string) || chatroomIdFromParams!,
                           isGenerateImage:

@@ -36,7 +36,7 @@ interface Props {
   isLoadingAction?: boolean;
   isDeleting?: boolean;
   messagePair?: {
-    user: MessageType;
+    user: MessageType[];
     assistant: MessageType[];
   }[];
 }
@@ -74,7 +74,7 @@ const MessageActions = ({
       if (isAssistant) {
         return firstPair.assistant.some((msg) => msg.id === chatId);
       }
-      return firstPair.user.id === chatId;
+      return firstPair.user[0].id === chatId;
     }
     return false;
   };

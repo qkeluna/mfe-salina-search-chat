@@ -47,7 +47,7 @@ interface Props {
   isDeleting?: boolean;
   inTranscriptChat?: boolean;
   messagePair?: {
-    user: MessageType;
+    user: MessageType[];
     assistant: MessageType[];
   }[];
   isFileAttachmentQuery?: boolean;
@@ -96,6 +96,11 @@ Props) => {
     'days',
   ).days;
 
+  const isConsecutive = messagePair?.some((pair) => {
+    const messageIndex = pair.user.findIndex((msg) => msg.id === id);
+    return messageIndex > 0;
+  });
+
   return (
     <div
       className={`flex items-center mb-4 gap-10 ${
@@ -134,7 +139,7 @@ Props) => {
         <div
           className={cn(
             'flex items-center gap-2',
-            isFileAttachmentQuery && 'hidden',
+            (isFileAttachmentQuery || isConsecutive) && 'hidden',
           )}
         >
           <span className="text-text-paragraph text-[0.938rem] leading-7 font-medium ">
