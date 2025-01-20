@@ -82,7 +82,8 @@ const ChatWithDocumentHeader = () => {
             className={cn(
               'h-full flex items-center relative text-[.9rem] text-sm whitespace-nowrap',
               (link.disabled ||
-                (!pathname.includes(link.path) && isBotTyping)) &&
+                (!pathname.endsWith(link.path) && isBotTyping) ||
+                (!pathname.endsWith(link.path) && isUploading)) &&
                 'pointer-events-none opacity-50',
               //   link.hide && 'hidden',
             )}

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
 import { IFiles } from '@/lib/typings/IFile';
-import { cn, getDateDistanceV1 } from '@/lib/utils';
+import { cn, getRelativeDate } from '@/lib/utils';
 import { getFileTypeIconForAttachment } from '@/lib/static/myFiles/fileType';
 import DropdownSort from '../DropdownSort/DropdownSort';
 import FileMenus from '../MyFiles/FileMenus';
@@ -33,7 +33,8 @@ const SingleAttachment = (props: IFiles) => {
           <p className="flex items-center gap-1">
             <Icon.ClockOutlined width={12} height={12} color="black" />
             <span className="text-[.8rem]">
-              {getDateDistanceV1(date_updated!, { h: 8 }, true, true)}
+              {/* {getDateDistanceV1(date_updated!, { h: 8 }, true, true)} */}
+              {getRelativeDate(date_updated!)}
             </span>
           </p>
 

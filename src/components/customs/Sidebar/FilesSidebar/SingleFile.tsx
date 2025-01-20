@@ -42,6 +42,7 @@ type Props = {
   refetchChatRoom: () => void;
   chatRoomId: string;
   chatHistoryRefetch?: () => void;
+  isUsed?: boolean;
 };
 
 const SingleFile = ({
@@ -49,6 +50,7 @@ const SingleFile = ({
   refetchChatRoom,
   chatRoomId,
   chatHistoryRefetch,
+  isUsed,
 }: Props) => {
   const { socket } = useWebSocket();
 
@@ -291,7 +293,7 @@ const SingleFile = ({
       <FileCheckbox
         disabled={item.status !== 'Done'}
         id={item._id}
-        is_used={item?.is_used || false}
+        is_used={isUsed || false}
         chat_room_id={chatRoomId}
         refetch={refetchChatRoom}
         file_name={item?.file_name}
