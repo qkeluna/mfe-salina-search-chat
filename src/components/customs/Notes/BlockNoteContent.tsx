@@ -1,3 +1,15 @@
+/**
+ * BlockNoteContent component adds and updates new content for notes using the BlockNoteContent dependencies.
+ * Functions such as italisize, add images, add tables, strikethrough is based on the BlockNoteContent dependency
+ *
+ * @param {Object} props - Component properties.
+ * @param {boolean} [props.selectedNoteContent] -
+ * @param {string} [props.handleSave] -
+ * @param {boolean} [props.pathname] -
+ * @param {boolean} [props.handleContentChange] -
+ * @param {boolean} [props.selectedNoteTitle] -
+ */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable react/no-danger */
@@ -22,9 +34,12 @@ const BlockNoteContent = ({
   // contentArray,
   // setEditedContentArray,
   selectedNoteContent,
+  // selectedNote,
   // editedContentArray,
   handleSave,
   pathname,
+  handleContentChange,
+  selectedNoteTitle,
 }: any) => {
   const { isTagsModalOpen, setCurrentNote } = useNotesStore();
   const editor = useCreateBlockNote();
@@ -37,6 +52,10 @@ const BlockNoteContent = ({
   const clickedDragHandleButton = useRef(false);
   const { theme } = useTheme();
 
+  /**
+   * Handles mouse down event on the add button.
+   * Ensures the button and its parent elements are visible.
+   */
   const handleAddButtonMouseDown = () => {
     if (addButtonRef.current) {
       addButtonRef.current.removeAttribute('aria-hidden');
@@ -49,6 +68,10 @@ const BlockNoteContent = ({
     clickedAddButton.current = true;
   };
 
+  /**
+   * Handles mouse down event on the drag handle button.
+   * Ensures the button and its parent elements are visible.
+   */
   const handleDragHandleButtonMouseDown = () => {
     if (dragHandleButtonRef.current) {
       dragHandleButtonRef.current.removeAttribute('aria-hidden');
@@ -61,23 +84,16 @@ const BlockNoteContent = ({
     clickedDragHandleButton.current = true;
   };
 
-  // const htmlInputChanged = useCallback(
-  //   async (e: ChangeEvent<HTMLTextAreaElement>) => {
-  //     // Whenever the current HTML content changes, converts it to an array of
-  //     // Block objects and replaces the editor's content with them.
-  //     const blocks = await editor.tryParseHTMLToBlocks(e.target.value);
-  //     editor.replaceBlocks(editor.document, blocks);
-  //   },
-  //   [editor],
-  // );
-
-  // For initialization; on mount, convert the initial HTML to blocks and replace the default editor's content
+  /**
+   * For initialization; on mount, convert the initial HTML to blocks and replace the default editor's content.
+   */
   useEffect(() => {
-    // console.log(selectedNoteContent);
     async function loadInitialHTML() {
-      const blocks = await editor.tryParseHTMLToBlocks(selectedNoteContent);
-      // console.log('NAGRUN TO');
-      // console.log(blocks, selectedNoteContent);
+      const text =
+        selectedNoteContent === 'Write Something Here '
+          ? ''
+          : selectedNoteContent;
+      const blocks = await editor.tryParseHTMLToBlocks(text);
       editor.replaceBlocks(editor.document, blocks);
     }
     loadInitialHTML();
@@ -90,14 +106,9 @@ const BlockNoteContent = ({
       return;
     }
 
-    // const formattedDoc = JSON.stringify(editor.document);
-    // const html = await editor.blocksToHTMLLossy(editor.document);
-
-    // // console.log(html);
-    // handleSave(html, 'content');
     const html = await editor.blocksToHTMLLossy(editor.document);
     if (html !== lastSavedContentRef.current) {
-      handleSave(html, 'content');
+      handleSave(selectedNoteTitle || '', html);
       lastSavedContentRef.current = html;
     }
   };
@@ -105,6 +116,7 @@ const BlockNoteContent = ({
   const onChange = async () => {
     const html = await editor.blocksToHTMLLossy(editor.document);
     setCurrentNote(html);
+    handleContentChange(html);
   };
 
   const modalFloaterChecker = () => {
@@ -118,7 +130,6 @@ const BlockNoteContent = ({
       }, 1500);
     }
 
-    // console.log(modalFloaterClass, modalFloaterClass.length);
     if (modalFloaterClass.length > 0) {
       setisFloaterInDOM(true);
     } else {
@@ -146,7 +157,7 @@ const BlockNoteContent = ({
 
       container.style.setProperty(
         '--bn-colors-editor-background',
-        backgroundColor
+        backgroundColor,
       );
     }
   }, [theme, pathname]);
@@ -185,11 +196,6 @@ const BlockNoteContent = ({
         )}
       />
     </BlockNoteView>
-    // onBlur={() => {
-    //   editor.blocksToHTMLLossy(editor.document).then((res) => {
-    //     handleSave(res, 'contnt');
-    //   });
-    // }}
   );
 };
 

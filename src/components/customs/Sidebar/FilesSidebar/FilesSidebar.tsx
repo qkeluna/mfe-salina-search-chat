@@ -82,7 +82,8 @@ const FilesSidebar = ({
       fileSidebarData.data[0].files.length > 0 &&
       fileSidebarData.data[0].files.reduce((acc: any, item: any) => {
         // const date = item.date_created.split(' ')[0]; // Extracting the date part
-        const date = item.date_created; // Extracting the date part
+        const date = item.date_created.split('T')[0]; // Extracting the date part
+        // console.log(`item: ${item}, date: ${date}`);
 
         const fileItem = { ...item, date_created: item.date_created };
 
@@ -105,6 +106,7 @@ const FilesSidebar = ({
       ) {
         setShowFilesSidebar(true);
         setShowNotes(false);
+        setShowActivitySidebar(false);
       }
     }
   }, [groupedByDate, searchParams]);

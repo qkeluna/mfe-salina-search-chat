@@ -62,7 +62,7 @@ const FileCard = ({
     <div
       className={cn(
         'flex flex-col w-full h-[58px] px-4 py-2 my-2 border border-solid rounded-md bg-background-main border-stroke-main transition-all duration-200',
-        fileProgress !== undefined ? 'min-w-[300px]' : 'min-w-0',
+        fileProgress !== undefined ? 'min-w-[300px] h-[86px]' : 'min-w-0',
       )}
     >
       <div className="flex items-center justify-start">

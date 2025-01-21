@@ -528,3 +528,18 @@ export const updateTranslatedDocsRequestSchema = z.object({
   object_id: z.number(),
   edited_sentence: z.array(UpdatedTranslatedMarkdownTextSchema),
 });
+
+// Notes
+export const noteSchema = z.object({
+  _id: z.string(),
+  title: z.string(),
+  content: z.string(),
+  images: z.array(z.string()),
+  tags: z.array(z.string()),
+  article_publish_date: z.string(),
+  article_url: z.string(),
+  website: z.object({ favicon: z.string().optional() }),
+  created_by: z.string(),
+  date_created: z.string(),
+  source_property: z.string(),
+});

@@ -1,9 +1,19 @@
+/**
+ * SingleNoteCard component displays a single note with options to edit, delete, or move it.
+ * It handles navigation and state updates based on user interactions.
+ *
+ * @component
+ * @param {Object} props - Component properties.
+ * @param {any} props.item - The note item to be displayed.
+ * @param {Function} props.toggle - Function to toggle the note's active state.
+ * @param {Function} props.refetch - Function to refetch notes after an action.
+ * @returns {JSX.Element} The rendered component.
+ */
 /* eslint-disable react/button-has-type */
 /* eslint-disable react/self-closing-comp */
 /* eslint-disable react/no-danger */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-
 import Icon from '@/assets/icons/Icon';
 import Logo from '@/assets/New Salina Favicon.svg';
 import { toast } from '@/components/ui/use-toast';
@@ -19,6 +29,7 @@ import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MoveToFolderModal from '../MyFiles/MoveToFolderModal';
+
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   const { setIsNotesClicked, setActiveNoteId } = transcribeStore([
@@ -36,43 +47,52 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   const { folderIdPath, noteId } = useParams();
   const [isHover, setIsHover] = useState(false);
   const navigate = useNavigate();
-  // console.log(item);
+
+  /**
+   * Handles the selection of a note and navigates to the note's detail page.
+   */
   const handleSelected = () => {
     setSelectedNote(item);
-    if (folderIdPath) {
-      navigate(`/notes/folders/${folderIdPath}/${item?._id}`);
+    if (makewithairoute || documentroute || isInSentenceRoute) {
+      setIsNotesClicked(true);
+      setActiveNoteId(item?._id);
     } else {
-      navigate(`/notes/${item?._id}`);
+      if (folderIdPath) {
+        navigate(`/notes/folders/${folderIdPath}/${item?._id}`);
+      } else {
+        navigate(`/notes/${item?._id}`);
+      }
+      toggle(true);
     }
-    toggle(true);
   };
-  // For delete
 
+  // For delete
   const { deleteNote } = useNotes();
   const { mutateAsync: deleteNoteMutation } = useMutation(deleteNote);
 
   const [isDeletingNote, setisDeletingNote] = useState<boolean>(false);
 
+  /**
+   * Handles the deletion of a note.
+   * @param {string} id - The ID of the note to be deleted.
+   */
   const handleDeleteNote = (id: string) => {
     setisDeletingNote(true);
-    deleteNoteMutation(
-      { _id: id },
-      {
-        onSuccess: () => {
-          // setisDeletingNote(false);
-          refetch();
-          toast({
-            variant: 'success',
-            title: toastLang.success,
-            description: 'Note deleted successfully',
-          });
-        },
-        onError: (error) => {
-          setisDeletingNote(false);
-          console.error(error);
-        },
+    deleteNoteMutation(id, {
+      onSuccess: () => {
+        refetch();
+        toast({
+          variant: 'success',
+          title: toastLang.success,
+          description: 'Note deleted successfully',
+        });
       },
-    );
+      onError: (error) => {
+        setisDeletingNote(false);
+        // eslint-disable-next-line no-console
+        console.error(error);
+      },
+    });
   };
 
   if (!item) {
@@ -85,7 +105,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
 
   return (
     <div
-      className={`hover:cursor-pointer hover:shadow-lg hover:bg-hover-card duration-300 ${
+      className={`hover:cursor-pointer group/parent hover:shadow-lg hover:bg-hover-card duration-300 ${
         selectedNote?._id === item._id &&
         !makewithairoute &&
         !documentroute &&
@@ -109,9 +129,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         }}
       >
         <div
-          className={`${
-            item?.images?.length !== 0 ? 'max-w-[300px] ' : 'w-full'
-          }`}
+          className={`${item?.images?.length !== 0 ? 'max-w-[300px] ' : 'w-full'}`}
         >
           <p
             className="font-semibold break-all line-clamp-1  text-start text-[16px]
@@ -142,10 +160,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
       <div className="rounded-b-md flex items-center justify-between border-b border-x border-stroke-card min-h-[33px] p-2 bg-background-main">
         <div className="flex items-center gap-2">
           {item?.article_url === '' ? (
-            <Icon.SalinaFavicon
-              className="w-5 h-5 rounded-full"
-              fill={isHover ? '#E05044' : '#939393'}
-            />
+            <Icon.SalinaFavicon className="w-5 h-5 rounded-full text-[#939393] group-hover/parent:text-accent-main" />
           ) : (
             <img
               className="w-5 h-5 rounded-full"
@@ -173,9 +188,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           onMouseLeave={() => setIsHover(false)}
         >
           <p
-            className={`text-xxs font-semibold ${
-              isHover && !noteId ? 'hidden' : ''
-            }`}
+            className={`text-xxs font-semibold ${isHover && !noteId ? 'hidden' : ''}`}
           >
             {format(
               new Date(item?.date_created).setHours(
@@ -185,9 +198,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
             )}
           </p>
           <div
-            className={`flex gap-3  items-center ${
-              isHover && !noteId ? '' : 'hidden'
-            }`}
+            className={`flex gap-3  items-center ${isHover && !noteId ? '' : 'hidden'}`}
           >
             <div
               onClick={() => {

@@ -1,11 +1,15 @@
+/**
+ * NoteSortComponent provides a dropdown menu for sorting notes based on various criteria.
+ * It updates the URL search parameters and session storage to reflect the selected sort option.
+ *
+ * @component
+ * @param {FilesSortComponentPrps} props - Component properties.
+ * @param {Function} [props.refetchFiles] - Optional function to refetch files when a sort option is selected.
+ */
 import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  // DropdownMenuPortal,
-  // DropdownMenuSub,
-  // DropdownMenuSubContent,
-  // DropdownMenuSubTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useSearchParams } from 'react-router-dom';
 
@@ -17,6 +21,7 @@ const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeSort = searchParams.get('sort') || 'date_created-desc';
 
+  // Array of sorting options available for notes
   const notesSortlang = [
     {
       key: 'title-asc',
@@ -48,24 +53,6 @@ const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
       value: 'date-updated-desc',
       label: 'Last Updated',
     },
-    // {
-    //   key: 'date-updated-desc',
-    //   textValue: 'Date Updated',
-    //   value: 'date-updated-desc',
-    //   label: 'Oldest Updated',
-    // },
-    // {
-    //   key: 'date-article-publish_date-desc',
-    //   textValue: 'Date Updated',
-    //   value: 'date-updated-desc',
-    //   label: 'Oldest Article',
-    // },
-    // {
-    //   key: 'date-article-publish_date-asc',
-    //   textValue: 'Date Updated',
-    //   value: 'date-updated-desc',
-    //   label: 'Latest Article',
-    // },
   ];
 
   return (
@@ -83,15 +70,16 @@ const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
               if (refetchFiles) {
                 refetchFiles();
               }
-
+              // Store the selected sort option in session storage
               sessionStorage.setItem('sort-params', JSON.stringify(item.value));
 
+              // Update the URL search parameters with the selected sort option
               setSearchParams(
                 (prevParams) => {
                   prevParams.set('sort', item.value);
                   return prevParams;
                 },
-                { replace: true }
+                { replace: true },
               );
             }}
           >
@@ -99,29 +87,6 @@ const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
           </DropdownMenuItem>
         ))}
         {/* for submemu */}
-
-        {/* <DropdownMenuSub>
-            <DropdownMenuSubTrigger>Top</DropdownMenuSubTrigger>
-            <DropdownMenuPortal>
-              <DropdownMenuSubContent>
-                {TOP_SORT_ITEM.map((item) => (
-                  <DropdownMenuItem
-                    key={item.value}
-                    textValue={item.value}
-                    className={`cursor-pointer ${
-                      activeSort === item.value ? 'bg-[#f1f5f9]' : ''
-                    }`}
-                    onClick={() => {
-                      // setSortLabel(item.label);
-                      setSearchParams({ sort: item.value });
-                    }}
-                  >
-                    {item.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuPortal>
-          </DropdownMenuSub> */}
       </DropdownMenuGroup>
     </DropdownMenuContent>
   );
