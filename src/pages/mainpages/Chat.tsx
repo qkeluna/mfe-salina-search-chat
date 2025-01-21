@@ -399,10 +399,9 @@ const Chat = () => {
       : currentFileId?.length === 1 &&
           chatRoomData?.data?.[0]?.files?.length &&
           chatRoomData?.data?.[0]?.files?.length > 0
-        ? (() => {
-            const filesLength = chatRoomData?.data?.[0]?.files?.length || 0;
-            return chatRoomData?.data?.[0]?.files?.[filesLength - 1]?._id;
-          })()
+        ? chatRoomData?.data?.[0]?.files
+            ?.filter((file) => file.file_type !== 'note')
+            ?.slice(-1)[0]?._id
         : currentFileId,
     refetch,
   );
@@ -1770,17 +1769,27 @@ const Chat = () => {
           )
         : [];
 
-      const fileIds = usedFiles?.map((f: any) => f._id);
+      const fileIds = usedFiles?.map((f: any) => f.file_id);
       const fileIdsString = `[${fileIds?.join(', ')}]`;
       // setChatRoomFiles(fileIdsString);
       setMultipleFileId(fileIdsString);
     }
-  }, [chatRoomData, getChatHistoryData?.length]);
+  }, [chatRoomData]);
 
   useEffect(() => {
     if (messages.length === 1 && multipleFileId.length > 1) {
       setShowActivitySidebar(false);
       setShowFilesSidebar(true);
+
+      //     handleQuery({
+      //       platform: getChatHistoryData[0].platform,
+      //       file_id: fileIdsString,
+      //       chat_room_id: chatRoomData.data[0]._id,
+      //       isGenerateImage:
+      //         selectedMode === 'image' ? true : (generateImage as boolean),
+      //       message: query && fileParams ? query : '',
+      //       is_suggest_reply: isSuggestReply,
+      //     });
     }
   }, []);
 

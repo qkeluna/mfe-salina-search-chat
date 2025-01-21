@@ -15,8 +15,8 @@ const SingleNoteChip = ({
   contents,
   isContextMenu,
   isTranslate,
-}: // toggle,
-{
+  // toggle,
+}: {
   item: any;
   contents: any;
   // toggle: any;

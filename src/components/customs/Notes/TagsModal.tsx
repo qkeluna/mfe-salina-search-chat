@@ -1,3 +1,13 @@
+/**
+ * TagsModal component allows users to view, add, edit, and delete tags for a selected note.
+ * It handles the state and updates the note's tags accordingly.
+ *
+ * @component
+ * @param {Object} props - Component properties.
+ * @param {Function} props.handleDeleteTag - Function to handle the deletion of a tag.
+ * @param {Function} props.close - Function to close the modal.
+ * @returns {JSX.Element} The rendered component.
+ */
 /* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable react/no-array-index-key */
@@ -13,7 +23,6 @@ import { useNotesStore } from '@/zustand/stores/notesStore';
 import { toast } from '@/components/ui/use-toast';
 import { toastLang } from '@/lib/lang/toastLang';
 import { useParams } from 'react-router-dom';
-// import SingleNoteCard from './SingleNoteCard';
 
 const TagsModal = ({ handleDeleteTag, close }: any) => {
   const [tagValue, setTagValue] = useState<string | undefined>('');
@@ -26,6 +35,9 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
   const [editIndex, setEditIndex] = useState<number | null>(null);
   const { folderIdPath } = useParams();
 
+  /**
+   * Fetches the current note to update the selected note state.
+   */
   const handleFetchCurrentNote = () => {
     const payload: any = { _id: selectedNote?._id };
     if (folderIdPath) {
@@ -34,7 +46,6 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
 
     getNotesMutation(payload, {
       onSuccess: (res) => {
-        // console.log('NAGRUN TO');
         setSelectedNote(res.data[0]);
       },
       onError: () => {
@@ -43,9 +54,12 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
     });
   };
 
+  /**
+   * Handles the key down event for the input field to add or edit tags.
+   * @param {KeyboardEvent} e - The keyboard event.
+   */
   const handleKeyDown = (e: any) => {
     if (e.key === 'Enter') {
-      //   console.log(tagValue);
       if (editIndex !== null) {
         const newFilteredTags = filteredTags.map((item: any, i: number) => {
           if (i === editIndex) return tagValue;
@@ -56,7 +70,6 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
           { ...selectedNote, tags: newFilteredTags },
           {
             onSuccess: () => {
-              // setSelectedNote(selectedNote);
               setFilteredTags(newFilteredTags);
               setTagValue('');
               setDisableInput(false);
@@ -64,9 +77,10 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
               handleFetchCurrentNote();
             },
             onError: (err) => {
+              // eslint-disable-next-line no-console
               console.log(err);
             },
-          }
+          },
         );
       } else {
         const newFilteredTags = [...filteredTags, tagValue];
@@ -84,20 +98,25 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
           { ...selectedNote, tags: newFilteredTags },
           {
             onSuccess: () => {
-              // setSelectedNote(selectedNote);
               setFilteredTags(newFilteredTags);
               setTagValue('');
               setDisableInput(false);
               handleFetchCurrentNote();
             },
             onError: (err) => {
+              // eslint-disable-next-line no-console
               console.log(err);
             },
-          }
+          },
         );
       }
     }
   };
+  /**
+   * Sets the tag value and index for editing a tag.
+   * @param {string} tagText - The text of the tag to edit.
+   * @param {number} idx - The index of the tag to edit.
+   */
   const handleEdit = (tagText: string, idx: number) => {
     setTagValue(tagText);
     setEditIndex(idx);
@@ -118,9 +137,6 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
         </div>
         {/* End of Top Content */}
         <div className="grid grid-cols-1 gap-2 w-full ">
-          {/* <div className="pr-4">
-            <SingleNoteCard item={selectedNote} />
-          </div> */}
           <div className="flex flex-col gap-2">
             <input
               id="add-tag-input-tagsmodal"
@@ -145,7 +161,7 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
                   <div
                     onClick={() => {
                       setFilteredTags(
-                        filteredTags.filter((tag: any) => tag !== item)
+                        filteredTags.filter((tag: any) => tag !== item),
                       );
                       handleDeleteTag(item);
                     }}

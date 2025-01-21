@@ -1,3 +1,12 @@
+/**
+ * AllNotes component fetches and displays a list of notes.
+ *
+ * @param {Object} props - Component properties.
+ * @param {boolean} [props.isPasteToNotes] - Indicates if notes are pasted.
+ * @param {string} [props.contents] - The content of the notes.
+ * @param {boolean} [props.isContextMenu] - Indicates if the context menu is open.
+ * @param {boolean} [props.isTranslate] - Indicates if translation is enabled.
+ */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable react/jsx-no-useless-fragment */
@@ -9,8 +18,8 @@
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
-import { useMutation } from 'react-query';
-import { useEffect, useState } from 'react';
+import { useMutation, useQueryClient } from 'react-query';
+import { useEffect } from 'react';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import {
@@ -28,7 +37,7 @@ import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
 import SingleNoteCard from './SingleNoteCard';
 import SingleNoteChip from './SingleNoteChip';
 import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
-// import { HandMetal } from 'lucide-react';
+
 interface Props {
   isPasteToNotes?: boolean;
   contents?: string;
@@ -42,49 +51,28 @@ const AllNotes = ({
   isContextMenu,
   isTranslate,
 }: Props) => {
-  const { getNotes, createNote } = useNotes();
+  const { createNote, getInfiniteNotes } = useNotes();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const makewithairoute = pathname.includes('makewithai');
   const chatroute = pathname.includes('chat');
   const documentroute = pathname.includes('document');
-  const {
-    mutateAsync: getNotesMutation,
-    isLoading,
-    isSuccess,
-  } = useMutation(getNotes);
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
     useMutation(createNote);
   const { noteId } = useParams();
-  const [____, setIsRefetchLoading] = useState(false);
-
-  const {
-    notes,
-    setNotes,
-    // setSelectedNote,
-    // selectedNote,
-    // toggleView,
-    setToggleView,
-    // currentPage,
-    notesMeta,
-    setNotesMeta,
-  } = useNotesStore();
-  const totalPages = Math.ceil(notesMeta?.total / notesMeta?.per_page);
+  const { setToggleView, setNotes, notes: notesStore } = useNotesStore();
+  const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('query');
   const sortQuery = searchParams.get('sort');
   const pageQuery = searchParams.get('page');
 
-  // const { data } = getInfiniteNotes(
-  //   'allNotes',
-  //   {
-  //     search: searchQuery || '',
-  //     sort: sortTitle || '',
-  //     limit: 16,
-  //   },
-  //   true,
-  // );
+  const { ref, inView } = useInView();
 
+  /**
+   * Retrieves the sort title from session storage.
+   * @returns {string|null} The sort title or null if not found.
+   */
   const getSortTitle = () => {
     const item = sessionStorage.getItem('sort-params');
     if (item) {
@@ -94,59 +82,29 @@ const AllNotes = ({
   };
 
   const sortTitle = getSortTitle();
-  const [page, setPage] = useState(1);
 
-  const handleFetchNotes = () => {
-    // setIsLoading(true);
-
-    const payload = {
-      search: searchQuery || '',
-      sort: sortTitle || '',
-      limit: 16,
-    };
-
-    getNotesMutation(payload, {
-      onSuccess: (res) => {
-        setPage(1);
-        setNotesMeta(res.meta.pagination);
-        setNotes(res.data);
-        // setIsLoading(false);
-      },
-      onError: () => {
-        // console.log('ERROR');
-      },
-    });
-  };
-
-  const handleFetchNextPage = () => {
-    setIsRefetchLoading(true);
-    const payload = {
-      search: searchQuery || '',
-      sort: sortTitle || '',
+  const {
+    data: infiniteNotesData,
+    isLoading,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    refetch,
+  } = getInfiniteNotes({
+    keyName: 'all_notes',
+    payload: {
+      ...(searchQuery && { search: searchQuery }),
+      ...(sortTitle && { sort: sortTitle }),
       limit: 12,
-    };
+    },
+    isEnabled: !noteId,
+  });
 
-    if (page) {
-      // @ts-ignore
-      payload.page = page;
-    }
+  const notes = infiniteNotesData?.pages.flatMap((page) => page.data) ?? [];
 
-    getNotesMutation(payload, {
-      onSuccess: (res) => {
-        setNotesMeta(res.meta.pagination);
-        setNotes([...notes, ...res.data]);
-        // console.log([...notes, ...res.data]);
-
-        setIsRefetchLoading(false);
-
-        // setIsLoading(false);
-      },
-      onError: () => {
-        // console.log('ERROR');
-      },
-    });
-  };
-
+  /**
+   * Creates a new note with default content.
+   */
   const handleCreateNewNote = () => {
     const payload = {
       title: '',
@@ -157,7 +115,7 @@ const AllNotes = ({
     };
     createNoteMutation(payload, {
       onSuccess: (res) => {
-        handleFetchNotes();
+        queryClient.invalidateQueries('all_notes');
         navigate(`/notes/${res.data._id}`);
         toast({
           variant: 'success',
@@ -176,42 +134,36 @@ const AllNotes = ({
   };
 
   useEffect(() => {
-    // if (notes.length === 0) {
-    // }
-    handleFetchNotes();
-    // setNotes(notesData);
-    // handleFetchNotes();
+    if (!noteId) {
+      fetchNextPage();
+    }
   }, [searchQuery, sortQuery, pageQuery, sortTitle]);
 
-  const { ref, inView } = useInView();
+  useEffect(() => {
+    if (inView && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage]);
 
   useEffect(() => {
-    if (inView && page < totalPages) {
-      setPage((prev) => prev + 1);
+    if (notes.length > 0 && notesStore.length === 0) {
+      setNotes(notes);
     }
+  }, [notes, setNotes]);
 
-    const newPageInterval = setInterval(() => {
-      if (inView && page < totalPages) {
-        setPage((prev) => prev + 1);
-      }
-    }, 1000);
-
-    return () => {
-      clearInterval(newPageInterval);
+  useEffect(() => {
+    const handleRefetch = () => {
+      refetch();
     };
-  }, [inView, page, totalPages]);
 
-  useEffect(() => {
-    if (page !== 1) {
-      handleFetchNextPage();
-    }
-  }, [page]);
+    window.addEventListener('refetchNotes', handleRefetch);
+    return () => window.removeEventListener('refetchNotes', handleRefetch);
+  }, [refetch]);
 
   return (
     <div className="w-full h-full flex flex-col gap-4  overflow-hidden">
       {/* <p className="font-semibold text-lg ">Notes</p> */}
-      {notes?.length === 0 && !isLoading && isSuccess ? (
-        // <div className="absolute left-40 top-[40vh] right-0 bottom-0">
+      {notes?.length === 0 && !isLoading ? (
         <EmptyDashboard
           create={handleCreateNewNote}
           isLoading={isCreatingNewNote}
@@ -224,19 +176,16 @@ const AllNotes = ({
               noteId || makewithairoute || chatroute || documentroute
                 ? 'grid-cols-1 hover:overflow-y-auto scrollbar '
                 : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]',
-              isPasteToNotes && 'flex flex-col gap-1 pb-0'
+              isPasteToNotes && 'flex flex-col gap-1 pb-0',
             )}
           >
             {/* @ts-ignore */}
             {true &&
               notes?.map((item, index) => (
-                //
                 <div key={`${item}-${index}`}>
                   {isPasteToNotes ? (
                     <SingleNoteChip
                       item={item}
-                      // toggle={setToggleView}
-                      // refetch={() => handleFetchNotes()}
                       key={item._id}
                       contents={contents}
                       isContextMenu={isContextMenu}
@@ -246,7 +195,7 @@ const AllNotes = ({
                     <SingleNoteCard
                       item={item}
                       toggle={setToggleView}
-                      refetch={() => handleFetchNotes()}
+                      refetch={() => refetch()}
                       key={item._id}
                     />
                   )}
@@ -254,9 +203,7 @@ const AllNotes = ({
               ))}
           </div>
 
-          {(page < totalPages ||
-            totalPages === 0 ||
-            Number.isNaN(totalPages)) && (
+          {hasNextPage && (
             <div className="-mt-8">
               {makewithairoute && isPasteToNotes && (
                 <div className="flex flex-col gap-2 w-full -mt-6">
@@ -274,7 +221,7 @@ const AllNotes = ({
                 className={cn(
                   'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
                   (chatroute || documentroute) &&
-                    'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]'
+                    'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
                 )}
               >
                 {Array.from({ length: 9 }, (_, index) => (
@@ -284,7 +231,6 @@ const AllNotes = ({
             </div>
           )}
         </>
-        // </div>
       )}
     </div>
   );

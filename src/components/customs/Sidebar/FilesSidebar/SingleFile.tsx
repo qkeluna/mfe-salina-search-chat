@@ -159,6 +159,10 @@ const SingleFile = ({
   };
 
   const getUploadedProgess = async ({ fileId }: { fileId: string }) => {
+    if (item.file_type === 'note') {
+      return;
+    }
+
     try {
       const responseProgress = await getFileProgressStatus({
         file_id: fileId,
@@ -224,6 +228,7 @@ const SingleFile = ({
         refetchChatRoom();
       }
     } catch (error) {
+      setUploadError(true);
       console.error(error);
     }
   };

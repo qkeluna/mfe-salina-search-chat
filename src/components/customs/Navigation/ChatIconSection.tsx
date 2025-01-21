@@ -305,7 +305,6 @@ const ChatIconSection = ({
       isFor: 'Notes',
       // disabled: !isInDocument && !isInChatRoute,
       disabled:
-        !isInDocument ||
         (isInTranslateAI && isBotTyping) ||
         isUploadingFile ||
         uploadToApp.UploadedFiles.length !== 0,
