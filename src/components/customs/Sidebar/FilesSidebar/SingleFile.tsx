@@ -346,7 +346,7 @@ const SingleFile = ({
                     />
                   ) : null) ||
                   (item?.file_type === 'note' && (
-                    <Icon.Note className="size-6 text-[#3090FB]" />
+                    <Icon.Note className="size-6  text-[#3090FB]" />
                   ))}
               </div>
 
@@ -376,8 +376,9 @@ const SingleFile = ({
                 <div className="flex items-center text-xs gap-1">
                   <p
                     className={cn(
-                      ' uppercase text-[.65rem]',
-                      item?.file_type === 'note' && 'text-black capitalize',
+                      'uppercase text-[.65rem]',
+                      item?.file_type === 'note' &&
+                        'text-text-paragraph capitalize',
                     )}
                   >
                     {item.file_type}

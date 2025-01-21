@@ -115,6 +115,7 @@ const FileAttachmentsCard = ({
             handleShowPip(transcriptionId!);
           }
         } else {
+          setShowActivitySidebar(false);
           setShowPdfViewer(false);
           setShowFilesSidebar(false);
           setShowNotes(true);
