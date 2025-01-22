@@ -399,10 +399,9 @@ const Chat = () => {
       : currentFileId?.length === 1 &&
           chatRoomData?.data?.[0]?.files?.length &&
           chatRoomData?.data?.[0]?.files?.length > 0
-        ? (() => {
-            const filesLength = chatRoomData?.data?.[0]?.files?.length || 0;
-            return chatRoomData?.data?.[0]?.files?.[filesLength - 1]?._id;
-          })()
+        ? chatRoomData?.data?.[0]?.files
+            ?.filter((file) => file.file_type !== 'note')
+            ?.slice(-1)[0]?._id
         : currentFileId,
     refetch,
   );
@@ -1055,13 +1054,12 @@ const Chat = () => {
 
   // Renders a list of message pairs consisting of user messages and their corresponding assistant messages.
   const renderMessages = () => {
-    const messagePairs: { user: MessageType; assistant: MessageType[] }[] = [];
+    const messagePairs: { user: MessageType[]; assistant: MessageType[] }[] =
+      [];
     const assistantMessagesMap: Record<string, MessageType[]> = {};
 
     messages.forEach((message) => {
-      if (message.type === 'user') {
-        messagePairs.push({ user: message, assistant: [] });
-      } else if (message.type === 'assistant' && message.query_id) {
+      if (message.type === 'assistant' && message.query_id) {
         if (!assistantMessagesMap[message.query_id]) {
           assistantMessagesMap[message.query_id] = [];
         }
@@ -1069,17 +1067,32 @@ const Chat = () => {
       }
     });
 
+    let userMessages: MessageType[] = [];
+
+    messages.forEach((message, index) => {
+      if (message.type === 'user') {
+        userMessages.push(message);
+
+        const nextMessage = messages[index + 1];
+        if (!nextMessage || nextMessage.type === 'assistant') {
+          messagePairs.push({ user: userMessages, assistant: [] });
+          userMessages = [];
+        }
+      }
+    });
+
     messagePairs.forEach((pair) => {
-      if (assistantMessagesMap[pair.user.id]) {
+      const lastUserId = pair.user[pair.user.length - 1].id;
+      if (assistantMessagesMap[lastUserId]) {
         // eslint-disable-next-line no-param-reassign
-        pair.assistant = assistantMessagesMap[pair.user.id];
+        pair.assistant = assistantMessagesMap[lastUserId];
       }
     });
 
     return messagePairs.map((pair, index) => (
       <MessagePair
-        key={`message-pair-${pair.user.id}-${index}`}
-        userMessage={pair.user}
+        key={`message-pair-${pair.user[0].id}-${index}`}
+        userMessages={pair.user}
         assistantMessages={pair.assistant}
         index={index}
         isLastPair={index === messagePairs.length - 1}
@@ -1432,20 +1445,14 @@ const Chat = () => {
     }
 
     if (getChatHistoryData && getChatHistoryData.length > 0) {
-      setSelectedPlatform(getChatHistoryData[0].platform);
-      setCurrentFileId(
+      const currentFileID =
         getChatHistoryData[0].file_id &&
-          getChatHistoryData[0].file_id.length > 0
+        getChatHistoryData[0].file_id.length > 0
           ? getChatHistoryData[0].file_id[0]
-          : undefined,
-      );
-      setCurrentFileId(
-        getChatHistoryData[0].file_id &&
-          getChatHistoryData[0].file_id.length > 0
-          ? getChatHistoryData[0].file_id[0]
-          : '',
-      );
+          : '';
+
       setSelectedPlatform(getChatHistoryData[0].platform);
+      setCurrentFileId(currentFileID);
     }
 
     handleShortSummarize({});
@@ -1538,7 +1545,7 @@ const Chat = () => {
 
   useEffect(() => {
     if (
-      getChatHistoryData.length === 2 &&
+      getChatHistoryData.length > 1 &&
       !autoGenerateLoading &&
       chatRoomData &&
       chatRoomData?.data.length > 0 &&
@@ -1756,20 +1763,33 @@ const Chat = () => {
     if (chatRoomData && chatRoomData?.data[0]?.files?.length > 0) {
       // setIsFilesMultiple(true);
       setFileList([]);
-      const usedFiles = chatRoomData?.data[0]?.files?.filter(
-        (f: any) => f.is_used,
-      );
-      const fileIds = usedFiles?.map((f: any) => f._id);
+      const usedFiles = Array.isArray(chatRoomData?.data[0]?.file_id)
+        ? chatRoomData?.data[0]?.file_id?.filter(
+            (f: { is_used: boolean; file_id: string }) => f.is_used,
+          )
+        : [];
+
+      const fileIds = usedFiles?.map((f: any) => f.file_id);
       const fileIdsString = `[${fileIds?.join(', ')}]`;
       // setChatRoomFiles(fileIdsString);
       setMultipleFileId(fileIdsString);
     }
-  }, [chatRoomData, getChatHistoryData?.length]);
+  }, [chatRoomData]);
 
   useEffect(() => {
     if (messages.length === 1 && multipleFileId.length > 1) {
       setShowActivitySidebar(false);
       setShowFilesSidebar(true);
+
+      //     handleQuery({
+      //       platform: getChatHistoryData[0].platform,
+      //       file_id: fileIdsString,
+      //       chat_room_id: chatRoomData.data[0]._id,
+      //       isGenerateImage:
+      //         selectedMode === 'image' ? true : (generateImage as boolean),
+      //       message: query && fileParams ? query : '',
+      //       is_suggest_reply: isSuggestReply,
+      //     });
     }
   }, []);
 

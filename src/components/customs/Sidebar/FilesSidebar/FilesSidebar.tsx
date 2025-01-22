@@ -82,7 +82,8 @@ const FilesSidebar = ({
       fileSidebarData.data[0].files.length > 0 &&
       fileSidebarData.data[0].files.reduce((acc: any, item: any) => {
         // const date = item.date_created.split(' ')[0]; // Extracting the date part
-        const date = item.date_created; // Extracting the date part
+        const date = item.date_created.split('T')[0]; // Extracting the date part
+        // console.log(`item: ${item}, date: ${date}`);
 
         const fileItem = { ...item, date_created: item.date_created };
 
@@ -105,6 +106,7 @@ const FilesSidebar = ({
       ) {
         setShowFilesSidebar(true);
         setShowNotes(false);
+        setShowActivitySidebar(false);
       }
     }
   }, [groupedByDate, searchParams]);
@@ -177,6 +179,18 @@ const FilesSidebar = ({
       return acc;
     }, {});
   }, [searchQuery, groupedByDate, activeSortFiles]);
+
+  const isFileUsed = (fileId: string) => {
+    const fileIdArray = fileSidebarData?.data[0]?.file_id;
+
+    if (!fileIdArray) return false;
+
+    if (Array.isArray(fileIdArray)) {
+      return fileIdArray.some((f) => f.file_id === fileId && f.is_used);
+    }
+
+    return false;
+  };
 
   return (
     <AnimatePresence mode="popLayout">
@@ -261,6 +275,8 @@ const FilesSidebar = ({
                   <div className="flex flex-col gap-2">
                     <Separator className="my-1 invisible" />
                     {(files as IFilesSideBar[]).map((item) => {
+                      const isUsed = isFileUsed(item._id);
+
                       return (
                         <SingleFile
                           key={`${item._id}-single-file-for-sidebar`}
@@ -268,6 +284,7 @@ const FilesSidebar = ({
                           chatRoomId={fileSidebarData.data[0]._id}
                           refetchChatRoom={refetch}
                           chatHistoryRefetch={chatHistoryRefetch}
+                          isUsed={isUsed}
                         />
                       );
                     })}

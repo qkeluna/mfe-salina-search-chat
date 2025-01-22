@@ -41,8 +41,8 @@ const TranscriptNotes = () => {
     'setShowActivitySidebar',
     'setShowPdfViewer',
   ]);
-  const { createNote, getNotes } = useNotes();
-  const { notes, setNotes } = useNotesStore();
+  const { createNote, getInfiniteNotes } = useNotes();
+  const { notes, setSelectedNote } = useNotesStore();
   const { setContent } = useMakeWithAiStore();
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
@@ -51,7 +51,6 @@ const TranscriptNotes = () => {
 
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
     useMutation(createNote);
-  const { mutateAsync: getNotesMutation } = useMutation(getNotes);
 
   const getSortTitle = () => {
     const item = sessionStorage.getItem('sort-params');
@@ -63,33 +62,28 @@ const TranscriptNotes = () => {
 
   const sortTitle = getSortTitle();
 
-  const handleFetchNotes = async () => {
-    getNotesMutation(
-      {
-        sort: sortTitle || '',
-      },
-      {
-        onSuccess: (res) => {
-          setNotes(res.data);
-        },
-      },
-    );
-  };
+  const { refetch } = getInfiniteNotes({
+    keyName: 'notes_list',
+    payload: {
+      sort: sortTitle || 'date-created-desc',
+    },
+    isEnabled: true,
+  });
 
   const handleCreateNewNote = () => {
     setContent('');
     const payload = {
-      title: '',
+      title: 'Untitled Note',
       content: 'Write Something Here',
       tags: [],
       article_url: '',
       article_publish_date: '',
     };
     createNoteMutation(payload, {
-      onSuccess: async (res) => {
-        await handleFetchNotes();
+      onSuccess: (res) => {
+        refetch();
+        setSelectedNote(res.data);
         setActiveNoteId(res.data._id);
-        // navigate(`/notes/${res.data._id}`);
         setIsNotesClicked(true);
 
         toast({

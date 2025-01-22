@@ -42,6 +42,7 @@ type Props = {
   refetchChatRoom: () => void;
   chatRoomId: string;
   chatHistoryRefetch?: () => void;
+  isUsed?: boolean;
 };
 
 const SingleFile = ({
@@ -49,6 +50,7 @@ const SingleFile = ({
   refetchChatRoom,
   chatRoomId,
   chatHistoryRefetch,
+  isUsed,
 }: Props) => {
   const { socket } = useWebSocket();
 
@@ -157,6 +159,10 @@ const SingleFile = ({
   };
 
   const getUploadedProgess = async ({ fileId }: { fileId: string }) => {
+    if (item.file_type === 'note') {
+      return;
+    }
+
     try {
       const responseProgress = await getFileProgressStatus({
         file_id: fileId,
@@ -222,6 +228,7 @@ const SingleFile = ({
         refetchChatRoom();
       }
     } catch (error) {
+      setUploadError(true);
       console.error(error);
     }
   };
@@ -291,7 +298,7 @@ const SingleFile = ({
       <FileCheckbox
         disabled={item.status !== 'Done'}
         id={item._id}
-        is_used={item?.is_used || false}
+        is_used={isUsed || false}
         chat_room_id={chatRoomId}
         refetch={refetchChatRoom}
         file_name={item?.file_name}
@@ -339,7 +346,7 @@ const SingleFile = ({
                     />
                   ) : null) ||
                   (item?.file_type === 'note' && (
-                    <Icon.Note className="size-6 text-[#3090FB]" />
+                    <Icon.Note className="size-6  text-[#3090FB]" />
                   ))}
               </div>
 
@@ -369,8 +376,9 @@ const SingleFile = ({
                 <div className="flex items-center text-xs gap-1">
                   <p
                     className={cn(
-                      ' uppercase text-[.65rem]',
-                      item?.file_type === 'note' && 'text-black capitalize',
+                      'uppercase text-[.65rem]',
+                      item?.file_type === 'note' &&
+                        'text-text-paragraph capitalize',
                     )}
                   >
                     {item.file_type}
