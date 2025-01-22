@@ -29,7 +29,7 @@ export const LoginFormSchema = LoginSchema.required({
 
 // Register
 export const RegisterSchema = z.object({
-  username: z.string(),
+  username: z.string().optional(),
   captcha: z.string().optional(),
   first_name: z.string().optional(),
   last_name: z.string().optional(),

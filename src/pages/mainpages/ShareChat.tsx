@@ -1,11 +1,11 @@
 /* eslint-disable no-underscore-dangle */
+import { z } from 'zod';
 import { AnimatedLoader } from '@/components/customs/AnimatedLoader/AnimatedLoader';
 import AgentSelected from '@/components/customs/Chat/AgentSelected';
 import BotChat from '@/components/customs/Chat/BotChat';
 import SourceCard from '@/components/customs/Chat/SourceCard';
 import UserChat from '@/components/customs/Chat/UserChat';
-import ErrorPage from '@/components/customs/Errors/ErrorPage';
-import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
+
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
@@ -25,9 +25,9 @@ import { GrAdd, GrLinkNext } from 'react-icons/gr';
 import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
 import { Link, useSearchParams } from 'react-router-dom';
-import { z } from 'zod';
-import { cn } from '@/lib/utils';
 import { IUser } from '@/lib/typings/IUser';
+import { cn } from '@/lib/utils';
+import ErrorPage from '@/components/customs/Errors/ErrorPage';
 import Login from '../auths/Login';
 
 interface SalinaUser {
@@ -41,8 +41,8 @@ const ShareChat = () => {
   // const { user } = useAuthStore();
   const {
     isWaitingContinueChat,
-    setIsWaitingContinueChat,
-    isNewChatClicked,
+    // setIsWaitingContinueChat,
+    // isNewChatClicked,
     setIsNewChatClicked,
   } = shareStore();
 
@@ -116,17 +116,16 @@ const ShareChat = () => {
     try {
       const currentUser = getCurrentUser();
 
-      if (!currentUser?.is_user_verified || !currentUser?._id) {
+      if (!currentUser?.is_user_verified) {
         sessionStorage.setItem('continueChatPayload', JSON.stringify(payload)); // Store payload in session storage
         setModalConfig({
           modalOpen: true,
-          modalChildren: <Login />,
+          modalChildren: <Login type="continue" />,
           modalClass: 'w-[min(90%,26rem)] overflow',
         });
       } else {
         await processContinueChat(payload);
       }
-      // await processContinueChat(payload);
     } catch (error) {
       console.error(error);
     }
@@ -147,27 +146,27 @@ const ShareChat = () => {
     }
   }, [bottomInview, chatRef, fetchNextPage, hasNextPage]);
 
-  // Fetch continue chat payload
-  useEffect(() => {
-    const fetchContinueChatPayload = async () => {
-      const storedPayload = sessionStorage.getItem('continueChatPayload'); // Get stored payload from session storage
-      if (storedPayload) {
-        try {
-          const payload = JSON.parse(storedPayload);
-          await processContinueChat({
-            share_id: payload.share_id,
-            chat_room_id: payload.chat_room_id,
-          });
-          setIsWaitingContinueChat(false);
-          sessionStorage.removeItem('continueChatPayload');
-        } catch (error) {
-          console.error(error);
-        }
-      }
-    };
+  // // Fetch continue chat payload
+  // useEffect(() => {
+  //   const fetchContinueChatPayload = async () => {
+  //     const storedPayload = sessionStorage.getItem('continueChatPayload'); // Get stored payload from session storage
+  //     if (storedPayload) {
+  //       try {
+  //         const payload = JSON.parse(storedPayload);
+  //         await processContinueChat({
+  //           share_id: payload.share_id,
+  //           chat_room_id: payload.chat_room_id,
+  //         });
+  //         setIsWaitingContinueChat(false);
+  //         sessionStorage.removeItem('continueChatPayload');
+  //       } catch (error) {
+  //         console.error(error);
+  //       }
+  //     }
+  //   };
 
-    fetchContinueChatPayload();
-  }, [getCurrentUser()?.is_user_verified, !isNewChatClicked]);
+  //   fetchContinueChatPayload();
+  // }, [getCurrentUser()?.is_user_verified, !isNewChatClicked]);
 
   useEffect(() => {
     if (chatRef && chatRef.current) {
@@ -225,7 +224,7 @@ const ShareChat = () => {
                       <AnimatedLoader className="text-text-paragraph" />
                     ) : (
                       <UserChat
-                        isShare
+                        isLoading={isLoading}
                         message={message.content}
                         key={message._id}
                         id={message._id}
@@ -234,13 +233,11 @@ const ShareChat = () => {
                             ? message.files
                             : undefined
                         }
-                        isLoading
                       />
                     )}
                   </div>
                 ) : (
                   <BotChat
-                    isShare
                     id={message._id}
                     message={message.content.replace(/~/g, '')}
                     key={message._id}
@@ -252,6 +249,7 @@ const ShareChat = () => {
                         ? message.scraped_links
                         : undefined
                     }
+                    sourceContent={message.sources}
                   />
                 )}
                 <div className="w-full">
@@ -349,7 +347,7 @@ const ShareChat = () => {
                   } else {
                     setModalConfig({
                       modalOpen: true,
-                      modalChildren: <Login />,
+                      modalChildren: <Login type="new" />,
                       modalClass: 'w-[min(90%,26rem)] overflow',
                     });
                     setIsNewChatClicked(true);
@@ -365,7 +363,6 @@ const ShareChat = () => {
           </div>
         )}
       </div>
-      {showPdfViewer && <PdfViewer width="w-1/2" />}
     </div>
   );
 };
