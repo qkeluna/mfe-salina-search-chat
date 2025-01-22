@@ -406,15 +406,6 @@ const Chat = () => {
     refetch,
   );
 
-  // const {
-  //   data: progressData,
-  //   isError,
-  //   error: progressError,
-  // } = getFileProgress(
-  //   isInDocumentView && fileID ? fileID : currentFileId,
-  //   refetch,
-  // );
-
   const { data: audioVideoLinks } = getVideoLinks({
     payload: { process_id: processId || '', file_type: 'mp4' },
   });
@@ -518,7 +509,13 @@ const Chat = () => {
     setShowPip(false);
   };
 
-  // * function for getting the response for llm streaming
+  /**
+   * Handles the query for the chatroom by sending a request to the LLM service.
+   * Initializes the necessary states and prepares the data to be sent.
+   *
+   * @param {Object} params - The parameters for the query.
+   * @returns {Promise<string>} - A promise that resolves with the response from the LLM service.
+   */
   const handleQuery = ({
     platform = 'bebot',
     chat_room_id,
@@ -831,6 +828,7 @@ const Chat = () => {
     });
   };
 
+  // Handles generating chatroom name when new chat is created
   const handleAutoGenerateChatroomName = (
     payload: IChatroomAutoGenerateRequestPayload,
   ) => {
@@ -896,7 +894,7 @@ const Chat = () => {
     });
   };
 
-  // Function to fetch data for video processing
+  // Fetches data for video processing
   const fetchData = async () => {
     if (audioVideoLinks) {
       setVideoLink(audioVideoLinks.data.presigned_urls.raw);
@@ -912,7 +910,6 @@ const Chat = () => {
           ...transcodedData,
           file_name: audioVideoLinks.data.file_name,
           video_base64: getVideoBlob,
-
           video_url: videoUrl,
         });
 
@@ -928,7 +925,7 @@ const Chat = () => {
     }
   };
 
-  // * function for short summarize after single file upload
+  // Handles short summarize after single file upload
   const handleShortSummarize = async ({
     callShortSummarize,
   }: {
@@ -952,6 +949,7 @@ const Chat = () => {
 
         let latestFile;
 
+        // Special case for two files, one of which is a note
         if (chatroomDataFiles.length === 2) {
           const firstFile = chatRoomData?.data?.[0]?.files[0];
           const secondFile = chatRoomData?.data?.[0]?.files[1];
@@ -982,17 +980,34 @@ const Chat = () => {
 
         setRefetch(false);
 
-        if (query && fileParams) {
-          await handleQuery({
-            platform: getChatHistoryData[0].platform,
-            file_id: latestFile._id,
-            chat_room_id: chatRoomData.data[0]._id,
-            isGenerateImage:
-              selectedMode === 'image' ? true : (generateImage as boolean),
-            message: query,
-            is_suggest_reply: isSuggestReply,
-          });
+        const basePayload = {
+          platform: getChatHistoryData[0].platform,
+          file_id: latestFile._id,
+          chat_room_id: chatRoomData.data[0]._id,
+          isGenerateImage:
+            selectedMode === 'image' ? true : (generateImage as boolean),
+          is_suggest_reply: isSuggestReply,
+        };
 
+        await handleQuery(
+          query && fileParams
+            ? {
+                ...basePayload,
+                message: query,
+              }
+            : {
+                ...basePayload,
+                mode: 'short_summarize',
+                transcribed_id:
+                  getChatHistoryData[0].files?.[0].transcription_id || '',
+                file_type: getChatHistoryData[0].files?.[0].file_type || '',
+                video_source:
+                  getChatHistoryData[0].files?.[0].video_source || '',
+                is_suggest_reply: isSuggestReply,
+              },
+        );
+
+        if (query && fileParams) {
           setSearchParams(
             (prev) => {
               prev.delete('query');
@@ -1000,20 +1015,6 @@ const Chat = () => {
             },
             { replace: true },
           );
-        } else {
-          await handleQuery({
-            platform: getChatHistoryData[0].platform,
-            file_id: latestFile._id,
-            chat_room_id: chatRoomData.data[0]._id,
-            isGenerateImage:
-              selectedMode === 'image' ? true : (generateImage as boolean),
-            mode: 'short_summarize',
-            transcribed_id:
-              getChatHistoryData[0].files?.[0].transcription_id || '',
-            file_type: getChatHistoryData[0].files?.[0].file_type || '',
-            video_source: getChatHistoryData[0].files?.[0].video_source || '',
-            is_suggest_reply: isSuggestReply,
-          });
         }
 
         setIsBotTyping(false);
@@ -1120,6 +1121,7 @@ const Chat = () => {
     ));
   };
 
+  // Listens for activity tracker events and updates the timeline data
   useEffect(() => {
     socket.emit('join_room', rid || '');
     socket.on('activity_tracker', (data: string) => {
@@ -1385,7 +1387,7 @@ const Chat = () => {
     }
   }, [audioVideoLinks]);
 
-  // Initialize player state and suggest reply setting based on chat room data.
+  // Initializes player state and suggest reply setting based on chat room data.
   useEffect(() => {
     setResetPlayerState();
     setVideoLink('');
@@ -1396,7 +1398,7 @@ const Chat = () => {
     }
   }, []);
 
-  // Update selected agent and platform based on chat history data, and trigger refetch if a single file is present.
+  // Updates selected agent and platform based on chat history data, and triggers refetch if a single file is present.
   useEffect(() => {
     if (
       getChatHistoryData &&
@@ -1477,6 +1479,7 @@ const Chat = () => {
     }
   }, [botResponse, isVideoAttaching]);
 
+  // Handles file upload completion and reset state
   useEffect(() => {
     if (
       progressData &&
@@ -1543,6 +1546,7 @@ const Chat = () => {
     getChatHistoryData,
   ]);
 
+  // Handles logic for calling auto generate chatroom name when new chat is created
   useEffect(() => {
     if (
       getChatHistoryData.length > 1 &&
@@ -1747,21 +1751,66 @@ const Chat = () => {
     }
   }, [chatRoomData]);
 
+  /**
+   * Evaluates the chat history for multiple file attachments and updates the application state accordingly.
+   * When multiple files are found, it checks their upload status and initiates a query with the relevant file details.
+   * Additionally, it updates the context reference with a list of the files used.
+   */
   useEffect(() => {
-    // console.log(multipleFileId);
-
     if (
       getChatHistoryData &&
-      getChatHistoryData.length &&
+      getChatHistoryData.length === 1 &&
       getChatHistoryData[0].files &&
-      getChatHistoryData[0].files.length > 1
+      getChatHistoryData[0].files.length > 1 &&
+      chatRoomData &&
+      chatRoomData?.data[0]?.files &&
+      chatRoomData?.data[0]?.files?.length > 0
     ) {
+      // console.log('multiple files');
+
+      const isUploadDone = chatRoomData?.data[0]?.files.every(
+        (file) => file.status === 'Done' && file.progress_bar === 100,
+      );
+
+      // console.log(isUploadDone);
+
+      if (!isUploadDone) {
+        setRefetch(true);
+        return;
+      }
+
+      if (!refetch) {
+        return;
+      }
+
       setRefetch(false);
+
+      const fileIdsString = `[${getChatHistoryData[0].file_id?.join(', ')}]`;
+      const basePayload = {
+        platform: getChatHistoryData[0].platform,
+        file_id: fileIdsString,
+        chat_room_id: getChatHistoryData[0].chat_room_id,
+        isGenerateImage:
+          selectedMode === 'image' ? true : (generateImage as boolean),
+        is_suggest_reply: isSuggestReply,
+      };
+
+      handleQuery(
+        query && fileParams
+          ? {
+              ...basePayload,
+              message: query,
+            }
+          : {
+              ...basePayload,
+              mode: 'short_summarize',
+              file_type: getChatHistoryData[0].files[0].file_type,
+            },
+      );
     }
 
     // @ts-ignore
     if (chatRoomData && chatRoomData?.data[0]?.files?.length > 0) {
-      // setIsFilesMultiple(true);
       setFileList([]);
       const usedFiles = Array.isArray(chatRoomData?.data[0]?.file_id)
         ? chatRoomData?.data[0]?.file_id?.filter(
@@ -1771,25 +1820,14 @@ const Chat = () => {
 
       const fileIds = usedFiles?.map((f: any) => f.file_id);
       const fileIdsString = `[${fileIds?.join(', ')}]`;
-      // setChatRoomFiles(fileIdsString);
       setMultipleFileId(fileIdsString);
     }
-  }, [chatRoomData]);
+  }, [chatRoomData, getChatHistoryData, refetch]);
 
   useEffect(() => {
     if (messages.length === 1 && multipleFileId.length > 1) {
       setShowActivitySidebar(false);
       setShowFilesSidebar(true);
-
-      //     handleQuery({
-      //       platform: getChatHistoryData[0].platform,
-      //       file_id: fileIdsString,
-      //       chat_room_id: chatRoomData.data[0]._id,
-      //       isGenerateImage:
-      //         selectedMode === 'image' ? true : (generateImage as boolean),
-      //       message: query && fileParams ? query : '',
-      //       is_suggest_reply: isSuggestReply,
-      //     });
     }
   }, []);
 

@@ -38,9 +38,6 @@ interface Props {
 interface QuestionData {
   main_question?: string;
   sub_questions?: string[];
-  // related_terms?: {
-  //   [key: string]: string[];
-  // };
   [key: string]: any;
 }
 
@@ -52,6 +49,7 @@ const ActivitySidebar = ({
   isLastMessage,
   messages,
 }: Props) => {
+  // States
   const [showSources, setShowSources] = useState(false);
   const [showMiniSources, setShowMiniSources] = useState(false);
   const [allMiniSources, setAllMiniSources] = useState<
@@ -63,21 +61,17 @@ const ActivitySidebar = ({
   const [showMiniQueries, setShowMiniQueries] = useState<boolean>(false);
   const [allMiniQueries, setAllMiniQueries] = useState<{
     items: string[];
-    related_terms?: Array<{ [key: string]: string[] }>;
+    related_terms?: string[];
     isFor: 'queries' | 'terms';
     activity_index?: number;
   }>({
     items: [],
     isFor: 'queries',
   });
-
-  // Activity Timer
-  const { timers, setTimers, updateTimer } = useChatroomStore();
-  const lastUpdateTime = useRef(Date.now());
   const [totalDuration, setTotalDuration] = useState(0);
-  const prevTimelineLength = useRef(timelineData.length);
 
-  const { updateActivityMetadata } = chatHistoryService();
+  // Stores
+  const { timers, setTimers, updateTimer } = useChatroomStore();
   const { isDoneGeneratingActivity, setIsDoneGeneratingActivity, chat } =
     useChatStore([
       'isDoneGeneratingActivity',
@@ -85,8 +79,71 @@ const ActivitySidebar = ({
       'chat',
     ]);
 
+  // Services
+  const { updateActivityMetadata } = chatHistoryService();
+
+  // Refs
+  const lastUpdateTime = useRef(Date.now());
+  const prevTimelineLength = useRef(timelineData.length);
+
   const isRelatedTermsData = (data: any) => {
     return Object.keys(data).includes('related_terms');
+  };
+
+  const isFunctionCallData = (data: any) => {
+    return (
+      'function_call' in data || 'inference' in data || 'model_used' in data
+    );
+  };
+
+  // Processes elements from the provided data and generates an array of JSX elements.
+  const processElements = (data: any, dataIndex: number) => {
+    const elements: JSX.Element[] = [];
+
+    Object.entries(data as unknown as QuestionData).forEach(([key, value]) => {
+      if (
+        key === 'main_question' &&
+        (data as unknown as QuestionData).sub_questions?.includes(
+          value as string,
+        )
+      ) {
+        return;
+      }
+
+      const rendered = renderValue(value, key);
+      if (rendered.elements) {
+        elements.push(...rendered.elements);
+      } else if (rendered.text) {
+        elements.push(
+          <ActivityTrackerItem
+            key={`data-${key}`}
+            query={{
+              queryText: rendered.text,
+              index: dataIndex,
+            }}
+          />,
+        );
+      }
+    });
+
+    return elements;
+  };
+
+  // Groups queries into items and related terms based on the data type
+  const filterQueries = (data: any, allQueries: string[]) => {
+    let items: string[] = [];
+    let relatedTerms: string[] = [];
+
+    if (isFunctionCallData(data)) {
+      items = allQueries;
+    } else if (isRelatedTermsData(data)) {
+      items = allQueries.filter((text) => text.endsWith('?'));
+      relatedTerms = allQueries.filter((text) => !text.endsWith('?'));
+    } else {
+      items = allQueries;
+    }
+
+    return { items, relatedTerms };
   };
 
   const activitiesData: ActivityItem[] = activities
@@ -99,17 +156,17 @@ const ActivitySidebar = ({
               (step) => (step as unknown as { queries: string[] }).queries,
             );
 
-          // get related_terms array
-          const getRelatedTerms = activity.steps
-            .filter((step) => 'related_terms' in step && step.related_terms)
-            .map(
-              (step) =>
-                (
-                  step as unknown as {
-                    related_terms: { [key: string]: string[] };
-                  }
-                ).related_terms,
-            );
+          // // get related_terms array
+          // const getRelatedTerms = activity.steps
+          //   .filter((step) => 'related_terms' in step && step.related_terms)
+          //   .map(
+          //     (step) =>
+          //       (
+          //         step as unknown as {
+          //           related_terms: { [key: string]: string[] };
+          //         }
+          //       ).related_terms,
+          //   );
 
           // get sources array
           const getSources = activity.steps
@@ -196,15 +253,14 @@ const ActivitySidebar = ({
                           setShowMiniQueries(true);
                           setAllMiniQueries({
                             items: getQueries.flat(),
-                            related_terms: getRelatedTerms,
+                            // related_terms: getRelatedTerms.flat(),
                             isFor: 'queries',
                             activity_index: index,
                           });
                         }}
                       >
-                        {getQueries.flat().length > 2
-                          ? `View all queries (${getQueries.flat().length})`
-                          : `View related terms (${getRelatedTerms.length})`}
+                        {getQueries.flat().length > 2 &&
+                          `View all queries (${getQueries.flat().length})`}
                       </Button>
                     )}
                   </>
@@ -213,35 +269,7 @@ const ActivitySidebar = ({
                 {getData && getData.length > 0 && (
                   <div className="flex-wrap gap-1 flex">
                     {getData.map((data, dataIndex) => {
-                      const elements: JSX.Element[] = [];
-
-                      Object.entries(data as unknown as QuestionData).forEach(
-                        ([key, value]) => {
-                          if (
-                            key === 'main_question' &&
-                            (
-                              data as unknown as QuestionData
-                            ).sub_questions?.includes(value as string)
-                          ) {
-                            return;
-                          }
-
-                          const rendered = renderValue(value, key);
-                          if (rendered.elements) {
-                            elements.push(...rendered.elements);
-                          } else if (rendered.text) {
-                            elements.push(
-                              <ActivityTrackerItem
-                                key={`data-${key}`}
-                                query={{
-                                  queryText: rendered.text,
-                                  index: dataIndex,
-                                }}
-                              />,
-                            );
-                          }
-                        },
-                      );
+                      const elements = processElements(data, dataIndex);
 
                       return (
                         <div
@@ -263,8 +291,14 @@ const ActivitySidebar = ({
                                 const allQueries = elements.map(
                                   (element) => element.props.query.queryText,
                                 );
+                                const { items, relatedTerms } = filterQueries(
+                                  data,
+                                  allQueries,
+                                );
+
                                 setAllMiniQueries({
-                                  items: allQueries,
+                                  items,
+                                  related_terms: relatedTerms,
                                   isFor: isRelatedTermsData(data)
                                     ? 'terms'
                                     : 'queries',
@@ -539,30 +573,32 @@ const ActivitySidebar = ({
                 <div>
                   <DialogTitle>
                     Related Terms (
-                    {allMiniQueries.related_terms.reduce((total, termGroup) => {
-                      return total + Object.values(termGroup).flat().length;
-                    }, 0)}
+                    {
+                      allMiniQueries.related_terms
+                        .flatMap((term) =>
+                          term.split(',').map((word) => word.trim()),
+                        )
+                        .filter((word) => word.length > 0).length
+                    }
                     )
                   </DialogTitle>
                   <div className="flex flex-col gap-1 overflow-hidden mt-2">
-                    {allMiniQueries.related_terms.map((termGroup, groupIndex) =>
-                      Object.entries(termGroup).map(([key, terms]) => (
-                        <div
-                          key={`${key}-${groupIndex}`}
-                          className="flex flex-wrap gap-1"
-                        >
-                          <ActivityTrackerItem
-                            key={`term-${key}-${groupIndex}`}
-                            query={{
-                              queryText: terms.join(', '),
-                              index: groupIndex,
-                            }}
-                            isMiniQuery
-                            isModalOpen={showMiniQueries}
-                          />
-                        </div>
-                      )),
-                    )}
+                    {allMiniQueries.related_terms.map((term, index) => (
+                      <div
+                        key={`${term}-${index}`}
+                        className="flex flex-wrap gap-1"
+                      >
+                        <ActivityTrackerItem
+                          key={`term-${index}`}
+                          query={{
+                            queryText: term,
+                            index,
+                          }}
+                          isMiniQuery
+                          isModalOpen={showMiniQueries}
+                        />
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}

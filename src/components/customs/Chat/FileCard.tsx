@@ -39,6 +39,8 @@ const FileCard = ({
   const [fileCurrentStatus, setFileCurrentStatus] = useState('');
 
   useEffect(() => {
+    socket.emit('join_room', file.file_id);
+
     socket.on(`extraction_status_${file.file_id}`, (data: any) => {
       // setFileProgressBar(data);
       const parsedData = JSON.parse(data) as {

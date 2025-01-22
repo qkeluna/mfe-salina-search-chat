@@ -270,6 +270,8 @@ const SingleFile = ({
   };
 
   useEffect(() => {
+    socket.emit('join_room', item._id);
+
     socket.on(`extraction_status_${item._id}`, (data: any) => {
       // setFileProgressBar(data);
       const parsedData = JSON.parse(data) as {
