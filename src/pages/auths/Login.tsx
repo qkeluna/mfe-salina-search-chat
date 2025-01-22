@@ -86,7 +86,7 @@ const Login = ({ type }: Props) => {
     googleUserAccessToken,
   );
 
-  console.log('googleUserInfo', googleUserInfo);
+  // console.log('googleUserInfo', googleUserInfo);
 
   // register if google profile does not exist
   const { mutateAsync: registerMutateAsync, isLoading: isRegisterLoading } =
@@ -107,10 +107,10 @@ const Login = ({ type }: Props) => {
       {
         onSuccess: (continueChatResponse) => {
           if (continueChatResponse.data.chat_room_id) {
-            console.log(
-              `continueChatResponse.data`,
-              `${window.location.origin}/chats/chat?rid=${continueChatResponse.data.chat_room_id}`,
-            );
+            // console.log(
+            //   `continueChatResponse.data`,
+            //   `${window.location.origin}/chats/chat?rid=${continueChatResponse.data.chat_room_id}`,
+            // );
             setUser(user);
             window.location.href = `${window.location.origin}/chats/chat?rid=${continueChatResponse.data.chat_room_id}`;
           }
@@ -166,8 +166,8 @@ const Login = ({ type }: Props) => {
             state: { email: email.value, path: 'login' },
           });
         } else {
-          const { message, detail } = extractServerErrorMessage(error);
-          console.log('message', message);
+          const { detail } = extractServerErrorMessage(error);
+          // console.log('message', message);
           toast({
             variant: 'destructive',
             title: toastLang.error,
@@ -193,7 +193,7 @@ const Login = ({ type }: Props) => {
       });
     },
     onError: () => {
-      console.log('onError');
+      // console.log('onError');
       setGoogleUserAccessToken(undefined);
       toast({
         variant: 'destructive',

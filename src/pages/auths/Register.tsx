@@ -101,7 +101,7 @@ const Register = ({ type }: Props) => {
   // this block is for enabling registration access for inited users
 
   useEffect(() => {
-    console.log('type', type);
+    // console.log('type', type);
     // if (window.location.href.includes('ai-beta')) {
     if (!hashToken) {
       if (window.location.href.includes('ai-beta')) {
