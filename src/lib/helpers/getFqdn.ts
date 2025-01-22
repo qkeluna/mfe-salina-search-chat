@@ -8,7 +8,7 @@ export const getFqdn = (url: string) => {
   return fqdn;
 };
 
-export const getImageUrl = (url: string, token: string) => {
+export const getImageUrl = (url: string, token: string): string => {
   const imageUrl = `${window.location.origin}/resources/u/r/load/?url=${encodeURIComponent(url)}&token=${token}`;
 
   return imageUrl;
