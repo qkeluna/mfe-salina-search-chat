@@ -53,7 +53,7 @@ const App = () => {
   );
 
   const renderRoutes = () => {
-    if (isSharedChatRoute) {
+    if (isSharedChatRoute && !user.token && !user._id) {
       return <PublicRoutes />;
     }
 

@@ -1,3 +1,4 @@
+/* eslint-disable no-return-assign */
 import Icon from '@/assets/icons/Icon';
 // import Logo from '@/assets/New Unified-Logo.svg';
 import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
@@ -11,11 +12,10 @@ import { cn } from '@/lib/utils';
 import { AUTH_ROUTES, PUBLIC_ROUTES } from '@/routings/publicRoutes';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useGeoInfo } from '@/hooks/useGeoInfo';
 
 const PublicLayout = ({ className, children }: ILayout) => {
-  const navigate = useNavigate();
   const { pathname } = useLocation();
 
   const isOAuth = pathname.includes('/oauth');
@@ -57,16 +57,17 @@ const PublicLayout = ({ className, children }: ILayout) => {
           {/* Navigation section */}
           {!isOAuth && (
             <nav className="h-14 px-8 flex items-center justify-between border-0 border-b border-solid border-stroke-public-nav bg-background-main">
-              <Link
-                to={AUTH_ROUTES.LOGIN}
-                className="flex justify-center items-center "
+              <Button
+                variant="ghost"
+                className="flex justify-center items-center hover:bg-transparent"
+                onClick={() => (window.location.href = AUTH_ROUTES.LOGIN)}
               >
                 {/* <img src={Logo} alt="unified-salina-logo" className="w-36" /> */}
                 <Icon.SalinaLogoUnified
                   width="144"
                   className="text-text-main"
                 />
-              </Link>
+              </Button>
               <div className="flex items-center justify-end gap-2">
                 {pathname.includes('login') ? (
                   <Button
@@ -76,7 +77,9 @@ const PublicLayout = ({ className, children }: ILayout) => {
                       // window.location.href.includes('ai-beta') && 'hidden',
                     )}
                     size="sm"
-                    onClick={() => navigate(AUTH_ROUTES.REGISTER)}
+                    onClick={() =>
+                      (window.location.href = AUTH_ROUTES.REGISTER)
+                    }
                   >
                     {authLang.register.type}
                   </Button>
@@ -94,7 +97,8 @@ const PublicLayout = ({ className, children }: ILayout) => {
                       id="login-button-main"
                       className="px-4 py-1"
                       size="sm"
-                      onClick={() => navigate(AUTH_ROUTES.LOGIN)}
+                      // onClick={() => navigate(AUTH_ROUTES.LOGIN)}
+                      onClick={() => (window.location.href = AUTH_ROUTES.LOGIN)}
                     >
                       {authLang.login.type}
                     </Button>
