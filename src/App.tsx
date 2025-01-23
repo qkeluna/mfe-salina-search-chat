@@ -17,7 +17,7 @@ import ChatScrapedLinksModal from '@/components/customs/Agents/ChatBot/ChatScrap
 import { Modal } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
 import { useTheme } from '@/providers/ThemeProvider';
-import { PrivateRoutes } from '@/routes';
+import { PrivateRoutes, PublicRoutes } from '@/routes';
 import Provider from './Provider';
 import { copyText } from './lib/helpers/copyText';
 import { chatLang } from './lib/lang/chatLang';
@@ -28,6 +28,7 @@ import { useAuthStore } from './zustand/stores/authStore';
 import { useLogStore } from './zustand/stores/logStore';
 import { useMainStore } from './zustand/stores/mainStore';
 import { shareStore } from './zustand/stores/shareStore';
+import { PUBLIC_ROUTES } from './routings/publicRoutes';
 
 const App = () => {
   const { modalConfig, closeModal, share, setShare, openSourceModal } =
@@ -47,7 +48,15 @@ const App = () => {
 
   const { theme } = useTheme();
 
+  const isSharedChatRoute = window.location.pathname.includes(
+    PUBLIC_ROUTES.SHARED_CHAT,
+  );
+
   const renderRoutes = () => {
+    if (isSharedChatRoute && !user.token && !user._id) {
+      return <PublicRoutes />;
+    }
+
     if (window.opener && !fileID) {
       window.opener.postMessage(
         JSON.stringify({
@@ -83,7 +92,7 @@ const App = () => {
     }
   }, [logsParameter]);
 
-  if (!user.token && !user._id) {
+  if (!user.token && !user._id && !isSharedChatRoute) {
     window.location.href = '/login';
     return null;
   }

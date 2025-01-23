@@ -44,6 +44,8 @@ const CustomAICard = ({
 
   const { salinaToken } = useAuthStore.getState();
 
+  const titleId = title?.trim().toLowerCase().replace(/\s+/g, '-');
+
   const toggleFavorite = () => {
     setFavorite(!favorite);
 
@@ -72,6 +74,7 @@ const CustomAICard = ({
 
   return (
     <div
+      id={`${titleId}-card`}
       className={cn(
         'p-2 hover:bg-hover-main cursor-pointer flex items-center gap-4 rounded-md duration-300 w-full',
         selectedAgent?.agent_name === title && 'bg-hover-card rounded-md',
@@ -94,7 +97,7 @@ const CustomAICard = ({
           </p>
           {favorite ? (
             <FaStar
-              id={`${title?.trim().toLowerCase().replace(/\s+/g, '-')}-favorite-icon`}
+              id={`${titleId}-favorite-icon`}
               className="w-5 h-5 text-yellow-300 cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
@@ -103,7 +106,7 @@ const CustomAICard = ({
             />
           ) : (
             <FaRegStar
-              id={`${title?.trim().toLowerCase().replace(/\s+/g, '-')}-favorite-icon`}
+              id={`${titleId}-favorite-icon`}
               className="w-5 h-5 text-gray-500 cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();

@@ -8,11 +8,11 @@
 import { Divider } from '@/components/customs/Divider/Divider';
 import Heading from '@/components/customs/Typography/Heading';
 import SubHeading from '@/components/customs/Typography/SubHeading';
-import Password from '@/components/customs/FormFields/Password';
-import ValidationError from '@/components/customs/FormFields/ValidationError';
 import { Button, Checkbox, Input } from '@/components/ui';
-import { useTheme } from '@/providers/ThemeProvider';
 import { useToast } from '@/components/ui/use-toast';
+import { googleService } from '@/dataServices/auth/google';
+import { loginService } from '@/dataServices/auth/login';
+import { registerService } from '@/dataServices/auth/register';
 import {
   extractServerErrorMessage,
   isObjectTrue,
@@ -37,29 +37,37 @@ import { AxiosError } from 'axios';
 import _ from 'lodash';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { registerService } from '@/dataServices/auth/register';
-import { loginService } from '@/dataServices/auth/login';
-import { googleService } from '@/dataServices/auth/google';
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
+import { useTheme } from '@/providers/ThemeProvider';
+import ValidationError from '@/components/customs/FormFields/ValidationError';
+import Password from '@/components/customs/FormFields/Password';
 import Register from './Register';
 
-const Login = () => {
+type Props = {
+  type?: string;
+};
+
+const Login = ({ type }: Props) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { setUser, setSalinaToken } = useAuthStore();
-  const {
-    setIsWaitingContinueChat,
-    isNewChatClicked,
-    setIsNewChatInAgentClicked,
-  } = shareStore();
+  const { isNewChatClicked, setIsNewChatInAgentClicked } = shareStore();
   const location = useLocation();
+  const { continueChat } = chatHistoryService();
+  const { mutateAsync: mutateContinueChat } = useMutation(continueChat);
   const { pathname } = location;
   const isShared = pathname.includes('shared');
 
-  const { setModalConfig, closeModal } = useMainStore([
-    'setModalConfig',
-    'closeModal',
-  ]);
+  const [searchParams] = useSearchParams();
+  const shareId = searchParams.get('shareid');
+
+  const { setModalConfig } = useMainStore(['setModalConfig']);
   const { theme } = useTheme();
 
   const { mutateAsync, isLoading } = useMutation(loginService);
@@ -78,6 +86,8 @@ const Login = () => {
     googleUserAccessToken,
   );
 
+  // console.log('googleUserInfo', googleUserInfo);
+
   // register if google profile does not exist
   const { mutateAsync: registerMutateAsync, isLoading: isRegisterLoading } =
     useMutation(registerService);
@@ -89,9 +99,29 @@ const Login = () => {
     localStorage.setItem('vite-ui-theme', theme);
   };
 
+  const handleContinueChat = async ({ user }: { user: IUser }) => {
+    mutateContinueChat(
+      {
+        share_id: shareId!,
+      },
+      {
+        onSuccess: (continueChatResponse) => {
+          if (continueChatResponse.data.chat_room_id) {
+            // console.log(
+            //   `continueChatResponse.data`,
+            //   `${window.location.origin}/chats/chat?rid=${continueChatResponse.data.chat_room_id}`,
+            // );
+            setUser(user);
+            window.location.href = `${window.location.origin}/chats/chat?rid=${continueChatResponse.data.chat_room_id}`;
+          }
+        },
+      },
+    );
+  };
+
   const handleLogin = async (e: any) => {
-    setIsWaitingContinueChat(true);
-    closeModal();
+    // setIsWaitingContinueChat(true);
+    // closeModal();
     e.preventDefault();
     const { email, password } = formRef?.current;
 
@@ -104,18 +134,26 @@ const Login = () => {
     try {
       const response = await mutateAsync(payload);
       clearTemporaryStorage();
-      // window.location.href = MAIN_ROUTES.HOME;
       removeGoogleUserInfo();
-      setUser(response.data);
 
       setSalinaToken({
         access_token: response?.data?.access_token,
         refresh_token: response?.data?.refresh_token,
       });
 
-      if (isNewChatClicked) {
-        navigate(MAIN_ROUTES.HOME);
+      if (isShared && shareId && type === 'continue') {
+        await handleContinueChat({ user: response.data });
+
+        return;
       }
+
+      if (isNewChatClicked) {
+        // navigate(MAIN_ROUTES.HOME);
+        window.location.href = window.location.origin + MAIN_ROUTES.HOME;
+      }
+
+      setUser(response.data);
+
       setIsNewChatInAgentClicked(true);
 
       // if (response.data.detail === 'User Not Verified') {
@@ -128,11 +166,12 @@ const Login = () => {
             state: { email: email.value, path: 'login' },
           });
         } else {
-          const { message } = extractServerErrorMessage(error);
+          const { detail } = extractServerErrorMessage(error);
+          // console.log('message', message);
           toast({
             variant: 'destructive',
             title: toastLang.error,
-            description: message || errorLang.invalidCreds,
+            description: detail || errorLang.invalidCreds,
           });
         }
       }
@@ -147,12 +186,14 @@ const Login = () => {
     onSuccess: (response: any) => {
       // This will set the access token to state then 'profile' service will request for google's user info
       setGoogleUserAccessToken(response.access_token);
+
       setSalinaToken({
         access_token: response.access_token,
         refresh_token: response.refresh_token,
       });
     },
     onError: () => {
+      // console.log('onError');
       setGoogleUserAccessToken(undefined);
       toast({
         variant: 'destructive',
@@ -172,7 +213,7 @@ const Login = () => {
     };
 
     mutateAsync(payload, {
-      onSuccess: (response) => {
+      onSuccess: async (response) => {
         clearTemporaryStorage();
         const { data } = response;
         const userUsingGoogleLogin: IUser = {
@@ -180,12 +221,20 @@ const Login = () => {
           profile_image: data?.profile_image || googleUserInfo?.picture,
         };
 
-        setUser(userUsingGoogleLogin);
         setSalinaToken({
           access_token: data?.access_token,
           refresh_token: data?.refresh_token,
         });
         // window.location.href = MAIN_ROUTES.HOME;
+
+        if (isShared && shareId && type === 'continue') {
+          await handleContinueChat({ user: userUsingGoogleLogin });
+          removeGoogleUserInfo();
+          return;
+        }
+
+        setUser(userUsingGoogleLogin);
+
         removeGoogleUserInfo();
       },
       onError: (error: any) => {
@@ -201,11 +250,11 @@ const Login = () => {
             return;
           }
 
-          toast({
-            variant: 'destructive',
-            title: toastLang.error,
-            description: errorLang.googleError,
-          });
+          // toast({
+          //   variant: 'destructive',
+          //   title: toastLang.error,
+          //   description: errorLang.googleError,
+          // });
         }
 
         setGoogleUserAccessToken(undefined);
@@ -243,9 +292,9 @@ const Login = () => {
 
   const handleOnRegisterWithGoogle = async () => {
     const payload = {
-      username: `${googleUserInfo?.given_name || ''}${
-        googleUserInfo?.family_name || ''
-      }`,
+      // username: `${googleUserInfo?.given_name || ''}${
+      //   googleUserInfo?.family_name || ''
+      // }`,
       account_type: 'google',
       email: googleUserInfo?.email || '',
       first_name: googleUserInfo?.given_name || '',
@@ -469,7 +518,7 @@ const Login = () => {
           if (isShared) {
             setModalConfig({
               modalOpen: true,
-              modalChildren: <Register />,
+              modalChildren: <Register type={type} />,
               modalClass: 'w-[min(90%,26rem)] overflow flex justify-center',
             });
           } else {
