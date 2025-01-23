@@ -52,19 +52,21 @@ const Action = ({
     // window.location.href = `/transcription?${params}`;
 
     if (navTo === transcriptionTabs.CLOSECAPTION) {
-      navigate(`/transcriptions/closecaption?${params}`, {
-        state: {
-          prevPath: `/chat?rid=${currentRoomId}`,
-          prevPathName: pathname,
-        },
-      });
+      window.location.href = `/transcriptions/closecaption?${params}`;
+      // navigate(`/transcriptions/closecaption?${params}`, {
+      //   state: {
+      //     prevPath: `/chat?rid=${currentRoomId}`,
+      //     prevPathName: pathname,
+      //   },
+      // });
     } else {
-      navigate(`/transcriptions/transcription?${params}`, {
-        state: {
-          prevPath: `/chat?rid=${currentRoomId}`,
-          prevPathName: pathname,
-        },
-      });
+      window.location.href = `/transcriptions/transcription?${params}`;
+      // navigate(`/transcriptions/transcription?${params}`, {
+      //   state: {
+      //     prevPath: `/chat?rid=${currentRoomId}`,
+      //     prevPathName: pathname,
+      //   },
+      // });
     }
   };
 
