@@ -1,3 +1,11 @@
+/**
+ * ActiveNoteTags component manages and displays tags for the active note.
+ *
+ * @param {Object} props - Component properties.
+ * @param {string} props.newTitle - The new title for the note.
+ * @param {string} props.currentContent - The current content of the note.
+ */
+
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
@@ -15,7 +23,8 @@ import TagsModal from './TagsModal';
 import AddEditTagsModal from './AddEditTagsModal';
 import NoteTagsItem from './NoteTagsItem';
 
-const ActiveNoteTags = () => {
+// eslint-disable-next-line react/prop-types
+const ActiveNoteTags = ({ newTitle, currentContent }: any) => {
   const { selectedNote, setSelectedNote, isTagsModalOpen, setIsTagsModalOpen } =
     useNotesStore();
   const { updateNote, getNotes } = useNotes();
@@ -28,13 +37,23 @@ const ActiveNoteTags = () => {
   const [isTagAction, setIsTagAction] = useState(false);
   const [tagValue, setTagValue] = useState('');
   const [editIndex, setEditIndex] = useState<number | null>(null);
+  const [isInitialMount, setIsInitialMount] = useState(true);
 
+  /**
+   * Handles the edit action for a tag.
+   *
+   * @param {string} tagText - The text of the tag to edit.
+   * @param {number} idx - The index of the tag in the list.
+   */
   const handleEdit = (tagText: string, idx: number) => {
     setTagValue(tagText);
     setEditIndex(idx);
     setIsTagAction(true);
   };
 
+  /**
+   * Fetches the current note based on the selected note and folder path.
+   */
   const handleFetchCurrentNote = () => {
     let payload;
     if (folderIdPath) {
@@ -48,7 +67,6 @@ const ActiveNoteTags = () => {
         setSelectedNote(res.data[0]);
       },
       onError: (err: any) => {
-        // console.log('Error');
         if (err.response.data.server_response.includes("Note doesn't exist.")) {
           navigate('/notes');
         }
@@ -56,9 +74,15 @@ const ActiveNoteTags = () => {
     });
   };
 
+  /**
+   * Handles the deletion of a tag from the note.
+   *
+   * @param {string} tag - The tag to delete.
+   * @param {Dispatch<SetStateAction<boolean>>} setisDeletingTag - Function to set the deleting state.
+   */
   const handleDeleteTag = (
     tag: string,
-    setisDeletingTag: Dispatch<SetStateAction<boolean>>
+    setisDeletingTag: Dispatch<SetStateAction<boolean>>,
   ) => {
     const filteredTags = selectedNote?.tags.filter((item: any) => item !== tag);
     const params = {
@@ -70,32 +94,27 @@ const ActiveNoteTags = () => {
       onSuccess: () => {
         handleFetchCurrentNote();
         setisDeletingTag(false);
-        // getNotesMutation('', {
-        //   onSuccess: async (res) => {
-        //     await setNotes(res.data);
-        //     const newSelectedNote = res.data.filter(
-        //       (item: any) => item._id === selectedNote?._id,
-        //     );
-        //     await setSelectedNote(newSelectedNote);
-        //   },
-        // });
       },
       onError: (err: any) => {
         setisDeletingTag(false);
         if (err.response.data.server_response.includes("Note doesn't exist.")) {
           navigate('/notes');
         }
-        // console.log('ERROR');
       },
     });
-    // console.log(params);
   };
 
   useEffect(() => {
+    if (isInitialMount) {
+      setIsInitialMount(false);
+      return;
+    }
+
     if (!isTagAction) {
       handleFetchCurrentNote();
     }
   }, [isTagAction]);
+
   return (
     <div className="h-full w-full max-w-[600px] rounded-md px-2 py-2 border border-stroke-card bg-card-main justify-between  flex flex-col gap-2">
       <div className="flex items-center justify-between">
@@ -134,14 +153,6 @@ const ActiveNoteTags = () => {
             ))}
       </div>
 
-      {/* <div className="flex flex-col items-end">
-        <p
-          className="underline cursor-pointer font-semibold text-xs text-primary-500"
-          onClick={() => setIsTagsModalOpen(true)}
-        >
-          VIEW ALL
-        </p>
-      </div> */}
       <div className="flex flex-col items-end">
         {selectedNote && selectedNote.tags && selectedNote.tags.length > 5 && (
           <p
@@ -158,7 +169,6 @@ const ActiveNoteTags = () => {
           close={setIsTagsModalOpen}
         />
       )}
-
       {isTagAction && (
         <AddEditTagsModal
           close={setIsTagAction}
@@ -166,6 +176,8 @@ const ActiveNoteTags = () => {
           tagValue={tagValue}
           editIndex={editIndex}
           setEditIndex={setEditIndex}
+          newTitle={newTitle} // Pass newTitle
+          currentContent={currentContent} // Pass currentContent
         />
       )}
     </div>

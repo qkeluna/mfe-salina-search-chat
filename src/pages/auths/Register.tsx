@@ -6,10 +6,7 @@ import { AnimatedLoader } from '@/components/customs/AnimatedLoader/AnimatedLoad
 import { Divider } from '@/components/customs/Divider/Divider';
 import Heading from '@/components/customs/Typography/Heading';
 import SubHeading from '@/components/customs/Typography/SubHeading';
-import Password from '@/components/customs/FormFields/Password';
-import ValidationError from '@/components/customs/FormFields/ValidationError';
 import { Button, Input } from '@/components/ui';
-import { useTheme } from '@/providers/ThemeProvider';
 import { useToast } from '@/components/ui/use-toast';
 import { googleService } from '@/dataServices/auth/google';
 import { loginService } from '@/dataServices/auth/login';
@@ -39,9 +36,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import validator from 'validator';
+import { useTheme } from '@/providers/ThemeProvider';
+import ValidationError from '@/components/customs/FormFields/ValidationError';
+import Password from '@/components/customs/FormFields/Password';
 import Login from './Login';
 
-const Register = () => {
+type Props = {
+  type?: string;
+};
+
+const Register = ({ type }: Props) => {
   const formRef = useRef<any>();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -97,6 +101,7 @@ const Register = () => {
   // this block is for enabling registration access for inited users
 
   useEffect(() => {
+    // console.log('type', type);
     // if (window.location.href.includes('ai-beta')) {
     if (!hashToken) {
       if (window.location.href.includes('ai-beta')) {
@@ -526,7 +531,7 @@ const Register = () => {
           if (isShared) {
             setModalConfig({
               modalOpen: true,
-              modalChildren: <Login />,
+              modalChildren: <Login type={type} />,
               modalClass: 'w-[min(90%,26rem)] overflow',
             });
           } else {

@@ -197,10 +197,11 @@ export const SALINA = {
     POST_DETAILES: `${CONFIG.API_URL}/user/onboarding`,
   },
   NOTES: {
-    GET_NOTES: `${CONFIG.BEBOT_API_URL}/notes`,
-    CREATE_NOTE: `${CONFIG.BEBOT_API_URL}/notes/create`,
-    UPDATE_NOTE: `${CONFIG.BEBOT_API_URL}/notes/update`,
-    DELETE_NOTE: `${CONFIG.BEBOT_API_URL}/notes/delete`,
+    GET_NOTES: `${CONFIG.BEBOT_API_URL_V2}/note/notes`,
+    CREATE_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/create`,
+    UPDATE_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/update`,
+    DELETE_NOTE: (noteId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/note/delete/${noteId}`,
   },
 
   TRANSLATED_TRANSCRIPT: {

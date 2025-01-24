@@ -285,7 +285,11 @@ const ChatIconSection = ({
       ),
       type: 'pdf',
       isFor: 'File',
-      disabled: !isInDocument,
+      disabled:
+        !isInDocument ||
+        (isInTranslateAI && isBotTyping) ||
+        isUploadingFile ||
+        uploadToApp.UploadedFiles.length !== 0,
       hidden: !isInDocument,
     },
     {
@@ -299,7 +303,11 @@ const ChatIconSection = ({
       ),
       type: 'notes',
       isFor: 'Notes',
-      disabled: !isInDocument && !isInChatRoute,
+      // disabled: !isInDocument && !isInChatRoute,
+      disabled:
+        (isInTranslateAI && isBotTyping) ||
+        isUploadingFile ||
+        uploadToApp.UploadedFiles.length !== 0,
       hidden: !isInDocument && !isInChatRoute,
     },
     {
@@ -311,7 +319,11 @@ const ChatIconSection = ({
           )}
         />
       ),
-      disabled: !hasFiles,
+      disabled:
+        !hasFiles ||
+        (isInTranslateAI && isBotTyping) ||
+        isUploadingFile ||
+        uploadToApp.UploadedFiles.length !== 0,
       type: 'files',
       isFor: 'uploaded files',
       hidden: isInDocument && !chatroomIdFromParams,

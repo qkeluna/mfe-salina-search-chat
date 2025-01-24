@@ -18,10 +18,11 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { DateTime } from 'luxon';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useLocation } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
 import CustomCode from '../CustomElements/CustomCode';
 import FileCard from './FileCard';
 import MessageActions from './MessageActions';
@@ -47,7 +48,7 @@ interface Props {
   isDeleting?: boolean;
   inTranscriptChat?: boolean;
   messagePair?: {
-    user: MessageType;
+    user: MessageType[];
     assistant: MessageType[];
   }[];
   isFileAttachmentQuery?: boolean;
@@ -73,7 +74,7 @@ const UserChat = ({
   isFileAttachmentQuery,
 }: // inTranscriptChat,
 Props) => {
-  const { user } = useAuthStore();
+  const { user, salinaToken } = useAuthStore();
   const currentRef = useRef<HTMLDivElement>(null);
   const { share } = useMainStore(['share']);
   const { setSelectedChatIds, selectedChatIds } = useChatroomStore();
@@ -81,6 +82,13 @@ Props) => {
   const makewithairoute = pathname.includes('makewithai');
   const makewithaidocs = pathname.includes('document');
   const isInDocument = pathname.includes('document/chat');
+
+  const [imageUrl] = useState(() =>
+    getImageUrl(
+      `${CONFIG.API_URL}${user.profile_image}`,
+      salinaToken.access_token,
+    ),
+  );
 
   const relativeDateCreated = DateTime.fromFormat(
     createdDate || '',
@@ -95,6 +103,11 @@ Props) => {
     }),
     'days',
   ).days;
+
+  const isConsecutive = messagePair?.some((pair) => {
+    const messageIndex = pair.user.findIndex((msg) => msg.id === id);
+    return messageIndex > 0;
+  });
 
   return (
     <div
@@ -134,17 +147,14 @@ Props) => {
         <div
           className={cn(
             'flex items-center gap-2',
-            isFileAttachmentQuery && 'hidden',
+            (isFileAttachmentQuery || isConsecutive) && 'hidden',
           )}
         >
           <span className="text-text-paragraph text-[0.938rem] leading-7 font-medium ">
             {ellipseText(user?.username || '', 20)}
           </span>
           <Avatar className="!border-0">
-            <AvatarImage
-              src={`${CONFIG.API_URL}${user?.profile_image}` || ''}
-              alt="user"
-            />
+            <AvatarImage src={imageUrl} alt="user" />
             <AvatarFallback>
               <Icon.ProfileAvatar className="w-8" />
             </AvatarFallback>

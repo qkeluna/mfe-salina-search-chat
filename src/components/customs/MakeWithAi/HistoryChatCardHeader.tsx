@@ -2,7 +2,7 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import { useState } from 'react';
-import { getDateDistanceV1 } from '@/lib/utils';
+import { getRelativeDate } from '@/lib/utils';
 import {
   IChat,
   IDeleteChatRequestPayload,
@@ -81,7 +81,8 @@ const HistoryChatCardHeader = ({
       <Flex className="gap-2 items-center">
         <LuClock className="w-4 h-4" />
         <p className="text-sm">
-          {getDateDistanceV1(chat.date_created, { h: 8 })}
+          {/* {getDateDistanceV1(chat.date_created, { h: 8 })} */}
+          {getRelativeDate(chat.date_created)}
         </p>
       </Flex>
       <Flex variant="endCentered">

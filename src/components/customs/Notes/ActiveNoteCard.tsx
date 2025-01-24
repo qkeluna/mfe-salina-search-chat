@@ -1,3 +1,11 @@
+/**
+ * ActiveNoteCard component displays and manages the active note.
+ *
+ * @param {Object} props - Component properties.
+ * @param {string} props.noteid - The ID of the note.
+ * @param {Function} props.close - Function to close the note card.
+ */
+
 /* eslint-disable import/no-named-as-default */
 /* eslint-disable no-unsafe-optional-chaining */
 /* eslint-disable react/no-array-index-key */
@@ -15,28 +23,24 @@ import { useNotesStore } from '@/zustand/stores/notesStore';
 import { motion, useElementScroll } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { IoMdAdd, IoMdClose } from 'react-icons/io';
-import { useMutation } from 'react-query';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
-
-// import { useRaisedShadow } from './use-raised-shadow';
+import { useMutation, useQueryClient } from 'react-query';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import ActiveNoteTags from './ActiveNoteTags';
 import ActiveNoteCardSkeleton from '../Skeletons/ActiveNoteCardSkeleton';
-
 import BlockNoteContent from './BlockNoteContent';
 import ChatwithNotesModal from './ChatWithNotesModal';
 
 const ActiveNoteCard = ({ noteid, close }: any) => {
-  const { selectedNote, setNotes, setSelectedNote } = useNotesStore();
-  const { content, setContent } = useMakeWithAiStore();
+  const { selectedNote, setSelectedNote } = useNotesStore();
+  const { content } = useMakeWithAiStore();
+  const queryClient = useQueryClient();
   const [isEdit, setIsEdit] = useState(false);
-  // const [isContentEdit, setIsContentEdit] = useState(false);
   const { updateNote, getNotes } = useNotes();
-  const { mutateAsync: getNotesMutation, isLoading: isNotesLoading } =
+  const { mutateAsync: getNoteMutation, isLoading: isNotesLoading } =
     useMutation(getNotes);
   const { mutateAsync: updateNoteMutation } = useMutation(updateNote);
-  const { noteId, folderIdPath } = useParams();
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const chatroute = pathname.includes('chat');
@@ -45,10 +49,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
 
   const navigate = useNavigate();
   const isInNotesRoute = pathname.includes('notes');
-  // const y = useMotionValue(0);
-  // const boxShadow = useRaisedShadow(y);
-  // const dragControls = useDragControls();
-  // const [activeNote, setActiveNote] = useState<any>('');
   // eslint-disable-next-line no-useless-escape
   const regex = /[^\*]+/g;
   const lastSavedTitleRef = useRef<string>('');
@@ -57,98 +57,30 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   const [, setNewContent] = useState(selectedNote?.content);
   const parts = selectedNote?.content?.match(regex);
   const [contentArray, setContentArray] = useState(parts);
-  const [, setIsLoading] = useState<boolean>(true);
-  // const [draggable, setDraggable] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [editedContentArray, setEditedContentArray] = useState();
   const [isSaving, setIsSaving] = useState(false);
+  const [currentContent, setCurrentContent] = useState(
+    selectedNote?.content || '',
+  );
 
-  const getSortTitle = () => {
-    const item = sessionStorage.getItem('sort-params');
-    if (item) {
-      return JSON.parse(item);
-    }
-    return null;
+  const textareaRef = useRef(null);
+
+  const handleContentChange = (newContent: string) => {
+    setCurrentContent(newContent);
   };
 
-  const sortTitle = getSortTitle();
-
-  // const formattedContent: string = selectedNote?.content.split('***');
-  // console.log(selectedNote);
-  const handleFetchAllNotes = () => {
-    let payload;
-
-    if (folderIdPath) {
-      // payload.append('folder_id', folderIdPath);
-      payload = {
-        folder_id: folderIdPath,
-        sort: sortTitle || '',
-      };
-    } else {
-      payload = {
-        sort: sortTitle || '',
-      };
-    }
-    getNotesMutation(payload, {
-      onSuccess: (res) => {
-        setNotes(res.data);
-      },
-      onError: () => {},
-    });
-  };
-  // console.log({ noteid });
-  const handleFetchNotes = () => {
-    let payload;
-
-    if (!folderIdPath) {
-      payload = { _id: noteId || noteid, sort: sortTitle || '' };
-    } else {
-      payload = {
-        _id: noteId || noteid,
-        folder_id: folderIdPath,
-        sort: sortTitle || '',
-      };
-    }
-    getNotesMutation(payload, {
-      onSuccess: (res) => {
-        // console.log(res.data[0]);
-        // setActiveNote(res.data[0]);
-        handleFetchAllNotes();
-        setSelectedNote(res.data[0]);
-        // console.log(res.data[0].content?.match(regex));
-        setContentArray(res.data[0].content?.match(regex));
-        setNewTitle(res.data[0].title);
-        setNewContent(res.data[0].content);
-        setIsLoading(false);
-
-        if (isSaving) {
-          setContent('');
-        }
-      },
-      onError: () => {},
-    });
-  };
-
-  useEffect(() => {
-    handleFetchNotes();
-
-    // setContentArray(parts);
-  }, [noteid, noteId, sortTitle]);
-
-  // const handleSaveEdited = (text: string, idx: number) => {
-  //   const tempArray = [...contentArray];
-  //   tempArray[idx] = text;
-  //   setContentArray(tempArray);
-  // };
-
+  /**
+   * Creates new content in the note at a specified index.
+   *
+   * @param {number} idx - The index at which to insert new content.
+   */
   const handleCreateNewContent = (idx) => {
     if (isProcessing === false) {
       if (!contentArray) {
         setContentArray(['Empty Content 1']);
       } else {
         const newContentArray = `Empty Content ${contentArray.length + 1}`;
-        // newContentArray.splice(idx + 1, `Empty Content ${idx + 1}`);
-        // console.log(newContentArray);
         setContentArray((prevStrings) => {
           return [
             ...prevStrings.slice(0, idx + 1),
@@ -160,37 +92,45 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     }
   };
 
-  const handleSave = (text: string, type: 'title' | 'content') => {
-    // console.log(text, type);
-    setIsSaving(true);
-
-    let payload;
-
-    if (type === 'title') {
-      if (text === selectedNote?.title) {
-        return;
-      }
-      payload = { ...selectedNote, title: text };
-    } else {
-      if (text === selectedNote?.content) {
-        return;
-      }
-      payload = { ...selectedNote, content: text };
+  /**
+   * Saves the current note with a new title and content.
+   *
+   * @param {string} newTitle - The new title for the note.
+   * @param {string} currentContent - The current content of the note.
+   */
+  const handleSave = (newTitle: string, currentContent: string) => {
+    if (
+      newTitle === selectedNote?.title &&
+      currentContent === selectedNote?.content
+    ) {
+      return;
     }
+
+    setIsSaving(true);
     setIsProcessing(true);
+
+    const payload = {
+      ...selectedNote,
+      title: newTitle !== selectedNote?.title ? newTitle : selectedNote?.title,
+      content:
+        currentContent !== selectedNote?.content
+          ? currentContent
+          : selectedNote?.content,
+    };
+
     updateNoteMutation(payload, {
       onSuccess: () => {
-        if (type === 'title') {
-          setNewTitle(text);
-        } else {
-          setNewContent(text);
-          setTimeout(() => {
-            setIsProcessing(false);
-          }, 2000);
-        }
-        // setTimeout(() => {
-        //   handleFetchNotes();
-        // }, 3000);
+        setSelectedNote({
+          ...selectedNote,
+          title: newTitle,
+          content: currentContent,
+        });
+        setNewTitle(payload.title);
+        setNewContent(payload.content);
+        setIsProcessing(false);
+
+        window.dispatchEvent(new Event('refetchNotes'));
+        queryClient.invalidateQueries('all_notes');
       },
       onError: (err) => {
         if (err.response.data.server_response.includes("Note doesn't exist.")) {
@@ -202,20 +142,33 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     setIsEdit(false);
   };
 
-  // const handleSaveMoved = () => {};
-
   useEffect(() => {
     // eslint-disable-next-line prefer-template
-    // const modifiedArray = contentArray?.map((str) => str + '***');
-    // const finalText = modifiedArray?.join('');
-    // console.log(contentArray, finalText);
-    // console.log(contentArray === editedContentArray);
-    // console.log(, editedContentArray);
-    // if (contentArray !== modifiedArray && contentArray !== null) {
-    //   handleSave(finalText, 'content');
-    // }
     // if(editedContentArray !== selectedNote?.content)
   }, [editedContentArray]);
+
+  useEffect(() => {
+    if (noteid) {
+      const payload = { _id: noteid };
+
+      getNoteMutation(payload, {
+        onSuccess: (res) => {
+          const note = res.data.find((note) => note._id === noteid);
+          if (!note) {
+            return;
+          }
+          setSelectedNote(note);
+          setNewTitle(note.title);
+          setCurrentContent(note.content || '');
+          setContentArray(note.content?.match(regex));
+          lastSavedTitleRef.current = note.title;
+        },
+        onError: (err) => {
+          console.error(err);
+        },
+      });
+    }
+  }, [noteid]);
 
   // For Scroll?
   const ref = useRef(null);
@@ -233,18 +186,25 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     }
   };
 
-  const textareaRef = useRef(null);
+  // useEffect(() => {
+  //   if (textareaRef) {
+  //     if (textareaRef.current) {
+  //       textareaRef.current.style.height = '0px';
+  //       const { scrollHeight } = textareaRef.current;
+  //       textareaRef.current.style.height = `${scrollHeight}px`;
+  //       textareaRef.current.style.resize = 'none';
+  //     }
+  //   }
+  // }, [NewTitle]);
 
   useEffect(() => {
-    if (textareaRef) {
-      if (textareaRef.current) {
-        textareaRef.current.style.height = '0px';
-        const { scrollHeight } = textareaRef.current;
-        textareaRef.current.style.height = `${scrollHeight}px`;
-        textareaRef.current.style.resize = 'none';
-      }
+    if (selectedNote) {
+      setNewTitle(selectedNote.title);
+      setCurrentContent(selectedNote.content || '');
+      setContentArray(selectedNote.content?.match(regex));
+      lastSavedTitleRef.current = selectedNote.title;
     }
-  }, [NewTitle]);
+  }, [selectedNote]);
 
   return (
     <motion.div
@@ -261,7 +221,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         <ActiveNoteCardSkeleton />
       ) : (
         <>
-          <div className="flex flex-col items-end">
+          {/* Close button */}
+          <div className="flex flex-col items-end pr-20">
             <div
               className={cn(
                 'hover:cursor-pointer hover:bg-hover-main',
@@ -276,6 +237,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               <IoMdClose />
             </div>
           </div>
+          {/* Note title and tags */}
           <div
             className={cn(
               'font-semibold text-[32px] flex items-center flex-col gap-4 pl-[10px] pr-[10px] ',
@@ -292,11 +254,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               value={NewTitle}
               onClick={() => setIsEdit(true)}
               onChange={(e) => {
-                // const text = e.target as HTMLDivElement;
-
-                // if (text !== newTitle) {
                 setNewTitle(e.target.value);
-                // }
               }}
               onBlur={(e) => {
                 const title =
@@ -304,7 +262,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                     ? e.target.innerHTML
                     : 'Untitled Note';
                 if (title !== lastSavedTitleRef.current) {
-                  handleSave(title, 'title');
+                  handleSave(title, currentContent || '');
                   lastSavedTitleRef.current = title;
                 }
                 setIsEdit(false);
@@ -323,9 +281,14 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               </div>
             )}
 
-            <ActiveNoteTags />
+            {/* Note tags */}
+            <ActiveNoteTags
+              newTitle={NewTitle}
+              currentContent={currentContent}
+            />
           </div>
 
+          {/* Note content and image */}
           <div className="flex items-center justify-center mt-4 mb-4">
             {/* If Image Exists */}
             {selectedNote?.images && selectedNote?.images?.length !== 0 && (
@@ -338,57 +301,21 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               </div>
             )}
 
-            {/*  */}
+            {/* All text functionality for content is handled by BlockNoteContent */}
           </div>
           <div className="flex w-full justify-center">
             <div className="font-[500] w-full max-w-[700px]">
-              {/* <span className="text-[14px] text-left  font-bold">
-            {selectedNote?.content.split('***')}
-          </span> */}
-              {/* <div
-                contentEditable={isContentEdit}
-                className={`${
-                  isContentEdit ? 'px-0 ' : 'px-0 '
-                } max-w-[700px] text-justify`}
-                dangerouslySetInnerHTML={{
-                  __html:
-                    selectedNote?.content
-                      ?.replace(/<div>|<\/div>/g, '')
-                      .replace('***', '') || 'NO CONTENT',
-                }}
-                onClick={() => setIsContentEdit(true)}
-                onInput={(e) => {
-                  const content = e.target as HTMLDivElement;
-
-                  setNewContent(content.innerHTML);
-                }}
-                onBlur={(e) => handleSave(e.target.innerHTML, 'content')}
-              /> */}
-
-              {/* {contentArray !== null && (
-                <ActiveNoteContent
-                  contentArray={contentArray}
-                  setContentArray={setContentArray}
-                  draggable={draggable}
-                  setDraggable={setDraggable}
-                  isContentEdit={isContentEdit}
-                  handleCreateNewContent={handleCreateNewContent}
-                  setIsContentEdit={setIsContentEdit}
-                  handleSaveEdited={handleSaveEdited}
-                />
-              )} */}
-
               {contentArray !== null && (
                 <BlockNoteContent
                   key={selectedNote?.content}
                   contentArray={contentArray}
-                  selectedNoteContent={`${selectedNote?.content} ${
-                    makewithairoute || isInSentenceRoute ? content || '' : ''
-                  }`}
+                  selectedNoteContent={`${selectedNote?.content} ${makewithairoute || isInSentenceRoute ? content || '' : ''}`}
                   setEditedContentArray={setEditedContentArray}
                   editedContentArray={editedContentArray}
                   handleSave={handleSave}
                   pathname={pathname}
+                  handleContentChange={handleContentChange}
+                  selectedNoteTitle={NewTitle}
                 />
               )}
               {!contentArray && (

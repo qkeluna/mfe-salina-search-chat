@@ -128,7 +128,7 @@ interface Props {
   initialFootnotes?: any[];
   isDeleting?: boolean;
   messagePair?: {
-    user: MessageType;
+    user: MessageType[];
     assistant: MessageType[];
   }[];
 }

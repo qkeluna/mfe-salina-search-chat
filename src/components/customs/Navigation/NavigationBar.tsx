@@ -33,6 +33,8 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { PlusIcon } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
 import ChatIconSection from './ChatIconSection';
 import ListItem from './ListItem';
 
@@ -60,10 +62,17 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
   const { resetValues: resetFiles } = useFileStore();
   const { reset } = useAppEvents(['reset']);
   const { setIsVideoAttaching } = useChatStore(['setIsVideoAttaching']);
-  const { user, removeUser, removeSalinaToken } = useAuthStore();
+  const { user, removeUser, removeSalinaToken, salinaToken } = useAuthStore();
   const { theme } = useTheme();
 
   const isInChat = pathname.includes('/chat') && !pathname.includes('/agents');
+
+  const [imageUrl] = useState(() =>
+    getImageUrl(
+      `${CONFIG.API_URL}${user.profile_image}`,
+      salinaToken.access_token,
+    ),
+  );
 
   const items = [
     {
@@ -256,13 +265,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
                 <ImageAvatar className="h-7 w-7 !border-0">
                   <AvatarImage
                     className="object-cover"
-                    src={
-                      user &&
-                      user.profile_image &&
-                      user.profile_image.includes('http')
-                        ? user.profile_image
-                        : `${CONFIG.API_URL}${user.profile_image}` || ''
-                    }
+                    src={imageUrl}
                     alt="user"
                   />
                   <AvatarFallback>
