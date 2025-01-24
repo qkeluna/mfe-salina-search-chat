@@ -306,11 +306,12 @@ Props) => {
                     <Icon.File
                       width={30}
                       height={30}
-                      className="text-[#3090FB]"
+                      className="text-[#3090FB] flex-shrink-0"
                     />
-                    <div className="">
-                      <h1 className="font-semibold text-[.8rem]">
-                        {ellipseText(file.file_name || '', 10)}
+                    <div className="w-full min-w-0">
+                      <h1 className="font-semibold text-[.8rem] truncate pr-2">
+                        {/* {ellipseText(file.file_name || '', 10)} */}
+                        {file.file_name}
                       </h1>
                       <div className="flex items-center gap-1 text-xs">
                         <p className="uppercase text-[.65rem]">

@@ -51,10 +51,23 @@ const ActivityTrackerItem = ({
 
   const { salinaToken } = useAuthStore();
 
+  const formatMarkdownText = (text: string) => {
+    if (text.includes('"function_name"')) {
+      const parts = text.split('```');
+      const textArea = parts[0];
+      const codeBlock = parts[1].replace('json', '').trim();
+
+      // console.log(`textArea: ${textArea} codeBlock: ${codeBlock}`);
+
+      return `${textArea}\n\`\`\`json\n${codeBlock.trim()}\n\`\`\``;
+    }
+    return text;
+  };
+
   const renderMarkdown = () => {
     return (
       <ReactMarkdown
-        children={query?.queryText || ''}
+        children={formatMarkdownText(query?.queryText || '')}
         remarkPlugins={[remarkGfm]}
         components={{
           p: ({ children, ...props }) => (
