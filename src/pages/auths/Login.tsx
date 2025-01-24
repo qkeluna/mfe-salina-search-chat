@@ -202,8 +202,7 @@ const Login = ({ type }: Props) => {
       });
     },
 
-    flow: 'auth-code',
-    redirect_uri: `${window.location.origin}/chats/chat/shared`,
+    redirect_uri: `${window.location.origin}/chats`,
   });
 
   const handleOnLoginWithGoogle = async (googleUserId: string) => {
