@@ -41,7 +41,8 @@ const FileCard = ({
   useEffect(() => {
     socket.emit('join_room', file.file_id);
 
-    socket.on(`extraction_status_${file.file_id}`, (data: any) => {
+    const statusEvent = `extraction_status_${file.file_id}`;
+    socket.on(statusEvent, (data: any) => {
       // setFileProgressBar(data);
       const parsedData = JSON.parse(data) as {
         status: string;
@@ -51,14 +52,14 @@ const FileCard = ({
       setFileCurrentStatus(parsedData.status);
 
       if (parsedData.progress_bar === 100 && parsedData.status === 'Done') {
-        socket.off('extraction_status');
+        socket.off(statusEvent);
       }
     });
 
     return () => {
-      socket.off('extraction_status');
+      socket.off(statusEvent);
     };
-  }, []);
+  }, [file.file_id, socket]);
 
   return (
     <div

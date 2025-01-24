@@ -768,7 +768,7 @@ const Chat = () => {
           setIsDoneGeneratingActivity(true);
 
           if (mode === 'short_summarize') {
-            handleUpdateChatroom(currentRoomId as string, true);
+            handleUpdateChatroom(currentRoomId as string, true, selectedModel);
             window.history.replaceState({}, '');
             setBotResponse('');
 
@@ -1744,8 +1744,8 @@ const Chat = () => {
   useEffect(() => {
     if (
       chatRoomData &&
-      chatRoomData?.data[0].files &&
-      chatRoomData?.data[0]?.files?.length > 0
+      chatRoomData?.data?.[0]?.files &&
+      chatRoomData?.data?.[0]?.files?.length > 0
     ) {
       setHasFiles(true);
     }
@@ -1766,7 +1766,8 @@ const Chat = () => {
       chatRoomData?.data[0]?.files &&
       chatRoomData?.data[0]?.files?.length > 0
     ) {
-      // console.log('multiple files');
+      setShowActivitySidebar(false);
+      setShowFilesSidebar(true);
 
       const isUploadDone = chatRoomData?.data[0]?.files.every(
         (file) => file.status === 'Done' && file.progress_bar === 100,
