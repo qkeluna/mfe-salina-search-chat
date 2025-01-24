@@ -20,9 +20,10 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SearchIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import DropdownSort from '../../DropdownSort/DropdownSort';
 import FileTypeSort from '../../MyFiles/FileTypeSort';
 import SingleFile from './SingleFile';
@@ -65,14 +66,18 @@ const FilesSidebar = ({
     'setShowActivitySidebar',
   ]);
 
-  const { showNotes, setShowNotes } = transcribeStore([
-    'showNotes',
+  const { setShowNotes } = transcribeStore([
+    // 'showNotes',
     'setShowNotes',
   ]);
 
-  useEffect(() => {
-    refetch();
-  }, [showNotes]);
+  const { socket } = useWebSocket();
+
+  // useEffect(() => {
+  //   refetch();
+  // }, [showNotes]);
+
+  // console.log('fileSidebarData');
 
   const groupedByDate = useMemo(() => {
     return (
@@ -277,6 +282,11 @@ const FilesSidebar = ({
                     {(files as IFilesSideBar[]).map((item) => {
                       const isUsed = isFileUsed(item._id);
 
+                      setTimeout(() => {
+                        socket.emit('join_room', item._id);
+                      }, 1000);
+                      // console.log('hello');
+
                       return (
                         <SingleFile
                           key={`${item._id}-single-file-for-sidebar`}
@@ -299,4 +309,4 @@ const FilesSidebar = ({
   );
 };
 
-export default FilesSidebar;
+export default memo(FilesSidebar);
