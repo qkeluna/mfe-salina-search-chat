@@ -108,6 +108,7 @@ interface Props {
   hasFiles?: boolean;
   filesData?: any;
   isTranscriptChat?: boolean;
+  initialTheme?: 'dark' | 'light' | 'system';
   // location?: string;
 }
 
@@ -131,6 +132,7 @@ const MessageBar = ({
   filesData,
   isTranscriptChat,
   refetchChatroom,
+  initialTheme,
 }: Props) => {
   const hiddenFileInput = useRef<HTMLInputElement>(null);
   const hiddenVideoInput = useRef<HTMLInputElement>(null);
@@ -263,7 +265,7 @@ const MessageBar = ({
   const { theme } = useTheme();
   const [gradientStyle, setGradientStyle] = useState({
     background:
-      theme === 'light'
+      initialTheme === 'light'
         ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
         : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
     backgroundSize: 'cover',
@@ -432,15 +434,17 @@ const MessageBar = ({
   };
 
   useEffect(() => {
+    const currentTheme = initialTheme || theme;
+
     // blurring effect at the bottom while bot is typing
     setGradientStyle({
       background:
-        theme === 'light'
+        currentTheme === 'light'
           ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
           : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
       backgroundSize: 'cover',
     });
-  }, [theme]);
+  }, [theme, initialTheme]);
 
   useEffect(() => {
     setCurrentChatId(id);
