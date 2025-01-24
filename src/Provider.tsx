@@ -5,13 +5,14 @@ import {
   ThemeProvider,
   WebsocketProvider,
 } from './providers';
-import { CONFIG } from './config/config';
+// import { CONFIG } from './config/config';
 
 const Provider = ({ children }: { children: React.ReactNode }) => {
   return (
     <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
       <QueryClientProvider>
-        <GoogleOAuthProvider clientId={CONFIG.GOOGLE_CLIENT_ID}>
+        {/* google client id */}
+        <GoogleOAuthProvider clientId="***REMOVED***">
           <WebsocketProvider>{children}</WebsocketProvider>
         </GoogleOAuthProvider>
       </QueryClientProvider>

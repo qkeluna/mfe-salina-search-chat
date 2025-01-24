@@ -17,6 +17,7 @@ import {
   extractServerErrorMessage,
   isObjectTrue,
 } from '@/lib/helpers/stringHelpers';
+// import { generateCodeVerifier, generateState, Google } from 'arctic';
 import { authLang } from '@/lib/lang/authLang';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -202,7 +203,7 @@ const Login = ({ type }: Props) => {
       });
     },
 
-    redirect_uri: `${window.location.origin}/chats`,
+    redirect_uri: `${window.location.origin}/chats/chat/shared`,
   });
 
   const handleOnLoginWithGoogle = async (googleUserId: string) => {
@@ -495,7 +496,29 @@ const Login = ({ type }: Props) => {
           'w-full px-4 py-1 h-8 mb-1 mt-3 border border-solid border-stroke-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph/80',
           // window.location.href.includes('ai-beta') && 'hidden',
         )}
-        onClick={() => handleOnSignInWithGoogle()}
+        onClick={async () => {
+          handleOnSignInWithGoogle();
+
+          // const google = new Google(
+          //   '***REMOVED***',
+          //   '***REMOVED***',
+          //   'http://localhost:5175/chats/chat/shared',
+          // );
+
+          // const state = generateState();
+          // const codeVerifier = generateCodeVerifier();
+
+          // const url = await google.createAuthorizationURL(state, codeVerifier, [
+          //   'email',
+          //   'profile',
+          // ]);
+
+          // console.log('url', url);
+
+          // console.log('url', url.searchParams.get('redirect_uri'));
+
+          // window.location.href = url.href;
+        }}
       >
         <div className="flex items-center justify-center gap-2">
           <Icon icon="logos:google-icon" />

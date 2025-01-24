@@ -66,6 +66,7 @@
     "@types/ws": "^8.5.10",
     "@wavesurfer/react": "^1.0.4",
     "add": "^2.0.6",
+    "arctic": "^3.2.1",
     "axios": "^1.6.1",
     "bcryptjs-react": "^2.4.6",
     "bson-objectid": "^2.0.4",
