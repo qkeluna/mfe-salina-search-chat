@@ -201,6 +201,9 @@ const Login = ({ type }: Props) => {
         description: errorLang.googleError,
       });
     },
+
+    flow: 'auth-code',
+    redirect_uri: `${window.location.origin}/chats/chat/shared`,
   });
 
   const handleOnLoginWithGoogle = async (googleUserId: string) => {
