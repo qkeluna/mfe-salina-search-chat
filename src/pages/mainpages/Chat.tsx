@@ -1163,13 +1163,15 @@ const Chat = () => {
 
         if (parseActivity.activity) {
           if (parseActivity.queries) {
-            const queriesList = Array.isArray(parseActivity.queries)
-              ? parseActivity.queries[0]
-              : [];
+            const queriesList =
+              typeof parseActivity.queries === 'string'
+                ? JSON.parse(parseActivity.queries)
+                : parseActivity.queries || [];
 
-            const relatedTerms = parseActivity.related_terms as unknown as {
-              [key: string]: string[];
-            };
+            const relatedTerms =
+              typeof parseActivity.related_terms === 'string'
+                ? parseActivity.related_terms
+                : parseActivity.related_terms || {};
 
             newEntry = {
               id: prev.length > 0 ? prev[prev.length - 1].id + 1 : 1,
@@ -1202,7 +1204,7 @@ const Chat = () => {
                     >
                       {queriesList.length > 2
                         ? `View all queries (${queriesList.length})`
-                        : `View related terms (${relatedTerms.length})`}
+                        : `View related terms (${Object.keys(relatedTerms).length})`}
                     </Button>
                   )}
                 </div>
@@ -2250,20 +2252,29 @@ const Chat = () => {
                   )
                 </DialogTitle>
                 <div className="flex flex-col gap-1 overflow-hidden mt-2">
-                  {Object.entries(allMiniQueries.related_terms).map(
-                    ([key, terms], groupIndex) => (
-                      <div key={key} className="flex flex-wrap gap-1">
-                        <ActivityTrackerItem
-                          key={`term-${key}-${groupIndex}`}
-                          query={{
-                            queryText: terms.join(', '),
-                            index: groupIndex,
-                          }}
-                          isMiniQuery
-                          isModalOpen={showMiniQueries}
-                        />
-                      </div>
-                    ),
+                  {Object.entries(allMiniQueries.related_terms || {}).map(
+                    ([key, terms], groupIndex) => {
+                      const termsList =
+                        typeof terms === 'string'
+                          ? terms
+                          : Array.isArray(terms)
+                            ? terms.join(', ')
+                            : Object.values(terms || {}).join(', ');
+
+                      return (
+                        <div key={key} className="flex flex-wrap gap-1">
+                          <ActivityTrackerItem
+                            key={`term-${key}-${groupIndex}`}
+                            query={{
+                              queryText: termsList,
+                              index: groupIndex,
+                            }}
+                            isMiniQuery
+                            isModalOpen={showMiniQueries}
+                          />
+                        </div>
+                      );
+                    },
                   )}
                 </div>
               </div>
