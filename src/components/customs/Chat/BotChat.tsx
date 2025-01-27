@@ -131,6 +131,7 @@ interface Props {
     user: MessageType[];
     assistant: MessageType[];
   }[];
+  isRequestPending?: boolean;
 }
 
 const BotChat = ({
@@ -163,6 +164,7 @@ const BotChat = ({
   isLastMessage,
   isDeleting,
   messagePair,
+  isRequestPending,
 }: Props) => {
   const { toast } = useToast();
 
@@ -985,7 +987,8 @@ const BotChat = ({
                 message !== '' &&
                 handleDeleteChat &&
                 handleChatFeedback &&
-                !isShare && (
+                !isShare &&
+                !isRequestPending && (
                   <MessageActions
                     className="items-start justify-start"
                     handleDeleteChat={handleDeleteChat}

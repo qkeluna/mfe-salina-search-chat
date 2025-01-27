@@ -59,6 +59,7 @@ interface MessagePairProps {
   messages?: MessageType[];
   query?: string;
   fileParams?: boolean;
+  isRequestPending?: boolean;
 }
 
 const MessagePair = ({
@@ -86,6 +87,7 @@ const MessagePair = ({
   messages,
   query,
   fileParams,
+  isRequestPending,
 }: MessagePairProps) => {
   const isLastMessage = isLastPair;
 
@@ -191,6 +193,7 @@ const MessagePair = ({
                   initialFootnotes={initialFootnotes}
                   isDeleting={isDeleting}
                   messagePair={messagePair}
+                  isRequestPending={isRequestPending}
                 />
 
                 {/* Agent Selected and Context Cleared */}

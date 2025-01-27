@@ -278,6 +278,7 @@ const Chat = () => {
   const [refetch, setRefetch] = useState(false);
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [botResponse, setBotResponse] = useState('');
+  const [isRequestPending, setIsRequestPending] = useState(false);
 
   const [errorMsg, setErrorMsg] = useState('');
   const [clientHeight, setClientHeight] = useState(0);
@@ -529,303 +530,299 @@ const Chat = () => {
     video_source,
     is_suggest_reply = false,
   }: HandleQueryType) => {
-    return new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
+    if (isRequestPending) {
+      return;
+    }
 
-      setIsBotTyping(true);
-      setChatStoreBotTyping(true);
-      setShowActivitySidebar(true);
-      setBotResponse('');
-      setRefetch(false);
-      setTimelineData([]);
-      setShowFilesSidebar(false);
-      setShowAgentSidebar(false);
-      setShowPdfViewer(false);
-      setShowNotes(false);
+    setIsRequestPending(true);
+    setIsBotTyping(true);
+    setChatStoreBotTyping(true);
+    setShowActivitySidebar(true);
+    setBotResponse('');
+    setRefetch(false);
+    setTimelineData([]);
+    setIsDoneFetching(false);
+    setShowFilesSidebar(false);
+    setShowAgentSidebar(false);
+    setShowPdfViewer(false);
+    setShowNotes(false);
 
-      socket.emit('join_room', chat_room_id || '');
+    const xhr = new XMLHttpRequest();
 
-      if (isGenerateImage) {
-        setSearchParams(
-          (prev) => {
-            prev.delete('query');
-            return prev;
-          },
-          { replace: true },
-        );
-      }
+    socket.emit('join_room', chat_room_id || '');
 
-      const formData = new FormData();
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          type: 'assistant',
-          id: '1',
-          query_id: prev[prev.length - 1]?.id,
-          message: '',
-          feedback: null,
+    if (isGenerateImage) {
+      setSearchParams(
+        (prev) => {
+          prev.delete('query');
+          return prev;
         },
-      ]);
-
-      if (fileList.length > 0 && !mode) {
-        formData.append('files', fileList[0]);
-      }
-
-      if (transcribed_id) {
-        formData.append('transcribed_id', transcribed_id!);
-      }
-
-      if (
-        file_type !== 'video' &&
-        file_type !== 'audio' &&
-        file_type !== 'pdf' &&
-        video_source
-      ) {
-        formData.append('youtube_link', video_source!);
-      }
-
-      if (file_id) {
-        formData.append('file_id', file_id);
-      }
-
-      formData.append('user_id', user ? user._id : '');
-      formData.append('chat_room_id', chat_room_id);
-      formData.append('message', message || query || '');
-
-      if (mode) {
-        formData.append('mode', mode);
-      }
-
-      formData.append('remaining_tokens', (100000).toString());
-      formData.append('model', selectedModel);
-      formData.append('access_token', user.token);
-
-      if (logsParameter) {
-        formData.append('timezone', logsParameter.timezone);
-      }
-
-      if (isGenerateImage) {
-        formData.append('use_image_generator', 'true');
-        formData.append('is_ai_search', 'false');
-        formData.append('selected_focus', 'any');
-      } else if (agent_name && agent_name !== '' && !isGenerateImage) {
-        formData.append('agent_name', agent_name);
-      } else if (
-        !selectedFocus ||
-        selectedFocus === 'salina' ||
-        (file_id !== '' && mode === 'short_summarize')
-      ) {
-        formData.append('is_ai_search', 'false');
-      } else if (
-        (aiSearch || selectedFocus) &&
-        !isGenerateImage &&
-        fileList.length === 0
-      ) {
-        formData.append('is_ai_search', 'true');
-        if (selectedFocus) {
-          formData.append('selected_focus', selectedFocus);
-        }
-      } else if (aiSearch && file_id === '' && fileList.length > 0) {
-        formData.append('is_ai_search', 'false');
-      } else {
-        formData.append('use_image_generator', 'false');
-        formData.append('selected_focus', 'any');
-      }
-
-      if (platform || selectedPlatform) {
-        formData.append('platform', platform || selectedPlatform);
-      }
-
-      formData.append('is_suggest_reply', `${is_suggest_reply}`);
-
-      xhr.open('POST', BEBOT.LLM.UNIFIED_QUERY);
-
-      xhr.setRequestHeader(
-        'Authorization',
-        `Bearer ${salinaToken.access_token}`,
+        { replace: true },
       );
+    }
 
-      xhr.timeout = 300000;
-      xhr.onerror = () => {
-        const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
-        Bugsnag.notify(error);
-        setIsBotTyping(false);
-        setChatStoreBotTyping(false);
+    const formData = new FormData();
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        type: 'assistant',
+        id: '1',
+        query_id: prev[prev.length - 1]?.id,
+        message: '',
+        feedback: null,
+      },
+    ]);
+
+    if (fileList.length > 0 && !mode) {
+      formData.append('files', fileList[0]);
+    }
+
+    if (transcribed_id) {
+      formData.append('transcribed_id', transcribed_id!);
+    }
+
+    if (
+      file_type !== 'video' &&
+      file_type !== 'audio' &&
+      file_type !== 'pdf' &&
+      video_source
+    ) {
+      formData.append('youtube_link', video_source!);
+    }
+
+    if (file_id) {
+      formData.append('file_id', file_id);
+    }
+
+    formData.append('user_id', user ? user._id : '');
+    formData.append('chat_room_id', chat_room_id);
+    formData.append('message', message || query || '');
+
+    if (mode) {
+      formData.append('mode', mode);
+    }
+
+    formData.append('remaining_tokens', (100000).toString());
+    formData.append('model', selectedModel);
+    formData.append('access_token', user.token);
+
+    if (logsParameter) {
+      formData.append('timezone', logsParameter.timezone);
+    }
+
+    if (isGenerateImage) {
+      formData.append('use_image_generator', 'true');
+      formData.append('is_ai_search', 'false');
+      formData.append('selected_focus', 'any');
+    } else if (agent_name && agent_name !== '' && !isGenerateImage) {
+      formData.append('agent_name', agent_name);
+    } else if (
+      !selectedFocus ||
+      selectedFocus === 'salina' ||
+      (file_id !== '' && mode === 'short_summarize')
+    ) {
+      formData.append('is_ai_search', 'false');
+    } else if (
+      (aiSearch || selectedFocus) &&
+      !isGenerateImage &&
+      fileList.length === 0
+    ) {
+      formData.append('is_ai_search', 'true');
+      if (selectedFocus) {
+        formData.append('selected_focus', selectedFocus);
+      }
+    } else if (aiSearch && file_id === '' && fileList.length > 0) {
+      formData.append('is_ai_search', 'false');
+    } else {
+      formData.append('use_image_generator', 'false');
+      formData.append('selected_focus', 'any');
+    }
+
+    if (platform || selectedPlatform) {
+      formData.append('platform', platform || selectedPlatform);
+    }
+    formData.append('is_suggest_reply', `${is_suggest_reply}`);
+
+    xhr.open('POST', BEBOT.LLM.UNIFIED_QUERY);
+
+    xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
+
+    xhr.timeout = 300000;
+
+    xhr.onloadend = () => {
+      setIsRequestPending(false);
+    };
+
+    xhr.onerror = () => {
+      const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
+      Bugsnag.notify(error);
+      setIsBotTyping(false);
+      setChatStoreBotTyping(false);
+      setTimelineData([]);
+      setIsRequestPending(false);
+
+      if (fileList.length > 0) {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: 'The file you uploaded is too large.',
+          duration: 2500,
+        });
+        setFileList([]);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: xhr.statusText || errorLang.tryAgain,
+          duration: 2500,
+        });
+      }
+
+      const removeFile = messages.splice(-2);
+      setMessages(removeFile);
+    };
+    xhr.ontimeout = () => {
+      setIsBotTyping(false);
+      setChatStoreBotTyping(false);
+      setTimelineData([]);
+      setIsRequestPending(false);
+    };
+
+    xhr.onprogress = async () => {
+      if (xhr.status === 401) {
         setTimelineData([]);
 
-        if (fileList.length > 0) {
-          toast({
-            variant: 'destructive',
-            title: toastLang.error,
-            description: 'The file you uploaded is too large.',
-            duration: 2500,
-          });
-          setFileList([]);
-        } else {
-          toast({
-            variant: 'destructive',
-            title: toastLang.error,
-            description: xhr.statusText || errorLang.tryAgain,
-            duration: 2500,
-          });
+        const token = await getNewToken();
+
+        setSalinaToken({
+          access_token: token.access_token,
+          refresh_token: token.refresh_token,
+        });
+
+        handleQuery({
+          platform,
+          chat_room_id,
+          file_id,
+          isGenerateImage,
+          agent_name,
+          file_type,
+          message,
+          mode,
+          transcribed_id,
+          video_source,
+          is_suggest_reply,
+        });
+
+        return;
+      }
+
+      if (xhr.status >= 400) {
+        const parse: { message: string; data: []; success: boolean } =
+          JSON.parse(xhr.responseText);
+
+        if (parse.message === 'Chatroom ID does not exist.') {
+          chatRoomRefetch();
         }
+
+        setErrorMsg(parse.message);
+
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: xhr.statusText || parse.message || errorLang.tryAgain,
+          duration: 4000,
+        });
+
+        setIsBotTyping(false);
+        setChatStoreBotTyping(false);
+        setFileList([]);
+        setTimelineData([]);
 
         const removeFile = messages.splice(-2);
         setMessages(removeFile);
-        reject(new Error(xhr.statusText || errorLang.tryAgain));
-      };
-      xhr.ontimeout = () => {
+        return;
+      }
+      if (xhr.status >= 500) {
+        const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
+        Bugsnag.notify(error);
+
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: xhr.statusText || errorLang.tryAgain,
+          duration: 4000,
+        });
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
+        setFileList([]);
         setTimelineData([]);
-        reject(new Error('Request timed out'));
-      };
 
-      xhr.onprogress = async () => {
-        if (xhr.status === 401) {
-          setTimelineData([]);
+        const removeFile = messages.splice(-2);
+        setMessages(removeFile);
+        return;
+      }
+      if (
+        xhr.responseText.includes('{"data": [{"file_id":') ||
+        xhr.responseText.includes('"data": ["file_id":') ||
+        xhr.responseText.includes('"data": [{') ||
+        xhr.responseText.includes('image_url')
+      ) {
+        queryClient.invalidateQueries(['chat_history']);
+        await chatHistoryRefresh();
+        setIsDoneGeneratingActivity(true);
 
-          const token = await getNewToken();
+        if (mode === 'short_summarize') {
+          handleUpdateChatroom(currentRoomId as string, true, selectedModel);
+          window.history.replaceState({}, '');
+          setBotResponse('');
 
-          setSalinaToken({
-            access_token: token.access_token,
-            refresh_token: token.refresh_token,
-          });
-
-          handleQuery({
-            platform,
-            chat_room_id,
-            file_id,
-            isGenerateImage,
-            agent_name,
-            file_type,
-            message,
-            mode,
-            transcribed_id,
-            video_source,
-            is_suggest_reply,
-          });
-
-          return;
+          if (platform === 'bebot') {
+            getPDFUrl(file_id);
+          } else if (platform === 'salina') {
+            setShowPdfViewer(false);
+          }
         }
 
-        if (xhr.status >= 400) {
-          const parse: { message: string; data: []; success: boolean } =
-            JSON.parse(xhr.responseText);
+        if (fileList.length > 0) {
+          setFileList([]);
+        }
 
-          if (parse.message === 'Chatroom ID does not exist.') {
-            chatRoomRefetch();
-          }
-
-          setErrorMsg(parse.message);
-
-          toast({
-            variant: 'destructive',
-            title: toastLang.error,
-            description: xhr.statusText || parse.message || errorLang.tryAgain,
-            duration: 4000,
-          });
-
+        if (xhr.responseText.includes('image_url')) {
           setIsBotTyping(false);
           setChatStoreBotTyping(false);
-          setFileList([]);
-          setTimelineData([]);
-
-          const removeFile = messages.splice(-2);
-          setMessages(removeFile);
-          return;
         }
+        // queryClient.invalidateQueries(['user_subscription']);
+      } else {
+        const splitText = xhr.responseText.split('}{');
+        const cleanText = splitText.map((item) =>
+          item
+            // .replace(`"content": "`, '')
+            // .replace(/"$/, '')
+            // .replace('{', '')
+            // .replace('}', '')
+            // .replace('\\"', '"')
+            // .replace('\\n\\n', '\n\n')
+            // .replace('\\n', '\n')
+            // .replace('\\u', ''), // commented out because of the \u issue not showing the emojis
+            .replace(`"content": "`, '')
+            .replace(/"$/, '')
+            .replace('\\"', '"')
+            .replace('\\n\\n', '\n\n')
+            .replace('\\n', '\n')
+            .replace(/^{/, '')
+            .replace(/}$/, '')
+            .replace(/"$/, ''),
+        );
+        const finalText = cleanText.join('').replace(/"$/, '');
+        const joinText = finalText.replace(/\\u([\dA-Fa-f]{4})/g, (_, p1) => {
+          return String.fromCharCode(parseInt(p1, 16));
+        });
 
-        if (xhr.status >= 500) {
-          const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
-          Bugsnag.notify(error);
-
-          toast({
-            variant: 'destructive',
-            title: toastLang.error,
-            description: xhr.statusText || errorLang.tryAgain,
-            duration: 4000,
-          });
-          setIsBotTyping(false);
-          setChatStoreBotTyping(false);
-          setFileList([]);
-          setTimelineData([]);
-
-          const removeFile = messages.splice(-2);
-          setMessages(removeFile);
-          reject(new Error(xhr.statusText || errorLang.tryAgain));
-          return;
-        }
-        if (
-          xhr.responseText.includes('{"data": [{"file_id":') ||
-          xhr.responseText.includes('"data": ["file_id":') ||
-          xhr.responseText.includes('"data": [{') ||
-          xhr.responseText.includes('image_url')
-        ) {
-          queryClient.invalidateQueries(['chat_history']);
-          await chatHistoryRefresh();
-          setIsDoneGeneratingActivity(true);
-
-          if (mode === 'short_summarize') {
-            handleUpdateChatroom(currentRoomId as string, true, selectedModel);
-            window.history.replaceState({}, '');
-            setBotResponse('');
-
-            if (platform === 'bebot') {
-              getPDFUrl(file_id);
-            } else if (platform === 'salina') {
-              setShowPdfViewer(false);
-            }
-          }
-
-          if (fileList.length > 0) {
-            setFileList([]);
-          }
-
-          if (xhr.responseText.includes('image_url')) {
-            setIsBotTyping(false);
-            setChatStoreBotTyping(false);
-          }
-          // queryClient.invalidateQueries(['user_subscription']);
-        } else {
-          const splitText = xhr.responseText.split('}{');
-          const cleanText = splitText.map((item) =>
-            item
-              // .replace(`"content": "`, '')
-              // .replace(/"$/, '')
-              // .replace('{', '')
-              // .replace('}', '')
-              // .replace('\\"', '"')
-              // .replace('\\n\\n', '\n\n')
-              // .replace('\\n', '\n')
-              // .replace('\\u', ''), // commented out because of the \u issue not showing the emojis
-              .replace(`"content": "`, '')
-              .replace(/"$/, '')
-              .replace('\\"', '"')
-              .replace('\\n\\n', '\n\n')
-              .replace('\\n', '\n')
-              .replace(/^{/, '')
-              .replace(/}$/, '')
-              .replace(/"$/, ''),
-          );
-          const finalText = cleanText.join('').replace(/"$/, '');
-          const joinText = finalText.replace(/\\u([\dA-Fa-f]{4})/g, (_, p1) => {
-            return String.fromCharCode(parseInt(p1, 16));
-          });
-
-          setBotResponse(joinText);
-        }
-      };
-
-      xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          resolve(xhr.responseText);
-        }
-      };
-
-      xhr.send(formData);
-    });
+        setBotResponse(joinText);
+      }
+    };
+    xhr.send(formData);
   };
 
   // Handles generating chatroom name when new chat is created
@@ -1117,6 +1114,7 @@ const Chat = () => {
         messages={messages}
         query={query || ''}
         fileParams={!!fileParams}
+        isRequestPending={isRequestPending}
       />
     ));
   };
@@ -2068,6 +2066,7 @@ const Chat = () => {
                                         chatRoomData?.data[0]?.files?.length > 0
                                       }
                                       filesData={chatRoomData}
+                                      isRequestPending={isRequestPending}
                                     />
                                   )}
                                 </div>
