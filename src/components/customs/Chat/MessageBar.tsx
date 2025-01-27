@@ -53,7 +53,7 @@ import { useWebsocketStore } from '@/zustand/stores/webSocketStore';
 import { Share1Icon } from '@radix-ui/react-icons';
 import { motion } from 'framer-motion';
 import { CheckCircle2Icon } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 // import { shareStore } from '@/zustand/stores/shareStore';
@@ -109,6 +109,7 @@ interface Props {
   filesData?: any;
   isTranscriptChat?: boolean;
   initialTheme?: 'dark' | 'light' | 'system';
+  isRequestPending?: boolean;
   // location?: string;
 }
 
@@ -133,6 +134,7 @@ const MessageBar = ({
   isTranscriptChat,
   refetchChatroom,
   initialTheme,
+  isRequestPending,
 }: Props) => {
   const hiddenFileInput = useRef<HTMLInputElement>(null);
   const hiddenVideoInput = useRef<HTMLInputElement>(null);
@@ -260,7 +262,6 @@ const MessageBar = ({
   const [height, setHeight] = useState(56);
   const containerRef = useRef<HTMLDivElement>(null);
   const [shouldShowSummary, setShouldShowSummary] = useState(false);
-  const [isQueryPending, setIsQueryPending] = useState(false);
 
   const { theme } = useTheme();
   const [gradientStyle, setGradientStyle] = useState({
@@ -415,23 +416,6 @@ const MessageBar = ({
       date_created: file.date_created,
     }));
   }, [filesData]);
-
-  /**
-   * Handles the query state by setting the query as pending,
-   * executing the query with the provided parameters, and
-   * resetting the pending state afterward.
-   *
-   * @param {HandleQueryType} params - The parameters for the query.
-   */
-  const handleQueryState = async (params: HandleQueryType) => {
-    setIsQueryPending(true);
-
-    try {
-      await handleQuery(params);
-    } finally {
-      setIsQueryPending(false);
-    }
-  };
 
   useEffect(() => {
     const currentTheme = initialTheme || theme;
@@ -737,11 +721,10 @@ const MessageBar = ({
                     // If Shift + Enter, insert a newline
                     setUserQuery((prevMessage) => `${prevMessage}\n`);
                   } else {
-                    e.preventDefault();
                     if (
                       !currentRoomId ||
                       isBotTyping ||
-                      isQueryPending ||
+                      isRequestPending ||
                       progressLoading ||
                       (userQuery === '' && !isBotTyping) ||
                       uploadToApp.UploadedFiles.length !== 0 ||
@@ -813,7 +796,7 @@ const MessageBar = ({
                         setHeight(56);
                         setUserQuery('');
 
-                        handleQueryState({
+                        handleQuery({
                           file_id:
                             multipleFileId && multipleFileId !== '[]'
                               ? multipleFileId
@@ -1438,4 +1421,4 @@ const MessageBar = ({
   );
 };
 
-export default MessageBar;
+export default memo(MessageBar);

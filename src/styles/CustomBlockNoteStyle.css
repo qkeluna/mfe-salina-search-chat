@@ -5,7 +5,8 @@
   --bn-colors-hovered-background: #202020 !important;
 }
 
-.bn-block-content code {
+.bn-block-content code,
+.bn-inline-content code {
   background-color: #e7ebef !important;
   color: black !important;
   border-radius: 4px;

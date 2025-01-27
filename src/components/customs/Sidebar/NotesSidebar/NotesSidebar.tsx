@@ -67,7 +67,7 @@ const TranscriptNotes = () => {
     payload: {
       sort: sortTitle || 'date-created-desc',
     },
-    isEnabled: true,
+    isEnabled: false,
   });
 
   const handleCreateNewNote = () => {
