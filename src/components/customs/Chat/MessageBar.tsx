@@ -262,6 +262,7 @@ const MessageBar = ({
   const [height, setHeight] = useState(56);
   const containerRef = useRef<HTMLDivElement>(null);
   const [shouldShowSummary, setShouldShowSummary] = useState(false);
+  const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
 
   const { theme } = useTheme();
   const [gradientStyle, setGradientStyle] = useState({
@@ -439,6 +440,11 @@ const MessageBar = ({
   }, [defaultQuery]);
 
   useEffect(() => {
+    const roomId = currentRoomId || chatroomIdFromParams;
+    setActiveChatroomId(roomId);
+  }, [currentRoomId, chatroomIdFromParams]);
+
+  useEffect(() => {
     if (isSuccess && isValidationSuccess && !result?.is_live) {
       setTimeout(() => {
         setSelectedPlatform('salina');
@@ -463,6 +469,7 @@ const MessageBar = ({
     ) {
       setDisableAgentSidebar(
         isBotTyping ||
+          isRequestPending ||
           generateImage ||
           progressLoading ||
           !!(
@@ -474,11 +481,12 @@ const MessageBar = ({
       );
     } else {
       setDisableAgentSidebar(
-        (!currentRoomId ||
+        (!activeChatroomId ||
           !chatHistoryLength ||
           (!chatHistoryLength && multipleFileId.length > 1) ||
           isLoading ||
           isBotTyping ||
+          isRequestPending ||
           generateImage ||
           progressLoading ||
           isFileAttaching ||
@@ -497,6 +505,7 @@ const MessageBar = ({
     fileStatus,
     isLoading,
     isBotTyping,
+    isRequestPending,
     generateImage,
     progressLoading,
     disableMessageBar,
@@ -655,13 +664,13 @@ const MessageBar = ({
               onClick={() => {
                 handleClearContext({
                   file_id: currentFileId || undefined,
-                  chat_room_id: currentRoomId as string,
+                  chat_room_id: (currentRoomId as string) || activeChatroomId!,
                   message: '',
                   user_id: user._id,
                 });
               }}
               disabled={
-                !currentRoomId ||
+                !activeChatroomId ||
                 isBotTyping ||
                 isLoading ||
                 (messages && messages.length < 2) ||
@@ -722,7 +731,7 @@ const MessageBar = ({
                     setUserQuery((prevMessage) => `${prevMessage}\n`);
                   } else {
                     if (
-                      !currentRoomId ||
+                      !activeChatroomId ||
                       isBotTyping ||
                       isRequestPending ||
                       progressLoading ||
@@ -802,7 +811,7 @@ const MessageBar = ({
                               ? multipleFileId
                               : currentFileId || fileIdFromParams!,
                           chat_room_id:
-                            (currentRoomId as string) || chatroomIdFromParams!,
+                            (currentRoomId as string) || activeChatroomId!,
                           isGenerateImage:
                             (useImageGenerator as boolean) ||
                             (generateImage as boolean),
@@ -832,8 +841,9 @@ const MessageBar = ({
               isRecording={isAudioRecording}
               isLoading={isSTTLoading}
               isDisabled={
-                !currentRoomId ||
+                !activeChatroomId ||
                 isBotTyping ||
+                isRequestPending ||
                 progressLoading ||
                 !!(
                   fileProgress &&
@@ -853,8 +863,9 @@ const MessageBar = ({
               )}
               type="button"
               disabled={
-                !currentRoomId ||
+                !activeChatroomId ||
                 isBotTyping ||
+                isRequestPending ||
                 progressLoading ||
                 (userQuery === '' && !isBotTyping && transcription === '') ||
                 !!(
@@ -903,7 +914,8 @@ const MessageBar = ({
 
                     handleQuery({
                       file_id: (multipleFileId as string) || fileIdFromParams!,
-                      chat_room_id: currentRoomId as string,
+                      chat_room_id:
+                        (currentRoomId as string) || activeChatroomId!,
                       isGenerateImage:
                         (useImageGenerator as boolean) ||
                         (generateImage as boolean),
@@ -969,7 +981,7 @@ const MessageBar = ({
                   />
                 }
                 disabled={
-                  !currentRoomId ||
+                  !activeChatroomId ||
                   isLoading ||
                   isBotTyping ||
                   progressLoading ||
@@ -1010,7 +1022,7 @@ const MessageBar = ({
                         className="text-xs font-medium h-full px-2.5 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:text-text-paragraph rounded-md hover:bg-hover-card"
                         icon={selectedSearchSource && selectedSearchSource.icon}
                         disabled={
-                          !currentRoomId ||
+                          !activeChatroomId ||
                           isLoading ||
                           isBotTyping ||
                           progressLoading ||
@@ -1161,7 +1173,7 @@ const MessageBar = ({
                           'hidden',
                       )}
                       disabled={
-                        !currentRoomId ||
+                        !activeChatroomId ||
                         !chatHistoryLength ||
                         (!chatHistoryLength && multipleFileId.length > 1) ||
                         isLoading ||
@@ -1218,7 +1230,7 @@ const MessageBar = ({
                     onClick={() => handleClearAgent()}
                     disabled={
                       isClearingAgent ||
-                      !currentRoomId ||
+                      !activeChatroomId ||
                       isLoading ||
                       isBotTyping ||
                       progressLoading ||
@@ -1305,7 +1317,7 @@ const MessageBar = ({
                               disabled={
                                 isBotTyping ||
                                 isLoading ||
-                                !currentRoomId ||
+                                !activeChatroomId ||
                                 progressLoading ||
                                 isFileAttaching
                               }

@@ -47,9 +47,10 @@ import { useChatroomProvider } from '@/components/customs/Wrappers/ChatroomProvi
 
 type Props = {
   chatDrawer?: boolean;
+  fileName?: string;
 };
 
-const ChatWithDocumentChatrooms = ({ chatDrawer }: Props) => {
+const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
   const {
     sort,
     setSort,
@@ -258,7 +259,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer }: Props) => {
         ) : (
           <div className="flex items-center justify-between gap-2 w-full">
             <p className="font-semibold text-sm">
-              Chats with {activePdfID?.file?.file_name}
+              Chats with {fileName || activePdfID?.file?.file_name}
             </p>
             <FiX
               className="cursor-pointer"
@@ -266,6 +267,10 @@ const ChatWithDocumentChatrooms = ({ chatDrawer }: Props) => {
               onClick={() => {
                 setShowDocumentChat(false);
                 setShowChatroom(false);
+
+                if (!isInChat) {
+                  window.dispatchEvent(new Event('closeChatDrawer'));
+                }
               }}
             />
           </div>
