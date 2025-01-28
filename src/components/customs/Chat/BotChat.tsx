@@ -170,6 +170,7 @@ const BotChat = ({
 
   const [searchParams, setSearchParams] = useSearchParams();
   const fileIdFromParams = searchParams.get('fileId');
+  const chatroomIdFromParams = searchParams.get('rid');
   const selectedMode = searchParams.get('mode');
 
   const {
@@ -1067,7 +1068,9 @@ const BotChat = ({
                           handleQuery({
                             file_id:
                               (multipleFileId as string) || fileIdFromParams!,
-                            chat_room_id: currentRoomId as string,
+                            chat_room_id:
+                              (currentRoomId as string) ||
+                              chatroomIdFromParams!,
                             isGenerateImage: generateImage as boolean,
                             mode: item.includes(
                               'Can you give me a comprehensive overview of the',
