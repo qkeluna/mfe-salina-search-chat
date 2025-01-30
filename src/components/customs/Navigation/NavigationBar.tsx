@@ -245,7 +245,8 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
               setVideoDetails(undefined);
               setShowPdfViewer(false);
               setActivePdfID(undefined);
-              navigate(MAIN_ROUTES.HOME);
+              // navigate(MAIN_ROUTES.HOME);
+              window.location.href = MAIN_ROUTES.HOME;
             }}
           >
             {mainLang.newChatButton}

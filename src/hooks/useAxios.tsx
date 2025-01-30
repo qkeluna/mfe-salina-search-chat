@@ -155,6 +155,7 @@ Try:
             url,
           })
         ) {
+          Bugsnag.notify(error);
           return Promise.reject(error);
         }
 
