@@ -13,13 +13,13 @@ export const emptyDashboardLang = {
       link: MAIN_ROUTES.HOME,
     },
     Notes: {
-      icon: <Icon.Note className="size-6" />,
+      icon: <Icon.Note className="size-6 text-[#050505] stroke-[#050505]" />,
       heading: 'No notes created',
       label: 'You don’t have any notes yet, start',
       cta: 'creating a content.',
     },
     Files: {
-      icon: <Icon.Folder />,
+      icon: <Icon.Folder className="size-6 text-[#050505] stroke-[#050505]" />,
       heading: 'No files uploaded',
       label: 'It looks like you don’t have any files yet, start',
       cta: 'uploading a file.',

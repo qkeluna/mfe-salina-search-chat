@@ -28,7 +28,7 @@ const EmptyDashboard = ({ create, isLoading }: Props) => {
           heading: 'No items found',
           label: 'You don’t have any items yet, start creating some.',
           cta: '',
-          icon: <Icon.Folder />,
+          icon: <Icon.Folder className="text-[#050505] stroke-[#050505]" />,
         };
     }
   };
