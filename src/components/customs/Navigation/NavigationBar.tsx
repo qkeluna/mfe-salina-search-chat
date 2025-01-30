@@ -32,7 +32,7 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { PlusIcon } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { getImageUrl } from '@/lib/helpers/getFqdn';
 import ChatIconSection from './ChatIconSection';
@@ -45,7 +45,6 @@ type Props = {
 
 const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const {
     setIsInactiveModalOpen,
     resetMainStore,
