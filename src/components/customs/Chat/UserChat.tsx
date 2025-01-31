@@ -30,10 +30,6 @@ import MessageActions from './MessageActions';
 interface Props {
   message: string;
   file?: FileItem[];
-  fileStatus?: string;
-  fileProgress?: number;
-  refetch?: boolean;
-  fileProgressMessage?: string;
   isBotTyping?: boolean;
   id: string;
   handleDeleteChat?: (payload: IDeleteChatRequestPayload) => void;
@@ -57,9 +53,6 @@ interface Props {
 const UserChat = ({
   message,
   file,
-  fileProgress,
-  refetch,
-  fileProgressMessage,
   handleDeleteChat,
   feedback,
   handleChatFeedback,
@@ -327,22 +320,7 @@ Props) => {
                 ))}
               </div>
             ) : (
-              file && (
-                <FileCard
-                  file={file[0]}
-                  // fileStatus={fileStatus}
-                  fileProgress={
-                    fileProgress && refetch
-                      ? fileProgress
-                      : !fileProgress && refetch
-                        ? 0
-                        : undefined
-                  }
-                  refetch={refetch}
-                  fileProgressMessage={fileProgressMessage}
-                  // inTranscriptChat={inTranscriptChat}
-                />
-              )
+              file && <FileCard file={file[0]} />
             )}
 
             {handleChatFeedback && handleDeleteChat && !isShare && !file && (
