@@ -83,7 +83,6 @@ const TranscriptChat = () => {
   const [createChatroomLoading, setCreateChatroomLoading] = useState(false);
 
   const [botResponse, setBotResponse] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
   const [clientHeight, setClientHeight] = useState(0);
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
 
@@ -479,7 +478,6 @@ const TranscriptChat = () => {
           chatRoomRefetch();
         }
 
-        setErrorMsg(parse.message);
         toast({
           variant: 'destructive',
           title: toastLang.error,
@@ -761,7 +759,6 @@ const TranscriptChat = () => {
     ) {
       setRefetch(false);
       setFileList([]);
-      setErrorMsg(progressData?.data.message);
     } else if (isError && progressError) {
       toast({
         variant: 'destructive',
@@ -1064,10 +1061,6 @@ const TranscriptChat = () => {
                               message={message.message}
                               key={message.id}
                               file={message.file}
-                              fileStatus={progressData?.data.status}
-                              fileProgress={progressData?.data.progress}
-                              refetch={refetch}
-                              fileProgressMessage={errorMsg}
                               id={message.id}
                               handleDeleteChat={handleDeleteChat}
                               feedback={message.feedback}

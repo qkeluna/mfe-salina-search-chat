@@ -17,26 +17,16 @@ import { useWebSocket } from '@/providers/WebsocketProvider';
 
 interface Props {
   file: FileItem;
-  fileProgress?: number;
-  refetch?: boolean;
-  fileProgressMessage?: string;
-  // inTranscriptChat?: boolean;
 }
 
-const FileCard = ({
-  file,
-
-  fileProgress,
-  refetch,
-  fileProgressMessage,
-  // inTranscriptChat,
-}: Props) => {
+const FileCard = ({ file }: Props) => {
   // const { fileList } = useFileStore();
 
   const { socket } = useWebSocket();
 
   const [fileProgressBar, setFileProgressBar] = useState(0);
   const [fileCurrentStatus, setFileCurrentStatus] = useState('');
+  const [isProgressVisible, setIsProgressVisible] = useState(false);
 
   useEffect(() => {
     socket.emit('join_room', file.file_id);
@@ -52,7 +42,12 @@ const FileCard = ({
       setFileCurrentStatus(parsedData.status);
 
       if (parsedData.progress_bar === 100 && parsedData.status === 'Done') {
+        setTimeout(() => {
+          setIsProgressVisible(false);
+        }, 1000);
         socket.off(statusEvent);
+      } else {
+        setIsProgressVisible(true);
       }
     });
 
@@ -64,8 +59,8 @@ const FileCard = ({
   return (
     <div
       className={cn(
-        'flex flex-col w-full h-[58px] px-4 py-2 my-2 border border-solid rounded-md bg-background-main border-stroke-main transition-all duration-200',
-        fileProgress !== undefined ? 'min-w-[300px] h-[86px]' : 'min-w-0',
+        'flex flex-col w-full px-4 py-2 my-2 border border-solid rounded-md bg-background-main border-stroke-main transition-all duration-200',
+        isProgressVisible ? 'min-w-[300px]' : 'min-w-0',
       )}
     >
       <div className="flex items-center justify-start">
@@ -108,38 +103,38 @@ const FileCard = ({
       </div>
       <div
         className={cn(
-          'flex items-center justify-between text-xs mt-2',
-          (!refetch || fileProgressMessage !== '') && 'hidden',
+          'items-center justify-between text-xs mt-2 hidden',
+          fileProgressBar && isProgressVisible && 'flex',
         )}
       >
-        {file && fileProgress !== 100 && (
-          <div className="flex items-end w-full gap-4">
-            <div className="flex flex-col w-full gap-1">
-              <span className="w-full font-bold break-words">
-                {fileCurrentStatus}
-              </span>
+        {/* {file && fileProgress !== 100 && ( */}
+        <div className="flex items-end w-full gap-4">
+          <div className="flex flex-col w-full gap-1">
+            <span className="w-full font-bold break-words">
+              {fileCurrentStatus}
+            </span>
 
-              <div className="flex items-center gap-2">
-                <Progress
-                  value={fileProgressBar}
-                  className="relative w-full h-2"
-                  indicatorColor={
-                    fileProgressBar === 100
-                      ? 'bg-[#32D291]'
-                      : fileProgressBar && fileProgressBar <= 40
-                        ? 'bg-[#FBCC42]'
-                        : fileProgressBar &&
-                            fileProgressBar <= 99 &&
-                            fileProgressBar > 40
-                          ? 'bg-[#3090FB]'
-                          : 'bg-[#27286D]'
-                  }
-                />
-                <span className="font-bold">{fileProgressBar}%</span>
-              </div>
+            <div className="flex items-center gap-2">
+              <Progress
+                value={fileProgressBar || 0}
+                className="relative w-full h-2"
+                indicatorColor={
+                  fileProgressBar === 100
+                    ? 'bg-[#32D291]'
+                    : fileProgressBar && fileProgressBar <= 40
+                      ? 'bg-[#FBCC42]'
+                      : fileProgressBar &&
+                          fileProgressBar <= 99 &&
+                          fileProgressBar > 40
+                        ? 'bg-[#3090FB]'
+                        : 'bg-[#27286D]'
+                }
+              />
+              <span className="font-bold">{fileProgressBar}%</span>
             </div>
           </div>
-        )}
+        </div>
+        {/* )} */}
       </div>
 
       {/* {fileProgressMessage !== '' && (
