@@ -280,7 +280,6 @@ const Chat = () => {
   const [botResponse, setBotResponse] = useState('');
   const [isRequestPending, setIsRequestPending] = useState(false);
 
-  const [errorMsg, setErrorMsg] = useState('');
   const [clientHeight, setClientHeight] = useState(0);
   const [timelineData, setTimelineData] = useState<ActivityItem[]>([]);
   const [parentX, setParentX] = useState(0);
@@ -725,8 +724,6 @@ const Chat = () => {
           chatRoomRefetch();
         }
 
-        setErrorMsg(parse.message);
-
         toast({
           variant: 'destructive',
           title: toastLang.error,
@@ -1096,13 +1093,10 @@ const Chat = () => {
         isLastPair={index === messagePairs.length - 1}
         showActivitySidebar={showActivitySidebar}
         timelineData={timelineData}
-        progressData={progressData}
-        errorMsg={errorMsg}
         handleDeleteChat={handleDeleteChat}
         handleChatFeedback={handleChatFeedback}
         isBotTyping={isBotTyping}
         isDeleting={isDeleting}
-        refetch={refetch}
         handleQuery={handleQuery}
         setMessages={setMessages}
         isLoadingFeedback={isLoadingFeedback}
@@ -1504,10 +1498,8 @@ const Chat = () => {
     ) {
       setRefetch(false);
       setFileList([]);
-      setErrorMsg(progressData?.data.message);
     } else if (isError && progressError) {
       const { message } = extractServerErrorMessage(progressError);
-      setErrorMsg(message);
       setRefetch(false);
       setMessages([]);
       setMultipleFileId('');
@@ -1520,7 +1512,7 @@ const Chat = () => {
       toast({
         variant: 'destructive',
         title: toastLang.error,
-        description: (progressError as any).response?.data.message,
+        description: message,
         duration: 2500,
         isFileUpload: true,
         action: (

@@ -21,23 +21,10 @@ interface MessagePairProps {
   isLastPair: boolean;
   showActivitySidebar: boolean;
   timelineData: ActivityItem[];
-  progressData:
-    | {
-        success: boolean;
-        server_response: string;
-        data: {
-          progress: number;
-          status: string;
-          message: string;
-        };
-      }
-    | undefined;
-  errorMsg: string;
   handleDeleteChat: (payload: IDeleteChatRequestPayload) => void;
   handleChatFeedback: (payload: IChatFeedbackRequestPayload) => void;
   isBotTyping: boolean;
   isDeleting: boolean;
-  refetch: boolean;
   handleQuery: ({
     file_id,
     chat_room_id,
@@ -69,13 +56,10 @@ const MessagePair = ({
   isLastPair,
   showActivitySidebar,
   timelineData,
-  progressData,
-  errorMsg,
   handleDeleteChat,
   handleChatFeedback,
   isBotTyping,
   isDeleting,
-  refetch,
   handleQuery,
   setMessages,
   isLoadingFeedback,
@@ -125,10 +109,6 @@ const MessagePair = ({
                   ...fileItem,
                   file_id: userMessage.file_id?.[fileIndex], // assuming the arrays have the same length
                 }))}
-                fileStatus={progressData?.data.status}
-                fileProgress={progressData?.data.progress}
-                refetch={refetch}
-                fileProgressMessage={errorMsg}
                 id={userMessage.id}
                 handleDeleteChat={handleDeleteChat}
                 feedback={userMessage.feedback}
