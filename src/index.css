@@ -51,6 +51,7 @@
     --color-language-dropdown-nav: 231 239 245;
     --color-single-folder: 247 247 247;
     --color-code-block: 43 43 43;
+    --color-skeleton-main: 232 232 232;
 
     /* icon */
     --color-icon-main: 1 1 11;
@@ -100,6 +101,7 @@
     --color-language-dropdown-nav: 57 57 55;
     --color-single-folder: 57 57 55;
     --color-code-block: 57 57 55;
+    --color-skeleton-main: 50 50 48;
 
     /* icon */
     --color-icon-main: 255 255 255;

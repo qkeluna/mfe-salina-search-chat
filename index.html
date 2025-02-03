@@ -24,48 +24,63 @@
         }
       });
     </script> -->
+    <script>
+      const isDarkMode =
+        localStorage.getItem('vite-ui-theme') === 'dark' ||
+        (!localStorage.getItem('vite-ui-theme') &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+      if (isDarkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
   </head>
 
   <body>
-    <div id="root" class="loader"></div>
-    <!-- <div id="root"></div>
+    <!-- <div id="root" class="loader"></div> -->
+    <div id="root"></div>
+
+    <!-- Render Skeleton based on the route -->
     <script>
       const isDashboard = window.location.pathname === '/chats';
       const isChatroom = window.location.pathname.includes('chats/chat');
-      const isChatWithDocs = window.location.pathname.includes('chats/document');
+      const isChatWithDocs =
+        window.location.pathname.includes('chats/document');
 
       if (isDashboard) {
-      fetch('/chats/loader-main.html')
-        .then((response) => response.text())
-        .then((html) => {
-          const root = document.getElementById('root');
-          if (root) {
-            root.innerHTML = html;
+        fetch('/chats/loader-main.html')
+          .then((response) => response.text())
+          .then((html) => {
+            const root = document.getElementById('root');
+            if (root) {
+              root.innerHTML = html;
 
-            const grid = document.getElementById('skeleton-grid');
-            const skeletonItem = `
+              const grid = document.getElementById('skeleton-grid');
+              const skeletonItem = `
               <div class="w-full rounded-md px-5 py-4 flex items-start justify-start gap-3 border border-stroke-card">
                 <div class="flex flex-col h-full items-start justify-around gap-1 w-full">
                   <div class="flex justify-between items-start mb-1 w-full gap-2">
-                    <div class="h-4 w-full bg-[#E8E8E8] progress-animation"></div>
-                    <div class="aspect-square w-4 rounded-full bg-[#E8E8E8] progress-animation"></div>
+                    <div class="h-4 w-full bg-skeleton-main progress-animation"></div>
+                    <div class="aspect-square w-4 rounded-full bg-skeleton-main progress-animation"></div>
                   </div>
                   <div class="w-full">
-                    <div class="h-4 w-full bg-[#E8E8E8] progress-animation"></div>
+                    <div class="h-4 w-full bg-skeleton-main progress-animation"></div>
                   </div>
                   <div class="flex items-start justify-start w-full">
-                    <div class="h-4 w-full bg-[#E8E8E8] progress-animation"></div>
-                    <div class="h-4 w-full bg-[#E8E8E8] progress-animation"></div>
+                    <div class="h-4 w-full bg-skeleton-main progress-animation"></div>
+                    <div class="h-4 w-full bg-skeleton-main progress-animation"></div>
                   </div>
                 </div>
               </div>
             `;
 
-            if (grid) {
-              grid.innerHTML = Array(15).fill(skeletonItem).join('');
+              if (grid) {
+                grid.innerHTML = Array(15).fill(skeletonItem).join('');
+              }
             }
-          }
-        });
+          });
       }
 
       if (isChatroom) {
@@ -86,10 +101,39 @@
             const root = document.getElementById('root');
             if (root) {
               root.innerHTML = html;
+
+              const urlParams = new URLSearchParams(window.location.search);
+              const hasFileAndRid =
+                urlParams.get('fileId') && urlParams.get('rid');
+              const isDocumentChat = window.location.pathname.includes(
+                'chats/document/chat',
+              );
+
+              const chatSkeleton = document.getElementById(
+                'chat-with-docs-skeleton',
+              );
+              if (chatSkeleton) {
+                if (isDocumentChat && hasFileAndRid) {
+                } else {
+                  chatSkeleton.innerHTML = `
+              <div class="w-full flex flex-col p-10 gap-4" id="skeleton-grid-chatwithdocs"></div>
+            `;
+
+                  const grid = document.getElementById(
+                    'skeleton-grid-chatwithdocs',
+                  );
+                  if (grid) {
+                    const skeletonItem = `
+                <div class="h-4 w-full bg-skeleton-main animate-pulse"></div>
+              `;
+                    grid.innerHTML = Array(15).fill(skeletonItem).join('');
+                  }
+                }
+              }
             }
           });
       }
-    </script> -->
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
