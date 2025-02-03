@@ -5,6 +5,7 @@ import TailwindAnimate from 'tailwindcss-animate';
 module.exports = {
   darkMode: ['class'],
   content: [
+    './public/**/*.html',
     './pages/**/*.{ts,tsx}',
     './components/**/*.{ts,tsx}',
     './app/**/*.{ts,tsx}',
@@ -120,6 +121,7 @@ module.exports = {
           'rgb(var(--color-language-dropdown-nav) / <alpha-value>)',
         'single-folder': 'rgb(var(--color-single-folder) / <alpha-value>)',
         'code-block': 'rgb(var(--color-code-block) / <alpha-value>)',
+        'skeleton-main': 'rgb(var(--color-skeleton-main) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',
