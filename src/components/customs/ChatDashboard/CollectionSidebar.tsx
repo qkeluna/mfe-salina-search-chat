@@ -196,7 +196,7 @@ const CollectionSidebar = ({
   return (
     <div className="w-full">
       {foldersLoading ? (
-        <div className="mt-3 space-y-3" ref={bottomRef}>
+        <div className="pt-[10px] space-y-3" ref={bottomRef}>
           {/* replace with skeletons */}
 
           {Array.from({
