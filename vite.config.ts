@@ -8,7 +8,7 @@ import macrosPlugin from 'vite-plugin-babel-macros';
 import { readFile, writeFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
 import type { PluginOption } from 'vite';
-import federation from '@originjs/vite-plugin-federation';
+// import federation from '@originjs/vite-plugin-federation';
 
 function crossOriginIsolationMiddleware(_: any, response: any, next: any) {
   response.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
@@ -76,38 +76,38 @@ const viteConfig = defineViteConfig({
     reactVirtualized(),
     crossOriginIsolation(),
 
-    federation({
-      name: 'chats',
-      filename: 'remoteEntry.js',
-      exposes: {
-        // Chat Components
-        './AgentSelected': './src/components/customs/Chat/AgentSelected.tsx',
-        './BotChat': './src/components/customs/Chat/BotChat.tsx',
-        './Chat': './src/pages/mainpages/Chat.tsx',
-        './ChatWithDocumentChatrooms':
-          './src/components/customs/ChatWithDocs/ChatWithDocumentChatrooms.tsx',
-        './ChatroomProvider':
-          './src/components/customs/Wrappers/ChatroomProvider.tsx',
-        './ContextCleared': './src/components/customs/Chat/ContextCleared.tsx',
-        './MessageBar': './src/components/customs/Chat/MessageBar.tsx',
-        './ShareButton': './src/components/customs/Chat/ShareButton.tsx',
-        './UploadCard': './src/components/customs/MyFiles/UploadCard.tsx',
-        './UserChat': './src/components/customs/Chat/UserChat.tsx',
-      },
-      shared: [
-        'react',
-        'react-dom',
-        'react-router',
-        'react-router-dom',
-        'react-query',
-        'socket.io-client',
-        'react-intersection-observer',
-        'react-use-websocket',
-        '@radix-ui/react-icons',
-        'zustand',
-        'axios',
-      ],
-    }),
+    // federation({
+    //   name: 'chats',
+    //   filename: 'remoteEntry.js',
+    //   exposes: {
+    //     // Chat Components
+    //     './AgentSelected': './src/components/customs/Chat/AgentSelected.tsx',
+    //     './BotChat': './src/components/customs/Chat/BotChat.tsx',
+    //     './Chat': './src/pages/mainpages/Chat.tsx',
+    //     './ChatWithDocumentChatrooms':
+    //       './src/components/customs/ChatWithDocs/ChatWithDocumentChatrooms.tsx',
+    //     './ChatroomProvider':
+    //       './src/components/customs/Wrappers/ChatroomProvider.tsx',
+    //     './ContextCleared': './src/components/customs/Chat/ContextCleared.tsx',
+    //     './MessageBar': './src/components/customs/Chat/MessageBar.tsx',
+    //     './ShareButton': './src/components/customs/Chat/ShareButton.tsx',
+    //     './UploadCard': './src/components/customs/MyFiles/UploadCard.tsx',
+    //     './UserChat': './src/components/customs/Chat/UserChat.tsx',
+    //   },
+    //   shared: [
+    //     'react',
+    //     'react-dom',
+    //     'react-router',
+    //     'react-router-dom',
+    //     'react-query',
+    //     'socket.io-client',
+    //     'react-intersection-observer',
+    //     'react-use-websocket',
+    //     '@radix-ui/react-icons',
+    //     'zustand',
+    //     'axios',
+    //   ],
+    // }),
   ],
   resolve: {
     alias: {
