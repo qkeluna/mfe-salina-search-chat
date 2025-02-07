@@ -111,3 +111,8 @@ export const getDateComparisonResult = (dateCreated: string) => {
   // Return the relative time otherwise
   return createdDate.toRelative({ locale: 'en', style: 'long' });
 };
+
+// get File Extension
+export const getFileExtension = (fileName: string): string => {
+  return fileName.split('.').pop() || '';
+};

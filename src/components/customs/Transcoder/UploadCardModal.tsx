@@ -1,117 +1,66 @@
+/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import { modalLang } from '@/lib/lang/modalLang';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from '@/providers/ThemeProvider';
-import { UploadedFileProps } from '@/lib/typings/IUpload';
-import { useStopwatch } from 'react-timer-hook';
-import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
-import { useSearchParams } from 'react-router-dom';
-import { useVideoChunk } from '@/hooks/useChunkVideo';
-import { IPart, IPushAudioToSieveRequestPayload } from '@/lib/typings/ISalina';
-import Icon from '@/assets/icons/Icon';
-import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
-import { IVid } from '@/lib/typings/ILinkUpload';
-import { FFmpeg } from '@ffmpeg/ffmpeg';
-import { fetchFile, toBlobURL } from '@ffmpeg/util';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import UploadCircle from '@/assets/icons/UploadCircle';
 import { Button } from '@/components/ui';
-import { ClockIcon } from '@radix-ui/react-icons';
 import {
   secondsToDuration,
   videoFileTypeChecker,
 } from '@/lib/helpers/stringHelpers';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import { useMutation } from 'react-query';
-import {
-  persistAudioBase64IDB,
-  persistVideoBase64IDB,
-  persistVideoDataIDB,
-} from '@/lib/helpers/localforagehelper';
-import blobToBase64 from '@/lib/helpers/blobToBase64';
-import { IVideo } from '@/schema/video';
+import { IVid } from '@/lib/typings/ILinkUpload';
+import { UploadedFileProps } from '@/lib/typings/IUpload';
+import { cn } from '@/lib/utils';
+import { FFmpeg } from '@ffmpeg/ffmpeg';
+import { toBlobURL } from '@ffmpeg/util';
+import { ClockIcon } from '@radix-ui/react-icons';
+import { motion } from 'framer-motion';
 import { LuLoader2 } from 'react-icons/lu';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { useStopwatch } from 'react-timer-hook';
+import { useUploadStore } from '@/zustand/stores/uploadStore';
+import { useLocation } from 'react-router-dom';
+import BodyText from '../Typography/BodyText';
 import Heading from '../Typography/Heading';
 import SubHeading from '../Typography/SubHeading';
-import BodyText from '../Typography/BodyText';
 import SelectedVideo from '../UploadVideo/SelectedVideo';
 
 // Define component props
 interface Props {
-  fromChat?: boolean;
+  // fromChat?: boolean;
   callBackFunc?: () => void;
 }
 
-const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
+const UploadCardModal = ({ callBackFunc }: Props) => {
   // Refs for video element and FFmpeg instance
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const ffmpegRef = useRef(new FFmpeg());
 
   // State hooks for managing component state
-  const [searchParams, setSearchParams] = useSearchParams();
-  const processId = searchParams.get('processId');
-  const uploadId = searchParams.get('uploadId');
-
   const [file, setFile] = useState<File>();
   const [files, setFiles] = useState<Array<UploadedFileProps>>([]);
   const [error, setError] = useState<string>('');
   const [videoURL, setVideoURL] = useState('');
   const [dragging, setDragging] = useState<boolean>(false);
-  const [chunckParts, setchunckParts] = useState<IPart[]>([]);
-  const [totalChunkSize, settotalChunkSize] = useState<number>(0);
-  const [fileuploadstatus, setfileuploadstatus] = useState({
-    audio: false,
-    video: false,
-  });
-  const [audioBase64, setAudioBase64] = useState<
-    string | ArrayBuffer | Blob | null
-  >();
-  const [videoBase64, setVideoBase64] = useState<
-    string | ArrayBuffer | Blob | null
-  >();
-  const [, setTranscodedData] = useState<IVideo>({
-    id: '',
-    video_url: '',
-    audio_url: '',
-    file_name: 'input.mp3',
-    source_file_type: 'video/mp4',
-    created_at: '',
-    video_base64: '',
-    audio_base64: '',
-    thumbnail: '',
-  });
   const [uploadProgress, setUploadProgress] = useState(0);
   const [loading, setLoading] = useState<boolean>(false);
   const [loaded, setLoaded] = useState(false);
 
-  const { minutes, seconds, start, reset } = useStopwatch();
+  const { minutes, seconds, reset } = useStopwatch();
+  const { setUploadToApp } = useUploadStore();
   const { theme } = useTheme();
 
-  // Custom hooks for video chunking and uploading
-  const { handleChunkVideo } = useVideoChunk();
-  const {
-    createProcessId,
-    getUploadLinks,
-    abortUpload,
-    completeUploadRequest,
-    promisedUploadRequest,
-    getVideoLinksDao,
-    pushAudioToSieve,
-  } = useUploadVideo();
-
-  const { user } = useAuthStore();
+  const { pathname } = useLocation();
+  const isInDocument = pathname.includes('document');
 
   // Worker for cross-origin isolation checking
   const crossOriginIsolationCheckerWorker = useMemo(
-    () => new Worker('/chat/app.worker.js'),
+    () => new Worker('/home/app.worker.js'),
     [],
   );
-
-  // Mutation hook for getting video links
-  const { mutateAsync: getVideoLinksMutation } = useMutation(getVideoLinksDao);
 
   // Function to load FFmpeg
   const load = async () => {
@@ -140,6 +89,14 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     setLoaded(true);
   };
 
+  const setUploadVideo = ({ file }: { file: File }) => {
+    const slicedfile = file;
+    const blob = new Blob([slicedfile], { type: slicedfile.type });
+    const url = URL.createObjectURL(blob);
+    setVideoURL(url);
+    setFile(slicedfile);
+  };
+
   // Function to handle video file upload
   // eslint-disable-next-line @typescript-eslint/no-shadow
   const handleVideoFileUpload = (file: any) => {
@@ -155,6 +112,8 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     // if (isAlreadyUploaded)
     //   return setError(modalLang.uploadVideo.err.upload.exist);
 
+    setUploadVideo({ file });
+
     if (
       file.name.includes('.flv') ||
       file.name.includes('.avi') ||
@@ -165,6 +124,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
         id: Math.random() * 999,
         blobLink: '',
         duration: '',
+        durationInSec: 0,
         type: 'video',
         file,
       };
@@ -200,6 +160,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
         id: Math.random() * 999,
         blobLink: videoUrl,
         duration: secondsToDuration(duration),
+        durationInSec: duration,
         file,
         type: 'video',
       };
@@ -263,22 +224,11 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     const filesFromInput: any = e.target.files;
     const arrayOfFiles = Array.from(filesFromInput);
 
-    // handleVideoFileUpload(arrayOfFiles[0]);
-    // uploadChecker(arrayOfFiles[0]);
-
     // * uncomment the bottom line and comment the top line if you want to
     // * make multiple upload.
     arrayOfFiles
       .slice(0, 1)
       ?.map((slicedfile: any) => uploadChecker(slicedfile));
-
-    if (e.target.files && e.target.files.length > 0) {
-      const slicedfile = e.target.files[0];
-      const blob = new Blob([slicedfile], { type: slicedfile.type });
-      const url = URL.createObjectURL(blob);
-      setVideoURL(url);
-      setFile(slicedfile);
-    }
   };
 
   // Function to remove a file
@@ -302,292 +252,16 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
     [ffmpegRef],
   );
 
-  // Function to upload MP4 process
-  const uploadMp4Process = async (params: {
-    process_id: string;
-    videoBlob: any;
-    file: any;
-  }) => {
-    try {
-      const response = await getUploadLinks({
-        process_id: params.process_id,
-        chunk_size: 10 * 1024 * 1024,
-        extension: 'mp4',
-        file_size: params.videoBlob.size,
-      });
-
-      console.log({ response });
-
-      if (response.upload_id !== null) {
-        setSearchParams(
-          (prev) => {
-            prev.append('uploadId', response.upload_id!);
-            return prev;
-          },
-          { replace: true },
-        );
-      }
-
-      handleChunkVideo(
-        params.file,
-        response.presigned_url,
-        setchunckParts,
-      ).then((value) => {
-        console.log('Chunking upload response', value);
-        settotalChunkSize(value);
-        setfileuploadstatus((prev) => ({
-          ...prev,
-          video: true,
-        }));
-      });
-    } catch (errors) {
-      console.log(errors);
-    }
-    getUploadLinks({
-      process_id: params.process_id,
-      chunk_size: 10 * 1024 * 1024,
-      extension: 'mp4',
-      file_size: params.videoBlob.size,
-    });
-  };
-
-  // Function to upload video
-  const uploadVideo = (process_id_param: string) => {
-    if (file) {
-      const videoBlob = new Blob([file!], { type: file?.type || 'video/mp4' });
-
-      uploadMp4Process({
-        process_id: process_id_param,
-        file,
-        videoBlob,
-      });
-    }
-  };
-
-  // Function to upload MP3 process
-  const uploadMp3Process = async (params: {
-    process_id: string;
-    audioBlob: any;
-    decodedToken: string;
-  }) => {
-    try {
-      const response = await getUploadLinks({
-        process_id: params.process_id,
-        extension: 'mp3',
-        file_size: params.audioBlob.size,
-      });
-
-      promisedUploadRequest(response.presigned_url[0], params.audioBlob).then(
-        (res) => {
-          console.log(res);
-          setfileuploadstatus((prev) => ({
-            ...prev,
-            audio: true,
-          }));
-        },
-      );
-    } catch (err) {
-      console.log(err);
-    }
-  };
-
-  // Function to transcode video to MP3
-  const transcode = async (process_id_param: string) => {
-    // if (file && file.type === "audio/mp3") return
-    const ffmpeg = ffmpegRef.current;
-    await ffmpeg.writeFile('input.mp4', await fetchFile(videoURL));
-    await ffmpeg.exec([
-      '-i',
-      'input.mp4',
-      '-af',
-      'highpass=f=200, lowpass=f=3000, afftdn=nf=-80:rf=-80',
-      '-b:a',
-      '64k',
-      'output.mp3',
-    ]);
-    const fileData = await ffmpeg.readFile('output.mp3');
-    const data = new Uint8Array(fileData as ArrayBuffer);
-    const audioBlob = new Blob([data.buffer], { type: 'audio/mp3' });
-    const videoBlob = new Blob([file!], { type: file?.type || 'video/mp4' });
-
-    if (videoRef.current) {
-      // pause(); //stop stopwatch
-      const audioURL = URL.createObjectURL(
-        new Blob([data.buffer], { type: 'audio/mp3' }),
-      );
-
-      setAudioBase64(audioBlob);
-      setVideoBase64(videoBlob);
-
-      const decodedToken = user.token;
-
-      console.log({ title: videoRef.current.title });
-
-      uploadMp3Process({
-        process_id: process_id_param,
-        audioBlob,
-        decodedToken,
-      });
-
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      blobToBase64(audioBlob).then((value: any) => {
-        console.log(value);
-      });
-
-      // audio file reader instance
-      const audioReader = new FileReader();
-      audioReader.readAsDataURL(audioBlob);
-      audioReader.addEventListener('load', () => {});
-
-      setTranscodedData({
-        id: Math.floor(Math.random() * 100).toString(),
-        video_url: videoURL,
-        audio_url: audioURL,
-        file_name: files[0].title || 'input.mp3',
-        source_file_type: file?.type || 'video/mp4',
-        created_at: new Date().toISOString(),
-      });
-    }
-  };
-
-  // Function to create a process ID
-  const createProcessID = async () => {
-    if (videoRef.current) {
-      const videoBlob = new Blob([file!], { type: file?.type || 'video/mp4' });
-
-      try {
-        const response = await createProcessId({
-          file_size: videoBlob.size,
-          transcription_name: videoRef.current.title,
-          duration_in_seconds: videoRef.current.duration,
-        });
-
-        const { process_id } = response;
-        console.log(process_id);
-
-        // Video block
-        uploadVideo(process_id);
-        // Audio block
-        transcode(process_id);
-        setSearchParams(
-          (prev) => {
-            prev.append('processId', process_id);
-            return prev;
-          },
-          { replace: true },
-        );
-      } catch (err) {
-        console.log(err);
-      }
-    }
-  };
-
   // Function to handle form submission
   const submitHandler = (e: any) => {
     e.preventDefault();
-    console.log(e);
     // transcode video
-
     setLoading(true);
-    createProcessID();
-    start();
-  };
-
-  // Function to handle abort upload
-  const handleAbortUpload = async () => {
-    try {
-      await abortUpload({
-        process_id: processId?.trim()!,
-        upload_id: uploadId?.trim()!,
-      });
-
-      // deleteFileAttachment(index);
-    } catch (err) {
-      console.log(err);
-    }
-  };
-
-  // Function to push audio to sieve
-  const PushToSieveProcess = async (presigned_url: string) => {
-    const payload: IPushAudioToSieveRequestPayload = {
-      url: presigned_url,
-      process_id: processId!,
-    };
-
-    await pushAudioToSieve(payload)
-      .then(async () => {
-        if (videoBase64 && audioBase64) {
-          const videoUrl = URL.createObjectURL(videoBase64 as Blob);
-          const audioUrl = URL.createObjectURL(audioBase64 as Blob);
-          Promise.all([
-            await persistVideoDataIDB(processId!, {
-              id: processId!,
-              audio_url: audioUrl,
-              file_name: files[0].title || 'input.mp4',
-              source_file_type: files[0].type || 'video',
-              created_at: '',
-              thumbnail: '',
-              video_url: videoUrl,
-            }),
-            await persistVideoBase64IDB(processId!, videoBase64),
-            await persistAudioBase64IDB(processId!, audioBase64),
-          ]).then(() => {
-            setTimeout(() => {
-              // if (CONFIG.SALINA_URL) {
-              //   window.location.href = `${CONFIG.SALINA_URL}/${fromChat === 'chat' ? `chat?rid=${rid}&processId=${processID}` : `video/transcription?processId=${processID}`}`;
-              // }
-              if (fromChat) {
-                if (callBackFunc) {
-                  callBackFunc();
-                }
-              } else {
-                // window.location.href = `http://localhost:5174/transcriptions/transcription?processId=${processId}`;
-                window.location.href = `${MAIN_ROUTES.VIDEO_UPLOAD}/transcription?processId=${processId}`;
-              }
-            }, 2000);
-          });
-        }
-      })
-      .catch(async (err) => {
-        console.log(err);
-      });
-  };
-
-  // Function to get file URL process
-  const GetFileURLProcess = () => {
-    getVideoLinksMutation(
-      {
-        process_id: processId!,
-        file_type: 'mp4',
-      },
-      {
-        onSuccess: async (response) => {
-          if (response.data) {
-            PushToSieveProcess(response.data.presigned_urls.converted);
-          }
-        },
-        onError: async (err: any) => {
-          console.log(err);
-        },
-      },
-    );
-  };
-
-  // Function to complete upload process
-  const CompleteUploadProcess = async () => {
-    completeUploadRequest({
-      upload_id: uploadId!,
-      process_id: processId!,
-      parts: chunckParts.sort((a, b) => a.PartNumber - b.PartNumber),
-    })
-      .then((response) => {
-        if (response.success === true) {
-          GetFileURLProcess();
-        }
-      })
-      .catch(async (err) => {
-        console.log(err);
-      });
+    setUploadToApp({
+      UploadedFiles: files,
+      uploadedTo: isInDocument ? 'transcript-chat' : 'chat',
+    });
+    callBackFunc?.();
   };
 
   // useEffect to load FFmpeg and handle termination
@@ -609,35 +283,6 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
       console.log({ crossOriginIsolated: event.data });
     };
   }, []);
-
-  // useEffect to handle upload completion
-  // eslint-disable-next-line consistent-return
-  useEffect(() => {
-    if (fileuploadstatus.audio && fileuploadstatus.video) {
-      if (processId?.trim() !== '' && uploadId?.trim() !== '') {
-        if (totalChunkSize === chunckParts.length) {
-          setTimeout(() => {
-            CompleteUploadProcess();
-          }, 3000);
-        }
-      }
-    } else if (files.length > 0) {
-      const handleBeforeUnload = async (event: BeforeUnloadEvent) => {
-        event.preventDefault();
-        await handleAbortUpload();
-      };
-
-      window.addEventListener('beforeunload', handleBeforeUnload);
-
-      return () => {
-        window.removeEventListener('beforeunload', handleBeforeUnload);
-      };
-    }
-  }, [fileuploadstatus, processId, uploadId, chunckParts, totalChunkSize]);
-
-  // useEffect(() => {
-  //   resetUploadStore();
-  // }, []);
 
   return (
     <div className="w-full py-4 px-4 pb-6 sm:px-6 xs:px-10 min-w-0">
@@ -690,13 +335,7 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
                 onDragLeave={(e) => dragOver(e, false)}
                 onDrop={dropHandler}
               >
-                {/* <Upload
-                className={cn(
-                  "w-[5rem] [&>path]:fill-black"
-                  //   uploadFrom === "/chat" && "[&>path]:fill-primary-500"
-                )} // [&>path]:fill-primary-500
-              /> */}
-                <Icon.UploadCircle
+                <UploadCircle
                   className={cn(
                     'text-[#141B34]',
                     theme !== 'light' && 'text-icon-main',
@@ -744,7 +383,6 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
                   }}
                 >
                   <LuLoader2 size={35} className="text-text-paragraph" />
-                  {/* <LoaderCircle size={35} className="text-text-paragraph" /> */}
                 </motion.div>
               </div>
             )}
@@ -771,14 +409,9 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
           <Button
             autoFocus
             id="video-upload-btn-video-file"
-            disabled={
-              // (!!error.length &&
-              //   error === modalLang.uploadVideo.err.upload.exist) ||
-              loading || uploadProgress > 0
-            }
+            disabled={loading || uploadProgress > 0}
             className="w-full mt-2"
             type="submit"
-            // loading={loading}
           >
             {uploadProgress > 0 ? 'Please wait...' : 'Upload'}
           </Button>
@@ -794,23 +427,6 @@ const UploadCardModal = ({ fromChat, callBackFunc }: Props) => {
           </span>
         )}
       </form>
-
-      {/* {activeMode === 'none' && (
-            <Flex variant="centered" className="gap-4 my-8">
-              <div className="border-t flex-1 border-[#CBD5E1]" />
-              <BodyText level={4}>OR</BodyText>
-              <div className="border-t flex-1 border-[#CBD5E1]" />
-            </Flex>
-          )} */}
-
-      {/* INSERT YT LINK */}
-      {/* {activeMode !== 'upload' && (
-            <FromLink
-              setActiveMode={setActiveMode}
-              isInHomeCard={isInHomeCard}
-              multipleFiles={multipleFiles}
-            />
-          )} */}
     </div>
   );
 };

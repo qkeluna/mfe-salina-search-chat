@@ -1,6 +1,7 @@
 export type UploadedFileProps = {
   type: 'file' | 'link' | 'video';
   duration: string;
+  durationInSec?: number;
   title: string;
   to_be_summarized?: boolean;
   id: number;
@@ -28,3 +29,8 @@ export type LinkProps = {
   link: string;
   to_be_summarized?: boolean;
 };
+
+export interface IPart {
+  PartNumber: number;
+  ETag: string;
+}

@@ -98,10 +98,18 @@ export type ICreateUploadLinksRequestPayload = {
   chunk_size?: number;
   process_id: string;
   extension: string;
-  file_size: number;
+  file_size?: number;
 };
 
 export type ICreateUploadLinksResponsePayload = {
+  success: boolean;
+  server_response: string;
+  upload_id: string | null;
+  presigned_url: string[];
+  is_multipart: boolean;
+};
+
+export type ICreateUploadLinksResponse = {
   success: boolean;
   server_response: string;
   upload_id: string | null;

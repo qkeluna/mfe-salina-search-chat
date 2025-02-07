@@ -5,15 +5,12 @@ import Icon from '@/assets/icons/Icon';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { cn } from '@/lib/utils';
-import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
-import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useEffect, useMemo } from 'react';
 import { useMutation } from 'react-query';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import useMediaQuery from '@/hooks/useMediaQuery';
-import ErrorPage from '@/components/customs/Errors/ErrorPage';
 import MakeWithAIContent from './MakeWithAIContent';
 import MakeWithAiSidebar from './MakeWithAiSidebar';
 
@@ -26,22 +23,14 @@ const MakeWithAiDashboard = () => {
   const { getChatHistory } = chatHistoryService();
   const { setChatRoomId, chatRoomId, selectedAgent } = useMakeWithAiStore();
   const [searchParams] = useSearchParams();
-  const {
-    showMakeWithAiContent,
-    setShowMakeWithAiContent,
-    setShowPdfViewer,
-    setShowDocumentChat,
-  } = useMainStore([
-    'showMakeWithAiContent',
-    'setShowMakeWithAiContent',
-    'setShowPdfViewer',
-    'setShowDocumentChat',
-  ]);
-  const { isUploadingFile } = useChatStore(['isUploadingFile']);
-  const { uploadToApp } = useUploadStore();
+  const { showMakeWithAiContent, setShowMakeWithAiContent, setShowPdfViewer } =
+    useMainStore([
+      'showMakeWithAiContent',
+      'setShowMakeWithAiContent',
+      'setShowDocumentChat',
+      'setShowPdfViewer',
+    ]);
 
-  const { pathname } = useLocation();
-  const isInDocument = pathname.includes('document');
   const fileId = searchParams.get('fileId');
 
   const isDesktop = useMediaQuery('(min-width: 1200px)');
@@ -105,16 +94,6 @@ const MakeWithAiDashboard = () => {
   useEffect(() => {
     setShowMakeWithAiContent(true);
   }, []);
-
-  if (
-    isInDocument &&
-    (isUploadingFile || uploadToApp.UploadedFiles.length !== 0)
-  ) {
-    setShowPdfViewer(false);
-    setShowDocumentChat(false);
-
-    return <ErrorPage />;
-  }
 
   return (
     <div

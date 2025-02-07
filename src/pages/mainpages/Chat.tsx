@@ -590,7 +590,7 @@ const Chat = () => {
       formData.append('youtube_link', video_source!);
     }
 
-    if (file_id) {
+    if (file_id && file_id.length > 1) {
       formData.append('file_id', file_id);
     }
 
@@ -1441,14 +1441,16 @@ const Chat = () => {
     }
 
     if (getChatHistoryData && getChatHistoryData.length > 0) {
-      const currentFileID =
-        getChatHistoryData[0].file_id &&
-        getChatHistoryData[0].file_id.length > 0
-          ? getChatHistoryData[0].file_id[0]
-          : '';
+      // const currentFileID =
+      //   getChatHistoryData[0].file_id &&
+      //   getChatHistoryData[0].file_id.length > 0
+      //     ? getChatHistoryData[0].file_id[
+      //         getChatHistoryData[0].file_id.length - 1
+      //       ]
+      //     : '';
 
       setSelectedPlatform(getChatHistoryData[0].platform);
-      setCurrentFileId(currentFileID);
+      // setCurrentFileId(currentFileID);
     }
 
     handleShortSummarize({});
@@ -1574,10 +1576,10 @@ const Chat = () => {
       setChat({ ...chat, refetch: chatHistoryRefresh });
 
       if (
-        (getChatHistoryData[0].suggested_replies.length > 0 &&
-          isSuggestReply) ||
-        (getChatHistoryData[0].suggested_replies.length === 0 &&
-          !isSuggestReply)
+        getChatHistoryData[0]?.suggested_replies &&
+        (getChatHistoryData[0].suggested_replies.length === 0 ||
+          (getChatHistoryData[0].suggested_replies.length > 0 &&
+            isSuggestReply))
       ) {
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
@@ -1635,6 +1637,11 @@ const Chat = () => {
             stopProcess: true,
           });
         }
+      }
+
+      if (chatRoomData.data[0].files && chatRoomData.data[0].files.length > 0) {
+        const latestFile = chatRoomData.data[0].files[0]._id;
+        setCurrentFileId(latestFile);
       }
     }
   }, [chatRoomData]);
@@ -1982,9 +1989,7 @@ const Chat = () => {
                                           uploadFrom="chat"
                                           key={item.title}
                                           upload={item}
-                                          currentChatRoomId={
-                                            uploadToApp.currentChatRoomId
-                                          }
+                                          currentChatRoomId={rid!}
                                         />
                                       );
                                     })}
