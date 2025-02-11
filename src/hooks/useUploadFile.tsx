@@ -454,13 +454,11 @@ const useUploadFile = () => {
 
           setVideoLink(transcription.video_source);
         } else {
-          console.log('file_name', file_name);
           getVideoLink({ processId: transcription._id, hasPIP, file_name });
         }
       }
 
       setVideoDetails(transcription);
-      console.log('hello', transcription);
 
       if (
         (progressBarAsString === '100%' || progressStatus === 'done') &&
