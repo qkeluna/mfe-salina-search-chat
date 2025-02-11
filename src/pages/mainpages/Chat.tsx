@@ -19,10 +19,7 @@ import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { uploadProgressService } from '@/dataServices/bebot/uploadProgress';
 import useUploadFile from '@/hooks/useUploadFile';
-import {
-  extractServerErrorMessage,
-  secondsToDuration,
-} from '@/lib/helpers/stringHelpers';
+import { secondsToDuration } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import {
@@ -1494,7 +1491,6 @@ const Chat = () => {
       setRefetch(false);
       setFileList([]);
     } else if (isError && progressError) {
-      const { message } = extractServerErrorMessage(progressError);
       setRefetch(false);
       setMessages([]);
       setMultipleFileId('');
@@ -1507,9 +1503,8 @@ const Chat = () => {
       toast({
         variant: 'destructive',
         title: toastLang.error,
-        description: message,
-        duration: 2500,
-        isFileUpload: true,
+        description: progressError?.response?.data?.data?.message,
+        duration: Infinity,
         action: (
           <ToastAction
             isFileUpload

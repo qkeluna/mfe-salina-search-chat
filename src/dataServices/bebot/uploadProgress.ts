@@ -10,6 +10,16 @@ import { useQuery } from 'react-query';
 
 const { GET, POST } = useAxios();
 
+interface ApiErrorResponse {
+  response?: {
+    data: {
+      data: {
+        message: string;
+      };
+    };
+  };
+}
+
 export const uploadProgressService = () => {
   const getFileProgressDao = async (payload: IUploadProgressRequestPayload) => {
     const response = await GET<IUploadProgressResponsePayload>({
@@ -31,7 +41,7 @@ export const uploadProgressService = () => {
   };
 
   const getFileProgress = (id?: string, refetch?: boolean) => {
-    return useQuery<IUploadProgressResponsePayload, Error>(
+    return useQuery<IUploadProgressResponsePayload, ApiErrorResponse>(
       ['file_progress', id],
       () => getFileProgressDao({ file_id: id as string }),
       {
