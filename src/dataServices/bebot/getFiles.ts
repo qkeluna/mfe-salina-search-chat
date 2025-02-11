@@ -9,7 +9,7 @@ import { useInfiniteQuery, useMutation } from 'react-query';
 
 const { GET, POST, DELETE } = useAxios();
 
-type UploadVideoFilePayload = {
+export type UploadVideoFilePayload = {
   transcription_id: string;
   file_size: number;
   platform: string;
@@ -17,6 +17,7 @@ type UploadVideoFilePayload = {
     type: string;
     transcription_name: string;
   };
+  chat_room_id?: string;
 };
 type UploadVideoFileResponse = {
   data: {

@@ -27,7 +27,6 @@ export const useSetPlayerLink = () => {
       }
       return setVideoLink(videoUrl);
     }
-
     return setVideoLink('');
   };
 
