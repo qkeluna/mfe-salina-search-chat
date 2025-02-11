@@ -3,6 +3,8 @@ import { gsap } from 'gsap/all';
 import { CSSPlugin } from 'gsap';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { useStopwatch } from 'react-timer-hook';
+import { ClockIcon } from '@radix-ui/react-icons';
 
 interface Props {
   className?: string;
@@ -10,6 +12,7 @@ interface Props {
   progress: string;
   hasStatus?: boolean;
   statusClassname?: string;
+  timer?: boolean;
 }
 
 const ProgressBar = ({
@@ -18,12 +21,15 @@ const ProgressBar = ({
   progress = '0',
   hasStatus = false,
   statusClassname,
+  timer = false,
 }: Props) => {
   const [progressBar, setProgressBar] = useState(
-    Number(progress) < 0 ? 0 : Number(progress)
+    Number(progress) < 0 ? 0 : Number(progress),
   );
   const bar = useRef<HTMLDivElement>(null);
   gsap.registerPlugin(CSSPlugin);
+
+  const { minutes, seconds, start } = useStopwatch();
 
   // useEffect(() => {
   //   const timeline = gsap.timeline();
@@ -49,7 +55,7 @@ const ProgressBar = ({
       }
 
       setProgressBar((prev) => {
-        if (prev < Number(progress)) {
+        if (prev < Number(progress) && prev < 100) {
           return prev + 1;
         }
         return prev;
@@ -68,33 +74,49 @@ const ProgressBar = ({
     };
   }, [progressBar, progress]);
 
+  useEffect(() => {
+    start();
+  }, []);
+
   return (
-    <div className="flex items-center w-full">
-      <div
-        data-progress={progress}
-        className={cn(
-          `flex-auto w-full h-2 border border-[#32D291] rounded-lg bg-gray-500`,
-          className
-        )}
-      >
+    <div className="w-full">
+      <div className="flex items-center w-full gap-2">
         <div
-          ref={bar}
+          data-progress={progress}
           className={cn(
-            `bg-[#32D291] duration-1000 transition-all ease-out h-full w-0 rounded-full`,
-            innerClassName
-          )}
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-      {hasStatus && (
-        <p
-          className={cn(
-            'flex items-center justify-end bg-red-500/0 w-[2.5rem] transition-all duration-1000 ease-in',
-            statusClassname
+            `flex-auto w-full h-2 border border-[#32D291] rounded-lg bg-gray-500`,
+            className,
           )}
         >
-          {progressBar}%
-        </p>
+          <div
+            ref={bar}
+            className={cn(
+              `bg-[#32D291] duration-1000 transition-all ease-out h-full w-0 rounded-full`,
+              innerClassName,
+            )}
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+
+        {hasStatus && (
+          <p
+            className={cn(
+              'flex items-center justify-end tabular-nums bg-red-500/0 w-[2.5rem] transition-all duration-1000 ease-in',
+              statusClassname,
+            )}
+          >
+            {progressBar}%
+          </p>
+        )}
+      </div>
+      {timer && (
+        <div className="flex items-center gap-1">
+          <ClockIcon />
+          <p className="text-xs text-main">
+            {minutes.toString().padStart(2, '0')}:
+            {seconds.toString().padStart(2, '0')}
+          </p>
+        </div>
       )}
     </div>
   );

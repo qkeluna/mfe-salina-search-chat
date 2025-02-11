@@ -192,7 +192,16 @@ const TranscriptChat = () => {
     data: progressData,
     isError,
     error: progressError,
-  } = getFileProgress(currentFileId!, refetch);
+  } = getFileProgress(
+    currentFileId?.length === 1 &&
+      chatRoomData?.data?.[0]?.files?.length &&
+      chatRoomData?.data?.[0]?.files?.length > 0
+      ? chatRoomData?.data?.[0]?.files
+          ?.filter((file) => file.file_type !== 'note')
+          ?.slice(-1)[0]?._id
+      : currentFileId,
+    refetch,
+  );
 
   const {
     data: chatHistory,
@@ -364,7 +373,7 @@ const TranscriptChat = () => {
       formData.append('youtube_link', video_source!);
     }
 
-    if (file_id) {
+    if (file_id && file_id.length > 1) {
       formData.append('file_id', file_id);
     }
     formData.append('user_id', user ? user._id : '');
@@ -680,6 +689,7 @@ const TranscriptChat = () => {
     if (
       getChatHistoryData &&
       getChatHistoryData.length > 0 &&
+      getChatHistoryData[0].agent_name &&
       getChatHistoryData[0].agent_name.length > 0
     ) {
       if (
@@ -789,7 +799,7 @@ const TranscriptChat = () => {
 
   useEffect(() => {
     if (
-      getChatHistoryData.length === 3 &&
+      getChatHistoryData.length > 1 &&
       !autoGenerateLoading &&
       chatRoomData &&
       chatRoomData?.data.length > 0 &&
@@ -822,10 +832,10 @@ const TranscriptChat = () => {
       setChat({ ...chat, refetch: chatHistoryRefresh });
 
       if (
-        (getChatHistoryData[0].suggested_replies.length > 0 &&
-          isSuggestReply) ||
-        (getChatHistoryData[0].suggested_replies.length === 0 &&
-          !isSuggestReply)
+        getChatHistoryData[0]?.suggested_replies &&
+        (getChatHistoryData[0].suggested_replies.length === 0 ||
+          (getChatHistoryData[0].suggested_replies.length > 0 &&
+            isSuggestReply))
       ) {
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
@@ -1149,7 +1159,7 @@ const TranscriptChat = () => {
 
               {uploadToApp.UploadedFiles &&
                 uploadToApp.UploadedFiles.length !== 0 &&
-                uploadToApp.uploadedTo === 'chat' &&
+                uploadToApp.uploadedTo === 'transcript-chat' &&
                 uploadToApp.UploadedFiles.map((item) => {
                   return (
                     <UploadCard
@@ -1204,8 +1214,6 @@ const TranscriptChat = () => {
           {share.isShareMode ? (
             <ShareButton />
           ) : (
-            // TODO: connect to MessageBar endpoint
-
             <MessageBar
               refetchChatroom={chatRoomRefetch}
               id={
@@ -1238,10 +1246,6 @@ const TranscriptChat = () => {
               }
               isTranscriptChat
             />
-
-            // <div className="bg-red-400 text-white flex items-center justify-center w-full h-[140px] max-w-full !min-w-0 absolute md:mr-8 !bottom-0 mr-8 rounded-none left-0">
-            //   Connect to MessageBar endpoint
-            // </div>
           )}
         </div>
       )}

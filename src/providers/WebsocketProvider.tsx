@@ -1,4 +1,3 @@
-/* eslint-disable no-underscore-dangle */
 import { CONFIG } from '@/config/config';
 import {
   createContext,
@@ -35,9 +34,8 @@ const WebsocketProvider = ({ children }: SocketProviderProps) => {
       reconnection: true,
       reconnectionAttempts: 100,
       reconnectionDelay: 1000,
+      transports: ['websocket', 'polling'],
     });
-
-    (window as any).__SOCKET_CONNECTION__ = socketRef.current;
   }
 
   const socket = socketRef.current;
@@ -92,18 +90,8 @@ export default WebsocketProvider;
 // Hook to use the Socket context
 export const useWebSocket = (): SocketContextType => {
   const context = useContext(SocketContext);
-
-  if (context !== undefined) {
-    return context;
+  if (context === undefined) {
+    throw new Error('useSocket must be used within a SocketProvider');
   }
-
-  // Check for existing global socket connection
-  const globalSocket = (window as any).__SOCKET_CONNECTION__;
-  if (globalSocket) {
-    return {
-      socket: globalSocket,
-      websocketIsConnected: globalSocket.connected,
-    };
-  }
-  throw new Error('useSocket must be used within a SocketProvider');
+  return context;
 };

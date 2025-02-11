@@ -126,8 +126,8 @@ const Chat = () => {
     setCurrentFileId,
     multipleFileId,
     setMultipleFileId,
-    fileIdError,
-    setFileIdError,
+    // fileIdError,
+    // setFileIdError,
   } = useFileStore();
 
   const { user, setSalinaToken, salinaToken } = useAuthStore();
@@ -394,15 +394,15 @@ const Chat = () => {
     isError,
     error: progressError,
   } = getFileProgress(
-    isInDocumentView && fileID
-      ? fileID
-      : currentFileId?.length === 1 &&
-          chatRoomData?.data?.[0]?.files?.length &&
-          chatRoomData?.data?.[0]?.files?.length > 0
-        ? chatRoomData?.data?.[0]?.files
-            ?.filter((file) => file.file_type !== 'note')
-            ?.slice(-1)[0]?._id
-        : currentFileId,
+    // isInDocumentView && fileID
+    //   ? fileID
+    currentFileId?.length === 1 &&
+      chatRoomData?.data?.[0]?.files?.length &&
+      chatRoomData?.data?.[0]?.files?.length > 0
+      ? chatRoomData?.data?.[0]?.files
+          ?.filter((file) => file.file_type !== 'note')
+          ?.slice(-1)[0]?._id
+      : currentFileId,
     refetch,
   );
 
@@ -590,7 +590,7 @@ const Chat = () => {
       formData.append('youtube_link', video_source!);
     }
 
-    if (file_id) {
+    if (file_id && file_id.length > 1) {
       formData.append('file_id', file_id);
     }
 
@@ -939,44 +939,46 @@ const Chat = () => {
       if (callShortSummarize) {
         setIsUploadingFile(false);
         setRefetch(false);
-        const chatroomDataFiles = chatRoomData.data[0].files || [];
+        // const chatroomDataFiles = chatRoomData.data[0].files || [];
 
-        let latestFile;
+        // let latestFile;
 
         // Special case for two files, one of which is a note
-        if (chatroomDataFiles.length === 2) {
-          const firstFile = chatRoomData?.data?.[0]?.files[0];
-          const secondFile = chatRoomData?.data?.[0]?.files[1];
+        // if (chatroomDataFiles.length === 2) {
+        //   const firstFile = chatRoomData?.data?.[0]?.files[0];
+        //   const secondFile = chatRoomData?.data?.[0]?.files[1];
 
-          if (
-            (firstFile.file_type === 'file' ||
-              firstFile.file_type === 'pdf' ||
-              firstFile.file_type === 'video') &&
-            secondFile.file_type === 'note'
-          ) {
-            latestFile = chatRoomData?.data?.[0]?.files[0];
-          } else if (fileIdError !== '') {
-            latestFile = chatRoomData?.data?.[0]?.files.find(
-              (file) => file._id !== fileIdError,
-            );
+        //   if (
+        //     (firstFile.file_type === 'file' ||
+        //       firstFile.file_type === 'pdf' ||
+        //       firstFile.file_type === 'video') &&
+        //     secondFile.file_type === 'note'
+        //   ) {
+        //     latestFile = chatRoomData?.data?.[0]?.files[0];
+        //   } else if (fileIdError !== '') {
+        //     latestFile = chatRoomData?.data?.[0]?.files.find(
+        //       (file) => file._id !== fileIdError,
+        //     );
 
-            if (latestFile) {
-              setFileIdError('');
-            }
-          } else {
-            latestFile =
-              chatRoomData?.data?.[0]?.files[chatroomDataFiles.length - 1];
-          }
-        } else {
-          latestFile =
-            chatRoomData?.data?.[0]?.files[chatroomDataFiles.length - 1];
-        }
+        //     if (latestFile) {
+        //       setFileIdError('');
+        //     }
+        //   } else {
+        //     latestFile = currentFileId;
+        //   }
+        // } else {
+        //   latestFile = currentFileId;
+        // }
 
         setRefetch(false);
 
         const basePayload = {
-          platform: getChatHistoryData[0].platform,
-          file_id: latestFile._id,
+          platform: videoFiles.includes(
+            getChatHistoryData[0].files?.[0].file_type,
+          )
+            ? ('salina' as const)
+            : ('bebot' as const),
+          file_id: currentFileId || '',
           chat_room_id: chatRoomData.data[0]._id,
           isGenerateImage:
             selectedMode === 'image' ? true : (generateImage as boolean),
@@ -1441,14 +1443,7 @@ const Chat = () => {
     }
 
     if (getChatHistoryData && getChatHistoryData.length > 0) {
-      const currentFileID =
-        getChatHistoryData[0].file_id &&
-        getChatHistoryData[0].file_id.length > 0
-          ? getChatHistoryData[0].file_id[0]
-          : '';
-
       setSelectedPlatform(getChatHistoryData[0].platform);
-      setCurrentFileId(currentFileID);
     }
 
     handleShortSummarize({});
@@ -1574,10 +1569,10 @@ const Chat = () => {
       setChat({ ...chat, refetch: chatHistoryRefresh });
 
       if (
-        (getChatHistoryData[0].suggested_replies.length > 0 &&
-          isSuggestReply) ||
-        (getChatHistoryData[0].suggested_replies.length === 0 &&
-          !isSuggestReply)
+        getChatHistoryData[0]?.suggested_replies &&
+        (getChatHistoryData[0].suggested_replies.length === 0 ||
+          (getChatHistoryData[0].suggested_replies.length > 0 &&
+            isSuggestReply))
       ) {
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
@@ -1635,6 +1630,17 @@ const Chat = () => {
             stopProcess: true,
           });
         }
+      }
+
+      if (chatRoomData.data[0].files && chatRoomData.data[0].files.length > 0) {
+        const latestFile =
+          chatRoomData?.data?.[0]?.files?.length &&
+          chatRoomData?.data?.[0]?.files?.length > 0 &&
+          chatRoomData?.data?.[0]?.files?.filter(
+            (file) => file.file_type !== 'note',
+          )?.[0]?._id;
+
+        setCurrentFileId(latestFile);
       }
     }
   }, [chatRoomData]);
@@ -1941,7 +1947,9 @@ const Chat = () => {
                           {uploadToApp.UploadedFiles &&
                             !chatroomIsLoading &&
                             uploadToApp.UploadedFiles.length !== 0 &&
-                            uploadToApp.uploadedTo === 'chat' && (
+                            ((isInDocumentView &&
+                              uploadToApp.uploadedTo === 'transcript-chat') ||
+                              uploadToApp.uploadedTo === 'chat') && (
                               <div
                                 className={cn(
                                   'flex items-stretch relative w-full snap-mandatory snap-y border-t border-stroke-card min-h-[calc(100vh-61px)]',
@@ -1982,9 +1990,7 @@ const Chat = () => {
                                           uploadFrom="chat"
                                           key={item.title}
                                           upload={item}
-                                          currentChatRoomId={
-                                            uploadToApp.currentChatRoomId
-                                          }
+                                          currentChatRoomId={rid!}
                                         />
                                       );
                                     })}

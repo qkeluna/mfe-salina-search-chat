@@ -1,25 +1,68 @@
+/* eslint-disable consistent-return */
+/* eslint-disable no-plusplus */
 import { useAxios } from '@/hooks/useAxios';
 import { transformPayload } from '@/lib/transformPayload';
 import {
-  IAbortUploadRequestPayload,
-  ICompleteUploadRequestPayload,
-  ICompleteUploadResponse,
   ICreateProcessIdRequestPayload,
   ICreateProcessIdResponsePayload,
   ICreateUploadLinksRequestPayload,
-  ICreateUploadLinksResponsePayload,
+  ICreateUploadLinksResponse,
   IGetLinks,
   IGetLinksResponse,
-  IProcessVideoRequestPayload,
-  IProcessVideoResponse,
-  IPushAudioToSieveRequestPayload,
 } from '@/lib/typings/ISalina';
-import { SALINA } from '@/shared/endpoints/endpoints';
+import { IPart } from '@/lib/typings/IUpload';
+import { BEBOT, NEW_WORKFLOW, SALINA } from '@/shared/endpoints/endpoints';
 import { IWaveform } from '@/zustand/stores/videoStore';
-import { useQuery } from 'react-query';
 import axios from 'axios';
+import { useMutation, useQuery } from 'react-query';
+
+type ICompeteUploadRequestPayload = {
+  process_id: string;
+  upload_id: string;
+  parts: IPart[];
+};
+
+type ICompleteUploadResponse = {
+  success: boolean;
+};
+
+export type IAbortUploadRequestPayload = {
+  upload_id: string;
+  process_id: string;
+};
+
+type PushJobPayload = {
+  process_id: string;
+  url: string;
+  file_id: string;
+  chat_room_id?: string;
+};
+
+type UploadVideoFilePayload = {
+  transcription_id: string;
+  file_size: number;
+  platform: string;
+  file: {
+    type: string;
+    transcription_name: string;
+  };
+};
+
+type UploadVideoFileResponse = {
+  data: {
+    file_id: string;
+    chat_room_id: string;
+  };
+  server_response: string;
+  success: boolean;
+};
+
+type UploadThumbnailPayload = {
+  thumbnail?: string;
+} & ICreateUploadLinksRequestPayload;
 
 const { GET, POST, DELETE } = useAxios();
+
 export const useUploadVideo = () => {
   const createProcessId = async (payload: ICreateProcessIdRequestPayload) => {
     const response = await POST<ICreateProcessIdResponsePayload>({
@@ -30,30 +73,10 @@ export const useUploadVideo = () => {
   };
 
   const getUploadLinks = async (payload: ICreateUploadLinksRequestPayload) => {
-    const response = await GET<ICreateUploadLinksResponsePayload>({
+    // const transformedPayload = transformPayload(payload);
+    const response = await GET<ICreateUploadLinksResponse>({
       url: SALINA.NEW_WORKFLOW.UPLOAD_VIDEO,
       params: payload,
-    });
-    return response.data;
-  };
-
-  const completeUploadRequest = async (
-    payload: ICompleteUploadRequestPayload,
-  ) => {
-    const response = await POST<ICompleteUploadResponse>({
-      url: SALINA.NEW_WORKFLOW.COMPLETE_UPLOAD,
-      data: payload,
-    });
-    return response.data;
-  };
-
-  const processVideoRequest = async (payload: IProcessVideoRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
-    const response = await POST<IProcessVideoResponse>({
-      url: SALINA.NEW_WORKFLOW.PROCESS_VIDEO,
-      params: {
-        token: transformedPayload,
-      },
     });
     return response.data;
   };
@@ -102,6 +125,12 @@ export const useUploadVideo = () => {
     );
   };
 
+  const getVideoLinksMutation = () => {
+    return useMutation({
+      mutationFn: getVideoLinksDao,
+    });
+  };
+
   const generateWaveform = async (file_url: string) => {
     const response = await POST<IWaveform>({
       url: SALINA.NEW_WORKFLOW.GET_JSON_WAVEFORM,
@@ -112,7 +141,7 @@ export const useUploadVideo = () => {
     return response.data;
   };
 
-  const pushAudioToSieve = async (payload: IPushAudioToSieveRequestPayload) => {
+  const pushAudioToSieve = async (payload: PushJobPayload) => {
     // const transformedPayload = transformPayload({
     //   url: file_url,
     //   process_id,
@@ -121,23 +150,109 @@ export const useUploadVideo = () => {
     // const formData = new FormData();
     // formData.append('token', transformedPayload);
 
+    const updatedPayload = {
+      ...payload,
+      transcriber: 'assemblyai',
+      diarized: true,
+      chat_room_id: payload.chat_room_id,
+    };
+
     const response = await POST<any>({
-      url: SALINA.NEW_WORKFLOW.SIEVE,
-      data: payload,
+      url: SALINA.NEW_WORKFLOW.PUSH,
+      // params: {
+      //   token: transformedPayload,
+      // },
+
+      data: updatedPayload,
     });
 
+    return response.data;
+  };
+
+  const CompleteUploadRequest = async (
+    payload: ICompeteUploadRequestPayload,
+  ) => {
+    const response = await POST<ICompleteUploadResponse>({
+      url: SALINA.NEW_WORKFLOW.COMPLETE_UPLOAD,
+      data: payload,
+    });
     return response.data;
   };
 
   const abortUpload = async (payload: IAbortUploadRequestPayload) => {
     const transformedPayload = transformPayload(payload);
     const response = await DELETE({
-      url: SALINA.NEW_WORKFLOW.ABORT_UPLOAD,
+      url: NEW_WORKFLOW.ABORT_UPLOAD,
       params: {
         token: transformedPayload,
       },
     });
     return response.data;
+  };
+
+  const base64ToFile = (base64String: string) => {
+    const replacedBase64String = base64String.replace(
+      'data:image/jpeg;base64,',
+      '',
+    );
+
+    // Convert Base64 string to a Blob
+    const byteCharacters = atob(replacedBase64String);
+    const byteNumbers = new Uint8Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const blob = new Blob([byteNumbers], { type: 'image/jpeg' });
+
+    // Create a File object from the Blob
+    const file = new File([blob], 'image.jpeg', { type: 'image/jpeg' });
+
+    // Log the result
+
+    return file;
+  };
+
+  const useUploadVideoThumbnail = async (payload: UploadThumbnailPayload) => {
+    const { thumbnail, ...rest } = payload;
+
+    const response = await getUploadLinks(rest);
+
+    const responseFile = base64ToFile(payload.thumbnail as string);
+
+    try {
+      const responseApi = await axios.put(
+        `${response?.presigned_url[0]}`,
+        responseFile,
+        {
+          headers: {
+            'Content-Type': 'application/binary',
+          },
+        },
+      );
+
+      return responseApi;
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const uploadVideoFile = async (payload: UploadVideoFilePayload) => {
+    // const transformedPayload = transformPayload(payload);
+
+    const response = await POST<UploadVideoFileResponse>({
+      url: BEBOT.UPLOAD.VIDEO_FILES,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const uploadVideoFileMutaion = () => {
+    const mutation = useMutation({
+      mutationFn: uploadVideoFile,
+    });
+
+    return mutation;
   };
 
   return {
@@ -147,9 +262,11 @@ export const useUploadVideo = () => {
     getVideoLinks,
     generateWaveform,
     pushAudioToSieve,
-    completeUploadRequest,
-    processVideoRequest,
-    promisedUploadRequest,
+    CompleteUploadRequest,
+    getVideoLinksMutation,
     abortUpload,
+    useUploadVideoThumbnail,
+    promisedUploadRequest,
+    uploadVideoFileMutaion,
   };
 };

@@ -36,9 +36,9 @@ import useCreateVideoChatService, {
   CreateChatRoomPayload,
 } from '@/dataServices/salina/createVideoChat';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
-import { useVideoStore } from '@/zustand/stores/videoStore';
 import { chatLang } from '@/lib/lang/chatLang';
 import useWebSocketHook from './useWebsocket';
+import { useSetPlayerLink } from './useSetPlayerLink';
 
 export type CreateFileIdAndRoomIdProps = {
   transcriptionName?: string;
@@ -82,8 +82,6 @@ const useUploadFile = () => {
     setDownloadInProgress,
   } = useUploadStore();
 
-  const { setTranscodedData } = useVideoStore(['setTranscodedData']);
-
   const { setVideoLink, setVideoDetails, setAudioStreamLink } = transcribeStore(
     ['setVideoLink', 'setVideoDetails', 'setAudioStreamLink'],
   );
@@ -122,6 +120,8 @@ const useUploadFile = () => {
 
   const { mutateAsync: getFileProgressStatus } =
     useMutation(getFileProgressDao);
+
+  const { setPlayerLink } = useSetPlayerLink();
 
   /**
    * Fetches the audio link for a given process ID and updates the state accordingly.
@@ -194,16 +194,19 @@ const useUploadFile = () => {
       const getVideoBlob = await getVideo.blob();
       const videoUrl = URL.createObjectURL(getVideoBlob);
 
-      setTranscodedData(
-        {
-          file_name,
-          video_base64: getVideoBlob,
-          audio_base64: getAudioBlob,
-          audio_url: audioUrl,
-          video_url: videoUrl,
-        },
-        true,
-      );
+      // setTranscodedData({
+      //   file_name,
+      //   video_base64: getVideoBlob,
+      //   audio_base64: getVideoBlob,
+      //   audio_url: audioUrl,
+      //   video_url: videoUrl,
+      // });
+
+      setPlayerLink({
+        file_name: file_name!,
+        audioUrl,
+        videoUrl,
+      });
     } catch (error) {
       const { message } = extractServerErrorMessage(error);
 
@@ -451,11 +454,13 @@ const useUploadFile = () => {
 
           setVideoLink(transcription.video_source);
         } else {
+          console.log('file_name', file_name);
           getVideoLink({ processId: transcription._id, hasPIP, file_name });
         }
       }
 
       setVideoDetails(transcription);
+      console.log('hello', transcription);
 
       if (
         (progressBarAsString === '100%' || progressStatus === 'done') &&

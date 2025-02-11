@@ -239,7 +239,7 @@ const zustandVideoPlayerStore = (set: SetState<VideoPlayerState>) => ({
 });
 
 export const usevideoPlayerStore = create<VideoPlayerState>(
-  zustandVideoPlayerStore
+  zustandVideoPlayerStore,
 );
 
 export const videoPlayerStore = createStoreWithSelectors(usevideoPlayerStore);

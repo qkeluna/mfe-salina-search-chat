@@ -273,7 +273,7 @@ const ChatIconSection = ({
       type: 'pip',
       isFor: 'Picture in Picture',
       disabled: videoLink === '',
-      hidden: isInDocument,
+      hidden: isInDocument && videoLink === '',
     },
     {
       icon: (

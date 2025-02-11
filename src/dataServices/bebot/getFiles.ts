@@ -1,23 +1,48 @@
 import { useAxios } from '@/hooks/useAxios';
-import { transformPayload } from '@/lib/transformPayload';
 import {
   GetFilesPayload,
   IFilesResponse,
   UpadateFilePayload,
 } from '@/lib/typings/IFile';
 import { BEBOT } from '@/shared/endpoints/endpoints';
-import { useInfiniteQuery } from 'react-query';
+import { useInfiniteQuery, useMutation } from 'react-query';
 
 const { GET, POST, DELETE } = useAxios();
 
+export type UploadVideoFilePayload = {
+  transcription_id: string;
+  file_size: number;
+  platform: string;
+  file: {
+    type: string;
+    transcription_name: string;
+  };
+  chat_room_id?: string;
+};
+type UploadVideoFileResponse = {
+  data: {
+    file_id: string;
+    chat_room_id: string;
+  };
+  server_response: string;
+  success: boolean;
+};
+
 export const useFileServices = () => {
   const getFiles = async (payload?: GetFilesPayload) => {
-    const transformedPayload = transformPayload(payload);
+    // const transformedPayload = payloadWithToken(payload);
     const response = await GET<IFilesResponse>({
-      url: BEBOT.UPLOAD.FILES,
+      // url: BEBOT.UPLOAD.FILES,
+      url: BEBOT.GET.FILES,
+      // params: {
+      //   token: transformedPayload,
+      // },
+
       params: {
-        token: transformedPayload,
+        ...payload!,
       },
+
+      // data: payload!,
     });
 
     return response.data;
@@ -61,33 +86,40 @@ export const useFileServices = () => {
   };
 
   const updateFile = async (payload: UpadateFilePayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST({
       url: BEBOT.UPLOAD.UPDATE,
-      params: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
 
     return response.data;
   };
 
-  type DeleteFilePayload = {
-    file_id: string[];
-  };
-
-  const deleteFile = async (payload: DeleteFilePayload) => {
-    const transformedPayload = transformPayload(payload);
-
+  const deleteFile = async (payload: string[]) => {
     const response = await DELETE({
       url: BEBOT.UPLOAD.DELETE,
-      params: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
 
     return response.data;
+  };
+
+  const uploadVideoFile = async (payload: UploadVideoFilePayload) => {
+    // const transformedPayload = transformPayload(payload);
+
+    const response = await POST<UploadVideoFileResponse>({
+      url: BEBOT.UPLOAD.VIDEO_FILES,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  const uploadVideoFileMutaion = () => {
+    const mutation = useMutation({
+      mutationFn: uploadVideoFile,
+    });
+
+    return mutation;
   };
 
   return {
@@ -95,5 +127,6 @@ export const useFileServices = () => {
     updateFile,
     getFiles,
     getInifiniteFiles,
+    uploadVideoFileMutaion,
   };
 };
