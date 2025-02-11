@@ -487,7 +487,6 @@ const SingleFile = ({
                     variant="secondary"
                     className="bg-gray-400 hover:bg-gray-500 cursor-pointer"
                     onClick={(e) => {
-                      console.log('transcription_id', item);
                       e.stopPropagation();
 
                       handleShowPip(item?.transcription_id!);

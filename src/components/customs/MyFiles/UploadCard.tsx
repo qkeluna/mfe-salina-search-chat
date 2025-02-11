@@ -45,6 +45,7 @@ import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import Icon from '@/assets/icons/Icon';
 import { chatLang } from '@/lib/lang/chatLang';
+import { transcriptionProcessLang } from '@/lib/lang/transcriptionProcessLang';
 import Avatar from '../Chat/Avatar';
 import ProgressBar from '../ProgressBar/ProgressBar';
 import BodyText from '../Typography/BodyText';
@@ -151,7 +152,9 @@ const UploadCard = ({
 
   // * FFMPEG ***********************
 
-  const [displayCurrentStatus, setDisplayCurrentStatus] = useState('');
+  const [displayCurrentStatus, setDisplayCurrentStatus] = useState(
+    transcriptionProcessLang.createProcessID,
+  );
   const [isUploaded, setIsUploaded] = useState(false);
   const [currentStatus, setCurrentStatus] = useState<UploadStatus>();
   const [fileId, setFileId] = useState('');
@@ -201,6 +204,8 @@ const UploadCard = ({
     file: File;
   }) => {
     try {
+      setDisplayCurrentStatus(transcriptionProcessLang.createS3Link);
+
       const response = await getUploadLinks({
         process_id: params.process_id,
         chunk_size: 10 * 1024 * 1024,
@@ -208,6 +213,12 @@ const UploadCard = ({
         // extension: 'mp4',
         file_size: params.videoBlob.size,
       });
+
+      setDisplayCurrentStatus(
+        transcriptionProcessLang.transcoding(
+          uploadFileTypeChecker(params.file.name).toLocaleLowerCase(),
+        ),
+      );
 
       setuploadID(response.upload_id!);
 
@@ -248,6 +259,8 @@ const UploadCard = ({
     file: File;
   }) => {
     try {
+      setDisplayCurrentStatus(transcriptionProcessLang.uploadS3);
+
       const response = await getUploadLinks({
         process_id: params.process_id,
         // extension: getFileExtension(params.file.name),
@@ -266,6 +279,9 @@ const UploadCard = ({
       );
     } catch (error) {
       console.log(error);
+      setDisplayCurrentStatus(
+        transcriptionProcessLang.error('uploading audio'),
+      );
     }
   };
 
@@ -411,6 +427,8 @@ const UploadCard = ({
 
   // * Create Process Id for the uploaded video
   const handleCreateProcessId = async ({ file }: { file: File }) => {
+    setDisplayCurrentStatus(transcriptionProcessLang.createProcessID);
+
     try {
       if (upload.type === 'video') {
         const response = await createProcessId({
@@ -579,6 +597,8 @@ const UploadCard = ({
     processId: string;
     fileId: string;
   }) => {
+    setDisplayCurrentStatus(transcriptionProcessLang.pushTranscription);
+
     await pushAudioToSieve({
       process_id: processId,
       url: presigned_url,
@@ -606,10 +626,15 @@ const UploadCard = ({
       })
       .catch(async (error) => {
         console.log(error);
+        setDisplayCurrentStatus(
+          transcriptionProcessLang.error('preparing transcript'),
+        );
       });
   };
 
   const GetFileURLProcess = ({ fileId }: { fileId: string }) => {
+    setDisplayCurrentStatus(transcriptionProcessLang.createFileID);
+
     getVideoLinksAsyncMutation(
       {
         process_id: processID,
@@ -627,18 +652,25 @@ const UploadCard = ({
         },
         onError: async (error: any) => {
           console.log(error);
+          setDisplayCurrentStatus(
+            transcriptionProcessLang.error('creating file'),
+          );
         },
       },
     );
   };
 
   const CompleteUploadProcess = async () => {
+    setDisplayCurrentStatus(transcriptionProcessLang.completeUpload);
+
     await CompleteUploadRequest({
       upload_id: uploadID,
       process_id: processID,
       parts: chunckParts.sort((a, b) => a.PartNumber - b.PartNumber),
     })
       .then(async (response) => {
+        setDisplayCurrentStatus(transcriptionProcessLang.createFileID);
+
         if (response.success === true) {
           if (upload.type === 'video' && upload.file) {
             uploadVideoFile(
@@ -666,6 +698,12 @@ const UploadCard = ({
                   setCurrentFileId(fileId);
                   socket.emit('join_room', fileId);
                 },
+
+                onError: () => {
+                  setDisplayCurrentStatus(
+                    transcriptionProcessLang.error('creating file'),
+                  );
+                },
               },
             );
 
@@ -688,6 +726,9 @@ const UploadCard = ({
       })
       .catch(async (error) => {
         console.log(error);
+        setDisplayCurrentStatus(
+          transcriptionProcessLang.error('completing upload'),
+        );
       });
   };
 
