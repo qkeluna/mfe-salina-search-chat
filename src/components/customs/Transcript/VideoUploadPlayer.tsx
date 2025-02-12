@@ -6,7 +6,6 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useSetPlayerLink } from '@/hooks/useSetPlayerLink';
 import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
-import { useVideoStore } from '@/zustand/stores/videoStore';
 import VideoJSContainer from './VideoJSContainer';
 
 interface Props {
@@ -20,8 +19,6 @@ interface Props {
  * @param {boolean} isPip - Indicates whether to enable Picture-in-Picture mode.
  */
 const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
-  const { transcodedData } = useVideoStore(['transcodedData']);
-
   const videoContainerRef = useRef<HTMLDivElement | null>(null);
 
   const { videoLink, videoDetails } = transcribeStore([
@@ -35,31 +32,45 @@ const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
     return videoLink && <VideoJSContainer url={videoLink} />;
   }, [videoLink]);
 
-  useEffect(() => {
-    if (
-      !transcodedData.audio_url &&
-      !transcodedData.video_url &&
-      !videoDetails?.transcription_name
-    ) {
-      return;
-    }
+  const getVideoAndAudioBlob = async (converted: string, raw: string) => {
+    const getAudio = await fetch(converted);
 
-    setPlayerLink({
-      file_name: videoDetails?.transcription_name,
-      audioUrl: transcodedData.audio_url,
-      videoUrl: transcodedData.video_url as string,
-    });
-  }, [
-    transcodedData.audio_url,
-    transcodedData.video_url,
-    transcodedData.file_name,
-    videoDetails?.transcription_name,
-  ]);
+    const getAudioBlob = await getAudio.blob();
+    const audioUrl = URL.createObjectURL(getAudioBlob);
+    const getVideo = await fetch(raw);
+    const getVideoBlob = await getVideo.blob();
+    const videoUrl = URL.createObjectURL(getVideoBlob);
+
+    return {
+      audioUrl,
+      videoUrl,
+    };
+  };
+
+  useEffect(() => {
+    const fetchUrls = async () => {
+      if (!videoDetails?.file_url?.converted || !videoDetails?.file_url?.raw)
+        return;
+
+      const { audioUrl, videoUrl } = await getVideoAndAudioBlob(
+        videoDetails.file_url.converted,
+        videoDetails.file_url.raw,
+      );
+
+      setPlayerLink({
+        file_name: videoDetails?.transcription_name,
+        audioUrl,
+        videoUrl,
+      });
+    };
+
+    fetchUrls();
+  }, [videoDetails]);
 
   return (
     <div
       ref={videoContainerRef}
-      className={cn(' relative isolate rounded-md h-full w-full bg-red-500/0')}
+      className={cn('relative isolate h-full w-full bg-background-main')}
     >
       {(videoDetails?.transcription_name?.includes('.mp3') ||
         uploadFileTypeChecker(videoDetails?.transcription_name) ===

@@ -18,6 +18,7 @@ export const CONFIG = {
   BEBOT_API_URL: import.meta.env.VITE_BEBOT_API_URL || '',
   BEBOT_API_URL_V2: import.meta.env.VITE_BEBOT_API_URL_V2 || '',
   BEBOT_LLM_API_URL: import.meta.env.VITE_BEBOT_LLM_API_URL || '',
+  BEBOT_LLM_API_URL_V1: import.meta.env.VITE_BEBOT_LLM_API_URL_V1 || '',
   WS_URL: import.meta.env.VITE_WS_BASE_URL || 'wss://dl-staging.salina.page/v1',
   WS_LLM_URL:
     import.meta.env.VITE_WS_LLM_BASE_URL || 'ws://app-staging.salina.app/v1',

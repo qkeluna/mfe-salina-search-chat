@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-type ILogsParams = {
+export type ILogsParams = {
   ip: string;
   city: string;
   region: string;
@@ -32,6 +32,6 @@ export const useLogStore = create<LogStoreState>()(
       partialize: (state) => ({
         logsParameter: state.logsParameter,
       }),
-    }
-  )
+    },
+  ),
 );

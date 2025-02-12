@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/dot-notation */
+/* eslint-disable consistent-return */
+/* eslint-disable @typescript-eslint/return-await */
 import { toast } from '@/components/ui/use-toast';
 import { MAX_FILE_SIZE_MB } from '@/lib/constants';
 import { convertMimeToExtension } from '@/lib/helpers/convertFileString';

@@ -20,8 +20,6 @@ import { UPLOAD_LANG } from '@/lib/lang/uploadLang';
 import { videoType } from '@/lib/static/videoType';
 import { IFilesSideBar } from '@/lib/typings/IFile';
 import { cn } from '@/lib/utils';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -31,7 +29,7 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useEffect, useMemo, useState } from 'react';
 import { MdErrorOutline } from 'react-icons/md';
 import { useMutation } from 'react-query';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import ProgressBar from '../../ProgressBar/ProgressBar';
 import FileCheckbox from './FileCheckbox';
@@ -54,7 +52,6 @@ const SingleFile = ({
 }: Props) => {
   const { socket } = useWebSocket();
 
-  const navigate = useNavigate();
   const { pathname } = useLocation();
   const { getURL } = bebotUploadService();
   const {
@@ -74,19 +71,24 @@ const SingleFile = ({
   );
   const { mutateAsync: getUrlMutation, isLoading: isLoadingApiUrl } =
     useMutation(getURL);
-  const { currentRoomId } = useChatroomStore();
   const { setShowPip, showPip, setResetPlayerState } = videoPlayerStore([
     'setShowPip',
     'showPip',
     'setResetPlayerState',
   ]);
-  const { videoDetails, setIsNotesClicked, setActiveNoteId, setShowNotes } =
-    transcribeStore([
-      'videoDetails',
-      'setIsNotesClicked',
-      'setActiveNoteId',
-      'setShowNotes',
-    ]);
+  const {
+    videoDetails,
+    setIsNotesClicked,
+    setActiveNoteId,
+    setShowNotes,
+    setVideoLink,
+  } = transcribeStore([
+    'videoDetails',
+    'setIsNotesClicked',
+    'setActiveNoteId',
+    'setShowNotes',
+    'setVideoLink',
+  ]);
   const { isBotTyping } = useChatStore(['isBotTyping']);
   const { setFileIdError } = useFileStore();
   const { uploadToApp } = useUploadStore();
@@ -154,6 +156,7 @@ const SingleFile = ({
     if (showPip && videoDetails?._id === id) {
       setShowPip(false);
     } else {
+      setVideoLink('');
       handleChangeVideoSource(id!);
     }
   };
@@ -485,6 +488,7 @@ const SingleFile = ({
                     className="bg-gray-400 hover:bg-gray-500 cursor-pointer"
                     onClick={(e) => {
                       e.stopPropagation();
+
                       handleShowPip(item?.transcription_id!);
                     }}
                   >
@@ -500,27 +504,12 @@ const SingleFile = ({
                     onClick={(e) => {
                       e.stopPropagation();
                       if (item.file_type === 'youtube') {
-                        navigate(
-                          `${MAIN_ROUTES.TRANSCRIPTION}/transcript?processId=${item?.transcription_id}&fileId=${item._id}`,
-                          {
-                            state: {
-                              prevPath: `/chat?rid=${currentRoomId}`,
-                              prevPathName: pathname,
-                            },
-                          },
-                        );
+                        window.location.href = `/transcriptions/transcription?processId=${item?.transcription_id}&fileId=${item._id}`;
+
                         return;
                       }
 
-                      navigate(
-                        `/video${MAIN_ROUTES.TRANSCRIPTION}?processId=${item?.transcription_id}&fileId=${item._id}`,
-                        {
-                          state: {
-                            prevPath: `/chat?rid=${currentRoomId}`,
-                            prevPathName: pathname,
-                          },
-                        },
-                      );
+                      window.location.href = `/transcriptions/transcription?processId=${item?.transcription_id}&fileId=${item._id}`;
                     }}
                   >
                     Transcript

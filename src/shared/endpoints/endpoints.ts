@@ -110,6 +110,10 @@ export const BEBOT = {
     PROCESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/process_reference`,
     UPDATE_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/update_reference`,
     PROGRESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/progress`,
+    VIDEO_FILES: `${CONFIG.BEBOT_API_URL_V2}/upload/transcription/create`,
+  },
+  GET: {
+    FILES: `${CONFIG.BEBOT_API_URL_V2}/upload/files`,
   },
   CHATROOM: {
     CREATE: `${CONFIG.BEBOT_API_URL_V2}/chatroom/create`,
@@ -138,6 +142,7 @@ export const BEBOT = {
     QUERY: `${CONFIG.BEBOT_LLM_API_URL}/input/query`,
     UNIFIED_QUERY: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/query`,
     AI_SEARCH: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/search-query`,
+    WEB_SEARCH: `${CONFIG.BEBOT_LLM_API_URL_V1}/searches/chat`, // New endpoint for web search
     ON_DEMAND: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/on-demand-search-query`,
     MAKE_WITH_AI: `${CONFIG.BEBOT_LLM_API_URL}/agents/make-with-ai`,
     CHAT_BOT: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot`,
@@ -315,6 +320,7 @@ export const SALINA = {
     GET_JSON_WAVEFORM: `${CONFIG.API_URL}/api-services/waveform/json`,
     WS_PROGRESSIVE_RESPONSE: `${CONFIG.API_URL}/ws`,
     SIEVE: `${CONFIG.SALINA_API_URL_V1}/transcribe/sieve/job/push`,
+    PUSH: `${CONFIG.SALINA_API_URL_V1}/transcribe/sieve/job/push`,
     GENERATE_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL}/utils/summarization`,
     SYNC_TRANSCRIPTION: `${CONFIG.API_URL}/sync/transcript`,
     VIDEO_SUBTITLE: `${CONFIG.SALINA_API_URL_V1}/transcribe/subtitle`,
@@ -322,5 +328,6 @@ export const SALINA = {
 };
 
 export const NEW_WORKFLOW = {
-  push: `${CONFIG.API_URL}/sieve/job/push`,
+  push: `${CONFIG.SALINA_API_URL_V1}/sieve/job/push`,
+  ABORT_UPLOAD: `${CONFIG.API_URL}/sieve/job/abort`,
 };

@@ -61,10 +61,10 @@ interface TranscribeState {
   setProcessStatus: (reponse: ProcessStatusProps) => void;
 
   setCloseCaptionDetails: (
-    closeCaptionDetails: ITranscriptTimestamps[]
+    closeCaptionDetails: ITranscriptTimestamps[],
   ) => void;
   setChunkedCloseCaptionDetails: (
-    chunkedCloseCaptionDetails: ITranscriptTimestamps[]
+    chunkedCloseCaptionDetails: ITranscriptTimestamps[],
   ) => void;
   setTranscriptDetails: (value: any) => void;
   setVideoDetails: (value?: ITranscribeSchema) => void;
@@ -129,7 +129,7 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
     set({ closeCaptionDetails }),
 
   setChunkedCloseCaptionDetails: (
-    chunkedCloseCaptionDetails: ITranscriptTimestamps[]
+    chunkedCloseCaptionDetails: ITranscriptTimestamps[],
   ) => set({ chunkedCloseCaptionDetails }),
 
   // insertItem: (
@@ -207,7 +207,7 @@ const zustandTranscribeStore = (set: SetState<TranscribeState>) => ({
 });
 
 export const usetranscribeStore = create<TranscribeState | any>()(
-  zustandTranscribeStore
+  zustandTranscribeStore,
 );
 
 export const transcribeStore = createStoreWithSelectors(usetranscribeStore);

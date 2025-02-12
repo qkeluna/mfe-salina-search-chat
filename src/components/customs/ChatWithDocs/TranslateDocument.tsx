@@ -24,19 +24,16 @@ import { chatLang } from '@/lib/lang/chatLang';
 import { languageOptionsDocs } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
-import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import {
   UpdatedTranslatedMarkdownText,
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
-import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import LanguageDropdownButton from './LanguageDropdownButton';
-import ErrorPage from '../Errors/ErrorPage';
 import LanguageDropdown from './LanguageDropdown';
 import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
 import SingleTranslateDocument from './SingleTranslateDocument';
@@ -63,8 +60,6 @@ const TranslateDocument = () => {
     'setHideTranslatedData',
     'fileTranslatedData',
   ]);
-  const { uploadToApp } = useUploadStore();
-  const { isUploadingFile } = useChatStore(['isUploadingFile']);
   const {
     updateTranslatedDocs,
     getPaginatedTranslateDocs,
@@ -91,11 +86,7 @@ const TranslateDocument = () => {
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
   });
-  const { activePdfID, setShowPdfViewer, setShowDocumentChat } = useMainStore([
-    'activePdfID',
-    'setShowPdfViewer',
-    'setShowDocumentChat',
-  ]);
+  const { activePdfID } = useMainStore(['activePdfID']);
   const { mutateAsync: downloadTranslatedAsPDFMutation } = useMutation(
     downloadTranslatedAsPDF,
   );
@@ -363,12 +354,12 @@ const TranslateDocument = () => {
     }
   };
 
-  if (isUploadingFile || uploadToApp.UploadedFiles.length !== 0) {
-    setShowPdfViewer(false);
-    setShowDocumentChat(false);
+  // if (isUploadingFile || uploadToApp.UploadedFiles.length !== 0) {
+  //   setShowPdfViewer(false);
+  //   setShowDocumentChat(false);
 
-    return <ErrorPage />;
-  }
+  //   return <ErrorPage />;
+  // }
 
   return (
     <div className="select-none bg-background-main px-4 w-full flex flex-col items-start justify-between border-b border-stroke-card h-full">
