@@ -61,7 +61,7 @@ const ActivitySidebar = ({
   const [showMiniQueries, setShowMiniQueries] = useState<boolean>(false);
   const [allMiniQueries, setAllMiniQueries] = useState<{
     items: string[];
-    related_terms?: string[];
+    related_terms?: Array<Record<string, string[]>>;
     isFor: 'queries' | 'terms';
     activity_index?: number;
   }>({
@@ -156,17 +156,10 @@ const ActivitySidebar = ({
               (step) => (step as unknown as { queries: string[] }).queries,
             );
 
-          // // get related_terms array
-          // const getRelatedTerms = activity.steps
-          //   .filter((step) => 'related_terms' in step && step.related_terms)
-          //   .map(
-          //     (step) =>
-          //       (
-          //         step as unknown as {
-          //           related_terms: { [key: string]: string[] };
-          //         }
-          //       ).related_terms,
-          //   );
+          // get related_terms array
+          const getRelatedTerms = activity.steps
+            .filter((step) => 'related_terms' in step && step.related_terms)
+            .map((step) => step.related_terms);
 
           // get sources array
           const getSources = activity.steps
@@ -253,8 +246,8 @@ const ActivitySidebar = ({
                           setShowMiniQueries(true);
                           setAllMiniQueries({
                             items: getQueries.flat(),
-                            // related_terms: getRelatedTerms.flat(),
-                            isFor: 'queries',
+                            related_terms: getRelatedTerms,
+                            isFor: 'terms',
                             activity_index: index,
                           });
                         }}
@@ -291,17 +284,14 @@ const ActivitySidebar = ({
                                 const allQueries = elements.map(
                                   (element) => element.props.query.queryText,
                                 );
-                                const { items, relatedTerms } = filterQueries(
+                                const { items } = filterQueries(
                                   data,
                                   allQueries,
                                 );
 
                                 setAllMiniQueries({
                                   items,
-                                  related_terms: relatedTerms,
-                                  isFor: isRelatedTermsData(data)
-                                    ? 'terms'
-                                    : 'queries',
+                                  isFor: 'queries',
                                 });
                               }}
                             >
@@ -420,8 +410,6 @@ const ActivitySidebar = ({
       handleUpdateActivityMetadata();
     }
   }, [totalDuration, isDoneGeneratingActivity]);
-
-  // console.log(activitiesData);
 
   return (
     <div
@@ -573,32 +561,44 @@ const ActivitySidebar = ({
                 <div>
                   <DialogTitle>
                     Related Terms (
-                    {
-                      allMiniQueries.related_terms
-                        .flatMap((term) =>
-                          term.split(',').map((word) => word.trim()),
-                        )
-                        .filter((word) => word.length > 0).length
-                    }
+                    {allMiniQueries.related_terms.reduce(
+                      (total, relatedTermsObj) => {
+                        return (
+                          total +
+                          Object.values(relatedTermsObj).reduce(
+                            (groupTotal, terms) =>
+                              groupTotal +
+                              (Array.isArray(terms) ? terms.length : 0),
+                            0,
+                          )
+                        );
+                      },
+                      0,
+                    )}
                     )
                   </DialogTitle>
                   <div className="flex flex-col gap-1 overflow-hidden mt-2">
-                    {allMiniQueries.related_terms.map((term, index) => (
-                      <div
-                        key={`${term}-${index}`}
-                        className="flex flex-wrap gap-1"
-                      >
-                        <ActivityTrackerItem
-                          key={`term-${index}`}
-                          query={{
-                            queryText: term,
-                            index,
-                          }}
-                          isMiniQuery
-                          isModalOpen={showMiniQueries}
-                        />
-                      </div>
-                    ))}
+                    {allMiniQueries.related_terms.map((relatedTermsObj) =>
+                      Object.entries(relatedTermsObj).map(
+                        ([groupKey, terms]) => {
+                          const termArray = Array.isArray(terms) ? terms : [];
+                          const concatenatedTerms = termArray.join(', ');
+
+                          return (
+                            <ActivityTrackerItem
+                              key={groupKey}
+                              query={{
+                                queryText: concatenatedTerms,
+                                index:
+                                  parseInt(groupKey.replace('t', ''), 10) || 0,
+                              }}
+                              isMiniQuery
+                              isModalOpen={showMiniQueries}
+                            />
+                          );
+                        },
+                      ),
+                    )}
                   </div>
                 </div>
               )}

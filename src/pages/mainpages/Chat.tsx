@@ -661,7 +661,7 @@ const Chat = () => {
     };
 
     xhr.onerror = () => {
-      const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
+      const error = createXHRError(xhr, endpoint);
       Bugsnag.notify(error);
       setIsBotTyping(false);
       setChatStoreBotTyping(false);
@@ -748,7 +748,7 @@ const Chat = () => {
         return;
       }
       if (xhr.status >= 500) {
-        const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
+        const error = createXHRError(xhr, endpoint);
         Bugsnag.notify(error);
 
         toast({

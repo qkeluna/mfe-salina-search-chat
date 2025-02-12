@@ -82,6 +82,7 @@ export const activityMetadataSchema = z.object({
         }),
       ),
       queries: z.array(z.array(z.string())),
+      related_terms: z.record(z.string(), z.array(z.string())),
       data: z.union([
         functionsUsedSchema,
         questionsAskedSchema,
