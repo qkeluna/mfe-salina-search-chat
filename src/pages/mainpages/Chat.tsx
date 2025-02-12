@@ -83,6 +83,7 @@ import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/Ac
 import { getImageUrl } from '@/lib/helpers/getFqdn';
 import Bugsnag from '@bugsnag/js';
 import { createXHRError } from '@/lib/helpers/xhrErrors';
+import useGetChatrooms from '@/hooks/useGetChatrooms';
 
 const Chat = () => {
   const queryClient = useQueryClient();
@@ -90,6 +91,7 @@ const Chat = () => {
   const { socket } = useWebSocket();
 
   const isInDocumentView = pathname.includes(MAIN_ROUTES.DOCUMENT.VIEW);
+  const isInDocumentChatView = pathname.includes('document/chat');
   const isInChat = pathname === MAIN_ROUTES.CHAT;
 
   const { toast } = useToast();
@@ -233,6 +235,7 @@ const Chat = () => {
   const { getFileProgress } = uploadProgressService();
   const { getChatRoom, updateChatRoom, autoGenerateChatroomName } =
     bebotChatroomService();
+  const { refetch: refetchChatroomForDocument } = useGetChatrooms();
   const { deleteChat, chatFeedback, getChatHistory } = chatHistoryService();
   const { getURL } = bebotUploadService();
   const { getNewToken } = newTokenService();
@@ -507,11 +510,11 @@ const Chat = () => {
   };
 
   const getEndpoint = () => {
-    if (selectedFocus === 'any') {
-      return BEBOT.LLM.WEB_SEARCH;
+    if (selectedFocus === undefined || selectedFocus === 'salina') {
+      return BEBOT.LLM.UNIFIED_QUERY;
     }
 
-    return BEBOT.LLM.UNIFIED_QUERY;
+    return BEBOT.LLM.WEB_SEARCH;
   };
 
   /**
@@ -1028,6 +1031,10 @@ const Chat = () => {
           currentChatRoomId: '',
           uploadedTo: '',
         });
+
+        if (isInDocumentChatView) {
+          refetchChatroomForDocument();
+        }
       } else if (!isInDocumentView) {
         setUploadToApp({
           UploadedFiles: [],

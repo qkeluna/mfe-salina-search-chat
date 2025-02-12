@@ -29,7 +29,7 @@ import ViewChatsModal from './ViewChatsModal';
 // };
 
 const FileMenus = (props: IFiles) => {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   const isInMyFiles = pathname.includes('/files');
 
   const {
@@ -170,16 +170,7 @@ const FileMenus = (props: IFiles) => {
             e.stopPropagation();
             closeModal();
             setTimeout(() => {
-              navigate(
-                `${MAIN_ROUTES.TRANSCRIPTION}?processId=${processId}&fileId=${fileId}`,
-                {
-                  replace: true,
-                  state: {
-                    prevPath: `${pathname}${search}`,
-                    prevPathName: pathname,
-                  },
-                },
-              );
+              window.location.href = `/transcriptions/transcription?processId=${processId}&fileId=${fileId}`;
             }, 0);
           }}
         >

@@ -325,11 +325,14 @@ const TranscriptChat = () => {
   };
 
   const getEndpoint = () => {
-    if (selectedSearchSource?.key === 'any') {
-      return BEBOT.LLM.WEB_SEARCH;
+    if (
+      selectedSearchSource?.key === undefined ||
+      selectedSearchSource?.key === 'salina'
+    ) {
+      return BEBOT.LLM.UNIFIED_QUERY;
     }
 
-    return BEBOT.LLM.UNIFIED_QUERY;
+    return BEBOT.LLM.WEB_SEARCH;
   };
 
   const handleQuery = ({
