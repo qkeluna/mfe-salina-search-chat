@@ -324,6 +324,14 @@ const TranscriptChat = () => {
     }
   };
 
+  const getEndpoint = () => {
+    if (selectedSearchSource?.key === 'any') {
+      return BEBOT.LLM.WEB_SEARCH;
+    }
+
+    return BEBOT.LLM.UNIFIED_QUERY;
+  };
+
   const handleQuery = ({
     platform = 'bebot',
     chat_room_id,
@@ -420,11 +428,14 @@ const TranscriptChat = () => {
       formData.append('platform', platform || selectedPlatform);
     }
     formData.append('is_suggest_reply', `${is_suggest_reply}`);
-    xhr.open('POST', BEBOT.LLM.UNIFIED_QUERY);
+
+    const endpoint = getEndpoint();
+    xhr.open('POST', endpoint);
+
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
     xhr.timeout = 300000;
     xhr.onerror = () => {
-      const error = createXHRError(xhr, BEBOT.LLM.UNIFIED_QUERY);
+      const error = createXHRError(xhr, endpoint);
 
       window.location.reload();
       setIsBotTyping(false);
@@ -520,6 +531,7 @@ const TranscriptChat = () => {
         xhr.responseText.includes('{"data": [{"file_id":') ||
         xhr.responseText.includes('"data": ["file_id":') ||
         xhr.responseText.includes('"data": [{') ||
+        xhr.responseText.includes('"data": [') ||
         xhr.responseText.includes('image_url')
       ) {
         queryClient.invalidateQueries(['chat_history']);
@@ -634,14 +646,10 @@ const TranscriptChat = () => {
       if (callShortSummarize) {
         setIsUploadingFile(false);
         setRefetch(false);
-        const chatroomDataFiles = chatRoomData.data[0].files || [];
-        const latestFile =
-          chatRoomData?.data?.[0]?.files[chatroomDataFiles.length - 1];
 
-        setRefetch(false);
         handleQuery({
           platform: getChatHistoryData[0].platform,
-          file_id: latestFile._id,
+          file_id: currentFileId!,
           chat_room_id: chatRoomData.data[0]._id,
           isGenerateImage: generateImage as boolean,
           mode: 'short_summarize',
@@ -682,6 +690,17 @@ const TranscriptChat = () => {
   useEffect(() => {
     if (chatRoomData && chatRoomData.data.length > 0) {
       setIsSuggestReply(chatRoomData.data[0].is_suggested_reply_on);
+
+      if (chatRoomData.data[0].files && chatRoomData.data[0].files.length > 0) {
+        const latestFile =
+          chatRoomData?.data?.[0]?.files?.length &&
+          chatRoomData?.data?.[0]?.files?.length > 0 &&
+          chatRoomData?.data?.[0]?.files?.filter(
+            (file) => file.file_type !== 'note',
+          )?.[0]?._id;
+
+        setCurrentFileId(latestFile);
+      }
     }
   }, []);
 
@@ -733,19 +752,6 @@ const TranscriptChat = () => {
     }
 
     if (getChatHistoryData && getChatHistoryData.length > 0) {
-      setSelectedPlatform(getChatHistoryData[0].platform);
-      setCurrentFileId(
-        getChatHistoryData[0].file_id &&
-          getChatHistoryData[0].file_id.length > 0
-          ? getChatHistoryData[0].file_id[0]
-          : '',
-      );
-      setCurrentFileId(
-        getChatHistoryData[0].file_id &&
-          getChatHistoryData[0].file_id.length > 0
-          ? getChatHistoryData[0].file_id[0]
-          : '',
-      );
       setSelectedPlatform(getChatHistoryData[0].platform);
     }
     handleShortSummarize({});
@@ -1190,7 +1196,7 @@ const TranscriptChat = () => {
                       uploadFrom="chat"
                       key={item.title}
                       upload={item}
-                      currentChatRoomId={uploadToApp.currentChatRoomId}
+                      currentChatRoomId={chatRoomId!}
                     />
                   );
                 })}
