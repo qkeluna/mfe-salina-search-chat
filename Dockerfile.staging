@@ -43,6 +43,7 @@ ENV VITE_API_URL_V1=https://api-staging.salina.app/salina_v1
 ENV VITE_BEBOT_API_URL_V2=https://api-staging.salina.app/bebot_v2
 ENV VITE_AUTH_API_URL_V1=https://api-staging.salina.app/auth/v1
 ENV VITE_AGENT_BUBOY_API_URL_V2=https://api-staging.salina.app/buboy_v2
+ENV VITE_BEBOT_LLM_API_URL_V1=https://api-staging.salina.app/bebot-llm/v1
 
 RUN yarn build
 
