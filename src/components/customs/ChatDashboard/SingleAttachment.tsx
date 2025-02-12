@@ -2,7 +2,7 @@
 import Icon from '@/assets/icons/Icon';
 import { IFiles } from '@/lib/typings/IFile';
 import { cn, getRelativeDate } from '@/lib/utils';
-import { getFileTypeIconForAttachment } from '@/lib/static/myFiles/fileType';
+import { videoType } from '@/lib/static/videoType';
 import DropdownSort from '../DropdownSort/DropdownSort';
 import FileMenus from '../MyFiles/FileMenus';
 
@@ -20,7 +20,9 @@ const SingleAttachment = (props: IFiles) => {
           file_type === 'pdf' && 'w-[2rem]',
         )}
       >
-        {getFileTypeIconForAttachment(file_type!)}
+        {videoType[file_type || 'video'] || (
+          <Icon.File width={40} height={40} className="text-[#3090FB]" />
+        )}
       </div>
       <div className="w-[89%] bg-red-500/0">
         <p

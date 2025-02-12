@@ -366,7 +366,7 @@ const ChatParent = () => {
 
             {chatRoomData && (
               <FilesSidebar
-                fileSidebarData={chatRoomData?.pages[0]}
+                fileSidebarData={chatRoomData.pages[0]}
                 refetch={chatRoomRefetch}
                 parentClassname={cn('order-last', !isInChat && 'order-2')}
               />
