@@ -506,6 +506,14 @@ const Chat = () => {
     setShowPip(false);
   };
 
+  const getEndpoint = () => {
+    if (selectedFocus === 'any') {
+      return BEBOT.LLM.WEB_SEARCH;
+    }
+
+    return BEBOT.LLM.UNIFIED_QUERY;
+  };
+
   /**
    * Handles the query for the chatroom by sending a request to the LLM service.
    * Initializes the necessary states and prepares the data to be sent.
@@ -640,7 +648,9 @@ const Chat = () => {
     }
     formData.append('is_suggest_reply', `${is_suggest_reply}`);
 
-    xhr.open('POST', BEBOT.LLM.UNIFIED_QUERY);
+    // xhr.open('POST', BEBOT.LLM.UNIFIED_QUERY);
+    const endpoint = getEndpoint();
+    xhr.open('POST', endpoint);
 
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
 
@@ -760,6 +770,7 @@ const Chat = () => {
         xhr.responseText.includes('{"data": [{"file_id":') ||
         xhr.responseText.includes('"data": ["file_id":') ||
         xhr.responseText.includes('"data": [{') ||
+        xhr.responseText.includes('"data": [') ||
         xhr.responseText.includes('image_url')
       ) {
         queryClient.invalidateQueries(['chat_history']);
