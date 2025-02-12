@@ -142,6 +142,7 @@ export const BEBOT = {
     QUERY: `${CONFIG.BEBOT_LLM_API_URL}/input/query`,
     UNIFIED_QUERY: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/query`,
     AI_SEARCH: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/search-query`,
+    WEB_SEARCH: `${CONFIG.BEBOT_LLM_API_URL_V1}/searches/chat`, // New endpoint for web search
     ON_DEMAND: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/on-demand-search-query`,
     MAKE_WITH_AI: `${CONFIG.BEBOT_LLM_API_URL}/agents/make-with-ai`,
     CHAT_BOT: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot`,

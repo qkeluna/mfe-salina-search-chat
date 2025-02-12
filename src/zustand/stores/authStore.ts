@@ -29,6 +29,6 @@ export const useAuthStore = create<StoreState>()(
     {
       name: COMMON.USER,
       storage: createJSONStorage(() => localStorage),
-    }
-  )
+    },
+  ),
 );
