@@ -301,6 +301,7 @@ const AddToChatroomContent = ({
               folder_id: (folderId as string) || '',
               chat_room_ids: selectedChatId,
               method: 'add',
+              folder_type: 'chat_room',
             })
           }
           loading={isUpdateFolderLoading}

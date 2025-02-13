@@ -91,6 +91,7 @@ const ItemCard = ({
   const relativeCreatedDate = getRelativeDate(date_created);
 
   const isSelectedForBulkDelete = selectedChatrooms.includes(id);
+  const isItemSelected = selectedChatId.includes(id);
 
   const handleNavigate = () => {
     if (!isBulkDelete) {
@@ -135,7 +136,7 @@ const ItemCard = ({
     <div
       className={cn(
         'hover:shadow-lg duration-500 p-4 shadow-sm border-stroke-card bg-card-main hover:bg-hover-card border transition-all rounded-md cursor-pointer relative overflow-hidden group text-text-paragraph',
-        isSelectedForBulkDelete && 'bg-hover-dropdown',
+        (isSelectedForBulkDelete || isItemSelected) && 'bg-hover-dropdown',
       )}
       onClick={() => {
         if (fromModal) {

@@ -416,7 +416,10 @@ const ViewCollection = () => {
         <Modal
           open={addToChatroomOpen}
           className="w-[50dvw] h-fit !p-0 overflow-hidden"
-          onClose={() => setAddToChatroomOpen(false)}
+          onClose={() => {
+            setAddToChatroomOpen(false);
+            setSelectedChatId([]);
+          }}
           children={
             <AddToChatroomContent
               collection={collection}
