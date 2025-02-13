@@ -354,6 +354,7 @@ const CollectionSidebar = ({
                       folder_id: selectedFolderId as string,
                       chat_room_ids: selectedChatId,
                       method: 'add',
+                      folder_type: 'chat_room',
                     };
 
                     if (inChatDashBoard) {
@@ -366,6 +367,7 @@ const CollectionSidebar = ({
                       folder_id: folderId as string,
                       method: 'move',
                       new_folder_id: selectedFolderId as string,
+                      folder_type: 'chat_room',
                     });
                   }}
                   loading={updateFolderLoading}

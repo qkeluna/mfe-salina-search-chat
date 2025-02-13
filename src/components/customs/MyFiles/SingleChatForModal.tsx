@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import Icon from '@/assets/icons/Icon';
-import { getDateDistanceV1 } from '@/lib/utils';
+import { getRelativeDate } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
@@ -53,7 +53,8 @@ const SingleChatForModal = ({
         <p className="hidden">{description}</p>
         <p className="text-[.7rem] flex items-center gap-1">
           <Clock className="h-[10px] w-[10px]" />
-          {getDateDistanceV1(dateCreated!, { h: 8 }, true, true)}
+          {/* {getDateDistanceV1(dateCreated!, { h: 8 }, true, true)} */}
+          {getRelativeDate(dateCreated!)}
         </p>
       </div>
     </div>

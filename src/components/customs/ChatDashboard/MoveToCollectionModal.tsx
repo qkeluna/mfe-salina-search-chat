@@ -260,6 +260,7 @@ const MoveToCollectionModal = ({
               folder_id: currentFolderId as string,
               method: 'move',
               new_folder_id: selectedFolderId as string,
+              folder_type: 'chat_room',
             });
           }}
           loading={updateFolderLoading}
