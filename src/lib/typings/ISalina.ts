@@ -84,6 +84,7 @@ export type HandleQueryType = {
   video_source?: string;
   file_type?: string;
   is_suggest_reply: boolean;
+  endpoint?: string;
 };
 
 export type ICreateProcessIdRequestPayload = z.infer<

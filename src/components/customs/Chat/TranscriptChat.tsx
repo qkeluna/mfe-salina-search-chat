@@ -167,8 +167,13 @@ const TranscriptChat = () => {
     'selectedPlatform',
     'setSelectedPlatform',
   ]);
-  const { fileList, currentFileId, setFileList, setCurrentFileId } =
-    useFileStore();
+  const {
+    fileList,
+    currentFileId,
+    setFileList,
+    setCurrentFileId,
+    setMultipleFileId,
+  } = useFileStore();
   const { user, salinaToken, setSalinaToken } = useAuthStore();
   const { getNewToken } = newTokenService();
   const { logsParameter } = useLogStore();
@@ -324,15 +329,28 @@ const TranscriptChat = () => {
     }
   };
 
-  const getEndpoint = () => {
-    if (
-      selectedSearchSource?.key === undefined ||
-      selectedSearchSource?.key === 'salina'
-    ) {
-      return BEBOT.LLM.UNIFIED_QUERY;
+  const getEndpoint = (
+    isGenerateImage: boolean,
+    file_id: string,
+    agent_name: string | undefined,
+  ) => {
+    if (isGenerateImage || useImageGenerator) {
+      return BEBOT.LLM.GENERATE_IMAGE;
     }
 
-    return BEBOT.LLM.WEB_SEARCH;
+    if (selectedSearchSource && selectedSearchSource.key !== 'salina') {
+      return BEBOT.LLM.WEB_SEARCH;
+    }
+
+    if (agent_name && agent_name !== '') {
+      return BEBOT.LLM.CHAT_WITH_AGENT;
+    }
+
+    if (file_id) {
+      return BEBOT.LLM.CHAT_WITH_FILE;
+    }
+
+    return BEBOT.LLM.NORMAL_CHAT;
   };
 
   const handleQuery = ({
@@ -347,6 +365,7 @@ const TranscriptChat = () => {
     transcribed_id,
     video_source,
     is_suggest_reply = false,
+    endpoint,
   }: HandleQueryType) => {
     socket.emit('join_room', chatRoomId || '');
 
@@ -356,6 +375,8 @@ const TranscriptChat = () => {
     setRefetch(false);
 
     const formData = new FormData();
+    const currentEndpoint =
+      endpoint || getEndpoint(isGenerateImage, file_id, agent_name);
 
     setMessages((prev) => [
       ...prev,
@@ -432,13 +453,12 @@ const TranscriptChat = () => {
     }
     formData.append('is_suggest_reply', `${is_suggest_reply}`);
 
-    const endpoint = getEndpoint();
-    xhr.open('POST', endpoint);
+    xhr.open('POST', currentEndpoint);
 
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
     xhr.timeout = 300000;
     xhr.onerror = () => {
-      const error = createXHRError(xhr, endpoint);
+      const error = createXHRError(xhr, currentEndpoint);
 
       window.location.reload();
       setIsBotTyping(false);
@@ -489,6 +509,7 @@ const TranscriptChat = () => {
           transcribed_id,
           video_source,
           is_suggest_reply,
+          endpoint: currentEndpoint,
         });
 
         return;
@@ -661,6 +682,7 @@ const TranscriptChat = () => {
           file_type: getChatHistoryData[0].files?.[0].file_type || '',
           video_source: getChatHistoryData[0].files?.[0].video_source || '',
           is_suggest_reply: isSuggestReply,
+          endpoint: BEBOT.LLM.CHAT_WITH_FILE_MICROSUMMARIZE,
         });
       } else if (!isInDocumentTranslateAI) {
         setUploadToApp({
@@ -695,17 +717,19 @@ const TranscriptChat = () => {
       setIsSuggestReply(chatRoomData.data[0].is_suggested_reply_on);
 
       if (chatRoomData.data[0].files && chatRoomData.data[0].files.length > 0) {
-        const latestFile =
-          chatRoomData?.data?.[0]?.files?.length &&
-          chatRoomData?.data?.[0]?.files?.length > 0 &&
-          chatRoomData?.data?.[0]?.files?.filter(
-            (file) => file.file_type !== 'note',
-          )?.[0]?._id;
+        setFileList([]);
+        const usedFiles = Array.isArray(chatRoomData?.data[0]?.file_id)
+          ? chatRoomData?.data[0]?.file_id?.filter(
+              (f: { is_used: boolean; file_id: string }) => f.is_used,
+            )
+          : [];
 
-        setCurrentFileId(latestFile);
+        const fileIds = usedFiles?.map((f: any) => f.file_id);
+        const fileIdsString = `[${fileIds?.join(', ')}]`;
+        setMultipleFileId(fileIdsString);
       }
     }
-  }, []);
+  }, [chatRoomData]);
 
   useEffect(() => {
     if (
@@ -964,6 +988,12 @@ const TranscriptChat = () => {
     }
   }, [chatRoomId]);
 
+  useEffect(() => {
+    if (fileId) {
+      setCurrentFileId(fileId);
+    }
+  }, [fileId]);
+
   if (
     (chatRoomData === undefined && !chatroomIsLoading) ||
     (chatHistoryError && !isLoading) ||
@@ -1168,7 +1198,6 @@ const TranscriptChat = () => {
 
               {uploadToApp.UploadedFiles &&
                 uploadToApp.UploadedFiles.length !== 0 &&
-                uploadToApp.uploadedTo === 'transcript-chat' &&
                 uploadToApp.UploadedFiles.map((item) => {
                   return (
                     <UploadCard

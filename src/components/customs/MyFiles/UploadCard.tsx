@@ -94,7 +94,7 @@ const UploadCard = ({
   const { singleFile, setCurrentFileId } = useFileStore();
   const [uploadedInfo, setUploadedInfo] = useState<ITranscribeSchema>();
   const { setOpenUploadVideoModal } = useMainStore(['setOpenUploadVideoModal']);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const socketConnectionRef = useRef<{ [fileId: string]: NodeJS.Timeout }>({});
 
@@ -114,6 +114,7 @@ const UploadCard = ({
   const { mutateAsync: getVideoLinksAsyncMutation } = getVideoLinksMutation();
 
   const isInChatRoom = searchParams.get('rid');
+  const source = searchParams.get('source');
 
   const [progressBar, setProgressBar] = useState({
     transcribeProgress: 0,
@@ -805,6 +806,13 @@ const UploadCard = ({
       }
     }
   };
+
+  useEffect(() => {
+    if (searchParams.has('source')) {
+      searchParams.delete('source');
+      setSearchParams(searchParams);
+    }
+  }, [source]);
 
   // * call the necessary function based on their current status
   useEffect(() => {

@@ -508,12 +508,28 @@ const Chat = () => {
     setShowPip(false);
   };
 
-  const getEndpoint = () => {
-    if (selectedFocus === undefined || selectedFocus === 'salina') {
-      return BEBOT.LLM.UNIFIED_QUERY;
+  const getEndpoint = (
+    isGenerateImage: boolean,
+    file_id: string,
+    agent_name: string | undefined,
+  ) => {
+    if (isGenerateImage || useImageGenerator) {
+      return BEBOT.LLM.GENERATE_IMAGE;
     }
 
-    return BEBOT.LLM.WEB_SEARCH;
+    if (selectedFocus && selectedFocus !== 'salina') {
+      return BEBOT.LLM.WEB_SEARCH;
+    }
+
+    if (agent_name && agent_name !== '') {
+      return BEBOT.LLM.CHAT_WITH_AGENT;
+    }
+
+    if (file_id) {
+      return BEBOT.LLM.CHAT_WITH_FILE;
+    }
+
+    return BEBOT.LLM.NORMAL_CHAT;
   };
 
   /**
@@ -535,6 +551,7 @@ const Chat = () => {
     transcribed_id,
     video_source,
     is_suggest_reply = false,
+    endpoint,
   }: HandleQueryType) => {
     if (isRequestPending) {
       return;
@@ -568,6 +585,8 @@ const Chat = () => {
     }
 
     const formData = new FormData();
+    const currentEndpoint =
+      endpoint || getEndpoint(isGenerateImage, file_id, agent_name);
 
     setMessages((prev) => [
       ...prev,
@@ -651,8 +670,7 @@ const Chat = () => {
     formData.append('is_suggest_reply', `${is_suggest_reply}`);
 
     // xhr.open('POST', BEBOT.LLM.UNIFIED_QUERY);
-    const endpoint = getEndpoint();
-    xhr.open('POST', endpoint);
+    xhr.open('POST', currentEndpoint);
 
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
 
@@ -663,7 +681,7 @@ const Chat = () => {
     };
 
     xhr.onerror = () => {
-      const error = createXHRError(xhr, endpoint);
+      const error = createXHRError(xhr, currentEndpoint);
       Bugsnag.notify(error);
       setIsBotTyping(false);
       setChatStoreBotTyping(false);
@@ -720,6 +738,7 @@ const Chat = () => {
           transcribed_id,
           video_source,
           is_suggest_reply,
+          endpoint: currentEndpoint,
         });
 
         return;
@@ -750,7 +769,7 @@ const Chat = () => {
         return;
       }
       if (xhr.status >= 500) {
-        const error = createXHRError(xhr, endpoint);
+        const error = createXHRError(xhr, currentEndpoint);
         Bugsnag.notify(error);
 
         toast({
@@ -1000,6 +1019,7 @@ const Chat = () => {
             ? {
                 ...basePayload,
                 message: query,
+                endpoint: BEBOT.LLM.CHAT_WITH_FILE,
               }
             : {
                 ...basePayload,
@@ -1010,6 +1030,8 @@ const Chat = () => {
                 video_source:
                   getChatHistoryData[0].files?.[0].video_source || '',
                 is_suggest_reply: isSuggestReply,
+
+                endpoint: BEBOT.LLM.CHAT_WITH_FILE_MICROSUMMARIZE,
               },
         );
 
@@ -1725,6 +1747,7 @@ const Chat = () => {
           isGenerateImage: generateImage || false,
           mode: 'search',
           is_suggest_reply: isSuggestReply,
+          endpoint: BEBOT.LLM.CHAT_WITH_AGENT,
         });
 
         setAgentQuery({ query: '' });
@@ -1811,11 +1834,13 @@ const Chat = () => {
           ? {
               ...basePayload,
               message: query,
+              endpoint: BEBOT.LLM.CHAT_WITH_FILE,
             }
           : {
               ...basePayload,
               mode: 'short_summarize',
               file_type: getChatHistoryData[0].files[0].file_type,
+              endpoint: BEBOT.LLM.CHAT_WITH_FILE_MICROSUMMARIZE,
             },
       );
     }
@@ -1840,6 +1865,8 @@ const Chat = () => {
       setShowActivitySidebar(false);
       setShowFilesSidebar(true);
     }
+
+    setCurrentFileId(undefined);
   }, []);
 
   useEffect(() => {
