@@ -142,11 +142,20 @@ export const BEBOT = {
     QUERY: `${CONFIG.BEBOT_LLM_API_URL}/input/query`,
     UNIFIED_QUERY: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/query`,
     AI_SEARCH: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/search-query`,
-    WEB_SEARCH: `${CONFIG.BEBOT_LLM_API_URL_V1}/searches/chat`, // New endpoint for web search
     ON_DEMAND: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/on-demand-search-query`,
     MAKE_WITH_AI: `${CONFIG.BEBOT_LLM_API_URL}/agents/make-with-ai`,
     CHAT_BOT: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot`,
     CHAT_BOT_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot/summary`,
+
+    // New Endpoints
+    NORMAL_CHAT: `${CONFIG.BEBOT_LLM_API_URL_V1}/chat/`,
+    WEB_SEARCH: `${CONFIG.BEBOT_LLM_API_URL_V1}/searches/chat`,
+    GENERATE_IMAGE: `${CONFIG.BEBOT_LLM_API_URL_V1}/images/generate`,
+    CHAT_WITH_FILE: `${CONFIG.BEBOT_LLM_API_URL_V1}/files/chat`,
+    CHAT_WITH_FILE_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL_V1}/files/summarize`,
+    CHAT_WITH_FILE_MICROSUMMARIZE: `${CONFIG.BEBOT_LLM_API_URL_V1}/files/microsummarize`,
+    CHAT_WITH_AGENT: `${CONFIG.BEBOT_LLM_API_URL_V1}/agents/chat`,
+    CHAT_BOT_CHAT: `${CONFIG.BEBOT_LLM_API_URL_V1}/agents/chatbot/chat`,
   },
   SUMMARIZER: {
     CREATE: '/summarizer/create',
