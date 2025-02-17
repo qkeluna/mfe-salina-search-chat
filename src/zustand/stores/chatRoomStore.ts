@@ -1,6 +1,9 @@
 import { agentInitialValue } from '@/lib/constants';
 import { IAgent } from '@/lib/typings/IAgentHomepage';
-import { IReferenceClickPayload } from '@/lib/typings/IBebotChatroom';
+import {
+  IQueryParams,
+  IReferenceClickPayload,
+} from '@/lib/typings/IBebotChatroom';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { create } from 'zustand';
 
@@ -13,6 +16,13 @@ const defaultReferenceClick: IReferenceClickPayload = {
   },
   page: '',
   query_sentence: [],
+};
+
+const defaultQueryParams: IQueryParams = {
+  chat_room_id: '',
+  query: '',
+  mode: '',
+  source: '',
 };
 
 export interface ChatroomStoreState {
@@ -41,6 +51,10 @@ export interface ChatroomStoreState {
   referenceClick: IReferenceClickPayload;
   setReferenceClick: (value: IReferenceClickPayload) => void;
   clearReferenceClick: () => void;
+
+  queryParams: IQueryParams;
+  setQueryParams: (value: IQueryParams) => void;
+  clearQueryParams: () => void;
 }
 
 export const useChatroomStore = create<ChatroomStoreState>()(
@@ -86,6 +100,7 @@ export const useChatroomStore = create<ChatroomStoreState>()(
           }),
         resetTimers: () => set({ timers: [] }),
 
+        // reference click
         referenceClick: defaultReferenceClick,
         setReferenceClick: (response: IReferenceClickPayload) =>
           set((state) => ({
@@ -94,6 +109,14 @@ export const useChatroomStore = create<ChatroomStoreState>()(
           })),
         clearReferenceClick: () =>
           set({ referenceClick: defaultReferenceClick }),
+
+        queryParams: defaultQueryParams,
+        setQueryParams: (response: IQueryParams) =>
+          set((state) => ({
+            ...state,
+            queryParams: { ...state.queryParams, ...response },
+          })),
+        clearQueryParams: () => set({ queryParams: defaultQueryParams }),
       };
     },
     {
