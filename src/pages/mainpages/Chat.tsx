@@ -269,7 +269,9 @@ const Chat = () => {
     : searchParams.get('fileID');
   const processId = searchParams.get('processId');
   const selectedFocus =
-    searchParams.get('source') || selectedSearchSource?.key || undefined;
+    queryParams.source !== ''
+      ? queryParams.source
+      : selectedSearchSource?.key || undefined;
   // const selectedMode = searchParams.get('mode');
 
   const isPortrait = useMediaQuery('(orientation: portrait)');
