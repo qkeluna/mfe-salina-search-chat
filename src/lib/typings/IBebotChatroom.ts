@@ -67,3 +67,10 @@ export interface IReferenceClickPayload {
   page: string;
   query_sentence: string[];
 }
+
+export interface IQueryParams {
+  chat_room_id: string;
+  query: string;
+  mode: string;
+  source: string;
+}

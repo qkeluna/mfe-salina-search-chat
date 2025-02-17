@@ -139,6 +139,7 @@ const Chat = () => {
     isSuggestReply,
     setSelectedAgent,
     selectedAgent,
+    setQueryParams,
   } = useChatroomStore();
 
   const {
@@ -1883,6 +1884,34 @@ const Chat = () => {
       setParentX(0);
     }
   }, [showAgentSidebar, showFilesSidebar, showNotes, showPdfViewer]);
+
+  useEffect(() => {
+    const getQueryParams = () => {
+      const storedQueryParams = sessionStorage.getItem('salina-chatroom-query');
+
+      if (storedQueryParams) {
+        try {
+          const parsedQuery = JSON.parse(storedQueryParams);
+          setQueryParams(parsedQuery);
+          console.log(parsedQuery);
+        } catch (error) {
+          console.error('Error parsing query:', error);
+        }
+      }
+    };
+
+    const handleQueryUpdate = () => {
+      getQueryParams();
+    };
+
+    window.addEventListener('queryParams', handleQueryUpdate);
+
+    getQueryParams();
+
+    return () => {
+      window.removeEventListener('queryParams', handleQueryUpdate);
+    };
+  }, []);
 
   if (
     (chatRoomData === undefined && isInChat && !chatroomIsLoading) ||
