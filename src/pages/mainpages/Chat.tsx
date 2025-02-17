@@ -139,7 +139,9 @@ const Chat = () => {
     isSuggestReply,
     setSelectedAgent,
     selectedAgent,
+    queryParams,
     setQueryParams,
+    clearQueryParams,
   } = useChatroomStore();
 
   const {
@@ -259,7 +261,7 @@ const Chat = () => {
   // States
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const query = searchParams.get('query'); // state?.prevQuery
+  // const query = searchParams.get('query'); // state?.prevQuery
   const fileParams = searchParams.get('file');
   const aiSearch = searchParams.get('search');
   const rid = searchParams.get('rid') || searchParams.get('roomId');
@@ -268,8 +270,10 @@ const Chat = () => {
     : searchParams.get('fileID');
   const processId = searchParams.get('processId');
   const selectedFocus =
-    searchParams.get('source') || selectedSearchSource?.key || undefined;
-  const selectedMode = searchParams.get('mode');
+    queryParams.source !== ''
+      ? queryParams.source
+      : selectedSearchSource?.key || undefined;
+  // const selectedMode = searchParams.get('mode');
 
   const isPortrait = useMediaQuery('(orientation: portrait)');
   const isDesktopView = useMediaQuery('(min-width: 1024px)');
@@ -417,7 +421,7 @@ const Chat = () => {
       {
         type: 'user',
         id: '0',
-        message: query || '',
+        message: queryParams.query || '',
         file: undefined,
         feedback: null,
       },
@@ -624,7 +628,7 @@ const Chat = () => {
 
     formData.append('user_id', user ? user._id : '');
     formData.append('chat_room_id', chat_room_id);
-    formData.append('message', message || query || '');
+    formData.append('message', message || queryParams.query || '');
 
     if (mode) {
       formData.append('mode', mode);
@@ -1012,15 +1016,15 @@ const Chat = () => {
           file_id: currentFileId || '',
           chat_room_id: chatRoomData.data[0]._id,
           isGenerateImage:
-            selectedMode === 'image' ? true : (generateImage as boolean),
+            queryParams.mode === 'image' ? true : (generateImage as boolean),
           is_suggest_reply: isSuggestReply,
         };
 
         await handleQuery(
-          query && fileParams
+          queryParams.query && fileParams
             ? {
                 ...basePayload,
-                message: query,
+                message: queryParams.query,
                 endpoint: BEBOT.LLM.CHAT_WITH_FILE,
               }
             : {
@@ -1032,12 +1036,11 @@ const Chat = () => {
                 video_source:
                   getChatHistoryData[0].files?.[0].video_source || '',
                 is_suggest_reply: isSuggestReply,
-
                 endpoint: BEBOT.LLM.CHAT_WITH_FILE_MICROSUMMARIZE,
               },
         );
 
-        if (query && fileParams) {
+        if (queryParams.query && fileParams) {
           setSearchParams(
             (prev) => {
               prev.delete('query');
@@ -1146,7 +1149,7 @@ const Chat = () => {
         chatRoomData={chatRoomData}
         messagePair={messagePairs}
         messages={messages}
-        query={query || ''}
+        query={queryParams.query || ''}
         fileParams={!!fileParams}
         isRequestPending={isRequestPending}
       />
@@ -1579,14 +1582,14 @@ const Chat = () => {
       chatRoomData?.data[0].title === 'New Chat'
     ) {
       // if chat
-      if (!generateImage && !selectedMode) {
+      if (!generateImage && queryParams.mode === '') {
         handleAutoGenerateChatroomName({
           chat_room_id: currentRoomId || '',
           chat: getChatHistoryData[0]?.content || '', // first assistant chat
           // file_id: multipleFileId || currentFileId || '',
           remaining_tokens: 100000,
         });
-      } else if (generateImage || selectedMode === 'image') {
+      } else if (generateImage || queryParams.mode === 'image') {
         // if image generation
         handleAutoGenerateChatroomName({
           chat_room_id: currentRoomId || '',
@@ -1614,6 +1617,7 @@ const Chat = () => {
         setChatStoreBotTyping(false);
         setBotResponse('');
         setIsDoneFetching(true);
+        clearQueryParams();
       }
     }
   }, [getChatHistoryData, hasNextPage, generateImage]);
@@ -1694,12 +1698,12 @@ const Chat = () => {
   // }, [query, fileList]);
 
   useEffect(() => {
-    if (aiSearch && aiSearch === 'true' && rid && query) {
+    if (aiSearch && aiSearch === 'true' && rid && queryParams.query) {
       handleQuery({
         file_id: '',
         chat_room_id: rid!,
         isGenerateImage:
-          selectedMode === 'image' ? true : generateImage || false,
+          queryParams.mode === 'image' ? true : generateImage || false,
         mode: 'search',
         is_suggest_reply: isSuggestReply,
       });
@@ -1827,15 +1831,15 @@ const Chat = () => {
         file_id: fileIdsString,
         chat_room_id: getChatHistoryData[0].chat_room_id,
         isGenerateImage:
-          selectedMode === 'image' ? true : (generateImage as boolean),
+          queryParams.mode === 'image' ? true : (generateImage as boolean),
         is_suggest_reply: isSuggestReply,
       };
 
       handleQuery(
-        query && fileParams
+        queryParams.query && fileParams
           ? {
               ...basePayload,
-              message: query,
+              message: queryParams.query,
               endpoint: BEBOT.LLM.CHAT_WITH_FILE,
             }
           : {
@@ -1893,7 +1897,6 @@ const Chat = () => {
         try {
           const parsedQuery = JSON.parse(storedQueryParams);
           setQueryParams(parsedQuery);
-          console.log(parsedQuery);
         } catch (error) {
           console.error('Error parsing query:', error);
         }
