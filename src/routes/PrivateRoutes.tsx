@@ -12,27 +12,8 @@ import {
 import ViewCollection from '@/pages/mainpages/ViewCollection';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { PUBLIC_ROUTES } from '@/routings/publicRoutes';
-import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
-
-const RootRedirect = () => {
-  const [searchParams] = useSearchParams();
-  const rid = searchParams.get('rid');
-  const fileId = searchParams.get('fileId');
-
-  if (rid && fileId) {
-    return (
-      <Navigate
-        to={`${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?rid=${rid}&fileId=${fileId}`}
-      />
-    );
-  }
-
-  if (rid) {
-    return <Navigate to={`${MAIN_ROUTES.CHAT_HOMEPAGE}/chat?rid=${rid}`} />;
-  }
-
-  return <Navigate to={MAIN_ROUTES.CHAT_HOMEPAGE} />;
-};
+import { Navigate, Route, Routes } from 'react-router-dom';
+import RootRedirect from './RootRedirect';
 
 const PrivateRoutes = () => {
   return (

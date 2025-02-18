@@ -279,6 +279,7 @@ const Chat = () => {
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [botResponse, setBotResponse] = useState('');
   const [isRequestPending, setIsRequestPending] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const [clientHeight, setClientHeight] = useState(0);
   const [timelineData, setTimelineData] = useState<ActivityItem[]>([]);
@@ -563,6 +564,7 @@ const Chat = () => {
     setChatStoreBotTyping(true);
     setShowActivitySidebar(true);
     setBotResponse('');
+    setErrorMsg('');
     setRefetch(false);
     setTimelineData([]);
     setIsDoneFetching(false);
@@ -746,20 +748,25 @@ const Chat = () => {
       }
 
       if (xhr.status >= 400) {
-        const parse: { message: string; data: []; success: boolean } =
-          JSON.parse(xhr.responseText);
+        const parse: {
+          message: { error_message: string };
+          data: [];
+          success: boolean;
+        } = JSON.parse(xhr.responseText);
 
-        if (parse.message === 'Chatroom ID does not exist.') {
+        if (parse.message.error_message === 'Chatroom ID does not exist.') {
           chatRoomRefetch();
         }
 
-        toast({
-          variant: 'destructive',
-          title: toastLang.error,
-          description: xhr.statusText || parse.message || errorLang.tryAgain,
-          duration: 4000,
-        });
+        // toast({
+        //   variant: 'destructive',
+        //   title: toastLang.error,
+        //   description:
+        //     xhr.statusText || parse.message.error_message || errorLang.tryAgain,
+        //   duration: Infinity,
+        // });
 
+        setErrorMsg(parse.message.error_message);
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
         setFileList([]);
@@ -870,6 +877,7 @@ const Chat = () => {
           },
           { replace: true },
         );
+        sessionStorage.removeItem('currentQuery');
       },
       onError: () => {
         setIsBotTyping(false);
@@ -1692,6 +1700,20 @@ const Chat = () => {
   //   }
   // }, [query, fileList]);
 
+  // Redirects to home page if the original query is modified
+  useEffect(() => {
+    if (query) {
+      const storedQueryString = sessionStorage.getItem('currentQuery');
+
+      if (!storedQueryString) {
+        sessionStorage.setItem('currentQuery', query);
+      } else if (query !== storedQueryString) {
+        sessionStorage.removeItem('currentQuery');
+        window.location.href = '/home';
+      }
+    }
+  }, [query]);
+
   useEffect(() => {
     if (aiSearch && aiSearch === 'true' && rid && query) {
       handleQuery({
@@ -1976,8 +1998,8 @@ const Chat = () => {
                                   </div>
                                   {/* Message Text */}
                                   <span className="text-text-paragraph text-[0.968rem] pt-0">
-                                    Your previous chat was interrupted. Please
-                                    enter your message below to continue.
+                                    {errorMsg ||
+                                      'Your previous chat was interrupted. Please enter your message below to continue.'}
                                   </span>
                                 </div>
                               </>
