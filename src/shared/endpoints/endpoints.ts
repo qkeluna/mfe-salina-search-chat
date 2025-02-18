@@ -143,7 +143,7 @@ export const BEBOT = {
     UNIFIED_QUERY: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/query`,
     AI_SEARCH: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/search-query`,
     ON_DEMAND: `${CONFIG.BEBOT_LLM_API_URL}/input/unified/on-demand-search-query`,
-    MAKE_WITH_AI: `${CONFIG.BEBOT_LLM_API_URL}/agents/make-with-ai`,
+    MAKE_WITH_AI: `${CONFIG.BEBOT_LLM_API_URL_V1}/agents/make-with-ai/`,
     CHAT_BOT: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot`,
     CHAT_BOT_SUMMARY: `${CONFIG.BEBOT_LLM_API_URL}/agents/chatbot/summary`,
 
@@ -163,7 +163,7 @@ export const BEBOT = {
   },
   UTILS: {
     SUGGESTED_REPLIES: `${CONFIG.BEBOT_LLM_API_URL}/utils/suggest-reply`,
-    CONTEXT_CLEARED: `${CONFIG.BEBOT_LLM_API_URL}/utils/clear-context`,
+    CONTEXT_CLEARED: `${CONFIG.BEBOT_LLM_API_URL_V1}/helpers/clear-context`,
     MODEL: '/model',
     CHAPTERS: `${CONFIG.BEBOT_LLM_API_URL}/utils/chapterization`,
   },
