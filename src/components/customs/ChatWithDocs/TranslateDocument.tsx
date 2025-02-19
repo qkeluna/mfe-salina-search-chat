@@ -49,6 +49,10 @@ const TranslateDocument = () => {
     setTranslatedProgress,
     setHideTranslatedData,
     fileTranslatedData,
+    isPolling,
+    setIsPolling,
+    currentPollingController,
+    setCurrentPollingController,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'hideTranslatedData',
@@ -59,6 +63,10 @@ const TranslateDocument = () => {
     'setTranslatedProgress',
     'setHideTranslatedData',
     'fileTranslatedData',
+    'isPolling',
+    'setIsPolling',
+    'currentPollingController',
+    'setCurrentPollingController',
   ]);
   const {
     updateTranslatedDocs,
@@ -83,6 +91,8 @@ const TranslateDocument = () => {
   const paragraphs = useRef<Map<number, string[]>>(new Map());
   const currentPageIndexRef = useRef<number>(1);
   const hasSplitsRef = useRef<boolean>(true);
+  const abortControllerRef = useRef(new AbortController());
+
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
   });
@@ -221,13 +231,19 @@ const TranslateDocument = () => {
     }
   }, [isSaving, hasNextPage, fileIdFromParams, translationLanguage]);
 
-  const abortController = new AbortController();
-
+  // Handle polling to get the translation progress for a document
+  // Ensure polling continues even when switching tabs
   const handleGetTranslationProgress = async (language: SelectedLanguage) => {
+    if (isPolling) return;
+
+    const controller = new AbortController();
+    setCurrentPollingController(controller);
+    setIsPolling(true);
+
     try {
       const pollTranslateProgress = async (retryInterval: number = 1000) => {
         try {
-          if (abortController.signal.aborted) {
+          if (abortControllerRef.current.signal.aborted) {
             setIsTranslatingTranscript(false);
             return;
           }
@@ -241,29 +257,39 @@ const TranslateDocument = () => {
             getTotalPercentage([response.data.progress_percent_whole || 0]),
           );
 
-          if (response.data.progress_percent_whole === 100) {
+          if (
+            response.data.progress_percent_whole === 100 ||
+            response.data.progress_percent_whole === 100.0
+          ) {
+            setIsPolling(false);
             setIsTranslatingTranscript(false);
-            paragraphs.current.clear();
-            currentPageIndexRef.current = 1;
-            setMarkdown([]);
-            getNextParagraph();
             return response;
           }
 
-          setTimeout(() => {
+          const timeoutId = setTimeout(() => {
             pollTranslateProgress(retryInterval);
           }, retryInterval);
+
+          controller.signal.addEventListener('abort', () => {
+            clearTimeout(timeoutId);
+          });
         } catch (error) {
-          if (abortController.signal.aborted) return;
-          setTimeout(() => {
+          if (abortControllerRef.current.signal.aborted) return;
+
+          const timeoutId = setTimeout(() => {
             pollTranslateProgress(retryInterval);
           }, retryInterval);
+
+          controller.signal.addEventListener('abort', () => {
+            clearTimeout(timeoutId);
+          });
         }
       };
 
       await pollTranslateProgress();
     } catch (error) {
       console.error(error);
+      setIsPolling(false);
     }
   };
 
@@ -281,11 +307,22 @@ const TranslateDocument = () => {
         handleGetTranslationProgress(language);
       }
     }
-    return () => abortController.abort();
+
+    return () => {
+      if (!translationLanguage) {
+        currentPollingController?.abort();
+        setIsPolling(false);
+        setCurrentPollingController(null);
+      }
+    };
   }, [isTranslatingTranscript, translationLanguage]);
 
   useEffect(() => {
     if (translationLanguage && !isTranslatingTranscript) {
+      if (isPolling) {
+        return;
+      }
+
       paragraphs.current.clear();
       currentPageIndexRef.current = 1;
       setMarkdown([]);
@@ -302,6 +339,20 @@ const TranslateDocument = () => {
       setHideTranslatedData(true);
     }
   }, [translationLanguage, fileIdFromParams]);
+
+  // Handle display of markdown after polling completes
+  useEffect(() => {
+    if (
+      !isPolling &&
+      translationLanguage &&
+      !isTranslatingTranscript &&
+      markdown.length === 0
+    ) {
+      paragraphs.current.clear();
+      currentPageIndexRef.current = 1;
+      getNextParagraph();
+    }
+  }, [isPolling, translationLanguage, isTranslatingTranscript]);
 
   useEffect(() => {
     if (bottomInView && hasNextPage) {
@@ -476,7 +527,7 @@ const TranslateDocument = () => {
           ))
         ) : (
           <LearnComponentSkeleton
-            skeletonNumber={25}
+            skeletonNumber={16}
             skeletonClassName="w-full mt-5"
             parentClassName="p-0"
           />

@@ -258,7 +258,6 @@ const Chat = () => {
   // States
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const query = searchParams.get('query'); // state?.prevQuery
   const fileParams = searchParams.get('file');
   const aiSearch = searchParams.get('search');
   const rid = searchParams.get('rid') || searchParams.get('roomId');
@@ -280,6 +279,7 @@ const Chat = () => {
   const [botResponse, setBotResponse] = useState('');
   const [isRequestPending, setIsRequestPending] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [query, setQuery] = useState(searchParams.get('query'));
 
   const [clientHeight, setClientHeight] = useState(0);
   const [timelineData, setTimelineData] = useState<ActivityItem[]>([]);
@@ -602,6 +602,18 @@ const Chat = () => {
       },
     ]);
 
+    formData.append('user_id', user ? user._id : '');
+    formData.append('chat_room_id', chat_room_id);
+
+    formData.append('message', message || query || '');
+    setQuery(null);
+    sessionStorage.removeItem('currentQuery');
+
+    formData.append('remaining_tokens', (100000).toString());
+    formData.append('model', selectedModel);
+    formData.append('access_token', user.token);
+    formData.append('is_suggest_reply', `${is_suggest_reply}`);
+
     if (fileList.length > 0 && !mode) {
       formData.append('files', fileList[0]);
     }
@@ -623,17 +635,9 @@ const Chat = () => {
       formData.append('file_id', file_id);
     }
 
-    formData.append('user_id', user ? user._id : '');
-    formData.append('chat_room_id', chat_room_id);
-    formData.append('message', message || query || '');
-
     if (mode) {
       formData.append('mode', mode);
     }
-
-    formData.append('remaining_tokens', (100000).toString());
-    formData.append('model', selectedModel);
-    formData.append('access_token', user.token);
 
     if (logsParameter) {
       formData.append('timezone', logsParameter.timezone);
@@ -670,9 +674,7 @@ const Chat = () => {
     if (platform || selectedPlatform) {
       formData.append('platform', platform || selectedPlatform);
     }
-    formData.append('is_suggest_reply', `${is_suggest_reply}`);
 
-    // xhr.open('POST', BEBOT.LLM.UNIFIED_QUERY);
     xhr.open('POST', currentEndpoint);
 
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
@@ -757,14 +759,6 @@ const Chat = () => {
         if (parse.message.error_message === 'Chatroom ID does not exist.') {
           chatRoomRefetch();
         }
-
-        // toast({
-        //   variant: 'destructive',
-        //   title: toastLang.error,
-        //   description:
-        //     xhr.statusText || parse.message.error_message || errorLang.tryAgain,
-        //   duration: Infinity,
-        // });
 
         setErrorMsg(parse.message.error_message);
         setIsBotTyping(false);
@@ -869,15 +863,6 @@ const Chat = () => {
         chatRoomRefetch();
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
-
-        setSearchParams(
-          (prev) => {
-            prev.delete('query');
-            return prev;
-          },
-          { replace: true },
-        );
-        sessionStorage.removeItem('currentQuery');
       },
       onError: () => {
         setIsBotTyping(false);
@@ -968,7 +953,6 @@ const Chat = () => {
       chatRoomData.data.length !== 0 &&
       chatRoomData.data[0].files &&
       chatRoomData.data[0].files.length !== 0 &&
-      // chatRoomData?.data?.[0]?.files[0].progress_bar === 100 &&
       getChatHistoryData &&
       getChatHistoryData.length !== 0 &&
       getChatHistoryData[0].files &&
@@ -1688,18 +1672,6 @@ const Chat = () => {
     }
   }, [chatRoomData]);
 
-  // useEffect(() => {
-  //   if (
-  //     query === null &&
-  //     file === null &&
-  //     fileID === null &&
-  //     rid === null &&
-  //     !uploadedVideoState
-  //   ) {
-  //     window.location.href = MAIN_ROUTES.HOME;
-  //   }
-  // }, [query, fileList]);
-
   // Redirects to home page if the original query is modified
   useEffect(() => {
     if (query) {
@@ -1707,10 +1679,19 @@ const Chat = () => {
 
       if (!storedQueryString) {
         sessionStorage.setItem('currentQuery', query);
+        setQuery(query);
       } else if (query !== storedQueryString) {
         sessionStorage.removeItem('currentQuery');
         window.location.href = '/home';
       }
+
+      setSearchParams(
+        (prev) => {
+          prev.delete('query');
+          return prev;
+        },
+        { replace: true },
+      );
     }
   }, [query]);
 

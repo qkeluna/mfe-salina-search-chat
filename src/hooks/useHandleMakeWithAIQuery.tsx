@@ -194,7 +194,7 @@ export const useHandleMakeWithAIQuery = () => {
         });
         setBotResponse({
           botJoinedTextResponse: joinText,
-          isFetching: false,
+          // isFetching: false,
         });
       }
     };

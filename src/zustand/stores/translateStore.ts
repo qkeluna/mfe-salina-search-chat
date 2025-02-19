@@ -85,6 +85,11 @@ interface TranslatedStoreType {
 
   fileTranslatedData: TranslatedFile[];
   setFileTranslatedData: (value: TranslatedFile[]) => void;
+
+  isPolling: boolean;
+  setIsPolling: (value: boolean) => void;
+  currentPollingController: AbortController | null;
+  setCurrentPollingController: (controller: AbortController | null) => void;
 }
 
 // const getTranslationServiceFromUrl = (): string => {
@@ -187,6 +192,13 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   fileTranslatedData: [],
   setFileTranslatedData: (value: TranslatedFile[]) =>
     set({ fileTranslatedData: value }),
+
+  // track polling progress for translating document
+  isPolling: false,
+  setIsPolling: (value: boolean) => set({ isPolling: value }),
+  currentPollingController: null,
+  setCurrentPollingController: (controller) =>
+    set({ currentPollingController: controller }),
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);
