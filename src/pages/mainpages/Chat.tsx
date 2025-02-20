@@ -1522,8 +1522,18 @@ const Chat = () => {
     ) {
       setRefetch(false);
       setFileList([]);
+      setUploadToApp({
+        UploadedFiles: [],
+        currentChatRoomId: '',
+        uploadedTo: '',
+      });
     } else if (isError && progressError) {
       setRefetch(false);
+      setUploadToApp({
+        UploadedFiles: [],
+        currentChatRoomId: '',
+        uploadedTo: '',
+      });
       setMessages([]);
       setMultipleFileId('');
       chatHistoryRefresh();
