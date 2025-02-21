@@ -5,6 +5,71 @@ options:
 
 pipelines:
   tags:
+    'v*.*.*-dev':
+      # - step:
+      #     name: Run Tests
+      #     image: node:18
+      #     script:
+      #       # - export NODE_OPTIONS=--max_old_space_size=5120
+      #       - yarn
+      #       - yarn test
+
+      - step:
+          name: Build Dev Image
+          deployment: Staging
+          # runs-on:
+          #   - self.hosted
+          #   - linux
+          script:
+            - echo ${DOCKERHUB_PASSWORD} | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+            - IMAGE_NAME=$BITBUCKET_REPO_SLUG
+            - docker build . --file Dockerfile.staging
+              --build-arg APP_VERSION=${BITBUCKET_TAG}
+              --build-arg VITE_APP_API_ACCESS_TOKEN_SECRET=${VITE_APP_API_ACCESS_TOKEN_SECRET}
+              --build-arg VITE_APP_GOOGLE_CLIENT_SECRET=${VITE_APP_GOOGLE_CLIENT_SECRET}
+              --build-arg VITE_APP_RECAPTCHA_SECRET=${VITE_APP_RECAPTCHA_SECRET}
+              --build-arg VITE_APP_RECAPTCHA_SITE_KEY=${VITE_APP_RECAPTCHA_SITE_KEY}
+              --build-arg VITE_SIEVE_API_KEY=${VITE_SIEVE_API_KEY}
+              --build-arg VITE_ASSEMBLYAI_API_KEY=${VITE_ASSEMBLYAI_API_KEY}
+              --build-arg VITE_BUGSNAG_API_KEY=${VITE_BUGSNAG_API_KEY}
+              --tag ${IMAGE_NAME}
+            - docker save ${IMAGE_NAME} --output "${IMAGE_NAME}.tar"
+          services:
+            - docker
+          caches:
+            - docker
+          artifacts:
+            - '*.tar'
+      - step:
+          name: Scan image for vulnerabilities
+          services:
+            - docker
+          script:
+            - IMAGE_NAME=$BITBUCKET_REPO_SLUG
+            - docker load --input "${IMAGE_NAME}.tar"
+            - pipe: docker://wollomatic/trivy-pipe:v0.57.1
+              variables:
+                imageRef: "${IMAGE_NAME}"
+                # format: "table"
+                exitCode: "0"
+                ignoreUnfixed: "true"
+                vulnType: "os,library"
+                severity: "CRITICAL,HIGH"
+      - step:
+          name: Push to Dockerhub
+          # runs-on:
+          #   - self.hosted
+          #   - linux
+          script:
+            - echo ${DOCKERHUB_PASSWORD} | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+            - IMAGE_NAME=$BITBUCKET_REPO_SLUG
+            - docker load --input "${IMAGE_NAME}.tar"
+            # - VERSION="prod-4.1.${BITBUCKET_BUILD_NUMBER}"
+            - IMAGE=${DOCKERHUB_NAMESPACE}/${IMAGE_NAME}
+            - docker tag "${IMAGE_NAME}" "${IMAGE}:${BITBUCKET_TAG}"
+            - docker push "${IMAGE}:${BITBUCKET_TAG}"
+          services:
+            - docker
     "v*.*.*-alpha":
       # - step:
       #     name: Run Tests
