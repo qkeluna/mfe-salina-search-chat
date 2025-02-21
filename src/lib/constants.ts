@@ -285,4 +285,5 @@ export const processGeneratingKeywords = [
   'Preparing',
   'Composing',
   'Creating',
+  'Crafting',
 ];
