@@ -77,9 +77,10 @@ const ChatIconSection = ({
     'showNotes',
     'setShowNotes',
   ]);
-  const { isBotTyping, isUploadingFile } = useChatStore([
+  const { isBotTyping, isUploadingFile, isError } = useChatStore([
     'isBotTyping',
     'isUploadingFile',
+    'isError',
   ]);
   const { uploadToApp } = useUploadStore();
   // const { botResponse } = useChatBotResponseStore();
@@ -289,6 +290,7 @@ const ChatIconSection = ({
         !isInDocument ||
         (isInTranslateAI && isBotTyping) ||
         isUploadingFile ||
+        isError ||
         uploadToApp.UploadedFiles.length !== 0,
       hidden: !isInDocument,
     },

@@ -13,6 +13,7 @@ import { videoType } from '@/lib/static/videoType';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { useWebSocket } from '@/providers/WebsocketProvider';
+import { useChatStore } from '@/zustand/stores/chatStore';
 // import { useFileStore } from '@/zustand/stores/fileStore';
 
 interface Props {
@@ -23,6 +24,7 @@ const FileCard = ({ file }: Props) => {
   // const { fileList } = useFileStore();
 
   const { socket } = useWebSocket();
+  const { setIsUploadingFile } = useChatStore(['setIsUploadingFile']);
 
   const [fileProgressBar, setFileProgressBar] = useState(0);
   const [fileCurrentStatus, setFileCurrentStatus] = useState('');
@@ -42,12 +44,14 @@ const FileCard = ({ file }: Props) => {
       setFileCurrentStatus(parsedData.status);
 
       if (parsedData.progress_bar === 100 && parsedData.status === 'Done') {
+        setIsUploadingFile(false);
         setTimeout(() => {
           setIsProgressVisible(false);
         }, 1000);
         socket.off(statusEvent);
       } else {
         setIsProgressVisible(true);
+        setIsUploadingFile(true);
       }
     });
 

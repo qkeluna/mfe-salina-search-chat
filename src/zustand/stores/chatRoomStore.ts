@@ -36,6 +36,8 @@ export interface ChatroomStoreState {
   setSelectedAgent: (value?: string) => void;
   selectedChatIds: Array<string>;
   setSelectedChatIds: (value: Array<string>) => void;
+  query: string | undefined;
+  clearQuery: () => void;
 
   currentAgent: IAgent;
   setCurrentAgent: (value: IAgent) => void;
@@ -61,6 +63,7 @@ export const useChatroomStore = create<ChatroomStoreState>()(
   persist(
     (set) => {
       const initialCurrentRoomId = sessionStorage.getItem('currentRoomId');
+      const initialQuery = sessionStorage.getItem('query');
       return {
         currentRoomId: initialCurrentRoomId || undefined,
         setCurrentRoomId: (value?: string) => {
@@ -76,6 +79,11 @@ export const useChatroomStore = create<ChatroomStoreState>()(
         selectedChatIds: [],
         setSelectedChatIds: (value: Array<string>) =>
           set({ selectedChatIds: value }),
+        query: initialQuery || undefined,
+        clearQuery: () => {
+          set({ query: undefined });
+          sessionStorage.removeItem('query');
+        },
 
         currentAgent: agentInitialValue,
         setCurrentAgent: (value: IAgent) => set({ currentAgent: value }),

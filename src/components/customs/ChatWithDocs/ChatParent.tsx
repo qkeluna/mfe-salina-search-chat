@@ -33,9 +33,9 @@ import ChatWithDocumentHeader from './ChatWithDocumentHeader';
 
 const ChatParent = () => {
   const [searchParams] = useSearchParams();
-
   const fileIdFromParams = searchParams.get('fileId');
   const chatroomIdFromParams = searchParams.get('rid');
+
   const {
     showPdfViewer,
     showDocumentChat,
@@ -69,9 +69,14 @@ const ChatParent = () => {
     'setFileTranslatedData',
   ]);
   const { getUrlQuery, getURL } = bebotUploadService();
-  const { isBotTyping } = useChatStore(['isBotTyping']);
+  const { isBotTyping, isUploadingFile, isError } = useChatStore([
+    'isBotTyping',
+    'isUploadingFile',
+    'isError',
+  ]);
   const { setRefetch: setRefetchChatroom } = useChatDashboardStore();
   const { setShowPip } = videoPlayerStore(['setShowPip']);
+
   const { pathname } = useLocation();
   const isInChat = pathname.includes('document/chat');
 
@@ -136,6 +141,9 @@ const ChatParent = () => {
           setShowActivitySidebar(false);
         }
       },
+      onError: () => {
+        setShowPdfViewer(false);
+      },
     });
   };
 
@@ -163,7 +171,7 @@ const ChatParent = () => {
       maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
       order={!isInChat && showDocumentChat ? 3 : 2}
     >
-      <PdfViewer width="w-full" />
+      {!isUploadingFile && !isError && <PdfViewer width="w-full" />}
     </ResizablePanel>
   );
 
@@ -194,8 +202,12 @@ const ChatParent = () => {
       setIsReferenceClicked(false);
     }
 
-    handleShowPdfViewer(fileIdFromParams);
-  }, [fileIdFromParams]);
+    if (!isUploadingFile && !isError) {
+      handleShowPdfViewer(fileIdFromParams);
+    } else {
+      setShowPdfViewer(false);
+    }
+  }, [fileIdFromParams, isUploadingFile, isError]);
 
   useEffect(() => {
     if (

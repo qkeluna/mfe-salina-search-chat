@@ -47,28 +47,14 @@ import {
 } from 'react-router-dom';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
+import { isValidObjectId } from '@/lib/helpers/boolHelpers';
 
 interface OutletContext {
   refetchFolder: () => void;
 }
 
 const ViewCollection = () => {
-  const navigate = useNavigate();
-  const [sort, setSort] = useState('date-updated-desc');
-  const [searchParams] = useSearchParams();
-
-  const searchTitle = searchParams.get('query');
-
-  const folderId = searchParams.get('id');
-
-  const { updateFolder } = useFolderService();
-  const { getInfiniteChatrooms } = bebotChatroomService();
-
-  const { ref: chatroomBottomRef, inView: chatroomBottomInView } = useInView({
-    threshold: 0,
-  });
-
-  // State and functions from chat dashboard store
+  // Stores
   const {
     setEditFolderOpen,
     setDeleteFolderOpen,
@@ -76,20 +62,61 @@ const ViewCollection = () => {
     addToChatroomOpen,
     setSelectedChatId,
     setSelectedFolderId,
+    setRefetch,
   } = useChatDashboardStore();
 
-  const { setRefetch } = useChatDashboardStore();
+  // Hooks
+  const navigate = useNavigate();
+  const { ref: chatroomBottomRef, inView: chatroomBottomInView } = useInView({
+    threshold: 0,
+  });
+  const { refetchFolder } = useOutletContext<OutletContext>();
+  const isDesktopView = useMediaQuery('(min-width: 770px)');
+
+  const [searchParams] = useSearchParams();
+  const searchTitle = searchParams.get('query');
+  // const folderId = searchParams.get('id');
 
   const { collection } = useParams();
-  const { toast } = useToast();
-  const { refetchFolder } = useOutletContext<OutletContext>();
 
-  const isDesktopView = useMediaQuery('(min-width: 770px)');
+  // Services
+
+  const { updateFolder, getInfiniteFolders } = useFolderService();
+  const { getInfiniteChatrooms } = bebotChatroomService();
+
+  const { toast } = useToast();
 
   const {
     mutateAsync: updateFolderMutation,
     isLoading: isUpdateFolderLoading,
   } = useMutation(updateFolder);
+
+  // States
+
+  const [sort, setSort] = useState('date-updated-desc');
+  const isCollectionValid = collection
+    ? isValidObjectId(collection)
+    : undefined;
+
+  const { data: foldersData } = getInfiniteFolders(
+    { folder_type: 'chat_room', sort: 'date-created-desc' },
+    true,
+  );
+
+  const isFolderExisting =
+    isCollectionValid &&
+    foldersData?.pages?.some((page) =>
+      page.data.some((folder) => folder._id === collection),
+    );
+
+  const currentFolderData = useMemo(() => {
+    if (foldersData && isFolderExisting) {
+      return foldersData.pages
+        .flatMap((queryPage) => queryPage.data)
+        .find((folder) => folder._id === collection);
+    }
+    return null;
+  }, [foldersData, collection]);
 
   const {
     data: chatRoomData,
@@ -100,8 +127,8 @@ const ViewCollection = () => {
     isRefetching,
     isFetchingNextPage,
   } = getInfiniteChatrooms({
-    payload: { sort, title: searchTitle!, folder_id: folderId! },
-    enabled: !!folderId,
+    payload: { sort, title: searchTitle!, folder_id: collection! },
+    enabled: isFolderExisting,
     queryKeyName: 'infiniteChatrooms_inside_folder',
     staleTime: 5000,
   });
@@ -189,6 +216,10 @@ const ViewCollection = () => {
     }
   }, [chatroomBottomInView, chatroomsHasNextPage]);
 
+  if (!isCollectionValid || !isFolderExisting) {
+    window.location.href = '/home';
+  }
+
   return (
     <div className="gap-4 flex flex-col w-full">
       <div
@@ -216,7 +247,9 @@ const ViewCollection = () => {
               </BreadcrumbSeparator>
               <BreadcrumbItem className="flex gap-2">
                 <BreadcrumbLink className="truncate max-w-[20rem] text-xl font-semibold hover:underline cursor-default bg-red-500/0 text-text-paragraph">
-                  {collection ? ellipseText(collection, 25) : ''}
+                  {currentFolderData
+                    ? ellipseText(currentFolderData.folder_name, 25)
+                    : ''}
                 </BreadcrumbLink>
                 <BreadcrumbLink>
                   <DropdownMenu>
@@ -249,7 +282,7 @@ const ViewCollection = () => {
                           textValue="delete"
                           className="cursor-pointer flex items-center gap-1"
                           onClick={() => {
-                            setSelectedFolderId(folderId as string);
+                            setSelectedFolderId(collection as string);
                             setDeleteFolderOpen(true);
                           }}
                         >
@@ -422,9 +455,9 @@ const ViewCollection = () => {
           }}
           children={
             <AddToChatroomContent
-              collection={collection}
+              collection={currentFolderData?.folder_name}
               handleUpdateFolder={handleUpdateFolder}
-              folderId={folderId || undefined}
+              folderId={collection || undefined}
               isUpdateFolderLoading={isUpdateFolderLoading}
             />
           }

@@ -60,11 +60,12 @@ const CollectionCard = ({
     setTitle(folderName);
     setPrevTitle(folderName);
     // setSelectedFolderId(folderId);
-    navigate(
-      `${MAIN_ROUTES.CHAT_HOMEPAGE}/${encodeURIComponent(
-        folderName,
-      )}?id=${folderId}`,
-    );
+    // navigate(
+    //   `${MAIN_ROUTES.CHAT_HOMEPAGE}/${encodeURIComponent(
+    //     folderName,
+    //   )}?id=${folderId}`,
+    // );
+    navigate(`${MAIN_ROUTES.CHAT_HOMEPAGE}/${folderId}`);
   };
 
   return (

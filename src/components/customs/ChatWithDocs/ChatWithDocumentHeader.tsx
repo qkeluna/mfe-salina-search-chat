@@ -33,9 +33,10 @@ const ChatWithDocumentHeader = () => {
 
   const { setShowNotes } = transcribeStore(['setShowNotes']);
   const { uploadToApp } = useUploadStore();
-  const { isUploadingFile, isBotTyping } = useChatStore([
+  const { isUploadingFile, isBotTyping, isError } = useChatStore([
     'isUploadingFile',
     'isBotTyping',
+    'isError',
   ]);
 
   const isUploading = isUploadingFile || uploadToApp.UploadedFiles.length !== 0;
@@ -83,7 +84,8 @@ const ChatWithDocumentHeader = () => {
               'h-full flex items-center relative text-[.9rem] text-sm whitespace-nowrap',
               (link.disabled ||
                 (!pathname.endsWith(link.path) && isBotTyping) ||
-                (!pathname.endsWith(link.path) && isUploading)) &&
+                (!pathname.endsWith(link.path) && isUploading) ||
+                (!pathname.endsWith(link.path) && isError)) &&
                 'pointer-events-none opacity-50',
               //   link.hide && 'hidden',
             )}

@@ -47,6 +47,7 @@ export const uploadProgressService = () => {
       {
         refetchInterval: 900,
         enabled: refetch && !!id,
+        retry: false,
       },
     );
   };

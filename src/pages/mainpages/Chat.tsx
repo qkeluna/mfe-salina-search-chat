@@ -139,6 +139,8 @@ const Chat = () => {
     isSuggestReply,
     setSelectedAgent,
     selectedAgent,
+    query,
+    clearQuery,
   } = useChatroomStore();
 
   const {
@@ -195,6 +197,7 @@ const Chat = () => {
     setIsUploadingFile,
     agentQuery,
     setAgentQuery,
+    setIsError,
   } = useChatStore([
     'setChat',
     'chat',
@@ -209,6 +212,7 @@ const Chat = () => {
     'setIsDoneFetching',
     'agentQuery',
     'setIsDoneGeneratingActivity',
+    'setIsError',
   ]);
 
   const { setShowPip, setResetPlayerState } = videoPlayerStore([
@@ -279,7 +283,6 @@ const Chat = () => {
   const [botResponse, setBotResponse] = useState('');
   const [isRequestPending, setIsRequestPending] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [query, setQuery] = useState(searchParams.get('query'));
 
   const [clientHeight, setClientHeight] = useState(0);
   const [timelineData, setTimelineData] = useState<ActivityItem[]>([]);
@@ -606,8 +609,7 @@ const Chat = () => {
     formData.append('chat_room_id', chat_room_id);
 
     formData.append('message', message || query || '');
-    setQuery(null);
-    sessionStorage.removeItem('currentQuery');
+    clearQuery();
 
     formData.append('remaining_tokens', (100000).toString());
     formData.append('model', selectedModel);
@@ -1513,6 +1515,7 @@ const Chat = () => {
         currentChatRoomId: '',
         uploadedTo: '',
       });
+      setIsError(false);
       handleShortSummarize({ callShortSummarize: true });
       setRefetch(false);
     } else if (
@@ -1527,13 +1530,17 @@ const Chat = () => {
         currentChatRoomId: '',
         uploadedTo: '',
       });
+      setIsError(true);
     } else if (isError && progressError) {
+      const progressUploadError = progressError?.response?.data?.data?.message;
       setRefetch(false);
       setUploadToApp({
         UploadedFiles: [],
         currentChatRoomId: '',
         uploadedTo: '',
       });
+      setIsError(true);
+      setErrorMsg(progressUploadError!);
       setMessages([]);
       setMultipleFileId('');
       chatHistoryRefresh();
@@ -1542,23 +1549,32 @@ const Chat = () => {
       if (!refetch) {
         return;
       }
-      toast({
-        variant: 'destructive',
-        title: toastLang.error,
-        description: progressError?.response?.data?.data?.message,
-        duration: Infinity,
-        action: (
-          <ToastAction
-            isFileUpload
-            altText="Upload again"
-            onClick={() => {
-              window.location.href = MAIN_ROUTES.DEFAULT;
-            }}
-          >
-            Upload again
-          </ToastAction>
-        ),
-      });
+
+      if (isInDocumentChatView && getChatHistoryData.length <= 1) {
+        setTimeout(() => {
+          window.location.href = '/home';
+        }, 2500);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: progressUploadError,
+          duration: Infinity,
+          action: (
+            <ToastAction
+              isFileUpload
+              altText="Upload again"
+              onClick={() => {
+                window.location.href = MAIN_ROUTES.DEFAULT;
+              }}
+            >
+              Upload again
+            </ToastAction>
+          ),
+        });
+      }
+    } else if (progressData && progressData.data.progress < 100) {
+      setIsUploadingFile(true);
     }
   }, [
     progressData?.data.status,
@@ -1683,27 +1699,27 @@ const Chat = () => {
   }, [chatRoomData]);
 
   // Redirects to home page if the original query is modified
-  useEffect(() => {
-    if (query) {
-      const storedQueryString = sessionStorage.getItem('currentQuery');
+  // useEffect(() => {
+  //   if (query) {
+  //     const storedQueryString = sessionStorage.getItem('currentQuery');
 
-      if (!storedQueryString) {
-        sessionStorage.setItem('currentQuery', query);
-        setQuery(query);
-      } else if (query !== storedQueryString) {
-        sessionStorage.removeItem('currentQuery');
-        window.location.href = '/home';
-      }
+  //     if (!storedQueryString) {
+  //       sessionStorage.setItem('currentQuery', query);
+  //       setQuery(query);
+  //     } else if (query !== storedQueryString) {
+  //       sessionStorage.removeItem('currentQuery');
+  //       window.location.href = '/home';
+  //     }
 
-      setSearchParams(
-        (prev) => {
-          prev.delete('query');
-          return prev;
-        },
-        { replace: true },
-      );
-    }
-  }, [query]);
+  //     setSearchParams(
+  //       (prev) => {
+  //         prev.delete('query');
+  //         return prev;
+  //       },
+  //       { replace: true },
+  //     );
+  //   }
+  // }, [query]);
 
   useEffect(() => {
     if (aiSearch && aiSearch === 'true' && rid && query) {
