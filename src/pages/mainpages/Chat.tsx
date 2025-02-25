@@ -282,7 +282,7 @@ const Chat = () => {
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [botResponse, setBotResponse] = useState('');
   const [isRequestPending, setIsRequestPending] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState<string | undefined>(undefined);
 
   const [clientHeight, setClientHeight] = useState(0);
   const [timelineData, setTimelineData] = useState<ActivityItem[]>([]);
@@ -1540,7 +1540,7 @@ const Chat = () => {
         uploadedTo: '',
       });
       setIsError(true);
-      setErrorMsg(progressUploadError!);
+      setErrorMsg(progressUploadError);
       setMessages([]);
       setMultipleFileId('');
       chatHistoryRefresh();

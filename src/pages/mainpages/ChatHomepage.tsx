@@ -26,6 +26,7 @@ import { PlusIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { Outlet } from 'react-router-dom';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // Chat Dashboard
 const ChatHomepage = () => {
@@ -144,24 +145,32 @@ const ChatHomepage = () => {
         'grid min-[965px]:grid-cols-[3.5fr_18rem] w-full scrollbar h-[92dvh] overflow-y-auto bg-input-and-foreground-main',
       )}
     >
-      {/* //h-[92dvh] */}
-      {/* // pr-[calc(100vw-100%)] */}
       <div className="py-4 px-6 bg-red-500/0 w-full">
         <Outlet context={{ refetchFolder }} />
       </div>
       <div className="bg-red-300/0 min-[965px]:border-l space-y-4 border-stroke-card px-5 pt-5 min-w-0 mb-5 w-full min-[965px]:mb-0 order-first min-[965px]:order-last">
-        <Heading className="font-semibold mb-1" level={4}>
-          My Collections
-        </Heading>
-        <Button
-          id="create-collection-button-chathome"
-          variant="outline"
-          className="bg-white py-1 px-4 text-black hover:bg-white/80"
-          icon={<PlusIcon height={14} width={14} color="black" />}
-          onClick={() => setCreateModalOpen(true)}
-        >
-          Create Collection
-        </Button>
+        {foldersLoading ? (
+          <div className="flex flex-col space-y-4 w-full">
+            <Skeleton className="w-[80%] h-8 rounded-md" />
+            <Skeleton className="w-[60%] h-8 rounded-md" />
+          </div>
+        ) : (
+          <>
+            <Heading className="font-semibold mb-1" level={4}>
+              My Collections
+            </Heading>
+            <Button
+              id="create-collection-button-chathome"
+              variant="outline"
+              className="bg-white py-1 px-4 text-black hover:bg-white/80"
+              icon={<PlusIcon height={14} width={14} color="black" />}
+              onClick={() => setCreateModalOpen(true)}
+            >
+              Create Collection
+            </Button>
+          </>
+        )}
+
         {/* COntent */}
         <CollectionSidebar
           foldersData={foldersData}
