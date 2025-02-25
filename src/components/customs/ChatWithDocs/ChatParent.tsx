@@ -241,7 +241,7 @@ const ChatParent = () => {
     >
       <div className="h-full w-full max-w-[calc(100vw-64px)]">
         <div className="flex items-center justify-between w-full px-2 border-b select-none bg-background-main text-text-paragraph h-14 border-stroke-card">
-          <ChatWithDocumentHeader />
+          <ChatWithDocumentHeader chatRoomData={chatRoomData} />
           <ChatIconSection tooltipView="bottom" className="flex" />
         </div>
 

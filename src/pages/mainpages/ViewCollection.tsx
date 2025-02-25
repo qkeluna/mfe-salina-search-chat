@@ -1,9 +1,7 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
-// import DocLoader from '@/assets/lottie-files/lottie-doc-loader.json';
 import SortData from '@/components/customs/DropdownSort/SortData';
-// import LottieLoader from '@/components/customs/AnimatedLoader/LottieLoader';
 import AddToChatroomContent from '@/components/customs/ChatDashboard/AddToChatroomContent';
 import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
@@ -55,6 +53,7 @@ interface OutletContext {
 
 const ViewCollection = () => {
   // Stores
+
   const {
     setEditFolderOpen,
     setDeleteFolderOpen,
@@ -66,6 +65,7 @@ const ViewCollection = () => {
   } = useChatDashboardStore();
 
   // Hooks
+
   const navigate = useNavigate();
   const { ref: chatroomBottomRef, inView: chatroomBottomInView } = useInView({
     threshold: 0,
@@ -295,46 +295,6 @@ const ViewCollection = () => {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          {/* <Link to={MAIN_ROUTES.CHAT_HOMEPAGE} className="min-w-[110px]">
-            <span className="text-2xl font-medium hover:text-primary-500">
-              My Chats
-            </span>
-          </Link>
-          <span>&gt;</span>
-          <Heading className="font-semibold text-black truncate" level={4}>
-            {collection ? ellipseText(collection, 25) : ''}
-          </Heading>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild className="cursor-pointer">
-              <CaretDownIcon height={16} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              className="w-auto bg-white p-1 rounded-md shadow-sm"
-              align="start"
-            >
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  key="edit"
-                  textValue="Edit"
-                  className="cursor-pointer flex items-center gap-1"
-                  onClick={() => setEditFolderOpen(true)}
-                >
-                  Edit
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  key="delete"
-                  textValue="delete"
-                  className="cursor-pointer flex items-center gap-1"
-                  onClick={() => {
-                    setSelectedFolderId(folderId as string);
-                    setDeleteFolderOpen(true);
-                  }}
-                >
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu> */}
         </div>
         <Button
           id="add-chatroom-button-collection"
@@ -406,7 +366,6 @@ const ViewCollection = () => {
                       className="w-full"
                       key={item.key}
                       style={{ verticalAlign: 'bottom' }}
-                      // ref={index === chatRoomItems.length - 2 ? bottomRef : null}
                     >
                       <ItemCard
                         id={item.key}

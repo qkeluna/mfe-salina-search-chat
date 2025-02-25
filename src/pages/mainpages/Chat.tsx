@@ -1947,10 +1947,6 @@ const Chat = () => {
                 className="bg-input-and-foreground-main h-[calc(100vh-60px)] flex flex-col-reverse items-center justify-start relative rounded-t-lg"
               >
                 <div className="flex flex-col-reverse w-full h-full">
-                  {/* {Array.from({ length: 100 }).map((_, idx) => {
-                return <div className="flex flex-1">asd {idx}</div>;
-              })} */}
-
                   <div
                     ref={chatRef}
                     className="flex flex-col-reverse w-full h-full mx-auto overflow-x-hidden scrollbar"

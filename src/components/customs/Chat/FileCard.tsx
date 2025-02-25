@@ -4,25 +4,19 @@ import { convertMimeToExtension } from '@/lib/helpers/convertFileString';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { bytesToMB } from '@/lib/helpers/numberFormat';
 import { FileItem } from '@/lib/typings/IBebotChatHistory';
-// import { FileIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
-
 import Icon from '@/assets/icons/Icon';
-// import { videoFiles } from '@/lib/static/myFiles/fileType';
 import { videoType } from '@/lib/static/videoType';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useChatStore } from '@/zustand/stores/chatStore';
-// import { useFileStore } from '@/zustand/stores/fileStore';
 
 interface Props {
   file: FileItem;
 }
 
 const FileCard = ({ file }: Props) => {
-  // const { fileList } = useFileStore();
-
   const { socket } = useWebSocket();
   const { setIsUploadingFile } = useChatStore(['setIsUploadingFile']);
 
@@ -35,7 +29,6 @@ const FileCard = ({ file }: Props) => {
 
     const statusEvent = `extraction_status_${file.file_id}`;
     socket.on(statusEvent, (data: any) => {
-      // setFileProgressBar(data);
       const parsedData = JSON.parse(data) as {
         status: string;
         progress_bar: number;

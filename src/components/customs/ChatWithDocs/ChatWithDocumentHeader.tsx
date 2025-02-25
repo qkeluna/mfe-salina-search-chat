@@ -10,8 +10,16 @@ import { useCallback, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import UploadInProgressModal from '@/components/customs/ChatWithDocs/UploadInProgressModal';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { InfiniteData } from 'react-query';
+import { IChatRoomResponsePayload } from '@/lib/typings/IBebotChatroom';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 
-const ChatWithDocumentHeader = () => {
+interface Props {
+  chatRoomData: InfiniteData<IChatRoomResponsePayload> | undefined;
+}
+
+const ChatWithDocumentHeader = ({ chatRoomData }: Props) => {
   const { state, search, pathname } = useLocation();
   const {
     setShowDocumentChat,
@@ -38,8 +46,28 @@ const ChatWithDocumentHeader = () => {
     'isBotTyping',
     'isError',
   ]);
+  const { currentRoomId } = useChatroomStore();
 
-  const isUploading = isUploadingFile || uploadToApp.UploadedFiles.length !== 0;
+  const { getChatHistory } = chatHistoryService();
+
+  const { data: chatHistory } = getChatHistory({
+    payload: {
+      chat_room_id: currentRoomId!,
+      page: 1,
+      limit: 10,
+    },
+    enabled: !!currentRoomId!,
+    retry: 1,
+  });
+
+  // Check if a file is currently being uploaded or if the app is in a state where uploads are in progress.
+  const isUploading =
+    isUploadingFile ||
+    uploadToApp.UploadedFiles.length !== 0 ||
+    chatRoomData === undefined ||
+    chatRoomData?.pages?.[0]?.data?.[0]?.length === 0 ||
+    chatRoomData?.pages?.[0]?.data?.[0]?.files?.[0]?.progress_bar < 100 ||
+    (chatHistory?.pages?.[0]?.data?.length ?? 0) < 2;
 
   const handleLinkClick = useCallback((path: string) => {
     if (path === 'translate' || path === 'makewithai') {
@@ -67,7 +95,7 @@ const ChatWithDocumentHeader = () => {
     <div className="flex h-full gap-4 items-center bg-red-500/0">
       <Button
         variant="ghost"
-        icon={<Icon.Back className="size-[1.5rem]" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
+        icon={<Icon.Back className="size-[1.5rem]" />}
         id="back-button-chatroom"
         className=""
         size="sm"
@@ -87,7 +115,6 @@ const ChatWithDocumentHeader = () => {
                 (!pathname.endsWith(link.path) && isUploading) ||
                 (!pathname.endsWith(link.path) && isError)) &&
                 'pointer-events-none opacity-50',
-              //   link.hide && 'hidden',
             )}
           >
             <NavLink

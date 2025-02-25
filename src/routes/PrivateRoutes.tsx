@@ -9,11 +9,11 @@ import {
   ChatHomepage,
   ShareChat,
 } from '@/pages/mainpages';
-import ViewCollection from '@/pages/mainpages/ViewCollection';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { PUBLIC_ROUTES } from '@/routings/publicRoutes';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import RootRedirect from './RootRedirect';
+import ViewCollectionRedirect from './ViewCollectionRedirect';
 
 const PrivateRoutes = () => {
   return (
@@ -25,7 +25,7 @@ const PrivateRoutes = () => {
         <Route path={MAIN_ROUTES.CHAT} element={<Chat />} />
         <Route path={MAIN_ROUTES.CHAT_HOMEPAGE} element={<ChatHomepage />}>
           <Route path={MAIN_ROUTES.CHAT_HOMEPAGE} element={<ChatDashboard />} />
-          <Route path=":collection" element={<ViewCollection />} />
+          <Route path=":collection" element={<ViewCollectionRedirect />} />
         </Route>
 
         {/* Chat with Document Routes */}
