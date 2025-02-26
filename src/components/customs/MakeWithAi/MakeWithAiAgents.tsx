@@ -80,15 +80,15 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
 
   const fetchAgentsData = async (categoryName: string, page = 1) => {
     const finalCategoryName =
-      sort === 'agent_name-desc' || searchQuery ? '' : categoryName;
+      sort === 'agent-name-desc' || searchQuery ? '' : categoryName;
     try {
       const payload = {
-        make_with_ai_type: isVideo ? 'video' : 'documents',
+        type: isVideo ? 'video' : 'documents',
         ...(searchQuery && { search: searchQuery }),
         limit: 5,
         ...(finalCategoryName && { category_name: finalCategoryName }),
         page,
-        sort: sort || 'agent_name-asc',
+        sort: sort || 'agent-name-asc',
       };
 
       const response = await getAgentsMutation(payload);
@@ -96,7 +96,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
       if (response) {
         if (
           categoryName !== '' &&
-          sort !== 'agent_name-desc' &&
+          sort !== 'agent-name-desc' &&
           searchQuery === ''
         ) {
           setAgentsData((prev) => {

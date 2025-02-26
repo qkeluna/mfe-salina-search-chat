@@ -1,5 +1,4 @@
 import { useAxios } from '@/hooks/useAxios';
-import { transformPayload } from '@/lib/transformPayload';
 import {
   IMakeWithAIAgentsRequestPayload,
   IMakeWithAIAgentsResponsePayload,
@@ -21,13 +20,10 @@ export const makeWithAiService = () => {
    * @param {IMakeWithAIAgentsRequestPayload} [payload] - The request payload for fetching agents.
    * @returns {Promise<IMakeWithAIAgentsResponsePayload>} The response data containing agents information.
    */
-  const getAgentsDao = async (payload?: IMakeWithAIAgentsRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
+  const getAgentsDao = async (payload: IMakeWithAIAgentsRequestPayload) => {
     const response = await GET<IMakeWithAIAgentsResponsePayload>({
       url: BUBOY.MAKEWITHAI.AGENTS,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };

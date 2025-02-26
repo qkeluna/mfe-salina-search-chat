@@ -94,7 +94,7 @@ export const BUBOY = {
   },
 
   MAKEWITHAI: {
-    AGENTS: `${CONFIG.BUBOY_API_URL}/make_with_ai/get_agents`,
+    AGENTS: `${CONFIG.BUBOY_API_URL_V2}/buboy/make-with-ai`,
   },
 };
 

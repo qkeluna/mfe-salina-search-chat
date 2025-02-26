@@ -86,7 +86,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
                   className={`cursor-pointer flex items-center gap-1 ${
                     sort === 'agent-name-asc' ? 'bg-slate-100' : ''
                   }`}
-                  onClick={() => setSort('agent_name-asc')}
+                  onClick={() => setSort('agent-name-asc')}
                 >
                   A - Z
                 </DropdownMenuItem>
@@ -97,7 +97,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
                   className={`cursor-pointer flex items-center gap-1 ${
                     sort === 'agent-name-desc' ? 'bg-slate-100' : ''
                   }`}
-                  onClick={() => setSort('agent_name-desc')}
+                  onClick={() => setSort('agent-name-desc')}
                 >
                   Z - A
                 </DropdownMenuItem>
