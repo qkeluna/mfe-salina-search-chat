@@ -531,7 +531,7 @@ export const shareAgentMessagesResponseSchema = z.object({
 });
 
 export const getMakeWithAiAgentsRequestSchema = z.object({
-  make_with_ai_type: z.string(),
+  type: z.string(),
   sort: z.string().optional(),
   limit: z.number().optional(),
   page: z.number().optional(),
