@@ -14,6 +14,7 @@ import { PUBLIC_ROUTES } from '@/routings/publicRoutes';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import RootRedirect from './RootRedirect';
 import ViewCollectionRedirect from './ViewCollectionRedirect';
+import UploadRedirect from './UploadRedirect';
 
 const PrivateRoutes = () => {
   return (
@@ -33,11 +34,19 @@ const PrivateRoutes = () => {
           <Route path={MAIN_ROUTES.DOCUMENT.CHAT} element={<Chat />} />
           <Route
             path={MAIN_ROUTES.DOCUMENT.TRANSLATE}
-            element={<TranslateDocument />}
+            element={
+              <UploadRedirect>
+                <TranslateDocument />
+              </UploadRedirect>
+            }
           />
           <Route
             path={MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI}
-            element={<MakeWithAiDashboard />}
+            element={
+              <UploadRedirect>
+                <MakeWithAiDashboard />
+              </UploadRedirect>
+            }
           />
         </Route>
 
