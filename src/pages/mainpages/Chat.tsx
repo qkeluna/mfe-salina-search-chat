@@ -646,6 +646,11 @@ const Chat = () => {
 
     if (logsParameter) {
       formData.append('timezone', logsParameter.timezone);
+    } else {
+      formData.append(
+        'timezone',
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+      );
     }
 
     if (isGenerateImage) {
