@@ -300,6 +300,15 @@ const TranscriptChat = () => {
       case 'groq/llama3-70b-8192':
         modelId = '6629c57a8f24c808cfa00bf9';
         break;
+      case 'anthropic/claude-3-5-sonnet-20240620':
+        modelId = '669489d514ff307555ea1185';
+        break;
+      case 'google/gemini-1.5-pro':
+        modelId = '66dfbdbf4b71229be76278bd';
+        break;
+      case 'google/gemini-1.5-flash':
+        modelId = '66dfbdd84b71229be76278bf';
+        break;
       default:
         modelId = '';
     }
