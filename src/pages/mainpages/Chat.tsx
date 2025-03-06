@@ -557,6 +557,7 @@ const Chat = () => {
     video_source,
     is_suggest_reply = false,
     endpoint,
+    access_token,
   }: HandleQueryType) => {
     if (isRequestPending) {
       return;
@@ -594,16 +595,18 @@ const Chat = () => {
     const currentEndpoint =
       endpoint || getEndpoint(isGenerateImage, file_id, agent_name);
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        type: 'assistant',
-        id: '1',
-        query_id: prev[prev.length - 1]?.id,
-        message: '',
-        feedback: null,
-      },
-    ]);
+    if (!access_token) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          type: 'assistant',
+          id: '1',
+          query_id: prev[prev.length - 1]?.id,
+          message: '',
+          feedback: null,
+        },
+      ]);
+    }
 
     formData.append('user_id', user ? user._id : '');
     formData.append('chat_room_id', chat_room_id);
@@ -679,7 +682,10 @@ const Chat = () => {
 
     xhr.open('POST', currentEndpoint);
 
-    xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
+    xhr.setRequestHeader(
+      'Authorization',
+      `Bearer ${access_token || salinaToken.access_token}`,
+    );
 
     xhr.timeout = 300000;
 
@@ -746,6 +752,7 @@ const Chat = () => {
           video_source,
           is_suggest_reply,
           endpoint: currentEndpoint,
+          access_token: token.access_token,
         });
 
         return;
