@@ -54,6 +54,7 @@ const MicButton = ({
     } else {
       return (
         <button
+          data-testid="mic-button-chatroom"
           className={playClassName}
           type="button"
           onClick={playOnClick}

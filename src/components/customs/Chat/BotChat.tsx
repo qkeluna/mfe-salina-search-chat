@@ -494,7 +494,11 @@ const BotChat = ({
             useImageGenerator || generateImage || selectedMode === 'image' ? (
               <ImagePulseLoader />
             ) : (
-              <div className="pb-6" id="lazy-loader-text-chatroom">
+              <div
+                className="pb-6"
+                id="lazy-loader-text-chatroom"
+                data-testid="lazy-loader"
+              >
                 <LazyLoader parentClassName="bg-transparent" />
               </div>
             )
