@@ -85,7 +85,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
             )}
           >
             <p className="">Username</p>
-            <p className="text-[.8rem] truncate w-[80%] bg-red-500/0 mt-2 font-normal">
+            <p className="text-[.8rem] truncate w-[80%] bg-red-500/0 mt-2 font-normal pb-1">
               {user?.username
                 ? ellipseText(user?.username, 15)
                 : ellipseText(
@@ -94,7 +94,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
                   )}
             </p>
           </div>
-          <hr className="w-full m-1 border-stroke-card" />
+          <hr className="w-full mx-1 mb-1 border-stroke-card" />
         </div>
       ),
     },
