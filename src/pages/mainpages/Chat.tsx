@@ -653,6 +653,10 @@ const Chat = () => {
       );
     }
 
+    if (selectedFocus) {
+      formData.append('selected_focus', selectedFocus);
+    }
+
     if (isGenerateImage) {
       formData.append('use_image_generator', 'true');
       formData.append('is_ai_search', 'false');
@@ -671,9 +675,6 @@ const Chat = () => {
       fileList.length === 0
     ) {
       formData.append('is_ai_search', 'true');
-      if (selectedFocus) {
-        formData.append('selected_focus', selectedFocus);
-      }
     } else if (aiSearch && file_id === '' && fileList.length > 0) {
       formData.append('is_ai_search', 'false');
     } else {
@@ -765,16 +766,15 @@ const Chat = () => {
 
       if (xhr.status >= 400) {
         const parse: {
-          message: { error_message: string };
-          data: [];
+          server_response: string;
           success: boolean;
         } = JSON.parse(xhr.responseText);
 
-        if (parse.message.error_message === 'Chatroom ID does not exist.') {
+        if (parse.server_response === 'Chatroom ID does not exist.') {
           chatRoomRefetch();
         }
 
-        setErrorMsg(parse.message.error_message);
+        setErrorMsg(parse.server_response);
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
         setFileList([]);

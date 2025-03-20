@@ -1232,7 +1232,7 @@ const MessageBar = ({
                   <Button
                     id="clear-agents-button-chatroom"
                     variant="outline"
-                    className="h-8 text-xs font-medium rounded-md md:text-sm bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-card"
+                    className="h-8 text-xs font-medium rounded-md md:text-sm bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-card hover:text-text-paragraph"
                     size="sm"
                     onClick={() => handleClearAgent()}
                     disabled={
