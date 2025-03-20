@@ -6,7 +6,7 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import UploadInProgressModal from '@/components/customs/ChatWithDocs/UploadInProgressModal';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
@@ -14,12 +14,18 @@ import { InfiniteData } from 'react-query';
 import { IChatRoomResponsePayload } from '@/lib/typings/IBebotChatroom';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
 
 interface Props {
   chatRoomData: InfiniteData<IChatRoomResponsePayload> | undefined;
+  chatRoomRefetch: () => void;
 }
 
-const ChatWithDocumentHeader = ({ chatRoomData }: Props) => {
+const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
   const { state, search, pathname } = useLocation();
   const {
     setShowDocumentChat,
@@ -46,7 +52,8 @@ const ChatWithDocumentHeader = ({ chatRoomData }: Props) => {
     'isBotTyping',
     'isError',
   ]);
-  const { currentRoomId } = useChatroomStore();
+  const { currentRoomId, isSlowProcessDone, setIsSlowProcessDone } =
+    useChatroomStore();
 
   const { getChatHistory } = chatHistoryService();
 
@@ -59,6 +66,8 @@ const ChatWithDocumentHeader = ({ chatRoomData }: Props) => {
     enabled: !!currentRoomId!,
     retry: 1,
   });
+
+  const pollingTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Check if a file is currently being uploaded or if the app is in a state where uploads are in progress.
   const isUploading =
@@ -79,6 +88,47 @@ const ChatWithDocumentHeader = ({ chatRoomData }: Props) => {
       setShowNotes(false);
       setDisableAgentSidebar(true);
     }
+  }, []);
+
+  // Check if all files have been processed, if not, poll fetching chat room data
+  const checkIfSlowProcessDone = useCallback(() => {
+    const isAllFilesSlowProcessDone =
+      chatRoomData?.pages[0]?.data?.[0]?.files?.every(
+        (file) => file.is_slow_process_done,
+      );
+
+    if (isAllFilesSlowProcessDone) {
+      setIsSlowProcessDone(true);
+
+      if (pollingTimerRef.current) {
+        clearTimeout(pollingTimerRef.current);
+        pollingTimerRef.current = null;
+      }
+    } else {
+      setIsSlowProcessDone(false);
+
+      if (pollingTimerRef.current) {
+        clearTimeout(pollingTimerRef.current);
+      }
+
+      pollingTimerRef.current = setTimeout(() => {
+        chatRoomRefetch();
+      }, 5000);
+    }
+  }, [chatRoomData, chatRoomRefetch]);
+
+  useEffect(() => {
+    if (chatRoomData?.pages?.[0]?.data?.[0]?.files) {
+      checkIfSlowProcessDone();
+    }
+  }, [chatRoomData, checkIfSlowProcessDone]);
+
+  useEffect(() => {
+    return () => {
+      if (pollingTimerRef.current) {
+        clearTimeout(pollingTimerRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -104,60 +154,74 @@ const ChatWithDocumentHeader = ({ chatRoomData }: Props) => {
         }}
       />
       {chatLang.links.map((link) => {
+        const isDisabled =
+          link.disabled ||
+          (!pathname.endsWith(link.path) && isBotTyping) ||
+          (!pathname.endsWith(link.path) && isUploading) ||
+          (!pathname.endsWith(link.path) && isError) ||
+          (link.path === 'translate' && !isSlowProcessDone);
+
         return (
-          <p
-            id={`transcription-header-route-${link.label}`}
-            key={`transcription-header-key-${link.label}`}
-            className={cn(
-              'h-full flex items-center relative text-[.9rem] text-sm whitespace-nowrap',
-              (link.disabled ||
-                (!pathname.endsWith(link.path) && isBotTyping) ||
-                (!pathname.endsWith(link.path) && isUploading) ||
-                (!pathname.endsWith(link.path) && isError)) &&
-                'pointer-events-none opacity-50',
+          <HoverCard>
+            <HoverCardTrigger>
+              <p
+                id={`transcription-header-route-${link.label}`}
+                key={`transcription-header-key-${link.label}`}
+                className={cn(
+                  'h-full flex items-center relative text-[.9rem] text-sm whitespace-nowrap',
+                  isDisabled && 'pointer-events-none opacity-50',
+                )}
+              >
+                <NavLink
+                  end
+                  key={`learn-nav-outlet-${link.label}`}
+                  className={({ isActive }) => {
+                    const active = isActive
+                      ? 'text-primary-500 after:content-[""] after:w-full after:h-[.1rem] after:bg-primary-500 after:absolute after:-bottom-[18px] after:left-[0] z-[50] after:rounded-full font-semibold'
+                      : '';
+
+                    return `${active} block`; // style for active route
+                  }}
+                  to={`${link.path}${search}`}
+                  state={{ ...state }}
+                  onClick={(e) => {
+                    if (
+                      isUploading &&
+                      (link.path === 'translate' || link.path === 'makewithai')
+                    ) {
+                      e.preventDefault();
+                      setModalConfig({
+                        modalChildren: (
+                          <UploadInProgressModal path={link.label} />
+                        ),
+                        modalOpen: true,
+                        modalClass: 'w-full max-w-[495px]',
+                      });
+
+                      setShowActivitySidebar(false);
+                      setShowFilesSidebar(false);
+                    } else {
+                      handleLinkClick(link.path);
+                    }
+                  }}
+                >
+                  {link.path === 'makewithai' ? (
+                    <span className="flex gap-1">
+                      <Icon.MagicWand className="w-4 h-4" />
+                      {link.label}
+                    </span>
+                  ) : (
+                    link.label
+                  )}
+                </NavLink>
+              </p>
+            </HoverCardTrigger>
+            {link.path === 'translate' && !isSlowProcessDone && (
+              <HoverCardContent className="w-fit">
+                {chatLang.upload}
+              </HoverCardContent>
             )}
-          >
-            <NavLink
-              end
-              key={`learn-nav-outlet-${link.label}`}
-              className={({ isActive }) => {
-                const active = isActive
-                  ? 'text-primary-500 after:content-[""] after:w-full after:h-[.1rem] after:bg-primary-500 after:absolute after:-bottom-[1px] after:left-[0] z-[50] after:rounded-full font-semibold'
-                  : '';
-
-                return `${active} block`; // style for active route
-              }}
-              to={`${link.path}${search}`}
-              state={{ ...state }}
-              onClick={(e) => {
-                if (
-                  isUploading &&
-                  (link.path === 'translate' || link.path === 'makewithai')
-                ) {
-                  e.preventDefault();
-                  setModalConfig({
-                    modalChildren: <UploadInProgressModal path={link.label} />,
-                    modalOpen: true,
-                    modalClass: 'w-full max-w-[495px]',
-                  });
-
-                  setShowActivitySidebar(false);
-                  setShowFilesSidebar(false);
-                } else {
-                  handleLinkClick(link.path);
-                }
-              }}
-            >
-              {link.path === 'makewithai' ? (
-                <span className="flex gap-1">
-                  <Icon.MagicWand className="w-4 h-4" />
-                  {link.label}
-                </span>
-              ) : (
-                link.label
-              )}
-            </NavLink>
-          </p>
+          </HoverCard>
         );
       })}
     </div>

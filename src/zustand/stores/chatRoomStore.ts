@@ -57,6 +57,9 @@ export interface ChatroomStoreState {
   queryParams: IQueryParams;
   setQueryParams: (value: IQueryParams) => void;
   clearQueryParams: () => void;
+
+  isSlowProcessDone: boolean;
+  setIsSlowProcessDone: (value: boolean) => void;
 }
 
 export const useChatroomStore = create<ChatroomStoreState>()(
@@ -125,6 +128,10 @@ export const useChatroomStore = create<ChatroomStoreState>()(
             queryParams: { ...state.queryParams, ...response },
           })),
         clearQueryParams: () => set({ queryParams: defaultQueryParams }),
+
+        isSlowProcessDone: false,
+        setIsSlowProcessDone: (value: boolean) =>
+          set({ isSlowProcessDone: value }),
       };
     },
     {

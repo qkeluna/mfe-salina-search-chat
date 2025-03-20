@@ -11,6 +11,7 @@ import { MarkdownText, useMainStore } from '@/zustand/stores/mainStore';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import LazyLoader from '@/components/customs/AnimatedLoader/LazyLoader';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import MarkdownBlock from './MarkdownBlock';
 
 interface PDFWindow extends Window {
@@ -39,6 +40,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
   ]);
   const { user } = useAuthStore();
   const { isUploadingFile } = useChatStore(['isUploadingFile']);
+  const { isSlowProcessDone } = useChatroomStore();
 
   const { getPDFMarkdown, updatePDFMarkdown } = getUserTranslateService();
 
@@ -219,7 +221,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
             <TabsTrigger
               id="document-tab-pdfviewer"
               value="document"
-              disabled={isUploadingFile}
+              disabled={isUploadingFile || !isSlowProcessDone}
               className={cn(
                 'data-[state=inactive]:text-placeholder-main py-1 px-2 text-base font-semibold data-[state=inactive]:shadow-none',
                 activePdfTab === 'document' && 'text-slate-950',
