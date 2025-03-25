@@ -217,7 +217,7 @@ const FileUploadInputCards = ({ item, index }: Props) => {
       ) : (
         <div
           key={`upload-file-card-${item.name}`}
-          className="flex flex-col gap-1 p-2 border border-stroke-card bg-white mt-2 rounded-md max-w-[300px]"
+          className="flex flex-col gap-1 p-2 border border-stroke-card bg-background-main border-stroke-card text-text-paragraph mt-2 rounded-md max-w-[300px]"
           onMouseEnter={() => setHandleHover(true)}
           onMouseLeave={() => setHandleHover(false)}
         >
