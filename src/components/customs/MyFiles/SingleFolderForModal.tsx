@@ -13,7 +13,7 @@ const SingleFolderForModal = ({
   const myAgents = pathname.includes('/my-agents');
   const myNotes = pathname.includes('notes');
   return (
-    <div className="border border-stroke-card rounded-md px-4 py-3 space-y-[.2rem]">
+    <div className="border border-stroke-card rounded-md px-4 py-3 space-y-[.2rem] hover:bg-hover-main">
       <p
         title={folder_name}
         className="text-[1rem] font-semibold bg-red-500/0 truncate"

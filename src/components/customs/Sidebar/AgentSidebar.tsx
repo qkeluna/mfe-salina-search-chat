@@ -45,6 +45,7 @@ import AgentPill from '../Agents/AgentPill';
 import CreateAgentModalContent from '../Agents/CreateAgentModalContent';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import SubHeading from '../Typography/SubHeading';
+import { TooltipWrapper } from '../Wrappers';
 
 interface Props {
   platform?: string;
@@ -313,7 +314,7 @@ const AgentSidebar = ({
                 </Button>
               </div> */}
             </div>
-            <div className=" flex items-center justify-evenly gap-1 px-3 pb-3 border-b border-stroke-card">
+            <div className="flex items-center justify-evenly gap-2 px-3 pb-3 border-b border-stroke-card">
               {/* Search */}
               <div className="relative w-full">
                 <Input
@@ -327,83 +328,93 @@ const AgentSidebar = ({
                   <SearchIcon className="w-4" color="#7B7B80" />
                 </div>
               </div>
-              {/* Sort button */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
+              <div className="items-center flex">
+                {/* Sort button */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <TooltipWrapper side="bottom" content="Sort">
+                      <Button
+                        id="sort-agent-button-sidebar"
+                        data-testid="sort-button"
+                        variant="ghost"
+                        className="text-xs font-medium p-2 flex items-center gap-1 hover:bg-hover-main"
+                        onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
+                      >
+                        <Icon.SortIcon className="w-5 h-5 text-icon-main" />
+                      </Button>
+                    </TooltipWrapper>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-auto" align="end">
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem
+                        id="agent-name-asc-item-agentsidebar"
+                        key="agent-name-asc"
+                        textValue="agent-name-asc"
+                        className={`cursor-pointer flex items-center gap-1 ${
+                          sort === 'agent-name-asc' ? 'bg-hover-main' : ''
+                        }`}
+                        onClick={() => setSort('agent-name-asc')}
+                      >
+                        A - Z
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        id="agent-name-desc-item-agentsidebar"
+                        key="agent-name-desc"
+                        textValue="agent-name-desc"
+                        className={`cursor-pointer flex items-center gap-1 ${
+                          sort === 'agent-name-desc' ? 'bg-hover-main' : ''
+                        }`}
+                        onClick={() => setSort('agent-name-desc')}
+                      >
+                        Z - A
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        id="date-created-desc-item-agentsidebar"
+                        key="date-created-desc"
+                        textValue="date-created-desc"
+                        className={`cursor-pointer flex items-center gap-1 ${
+                          sort === 'date-created-desc' ? 'bg-hover-main' : ''
+                        }`}
+                        onClick={() => setSort('date-created-desc')}
+                      >
+                        Latest
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        id="date-created-asc-item-agentsidebar"
+                        key="date-created-asc"
+                        textValue="date-created-asc"
+                        className={`cursor-pointer flex items-center gap-1 ${
+                          sort === 'date-created-asc' ? 'bg-hover-main' : ''
+                        }`}
+                        onClick={() => setSort('date-created-asc')}
+                      >
+                        Oldest
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <TooltipWrapper side="bottom" content="New Agent">
                   <Button
-                    id="sort-agent-button-sidebar"
-                    data-testid="sort-button"
+                    id="add-agent-button-sidebar"
                     variant="ghost"
-                    className="text-xs font-medium h-6 p-1 flex items-center gap-1 ml-2 hover:bg-hover-main"
-                    onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
+                    className="text-xs font-medium p-2 flex items-center gap-1 hover:bg-hover-main"
+                    onClick={() =>
+                      setModalConfig({
+                        modalOpen: true,
+                        modalChildren: <CreateAgentModalContent />,
+                        modalClass: modalConfigInitial.modalClass,
+                      })
+                    }
                   >
-                    <Icon.SortIcon className="w-5 h-5 text-icon-main" />
+                    <PlusIcon
+                      width={20}
+                      height={20}
+                      className="text-icon-main"
+                    />
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-auto" align="end">
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem
-                      id="agent-name-asc-item-agentsidebar"
-                      key="agent-name-asc"
-                      textValue="agent-name-asc"
-                      className={`cursor-pointer flex items-center gap-1 ${
-                        sort === 'agent-name-asc' ? 'bg-hover-main' : ''
-                      }`}
-                      onClick={() => setSort('agent-name-asc')}
-                    >
-                      A - Z
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      id="agent-name-desc-item-agentsidebar"
-                      key="agent-name-desc"
-                      textValue="agent-name-desc"
-                      className={`cursor-pointer flex items-center gap-1 ${
-                        sort === 'agent-name-desc' ? 'bg-hover-main' : ''
-                      }`}
-                      onClick={() => setSort('agent-name-desc')}
-                    >
-                      Z - A
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      id="date-created-desc-item-agentsidebar"
-                      key="date-created-desc"
-                      textValue="date-created-desc"
-                      className={`cursor-pointer flex items-center gap-1 ${
-                        sort === 'date-created-desc' ? 'bg-hover-main' : ''
-                      }`}
-                      onClick={() => setSort('date-created-desc')}
-                    >
-                      Latest
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      id="date-created-asc-item-agentsidebar"
-                      key="date-created-asc"
-                      textValue="date-created-asc"
-                      className={`cursor-pointer flex items-center gap-1 ${
-                        sort === 'date-created-asc' ? 'bg-hover-main' : ''
-                      }`}
-                      onClick={() => setSort('date-created-asc')}
-                    >
-                      Oldest
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              {/* Create button */}
-              <Button
-                id="add-agent-button-sidebar"
-                variant="ghost"
-                className="text-xs font-medium h-6 p-1 flex items-center gap-1 hover:bg-hover-main"
-                onClick={() =>
-                  setModalConfig({
-                    modalOpen: true,
-                    modalChildren: <CreateAgentModalContent />,
-                    modalClass: modalConfigInitial.modalClass,
-                  })
-                }
-              >
-                <PlusIcon width={24} height={24} className="text-icon-main" />
-              </Button>
+                </TooltipWrapper>
+              </div>
             </div>
             <div className="scrollbar overflow-x-hidden pl-3">
               <div>

@@ -6,6 +6,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { TooltipWrapper } from '../Wrappers';
 
 interface Props {
   icon?: JSX.Element;
@@ -39,26 +40,28 @@ const DropdownSort = ({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="isolate" asChild>
-        <Button
-          id="dropdown-sort"
-          innerChildClass={innerChildClass}
-          childClass={buttonChildClass}
-          disabled={disabled}
-          className={cn('bg-white text-black font-normal', buttonClassName)}
-          variant={variant || 'outline'}
-          icon={
-            icon || (
-              <Icon.SortIcon
-                className={cn(
-                  'w-[16px] h-[16px] flex-shrink-0 text-inherit',
-                  iconClassName,
-                )}
-              />
-            )
-          }
-        >
-          {name}
-        </Button>
+        <TooltipWrapper side="bottom" content="Sort">
+          <Button
+            id="dropdown-sort"
+            innerChildClass={innerChildClass}
+            childClass={buttonChildClass}
+            disabled={disabled}
+            className={cn('bg-white text-black font-normal', buttonClassName)}
+            variant={variant || 'outline'}
+            icon={
+              icon || (
+                <Icon.SortIcon
+                  className={cn(
+                    'w-[16px] h-[16px] flex-shrink-0 text-inherit',
+                    iconClassName,
+                  )}
+                />
+              )
+            }
+          >
+            {name}
+          </Button>
+        </TooltipWrapper>
       </DropdownMenuTrigger>
       {sortChildren}
     </DropdownMenu>
