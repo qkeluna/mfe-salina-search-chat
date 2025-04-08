@@ -180,7 +180,7 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
                       ? 'text-primary-500 after:content-[""] after:w-full after:h-[.1rem] after:bg-primary-500 after:absolute after:-bottom-[18px] after:left-[0] z-[50] after:rounded-full font-semibold'
                       : '';
 
-                    return `${active} block`; // style for active route
+                    return `${active} block hover:text-accent-main`; // style for active route
                   }}
                   to={`${link.path}${search}`}
                   state={{ ...state }}

@@ -312,7 +312,7 @@ const SingleFile = ({
       {/* `min-w-0 p-2 border rounded-md w-full flex gap-2 ${item?.file_type !== 'pdf' ? 'items-start' : 'items-center'}` */}
       <div
         className={cn(
-          'min-w-0 p-2 border rounded-md w-full cursor-pointer flex gap-2 items-center hover:bg-stroke-card',
+          'min-w-0 p-2 border rounded-md w-full cursor-pointer flex gap-2 items-center hover:bg-hover-main',
           // !FILE_TYPES.includes(item?.file_type!) && 'cursor-default',
           (disableClickFile || isLoadingApiUrl) && 'pointer-events-none',
           theme !== 'light' && 'border-stroke-card',

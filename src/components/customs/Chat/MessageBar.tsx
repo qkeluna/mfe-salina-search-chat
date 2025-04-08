@@ -1022,7 +1022,7 @@ const MessageBar = ({
                             : 'Salina Assistant'
                         }
                         variant="outline"
-                        className="text-xs font-medium h-full px-2.5 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:text-text-paragraph rounded-md hover:bg-hover-card"
+                        className="text-xs font-medium h-full px-2.5 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:text-text-paragraph rounded-md hover:bg-hover-main"
                         icon={selectedSearchSource && selectedSearchSource.icon}
                         disabled={
                           !activeChatroomId ||
@@ -1111,7 +1111,6 @@ const MessageBar = ({
                       </DropdownMenuTrigger>
                     </TooltipWrapper>
                   </DropdownMenuTrigger>
-
                   <DropdownMenuContent align="start">
                     <DropdownMenuGroup>
                       <DropdownMenuItem
@@ -1119,7 +1118,7 @@ const MessageBar = ({
                         id="my-files-button-chatroom"
                         onClick={() => setAddMyFilesModalOpen(true)}
                         disabled={fileList.length >= 3 || !!generateImage}
-                        className="gap-2"
+                        className="gap-2 cursor-pointer"
                       >
                         <Icon.Folder2 className="size-5" />
                         {homeLang.searchBar.myFilesLabel}
@@ -1129,7 +1128,7 @@ const MessageBar = ({
                         id="add-file-button-chatroom"
                         onClick={() => setUploadFileModalOpen(true)}
                         disabled={fileList.length >= 3 || !!generateImage}
-                        className="gap-2"
+                        className="gap-2 cursor-pointer"
                       >
                         <Icon.File
                           width={20}
@@ -1156,7 +1155,7 @@ const MessageBar = ({
                             modalClass: 'w-full max-w-[570px]',
                           });
                         }}
-                        className="gap-2"
+                        className="gap-2 cursor-pointer"
                       >
                         <Icon.Playlist width={20} height={20} color="#050505" />
                         {homeLang.searchBar.videoLabel}
@@ -1173,7 +1172,7 @@ const MessageBar = ({
                       variant="outline"
                       icon={<Icon.Astronaut className="h-full" />}
                       className={cn(
-                        'text-xs font-medium h-full px-2 py-1 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-card hover:text-icon-main',
+                        'text-xs font-medium h-full px-2 py-1 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-main hover:text-icon-main',
                         (makewithairoute ||
                           isInSentenceRoute ||
                           isInDocumentTranslateAI) &&
@@ -1232,7 +1231,7 @@ const MessageBar = ({
                   <Button
                     id="clear-agents-button-chatroom"
                     variant="outline"
-                    className="h-8 text-xs font-medium rounded-md md:text-sm bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-card hover:text-text-paragraph"
+                    className="h-8 text-xs font-medium rounded-md md:text-sm bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
                     size="sm"
                     onClick={() => handleClearAgent()}
                     disabled={
@@ -1268,7 +1267,7 @@ const MessageBar = ({
                               />
                             }
                             size="sm"
-                            className="h-full px-2.5 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-card hover:text-icon-main"
+                            className="h-full px-2.5 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-main hover:text-icon-main"
                             disabled={
                               isLoading ||
                               isBotTyping ||

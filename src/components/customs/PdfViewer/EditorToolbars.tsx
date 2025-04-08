@@ -16,6 +16,7 @@ import {
 } from '@blocknote/react';
 import { Menu, Button } from '@mantine/core';
 import Icon from '@/assets/icons/Icon';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 // import NotesDropdownContent from '@/components/customs/MakeWithAi/NotesDropdownContent';
 
 const ToolbarContext = createContext({ isTranslate: false, selectedText: '' });
@@ -47,22 +48,27 @@ const SideMenuContent = (props: any) => {
   };
   return (
     <SideMenu {...props}>
-      <button
-        ref={addButtonRef}
-        onMouseDown={handleAddButtonMouseDown}
-        className="flex justify-center items-center"
-        type="button"
-      >
-        <AddBlockButton {...props} />
-      </button>
-      <button
-        ref={dragHandleButtonRef}
-        onMouseDown={handleDragHandleButtonMouseDown}
-        className="flex justify-center items-center"
-        type="button"
-      >
-        <DragHandleButton {...props} />
-      </button>
+      <TooltipWrapper side="right" content="Click to open menu">
+        <button
+          ref={addButtonRef}
+          onMouseDown={handleAddButtonMouseDown}
+          className="flex justify-center items-center"
+          type="button"
+        >
+          <AddBlockButton {...props} />
+        </button>
+      </TooltipWrapper>
+
+      <TooltipWrapper side="bottom" content="Drag to move">
+        <button
+          ref={dragHandleButtonRef}
+          onMouseDown={handleDragHandleButtonMouseDown}
+          className="flex justify-center items-center"
+          type="button"
+        >
+          <DragHandleButton {...props} />
+        </button>
+      </TooltipWrapper>
     </SideMenu>
   );
 };

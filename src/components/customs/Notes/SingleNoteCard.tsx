@@ -28,7 +28,9 @@ import { useState } from 'react';
 import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Button } from '@/components/ui';
 import MoveToFolderModal from '../MyFiles/MoveToFolderModal';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const SingleNoteCard = ({ item, toggle, refetch }: any) => {
@@ -200,76 +202,92 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           <div
             className={`flex gap-3  items-center ${isHover && !noteId ? '' : 'hidden'}`}
           >
-            <div
-              onClick={() => {
-                if (!isDeletingNote) {
-                  if (makewithairoute || documentroute) {
-                    setIsNotesClicked(true);
-                    setActiveNoteId(item?._id);
-                  } else {
-                    handleSelected();
+            <TooltipWrapper side="bottom" content="Tags">
+              <div
+                className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                onClick={() => {
+                  if (!isDeletingNote) {
+                    if (makewithairoute || documentroute) {
+                      setIsNotesClicked(true);
+                      setActiveNoteId(item?._id);
+                    } else {
+                      handleSelected();
+                    }
                   }
-                }
-              }}
-            >
-              <Icon.Tags className="w-4 h-4 text-icon-main" />
-            </div>
-            <div
-              onClick={() => {
-                if (!isDeletingNote) {
-                  if (makewithairoute || documentroute) {
-                    setIsNotesClicked(true);
-                    setActiveNoteId(item?._id);
-                  } else {
-                    handleSelected();
+                }}
+              >
+                <Icon.Tags className="w-4 h-4 text-icon-main" />
+              </div>
+            </TooltipWrapper>
+
+            <TooltipWrapper side="bottom" content="Edit">
+              <div
+                className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                onClick={() => {
+                  if (!isDeletingNote) {
+                    if (makewithairoute || documentroute) {
+                      setIsNotesClicked(true);
+                      setActiveNoteId(item?._id);
+                    } else {
+                      handleSelected();
+                    }
                   }
-                }
-              }}
-            >
-              <Icon.PencilOutlined className="w-4 h-4 text-icon-main" />
-            </div>
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                if (!isDeletingNote) {
-                  setSelectedNoteToMove(item?._id);
-                  setModalConfig({
-                    modalOpen: true,
-                    modalChildren: (
-                      <MoveToFolderModal
-                        folderType="notes"
-                        folderIdPath={folderIdPath}
-                        refetch={refetch}
-                      />
-                    ),
-                    modalClass: 'w-[40rem] pt-4 px-6 pb-8',
-                  });
-                }
-              }}
-            >
-              <Icon.Move className="w-4 h-4 text-icon-main" />
-            </div>
-            <button
-              id="delete-button-singlenote"
-              disabled={isDeletingNote}
-              onClick={() => handleDeleteNote(item?._id)}
-            >
-              {isDeletingNote ? (
-                <motion.div
-                  animate={{
-                    rotate: -360,
-                  }}
-                  transition={{
-                    duration: 1,
-                    repeat: Infinity,
-                  }}
-                >
-                  <AiOutlineLoading3Quarters className="w-4 h-4 text-icon-main" />
-                </motion.div>
-              ) : (
-                <Icon.DeleteOutlined className="w-4 h-4 text-icon-main" />
-              )}
-            </button>
+                }}
+              >
+                <Icon.PencilOutlined className="w-4 h-4 text-icon-main" />
+              </div>
+            </TooltipWrapper>
+
+            <TooltipWrapper side="bottom" content="Move to Folder">
+              <div
+                className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (!isDeletingNote) {
+                    setSelectedNoteToMove(item?._id);
+                    setModalConfig({
+                      modalOpen: true,
+                      modalChildren: (
+                        <MoveToFolderModal
+                          folderType="notes"
+                          folderIdPath={folderIdPath}
+                          refetch={refetch}
+                        />
+                      ),
+                      modalClass: 'w-[40rem] pt-4 px-6 pb-8',
+                    });
+                  }
+                }}
+              >
+                <Icon.Move className="w-4 h-4 text-icon-main" />
+              </div>
+            </TooltipWrapper>
+
+            <TooltipWrapper side="bottom" content="Delete">
+              <Button
+                variant="ghost"
+                id="delete-button-singlenote"
+                disabled={isDeletingNote}
+                onClick={() => handleDeleteNote(item?._id)}
+                className="cursor-pointer hover:bg-hover-main rounded-md p-[2px] h-fit"
+              >
+                {isDeletingNote ? (
+                  <motion.div
+                    animate={{
+                      rotate: -360,
+                    }}
+                    transition={{
+                      duration: 1,
+                      repeat: Infinity,
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters className="w-4 h-4 text-icon-main" />
+                  </motion.div>
+                ) : (
+                  <Icon.DeleteOutlined className="w-4 h-4 text-icon-main" />
+                )}
+              </Button>
+            </TooltipWrapper>
           </div>
         </div>
       </div>

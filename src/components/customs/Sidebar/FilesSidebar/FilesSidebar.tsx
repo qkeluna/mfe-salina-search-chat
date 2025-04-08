@@ -250,7 +250,8 @@ const FilesSidebar = ({
 
             <div>
               <DropdownSort
-                buttonClassName="hover:bg-hover-main bg-transparent"
+                buttonClassName="w-fit border-none shadow-none hover:bg-hover-main bg-transparent text-icon-main p-2"
+                buttonChildClass="justify-start"
                 variant="ghost"
                 icon={
                   <Icon.SortIcon className="h-5 w-5 ml-auto text-icon-main" />

@@ -19,7 +19,7 @@ import Searchbar from '../../Searchbar/Searchbar';
 import ActiveNoteCard from '../../Notes/ActiveNoteCard';
 import AllNotes from '../../Notes/AllNotes';
 import NoteSortComponent from '../../Notes/NoteSortComponent';
-import { Flex } from '../../Wrappers';
+import { Flex, TooltipWrapper } from '../../Wrappers';
 
 const TranscriptNotes = () => {
   const [, setSearchParams] = useSearchParams();
@@ -158,14 +158,14 @@ const TranscriptNotes = () => {
               </p>
             </Flex>
 
-            <div className="flex pl-4 pr-3 items-center justify-between w-full">
+            <div className="flex px-3 items-center justify-between w-full gap-2">
               <div className="w-full">
                 <Searchbar className="w-full" />
               </div>
               <div className="items-center flex">
                 <DropdownSort
                   // variant="ghost"
-                  buttonClassName="w-fit border-none shadow-none hover:bg-hover-main bg-transparent text-icon-main"
+                  buttonClassName="w-fit border-none shadow-none hover:bg-hover-main bg-transparent text-icon-main p-2"
                   buttonChildClass="justify-start"
                   iconClassName={cn(
                     'w-6 h-6',
@@ -175,14 +175,20 @@ const TranscriptNotes = () => {
                   sortChildren={<NoteSortComponent />}
                   disabled={!(notes.length > 1)}
                 />
-                <p
-                  className={`cursor-pointer m-0 p-0 ${
-                    isCreatingNewNote && 'pointer-events-none opacity-30'
-                  } hover:bg-hover-main`}
-                  onClick={() => handleCreateNewNote()}
-                >
-                  <FiPlus size={24} />
-                </p>
+
+                <TooltipWrapper side="bottom" content="New Note">
+                  <div className="p-2 hover:bg-hover-main rounded-md">
+                    <p
+                      className={cn(
+                        'cursor-pointer m-0 p-0',
+                        isCreatingNewNote && 'pointer-events-none opacity-30',
+                      )}
+                      onClick={() => handleCreateNewNote()}
+                    >
+                      <FiPlus size={20} />
+                    </p>
+                  </div>
+                </TooltipWrapper>
               </div>
             </div>
           </div>

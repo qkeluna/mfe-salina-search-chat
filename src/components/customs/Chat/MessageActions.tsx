@@ -21,6 +21,7 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { TooltipWrapper } from '../Wrappers';
 
 interface Props {
   className?: string;
@@ -102,95 +103,111 @@ const MessageActions = ({
     <div className={`flex ${className} gap-1.5 items-center mt-4`}>
       {isAssistant && (
         <>
-          <Button
-            id="like-chat-button-chatroute"
-            variant="ghost"
-            className={cn(
-              'size-5 p-0 flex items-center justify-center hover:bg-stroke-main',
-              agent && 'hidden',
-              isLoadingAction && 'pointer-events-none',
-            )}
-            onClick={() => {
-              if (!feedback) {
-                handleChatFeedback({ chat_id: chatId, feedback: true });
-              } else {
-                handleChatFeedback({ chat_id: chatId, feedback: null });
-              }
-            }}
-            disabled={isLoading}
-          >
-            <Icon.Like
-              isLiked={feedback!}
+          <TooltipWrapper side="bottom" content="Good response">
+            <Button
+              id="like-chat-button-chatroute"
+              variant="ghost"
               className={cn(
-                'text-icon-main text-base size-full',
-                feedback && 'text-primary-500',
+                'size-5 p-0 flex items-center justify-center hover:bg-stroke-main',
+                agent && 'hidden',
+                isLoadingAction && 'pointer-events-none',
               )}
-            />
-          </Button>
-          <Button
-            id="unlike-chat-button-chatroute"
-            variant="ghost"
-            className={cn(
-              'size-5 p-0 flex items-center justify-center hover:bg-stroke-main',
-              agent && 'hidden',
-              isLoadingAction && 'pointer-events-none',
-            )}
-            onClick={() => {
-              if (feedback === null || feedback) {
-                handleChatFeedback({ chat_id: chatId, feedback: false });
-              } else {
-                handleChatFeedback({ chat_id: chatId, feedback: null });
-              }
-            }}
-            disabled={isLoading}
-          >
-            <Icon.Dislike
+              onClick={() => {
+                if (!feedback) {
+                  handleChatFeedback({ chat_id: chatId, feedback: true });
+                } else {
+                  handleChatFeedback({ chat_id: chatId, feedback: null });
+                }
+              }}
+              disabled={isLoading}
+            >
+              <Icon.Like
+                isLiked={feedback!}
+                className={cn(
+                  'text-icon-main text-base size-full',
+                  feedback && 'text-primary-500',
+                )}
+              />
+            </Button>
+          </TooltipWrapper>
+
+          <TooltipWrapper side="bottom" content="Bad response">
+            <Button
+              id="unlike-chat-button-chatroute"
+              variant="ghost"
               className={cn(
-                'text-icon-main text-base size-full',
-                feedback === false && 'text-primary-500',
+                'size-5 p-0 flex items-center justify-center hover:bg-stroke-main',
+                agent && 'hidden',
+                isLoadingAction && 'pointer-events-none',
               )}
-            />
-          </Button>
+              onClick={() => {
+                if (feedback === null || feedback) {
+                  handleChatFeedback({ chat_id: chatId, feedback: false });
+                } else {
+                  handleChatFeedback({ chat_id: chatId, feedback: null });
+                }
+              }}
+              disabled={isLoading}
+            >
+              <Icon.Dislike
+                className={cn(
+                  'text-icon-main text-base size-full',
+                  feedback === false && 'text-primary-500',
+                )}
+              />
+            </Button>
+          </TooltipWrapper>
         </>
       )}
 
-      <Button
-        id="share-chat-button-chatroute"
-        variant="ghost"
-        className={`size-5 p-0 flex items-center justify-center hover:bg-stroke-main ${
-          agent && 'pointer-events-none opacity-40'
-        }`}
-        onClick={() => setShare({ ...share, isShareMode: !share.isShareMode })}
-        disabled={isLoading || isBotTyping || isSharing}
-      >
-        <Icon.Share className="text-icon-main text-base size-full" />
-      </Button>
-      <Button
-        id="copy-button-chatroute"
-        variant="ghost"
-        className="size-5 p-0 flex items-center justify-center hover:bg-stroke-main"
-        onClick={() => {
-          copyText(innerText || '');
-        }}
-        disabled={isLoading || isBotTyping || isSharing}
-      >
-        <Icon.Copy className="text-icon-main text-base size-full" />
-      </Button>
+      <TooltipWrapper side="bottom" content="Share">
+        <Button
+          id="share-chat-button-chatroute"
+          variant="ghost"
+          className={cn(
+            'size-5 p-0 flex items-center justify-center hover:bg-stroke-main',
+            agent && 'pointer-events-none opacity-40',
+          )}
+          onClick={() =>
+            setShare({ ...share, isShareMode: !share.isShareMode })
+          }
+          disabled={isLoading || isBotTyping || isSharing}
+        >
+          <Icon.Share className="text-icon-main text-base size-full" />
+        </Button>
+      </TooltipWrapper>
+
+      <TooltipWrapper side="bottom" content="Copy">
+        <Button
+          id="copy-button-chatroute"
+          variant="ghost"
+          className="size-5 p-0 flex items-center justify-center hover:bg-stroke-main"
+          onClick={() => {
+            copyText(innerText || '');
+          }}
+          disabled={isLoading || isBotTyping || isSharing}
+        >
+          <Icon.Copy className="text-icon-main text-base size-full" />
+        </Button>
+      </TooltipWrapper>
 
       {!isSummary && displayDeleteButton() ? (
-        <Button
-          id="trash-chat-button-chatroute"
-          variant="ghost"
-          className={`h-5 w-5 p-0 flex items-center justify-center hover:bg-stroke-main ${
-            agent && 'hidden'
-          }`}
-          onClick={() => {
-            setOpenDeleteMessageDialog(true);
-          }}
-          disabled={isDeleting || isBotTyping || isSharing}
-        >
-          <Icon.Trash className="text-icon-main text-base size-full" />
-        </Button>
+        <TooltipWrapper side="bottom" content="Delete">
+          <Button
+            id="trash-chat-button-chatroute"
+            variant="ghost"
+            className={cn(
+              'h-5 w-5 p-0 flex items-center justify-center hover:bg-stroke-main',
+              agent && 'hidden',
+            )}
+            onClick={() => {
+              setOpenDeleteMessageDialog(true);
+            }}
+            disabled={isDeleting || isBotTyping || isSharing}
+          >
+            <Icon.Trash className="text-icon-main text-base size-full" />
+          </Button>
+        </TooltipWrapper>
       ) : null}
 
       <AlertDialog open={openDeleteMessageDialog}>
