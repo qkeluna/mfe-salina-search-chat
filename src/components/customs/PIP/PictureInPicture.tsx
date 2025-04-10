@@ -4,7 +4,10 @@ import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
+import Button from '@/components/ui/button';
+import Drag from '@/assets/icons/Drag';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
+import Flex from '../Wrappers/Flex';
 
 type Props = {
   parentRef?: any;
@@ -35,22 +38,32 @@ const PictureInPicture = ({ parentRef }: Props) => {
       dragControls={dragControls}
       drag
       dragConstraints={parentRef}
-      // dragElastic={0.5}
       dragMomentum={false}
       className={cn(
         'absolute z-[999] bg-background-main rounded-md aspect-video group bottom-5 right-5 border border-stroke-card',
         uploadFileTypeChecker(transcodedData.file_name) === 'audio' &&
           'bg-white shadow-2xl',
-        // (isLearn || isInVideoChat || isInChatPage) && videoLink && 'block',
         (modalConfig.modalOpen ||
           isInactiveModalOpen ||
           uploadVideoModalOpen ||
           uploadFileModalOpen ||
           share.shareModalOpen) &&
           'z-[1]',
-        // showPip && videoLink && 'block',
       )}
     >
+      <Flex
+        onPointerDown={(e) => dragControls.start(e)}
+        variant="betweenCentered"
+        className="w-full absolute px-2 z-10 group-hover:visible invisible duration-150 transition-all top-0 bg-black/50"
+      >
+        <Button
+          className="h-fit p-0 hover:bg-tranparent"
+          variant="ghost"
+          icon={
+            <Drag className="w-8 h-8 cursor-grab fill-white active:cursor-grabbing" />
+          }
+        />
+      </Flex>
       <VideoUploadPlayer isPip />
     </motion.div>
   );

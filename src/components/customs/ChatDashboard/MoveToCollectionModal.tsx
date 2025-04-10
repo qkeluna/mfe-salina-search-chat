@@ -175,7 +175,7 @@ const MoveToCollectionModal = ({
                 <div
                   key={`chatroom-inside-collection-modal-key-${item._id}`}
                   className={cn(
-                    'cursor-pointer border border-solid border-stroke-card p-4 flex items-center justify-between gap-2 rounded-md',
+                    'cursor-pointer border border-solid border-stroke-card p-4 flex items-center justify-between gap-2 rounded-md hover:bg-hover-main',
                     currentFolderId === item._id &&
                       'pointer-events-none bg-hover-dropdown',
                     selectedFolderId === item._id &&

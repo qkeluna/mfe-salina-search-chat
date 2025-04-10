@@ -11,7 +11,7 @@ import FileMenus from '../MyFiles/FileMenus';
 const SingleAttachment = (props: IFiles) => {
   const { file_name, date_updated, file_type } = props;
   return (
-    <div className="border-stroke-card border rounded-md flex gap-2 w-full bg-red-500/0 px-2 py-2">
+    <div className="border-stroke-card border rounded-md flex gap-2 w-full bg-red-500/0 px-2 py-2 hover:bg-hover-main">
       <div
         className={cn(
           'flex-shrink-0 w-[2.5rem] bg-red-500/0 flex items-center justify-center',
