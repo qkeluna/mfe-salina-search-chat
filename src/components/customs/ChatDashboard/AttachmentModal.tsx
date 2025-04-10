@@ -49,7 +49,7 @@ const AttachmentModal = ({ attachments }: Props) => {
       )}
 
       {attachments?.length !== 0 && (
-        <div className="space-y-2 scrollbar max-h-[20rem] pr-3">
+        <div className="space-y-2 scrollbar max-h-[20rem] pr-1">
           {filteredData()?.map((attachment) => {
             return <SingleAttachment {...attachment} />;
           })}
