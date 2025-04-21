@@ -19,6 +19,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
+import { TooltipWrapper } from '@/components/customs/Wrappers';
+import { useTheme } from '@/providers/ThemeProvider';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -28,6 +30,7 @@ interface OutletContext {
 const ChatDashboard = () => {
   const [searchParams] = useSearchParams(); // Get search parameters from the URL
   const { refetchFolder } = useOutletContext<OutletContext>(); // Get refetch function from outlet context
+  const { theme } = useTheme();
 
   const titleQuery = searchParams.get('query');
 
@@ -101,18 +104,6 @@ const ChatDashboard = () => {
         })
       : [];
 
-  // const getNextPageNumber = useMemo(() => {
-  //   const total = chatRoomData?.pages[0].meta.pagination.total;
-  //   const currentCount = chatRoomItems.length;
-  //   const perPage = chatRoomData?.pages[0].meta.pagination.per_page;
-
-  //   if (!total || !currentCount || !perPage) return 0;
-
-  //   if (total - currentCount > perPage) return perPage;
-
-  //   return total - currentCount;
-  // }, [chatRoomItems]);
-
   useEffect(() => {
     setRefetch(refetch);
   }, []);
@@ -134,69 +125,96 @@ const ChatDashboard = () => {
         {isBulkDelete ? (
           <div className="bg-hover-dropdown flex items-center justify-between gap-2 rounded-md w-full text-text-paragraph">
             <div className="flex items-center gap-2">
-              <Button
-                id="bulk-delete-button-chatdashboard"
-                variant="ghost"
-                className="hover:bg-transparent"
-                onClick={() => {
-                  setIsBulkDelete(false);
-                  setSelectedChatrooms([]);
-                }}
-              >
-                <Icon.Close className="h-3 w-4 text-text-paragraph" />
-              </Button>
+              <TooltipWrapper side="bottom" content="Close">
+                <Button
+                  id="bulk-delete-button-chatdashboard"
+                  variant="ghost"
+                  className="hover:bg-transparent"
+                  onClick={() => {
+                    setIsBulkDelete(false);
+                    setSelectedChatrooms([]);
+                  }}
+                >
+                  <Icon.Close className="size-4 text-text-paragraph" />
+                </Button>
+              </TooltipWrapper>
               <span className="font-medium">
                 {selectedChatrooms.length} Chat
                 {selectedChatrooms.length > 1 ? 's' : ''} selected
               </span>
             </div>
+
             <div className="flex items-center h-full mr-2">
-              <Button
-                id="checkbox-button-chatdashboard"
-                variant="ghost"
-                className="px-2.5 hover:bg-hover-main"
-                onClick={() => {
-                  setIsBulkDelete(false);
-                  setSelectedChatrooms([]);
-                }}
-                disabled={selectedChatrooms.length === 0}
+              <TooltipWrapper
+                side="bottom"
+                content={
+                  selectedChatrooms.length === 0 ? 'Select all' : 'Deselect all'
+                }
               >
-                <Icon.CheckboxDeselect className="size-4 text-text-paragraph" />
-              </Button>
-              <Button
-                id="move-button-chatdashboard"
-                variant="ghost"
-                className="px-2 hover:bg-hover-main"
-                onClick={(e) => {
-                  e.stopPropagation();
+                <Button
+                  variant="ghost"
+                  className="px-2 hover:bg-transparent"
+                  disabled={chatRoomItems.length === 0}
+                  onClick={(e) => {
+                    e.stopPropagation();
 
-                  setSelectedChatId(selectedChatrooms);
+                    setSelectedChatrooms(
+                      selectedChatrooms.length === chatRoomItems.length
+                        ? []
+                        : chatRoomItems.map((item) => item.key),
+                    );
+                  }}
+                >
+                  {selectedChatrooms.length <= 0 ? (
+                    <Icon.CheckboxUnchecked className="size-4 text-text-paragraph" />
+                  ) : (
+                    <Icon.CheckboxChecked
+                      className="size-4 text-text-paragraph"
+                      checkColor={theme === 'light' ? 'white' : 'black'}
+                    />
+                  )}
+                </Button>
+              </TooltipWrapper>
 
-                  setModalConfig({
-                    modalOpen: true,
-                    modalChildren: (
-                      <MoveToCollectionModal
-                        // isInsideFolder={isInsideFolder}
-                        refetchSideFolders={refetchFolder}
-                        refetchChatroom={refetch}
-                      />
-                    ),
-                    modalClass: 'w-[min(90%,40rem)] pt-4 px-6 pb-8 overflow',
-                  });
-                }}
-                disabled={selectedChatrooms.length === 0}
-              >
-                <Icon.Move className="size-5 text-text-paragraph" />
-              </Button>
-              <Button
-                id="delete-button-chatdashboard"
-                variant="ghost"
-                className="px-2 hover:bg-hover-main"
-                onClick={() => setOpenDeleteDialog(true)}
-                disabled={selectedChatrooms.length === 0}
-              >
-                <Icon.DeleteOutlined className="size-5 text-text-paragraph" />
-              </Button>
+              <TooltipWrapper side="bottom" content="Move to collection">
+                <Button
+                  id="move-button-chatdashboard"
+                  variant="ghost"
+                  className="px-2 hover:bg-transparent"
+                  onClick={(e) => {
+                    e.stopPropagation();
+
+                    setSelectedChatId(selectedChatrooms);
+
+                    setModalConfig({
+                      modalOpen: true,
+                      modalChildren: (
+                        <MoveToCollectionModal
+                          // isInsideFolder={isInsideFolder}
+                          refetchSideFolders={refetchFolder}
+                          refetchChatroom={refetch}
+                        />
+                      ),
+                      modalClass: 'w-[min(90%,40rem)] pt-4 px-6 pb-8 overflow',
+                    });
+                  }}
+                  disabled={selectedChatrooms.length === 0}
+                >
+                  <Icon.Move className="size-4 text-text-paragraph" />
+                </Button>
+              </TooltipWrapper>
+
+              <TooltipWrapper side="bottom" content="Delete">
+                <Button
+                  id="delete-button-chatdashboard"
+                  variant="ghost"
+                  className="px-2 hover:bg-transparent"
+                  onClick={() => setOpenDeleteDialog(true)}
+                  disabled={selectedChatrooms.length === 0}
+                >
+                  <Icon.DeleteOutlined className="size-4 text-text-paragraph" />
+                </Button>
+              </TooltipWrapper>
             </div>
           </div>
         ) : (

@@ -14,6 +14,7 @@ import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { Clock, MoreVertical } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { TooltipWrapper } from '../Wrappers';
 
 interface Props {
   folderName: string;
@@ -70,7 +71,7 @@ const CollectionCard = ({
 
   return (
     <div
-      className="flex flex-col gap-2 w-full bg-background-home-agents rounded-md px-5 py-3 cursor-pointer text-text-paragraph"
+      className="flex flex-col gap-2 w-full bg-background-home-agents rounded-md px-5 py-3 cursor-pointer text-text-paragraph hover:shadow-lg duration-500"
       onClick={() => handleViewFolder()}
     >
       <div className="flex items-center gap-2 justify-between">
@@ -78,13 +79,15 @@ const CollectionCard = ({
           {folderName}
         </span>
         <DropdownMenu>
-          <DropdownMenuTrigger
-            id="open-menu-button-collection"
-            asChild
-            className="cursor-pointer"
-          >
-            <MoreVertical className="cursor-pointer rotate-90 h-4 flex-shrink-0 font-normal" />
-          </DropdownMenuTrigger>
+          <TooltipWrapper side="top" content="More Options">
+            <DropdownMenuTrigger
+              id="open-menu-button-collection"
+              asChild
+              className="cursor-pointer"
+            >
+              <MoreVertical className="cursor-pointer rotate-90 h-4 flex-shrink-0 font-normal" />
+            </DropdownMenuTrigger>
+          </TooltipWrapper>
           <DropdownMenuContent
             onClick={(e) => e.stopPropagation()}
             className="w-auto bg-background-main p-1 rounded-md shadow-sm"

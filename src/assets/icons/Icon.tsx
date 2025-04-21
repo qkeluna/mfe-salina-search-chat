@@ -13,6 +13,7 @@ import BroomIcon from './BroomIcon';
 import CaretDown from './CaretDown';
 import ChatBubbleIcon from './ChatBubbleIcon';
 import ChatIcon from './ChatIcon';
+import CheckboxChecked from './CheckboxChecked';
 import CheckboxDeselect from './CheckboxDeselect';
 import CheckboxUnchecked from './CheckboxUnchecked';
 import { CheckCalendar } from './CheckCalendar';
@@ -107,6 +108,7 @@ const Icon = {
   CaretDown,
   ChatBubbleIcon,
   ChatIcon,
+  CheckboxChecked,
   CheckboxDeselect,
   CheckboxUnchecked,
   CheckCalendar,

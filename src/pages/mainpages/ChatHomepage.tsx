@@ -162,8 +162,14 @@ const ChatHomepage = () => {
             <Button
               id="create-collection-button-chathome"
               variant="outline"
-              className="bg-white py-1 px-4 text-black hover:bg-white/80"
-              icon={<PlusIcon height={14} width={14} color="black" />}
+              className="bg-background-main py-1 px-4 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+              icon={
+                <PlusIcon
+                  height={14}
+                  width={14}
+                  className="text-text-paragraph"
+                />
+              }
               onClick={() => setCreateModalOpen(true)}
             >
               Create Collection
