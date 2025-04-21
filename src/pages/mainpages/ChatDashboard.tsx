@@ -148,7 +148,10 @@ const ChatDashboard = () => {
               <TooltipWrapper
                 side="bottom"
                 content={
-                  selectedChatrooms.length === 0 ? 'Select all' : 'Deselect all'
+                  selectedChatrooms.length === chatRoomItems.length &&
+                  chatRoomItems.length > 0
+                    ? 'Deselect all'
+                    : 'Select all'
                 }
               >
                 <Button
@@ -165,13 +168,14 @@ const ChatDashboard = () => {
                     );
                   }}
                 >
-                  {selectedChatrooms.length <= 0 ? (
-                    <Icon.CheckboxUnchecked className="size-4 text-text-paragraph" />
-                  ) : (
+                  {selectedChatrooms.length === chatRoomItems.length &&
+                  chatRoomItems.length > 0 ? (
                     <Icon.CheckboxChecked
                       className="size-4 text-text-paragraph"
                       checkColor={theme === 'light' ? 'white' : 'black'}
                     />
+                  ) : (
+                    <Icon.CheckboxUnchecked className="size-4 text-text-paragraph" />
                   )}
                 </Button>
               </TooltipWrapper>
