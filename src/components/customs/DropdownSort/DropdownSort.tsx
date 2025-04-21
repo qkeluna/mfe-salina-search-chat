@@ -17,6 +17,7 @@ interface Props {
   buttonChildClass?: string;
   iconClassName?: string;
   disabled?: boolean;
+  disableTooltip?: boolean;
   variant?:
     | 'outline'
     | 'ghost'
@@ -36,11 +37,16 @@ const DropdownSort = ({
   innerChildClass,
   iconClassName,
   variant,
+  disableTooltip = true,
 }: Props) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="isolate" asChild>
-        <TooltipWrapper side="bottom" content="Sort">
+        <TooltipWrapper
+          side="bottom"
+          content="Sort"
+          disableTooltip={disableTooltip}
+        >
           <Button
             id="dropdown-sort"
             innerChildClass={innerChildClass}

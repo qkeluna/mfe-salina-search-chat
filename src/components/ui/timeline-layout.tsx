@@ -14,7 +14,9 @@ import { containsKeywords } from '@/lib/helpers/boolHelpers';
 import { z } from 'zod';
 import { activityMetadataSchema } from '@/schema/bebot';
 import { cn } from '@/lib/utils';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatedLoader } from '../customs/AnimatedLoader/AnimatedLoader';
+import TooltipWrapper from '../customs/Wrappers/TooltipWrapper';
 
 interface TimelineElement {
   id: number;
@@ -37,6 +39,22 @@ export const TimelineLayout = ({
   getDisplayTime,
   activities,
 }: TimelineLayoutProps) => {
+  const spanRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [truncatedItems, setTruncatedItems] = useState<boolean[]>([]);
+
+  useEffect(() => {
+    // Initialize the refs array with the correct length
+    spanRefs.current = spanRefs.current.slice(0, items.length);
+
+    // Check each item for truncation
+    const truncated = items.map((_, index) => {
+      const el = spanRefs.current[index];
+      return el ? el.scrollWidth > el.clientWidth : false;
+    });
+
+    setTruncatedItems(truncated);
+  }, [items]);
+
   return (
     <Timeline>
       {items.length > 0 &&
@@ -60,11 +78,6 @@ export const TimelineLayout = ({
 
           return (
             <TimelineItem key={`timeline-item-${index}`} className="pb-0">
-              {/* {index + 1 !== items.length && (
-              <TimelineConnector
-                className={`${index === items.length - 2 ? 'opacity-0' : ''}`}
-              />
-            )} */}
               {isProcessing && !isFirstItem && (
                 <AnimatedLoader
                   className="absolute left-[24px] -translate-x-1/2 text-[#32D291]"
@@ -107,12 +120,20 @@ export const TimelineLayout = ({
                     </span>
                   )}
 
-                  <span
-                    title={`${item.title}`}
-                    className="truncate max-w-[250px] w-full"
+                  <TooltipWrapper
+                    side="top"
+                    content={item.title}
+                    disableTooltip={!truncatedItems[index]}
                   >
-                    {item.title}
-                  </span>
+                    <span
+                      ref={(el) => {
+                        spanRefs.current[index] = el;
+                      }}
+                      className="truncate max-w-[250px] w-full"
+                    >
+                      {item.title}
+                    </span>
+                  </TooltipWrapper>
                 </TimelineTitle>
               </TimelineHeader>
               <div className={`${isTimeline ? 'ml-8' : 'ml-4'}`}>

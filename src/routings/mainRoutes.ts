@@ -24,9 +24,9 @@ export const MAIN_ROUTES = {
   VIDEO_UPLOAD: '/transcriptions',
 
   CONNECT: '/connect',
-  ACCOUNT_SETTINGS: '/account/settings',
+  ACCOUNT_SETTINGS: '/home/account/settings',
   RELEASE_NOTES: '/release-notes',
   CREDITS: '/account/credits',
-  PRIVACY_POLICY: '/privacy-policy',
-  TERMS_OF_SERVICE: '/terms-of-service',
+  PRIVACY_POLICY: '/home/privacy-policy',
+  TERMS_OF_SERVICE: '/home/terms-of-service',
 };
