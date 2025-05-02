@@ -27,7 +27,7 @@ import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
-import ActiveNoteTags from './ActiveNoteTags';
+// import ActiveNoteTags from './ActiveNoteTags';
 import ActiveNoteCardSkeleton from '../Skeletons/ActiveNoteCardSkeleton';
 import BlockNoteContent from './BlockNoteContent';
 import ChatwithNotesModal from './ChatWithNotesModal';
@@ -282,10 +282,10 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             )}
 
             {/* Note tags */}
-            <ActiveNoteTags
+            {/* <ActiveNoteTags
               newTitle={NewTitle}
               currentContent={currentContent}
-            />
+            /> */}
           </div>
 
           {/* Note content and image */}

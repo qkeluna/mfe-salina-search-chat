@@ -9,6 +9,7 @@ import {
 import {
   processDoneKeywords,
   processGeneratingKeywords,
+  processGeneratingResponseKeywords,
 } from '@/lib/constants';
 import { containsKeywords } from '@/lib/helpers/boolHelpers';
 import { z } from 'zod';
@@ -61,6 +62,7 @@ export const TimelineLayout = ({
         items.map((item, index) => {
           const isFirstItem = index === 0;
           const isLastItem = index === items.length - 1;
+          const isSecondLastItem = index === items.length - 2;
 
           const isProcessing =
             isLastItem &&
@@ -70,11 +72,9 @@ export const TimelineLayout = ({
               processGeneratingKeywords,
             );
 
-          const hasCustomIcon = containsKeywords(
-            item.title,
-            processDoneKeywords,
-            processGeneratingKeywords,
-          );
+          const isGeneratingReply =
+            isSecondLastItem &&
+            containsKeywords(item.title, processGeneratingResponseKeywords);
 
           return (
             <TimelineItem key={`timeline-item-${index}`} className="pb-0">
@@ -85,9 +85,13 @@ export const TimelineLayout = ({
                   width={18}
                 />
               )}
-              {!isFirstItem && !isProcessing && !hasCustomIcon && (
-                <TimelineConnector />
-              )}
+
+              {/* This is to hide connector when it contains a custom icon and it is processing */}
+              {!isFirstItem &&
+                !isProcessing &&
+                !isLastItem &&
+                !isGeneratingReply && <TimelineConnector />}
+
               <TimelineHeader
                 key={`timeline-${index}`}
                 style={{

@@ -31,7 +31,7 @@ const TooltipWrapper = ({
         </TooltipTrigger>
         <TooltipContent
           side={side}
-          className={cn('', disableTooltip && 'hidden')}
+          className={cn('max-w-[250px]', disableTooltip && 'hidden')}
         >
           <p className={cn('', contentClassname)}>{content}</p>
         </TooltipContent>

@@ -202,7 +202,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           <div
             className={`flex gap-3  items-center ${isHover && !noteId ? '' : 'hidden'}`}
           >
-            <TooltipWrapper side="bottom" content="Tags">
+            {/* <TooltipWrapper side="bottom" content="Tags">
               <div
                 className="cursor-pointer hover:bg-hover-main p-[2px] rounded-md"
                 onClick={() => {
@@ -218,7 +218,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
               >
                 <Icon.Tags className="w-4 h-4 text-icon-main" />
               </div>
-            </TooltipWrapper>
+            </TooltipWrapper> */}
 
             <TooltipWrapper side="bottom" content="Edit">
               <div
