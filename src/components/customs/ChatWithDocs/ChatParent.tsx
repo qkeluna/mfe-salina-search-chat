@@ -171,7 +171,7 @@ const ChatParent = () => {
       maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
       order={!isInChat && showDocumentChat ? 3 : 2}
     >
-      {!isUploadingFile && !isError && <PdfViewer width="w-full" />}
+      <PdfViewer width="w-full" />
     </ResizablePanel>
   );
 
@@ -202,11 +202,7 @@ const ChatParent = () => {
       setIsReferenceClicked(false);
     }
 
-    if (!isUploadingFile && !isError) {
-      handleShowPdfViewer(fileIdFromParams);
-    } else {
-      setShowPdfViewer(false);
-    }
+    handleShowPdfViewer(fileIdFromParams);
   }, [fileIdFromParams, isUploadingFile, isError]);
 
   useEffect(() => {
