@@ -29,6 +29,7 @@ import '@blocknote/react/style.css';
 import { debounce } from 'lodash';
 import { useEffect, useRef, useState } from 'react';
 import '@/styles/CustomBlockNoteStyle.css';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 const BlockNoteContent = ({
   // contentArray,
@@ -176,22 +177,27 @@ const BlockNoteContent = ({
       <SideMenuController
         sideMenu={(props) => (
           <SideMenu {...props}>
-            <div
-              ref={addButtonRef}
-              onMouseDown={handleAddButtonMouseDown}
-              className="flex justify-center items-center"
-              {...props}
-            >
-              <AddBlockButton {...props} />
-            </div>
-            <div
-              ref={dragHandleButtonRef}
-              onMouseDown={handleDragHandleButtonMouseDown}
-              className="flex justify-center items-center"
-              {...props}
-            >
-              <DragHandleButton {...props} />
-            </div>
+            <TooltipWrapper side="right" content="Click to open menu">
+              <div
+                ref={addButtonRef}
+                onMouseDown={handleAddButtonMouseDown}
+                className="flex justify-center items-center"
+                {...props}
+              >
+                <AddBlockButton {...props} />
+              </div>
+            </TooltipWrapper>
+
+            <TooltipWrapper side="bottom" content="Drag to move">
+              <div
+                ref={dragHandleButtonRef}
+                onMouseDown={handleDragHandleButtonMouseDown}
+                className="flex justify-center items-center"
+                {...props}
+              >
+                <DragHandleButton {...props} />
+              </div>
+            </TooltipWrapper>
           </SideMenu>
         )}
       />
