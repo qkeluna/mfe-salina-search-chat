@@ -19,10 +19,11 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu';
-import { useTheme } from '@/providers/ThemeProvider';
 import { CONFIG } from '@/config/config';
 import { ellipseText } from '@/lib/helpers/ellipseText';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { mainLang } from '@/lib/lang/mainLang';
+import { useTheme } from '@/providers/ThemeProvider';
 import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import { useAppEvents } from '@/zustand/stores/AppEvents';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -32,9 +33,8 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { PlusIcon } from 'lucide-react';
+import { useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useState } from 'react';
-import { getImageUrl } from '@/lib/helpers/getFqdn';
 import ChatIconSection from './ChatIconSection';
 import ListItem from './ListItem';
 
@@ -66,12 +66,18 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
 
   const isInChat = pathname.includes('/chat') && !pathname.includes('/agents');
 
-  const [imageUrl] = useState(() =>
-    getImageUrl(
-      `${CONFIG.API_URL}${user.profile_image}`,
-      salinaToken.access_token,
-    ),
-  );
+  const imageUrl = useMemo(() => {
+    if (user.profile_image) {
+      const containsHttps = user.profile_image.includes('https');
+
+      return getImageUrl(
+        `${containsHttps ? '' : CONFIG.API_URL}${!containsHttps && !user.profile_image.startsWith('/') ? '/' : ''}${user.profile_image}` ||
+          '',
+        salinaToken.access_token || '',
+      );
+    }
+    return '';
+  }, [user.profile_image, salinaToken.access_token]);
 
   const items = [
     {

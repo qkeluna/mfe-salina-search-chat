@@ -1,28 +1,28 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import { useState } from 'react';
-import { getRelativeDate } from '@/lib/utils';
-import {
-  IChat,
-  IDeleteChatRequestPayload,
-} from '@/lib/typings/IBebotChatHistory';
-import { FaCheck } from 'react-icons/fa6';
-import { LuClock } from 'react-icons/lu';
 import Icon from '@/assets/icons/Icon';
-import { copyText } from '@/lib/helpers/copyText';
-import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
-import { toast } from '@/components/ui/use-toast';
-import { toastLang } from '@/lib/lang/toastLang';
-import { errorLang } from '@/lib/lang/errorLang';
-import { useMutation } from 'react-query';
 import { Button } from '@/components/ui';
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
+import { toast } from '@/components/ui/use-toast';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
+import { copyText } from '@/lib/helpers/copyText';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import {
+  IChat,
+  IDeleteChatRequestPayload,
+} from '@/lib/typings/IBebotChatHistory';
+import { formatTimeAgoCompact } from '@/lib/utils';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
+import { useState } from 'react';
+import { FaCheck } from 'react-icons/fa6';
+import { LuClock } from 'react-icons/lu';
+import { useMutation } from 'react-query';
 import { Flex } from '../Wrappers';
 
 interface Props {
@@ -80,10 +80,7 @@ const HistoryChatCardHeader = ({
     <Flex variant="betweenCentered">
       <Flex className="gap-2 items-center">
         <LuClock className="w-4 h-4" />
-        <p className="text-sm">
-          {/* {getDateDistanceV1(chat.date_created, { h: 8 })} */}
-          {getRelativeDate(chat.date_created)}
-        </p>
+        <p className="text-sm">{formatTimeAgoCompact(chat.date_created)}</p>
       </Flex>
       <Flex variant="endCentered">
         <HoverCard>

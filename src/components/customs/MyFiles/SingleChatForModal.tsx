@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import Icon from '@/assets/icons/Icon';
-import { getRelativeDate } from '@/lib/utils';
+import { formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
@@ -14,9 +14,7 @@ type Props = {
   description: string;
   dateCreated: string;
   chatRoomId: string;
-  // processId: string;
   fileId: string;
-  // fileType: string;
 };
 
 const SingleChatForModal = ({
@@ -53,8 +51,7 @@ const SingleChatForModal = ({
         <p className="hidden">{description}</p>
         <p className="text-[.7rem] flex items-center gap-1">
           <Clock className="h-[10px] w-[10px]" />
-          {/* {getDateDistanceV1(dateCreated!, { h: 8 }, true, true)} */}
-          {getRelativeDate(dateCreated!)}
+          {formatTimeAgoCompact(dateCreated!)}
         </p>
       </div>
     </div>

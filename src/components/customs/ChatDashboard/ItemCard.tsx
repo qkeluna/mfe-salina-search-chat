@@ -23,7 +23,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-import { cn, getRelativeDate } from '@/lib/utils';
+import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import AttachmentModal from './AttachmentModal';
 import EditCard from './EditCard';
@@ -88,7 +88,7 @@ const ItemCard = ({
   //   date_created,
   //   'yyyy-MM-dd HH:mm:ss',
   // ).plus({ hour: 8 });
-  const relativeCreatedDate = getRelativeDate(date_created);
+  const relativeCreatedDate = formatTimeAgoCompact(date_created);
 
   const isSelectedForBulkDelete = selectedChatrooms.includes(id);
   const isItemSelected = selectedChatId.includes(id);

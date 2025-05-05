@@ -1,8 +1,19 @@
 /* eslint-disable prefer-destructuring */
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { addHours, format as fnsFormat, intervalToDuration } from 'date-fns';
+import {
+  addHours,
+  format as fnsFormat,
+  intervalToDuration,
+  differenceInSeconds,
+  differenceInMinutes,
+  differenceInHours,
+  differenceInMonths,
+  differenceInDays,
+  differenceInYears,
+} from 'date-fns';
 import { DateTime } from 'luxon';
+import { toZonedTime } from 'date-fns-tz';
 
 const date = new Date();
 
@@ -115,4 +126,43 @@ export const getDateComparisonResult = (dateCreated: string) => {
 // get File Extension
 export const getFileExtension = (fileName: string): string => {
   return fileName.split('.').pop() || '';
+};
+
+export const formatTimeAgoCompact = (baseDate: string | Date): string => {
+  const now = new Date();
+
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  const isoUTC = new Date(`${baseDate}Z`).toISOString();
+
+  const zonedDate = toZonedTime(isoUTC, timeZone);
+
+  const seconds = differenceInSeconds(now, zonedDate);
+
+  if (seconds < 60) {
+    return `${seconds} seconds ago`;
+  }
+
+  const minutes = differenceInMinutes(now, zonedDate);
+  if (minutes < 60) {
+    return `${minutes} minutes ago`;
+  }
+
+  const hours = differenceInHours(now, zonedDate);
+  if (hours < 24) {
+    return `${hours} hours ago`;
+  }
+
+  const months = differenceInMonths(now, zonedDate);
+  if (months < 1) {
+    const days = differenceInDays(now, zonedDate);
+    return `${days} days ago`;
+  }
+
+  if (months < 12) {
+    return `${months} months ago`;
+  }
+
+  const years = differenceInYears(now, zonedDate);
+  return `${years} years ago`;
 };
