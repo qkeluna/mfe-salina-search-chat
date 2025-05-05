@@ -8,7 +8,6 @@ import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { IAxios } from '@/lib/typings/IAxios';
 import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
-import Bugsnag from '@bugsnag/js';
 import axios, { AxiosResponse } from 'axios'; // AxiosRequestConfig
 // import { newTokenService } from '@/dataServices/auth/newToken';
 
@@ -66,7 +65,6 @@ export const useAxios = () => {
       return request;
     },
     (error) => {
-      Bugsnag.notify(error);
       return Promise.reject(error);
     },
   );
@@ -118,7 +116,6 @@ export const useAxios = () => {
             title: 'Invalid token, please login again',
           });
 
-          Bugsnag.notify(tokenRefreshError as Error);
           return Promise.reject(tokenRefreshError);
         }
       }
@@ -136,7 +133,6 @@ Try:
   · Running Windows Network Diagnostics`);
         window.location.reload();
 
-        Bugsnag.notify(error);
         return Promise.reject(error);
       }
 
@@ -156,7 +152,6 @@ Try:
             url,
           })
         ) {
-          Bugsnag.notify(error);
           return Promise.reject(error);
         }
 
@@ -171,7 +166,6 @@ Try:
         });
       }
 
-      Bugsnag.notify(error);
       return Promise.reject(error);
     },
   );

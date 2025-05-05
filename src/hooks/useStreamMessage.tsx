@@ -3,7 +3,6 @@
 import { useToast } from '@/components/ui/use-toast';
 import newTokenService from '@/dataServices/auth/newToken';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-import { createXHRError } from '@/lib/helpers/xhrErrors';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { BEBOT, BUBOY } from '@/shared/endpoints/endpoints';
@@ -13,7 +12,6 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { CustomFile } from '@/zustand/stores/instructBotFileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import Bugsnag from '@bugsnag/js';
 import { useMutation, useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 
@@ -354,9 +352,6 @@ const useStreamMessage = () => {
     xhr.timeout = 300000;
 
     xhr.onerror = () => {
-      const error = createXHRError(xhr, BUBOY.AGENTS.LLM.CHAT);
-      Bugsnag.notify(error);
-
       if (callback.onError) callback.onError();
       setChat({ ...chat, botIsTyping: false });
       xhr.open('POST', callback.streamUrl || BUBOY.AGENTS.LLM.CHAT);
@@ -502,9 +497,6 @@ const useStreamMessage = () => {
     xhr.timeout = 300000;
 
     xhr.onerror = () => {
-      const error = createXHRError(xhr, BEBOT.LLM.CHAT_BOT);
-      Bugsnag.notify(error);
-
       if (callback.onError) callback.onError();
       setChat({ ...chat, botIsTyping: false });
       xhr.open('POST', callback.streamUrl || BEBOT.LLM.CHAT_BOT);
@@ -621,9 +613,6 @@ const useStreamMessage = () => {
     xhr.timeout = 300000;
 
     xhr.onerror = () => {
-      const error = createXHRError(xhr, BEBOT.LLM.CHAT_BOT_SUMMARY);
-      Bugsnag.notify(error);
-
       if (callback.onError) callback.onError();
       setChat({ ...chat, botIsTyping: false });
       xhr.open('POST', callback.streamUrl || BEBOT.LLM.CHAT_BOT_SUMMARY);
