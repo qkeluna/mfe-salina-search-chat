@@ -5,14 +5,12 @@ import newTokenService from '@/dataServices/auth/newToken';
 import { generateInstructbotPayload } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
-import { createXHRError } from '@/lib/lang/xhrErrors';
 import { BEBOT } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import useInstructBotFileStore from '@/zustand/stores/instructBotFileStore';
 import useInstructBotStore from '@/zustand/stores/instructBotStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
-import Bugsnag from '@bugsnag/js';
 
 interface Payloads {
   fileId: string | null;
@@ -114,11 +112,9 @@ export const useHandleMakeWithAIQuery = () => {
     xhr.setRequestHeader('Authorization', `Bearer ${salinaToken.access_token}`);
     xhr.timeout = 300000;
     xhr.onerror = () => {
-      const error = createXHRError(xhr, BEBOT.LLM.MAKE_WITH_AI);
       setBotResponse({ isTyping: false, isFetching: false });
       setIsGenerateClicked(false);
 
-      Bugsnag.notify(error);
       window.location.reload();
     };
     xhr.ontimeout = () => {

@@ -19,9 +19,6 @@
   "dependencies": {
     "@blocknote/core": "^0.12.4",
     "@blocknote/react": "^0.12.4",
-    "@bugsnag/browser-performance": "^2.10.1",
-    "@bugsnag/js": "^8.1.2",
-    "@bugsnag/plugin-react": "^8.1.1",
     "@ffmpeg/ffmpeg": "^0.12.10",
     "@ffmpeg/util": "^0.12.1",
     "@hookform/resolvers": "^3.4.2",

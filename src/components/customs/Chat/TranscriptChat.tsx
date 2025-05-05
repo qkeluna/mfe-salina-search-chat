@@ -35,7 +35,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-
 import ShareButton from '@/components/customs/Chat/ShareButton';
 import UserChat from '@/components/customs/Chat/UserChat';
 import BotChat from '@/components/customs/Chat/BotChat';
@@ -43,9 +42,6 @@ import AgentSelected from '@/components/customs/Chat/AgentSelected';
 import ContextCleared from '@/components/customs/Chat/ContextCleared';
 import MessageBar from '@/components/customs/Chat/MessageBar';
 import UploadCard from '@/components/customs/MyFiles/UploadCard';
-
-import Bugsnag from '@bugsnag/js';
-import { createXHRError } from '@/lib/lang/xhrErrors';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
@@ -480,8 +476,6 @@ const TranscriptChat = () => {
     );
     xhr.timeout = 300000;
     xhr.onerror = () => {
-      const error = createXHRError(xhr, currentEndpoint);
-
       window.location.reload();
       setIsBotTyping(false);
       setChatStoreBotTyping(false);
@@ -503,8 +497,6 @@ const TranscriptChat = () => {
       }
       const removeFile = messages.splice(-2);
       setMessages(removeFile);
-
-      Bugsnag.notify(error);
     };
     xhr.ontimeout = () => {
       setIsBotTyping(false);

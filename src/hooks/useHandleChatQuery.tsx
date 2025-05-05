@@ -1,7 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import { toast } from '@/components/ui/use-toast';
 import newTokenService from '@/dataServices/auth/newToken';
-import { createXHRError } from '@/lib/helpers/xhrErrors';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { ActivityItem, MessageType } from '@/lib/typings/IBebotChatHistory';
@@ -10,7 +9,6 @@ import { useWebSocket } from '@/providers/WebsocketProvider';
 import { BEBOT } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { ILogsParams } from '@/zustand/stores/logStore';
-import Bugsnag from '@bugsnag/js';
 import { useState } from 'react';
 import { QueryClient } from 'react-query';
 
@@ -168,9 +166,7 @@ export const useHandleChatQuery = ({
   };
 
   // handle error
-  const handleXHRError = async (xhr: XMLHttpRequest, endpoint: string) => {
-    const error = createXHRError(xhr, endpoint);
-    Bugsnag.notify(error);
+  const handleXHRError = async (xhr: XMLHttpRequest) => {
     setIsBotTyping(false);
     setChatStoreBotTyping(false);
     setTimelineData([]);
@@ -269,7 +265,6 @@ export const useHandleChatQuery = ({
   // handle progress
   const handleXHRProgress = async (
     xhr: XMLHttpRequest,
-    endpoint: string,
     mode: string | undefined,
     platform: string | undefined,
     file_id: string,
@@ -302,9 +297,6 @@ export const useHandleChatQuery = ({
     }
 
     if (xhr.status >= 500) {
-      const error = createXHRError(xhr, endpoint);
-      Bugsnag.notify(error);
-
       toast({
         variant: 'destructive',
         title: toastLang.error,
@@ -379,7 +371,7 @@ export const useHandleChatQuery = ({
     xhr.timeout = 300000;
 
     xhr.onloadend = () => setIsRequestPending(false);
-    xhr.onerror = () => handleXHRError(xhr, endpoint);
+    xhr.onerror = () => handleXHRError(xhr);
     xhr.ontimeout = () => {
       setIsBotTyping(false);
       setTimelineData([]);
@@ -415,7 +407,7 @@ export const useHandleChatQuery = ({
         return;
       }
 
-      handleXHRProgress(xhr, endpoint, mode, platform, file_id, chat_room_id);
+      handleXHRProgress(xhr, mode, platform, file_id, chat_room_id);
     };
 
     xhr.send(formData);

@@ -81,8 +81,6 @@ import {
 } from '@/lib/helpers/activityHelper';
 import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
 import { getImageUrl } from '@/lib/helpers/getFqdn';
-import Bugsnag from '@bugsnag/js';
-import { createXHRError } from '@/lib/helpers/xhrErrors';
 import useGetChatrooms from '@/hooks/useGetChatrooms';
 
 const Chat = () => {
@@ -700,8 +698,6 @@ const Chat = () => {
     };
 
     xhr.onerror = () => {
-      const error = createXHRError(xhr, currentEndpoint);
-      Bugsnag.notify(error);
       setIsBotTyping(false);
       setChatStoreBotTyping(false);
       setTimelineData([]);
@@ -785,9 +781,6 @@ const Chat = () => {
         return;
       }
       if (xhr.status >= 500) {
-        const error = createXHRError(xhr, currentEndpoint);
-        Bugsnag.notify(error);
-
         toast({
           variant: 'destructive',
           title: toastLang.error,
