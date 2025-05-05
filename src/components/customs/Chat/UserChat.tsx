@@ -13,7 +13,7 @@ import {
   IDeleteChatRequestPayload,
   MessageType,
 } from '@/lib/typings/IBebotChatHistory';
-import { cn, getRelativeDate } from '@/lib/utils';
+import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -83,7 +83,7 @@ Props) => {
     ),
   );
 
-  const relativeDateCreated = getRelativeDate(createdDate || '');
+  const relativeDateCreated = formatTimeAgoCompact(createdDate || '');
 
   const duration = DateTime.now().diff(
     DateTime.fromFormat(createdDate || '', 'yyyy-MM-dd HH:mm:ss').plus({

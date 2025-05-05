@@ -8,7 +8,7 @@ import { useFolderService } from '@/dataServices/bebot/folder';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IUpdateFolderRequestPayload } from '@/lib/typings/IBebotFolder';
-import { cn, getRelativeDate } from '@/lib/utils';
+import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import _ from 'lodash';
@@ -197,7 +197,7 @@ const MoveToCollectionModal = ({
                     </div>
                     <div className="flex items-center gap-2 text-xxs">
                       <Clock className="h-[10px] w-[10px] mb-[2px]" />{' '}
-                      {getRelativeDate(item.date_created)}
+                      {formatTimeAgoCompact(item.date_created)}
                     </div>
                   </div>
 

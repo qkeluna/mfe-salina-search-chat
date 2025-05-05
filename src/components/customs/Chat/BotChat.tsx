@@ -45,7 +45,7 @@ import { chatWithVideo } from '@/lib/lang/chatWithVideoLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { assistantActions } from '@/lib/static/AssistantActions/assistantActions';
 import { HandleQueryType } from '@/lib/typings/ISalina';
-import { cn, getRelativeDate } from '@/lib/utils';
+import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
@@ -255,7 +255,7 @@ const BotChat = ({
     document.body.removeChild(a);
   };
 
-  const relativeDateCreated = getRelativeDate(createdDate || '');
+  const relativeDateCreated = formatTimeAgoCompact(createdDate || '');
 
   const duration = DateTime.now().diff(
     DateTime.fromISO(createdDate || '').plus({

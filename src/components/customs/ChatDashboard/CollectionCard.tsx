@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { getRelativeDate } from '@/lib/utils';
+import { formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { Clock, MoreVertical } from 'lucide-react';
@@ -46,7 +46,7 @@ const CollectionCard = ({
   // )
   //   .plus({ hour: 8 })
   //   .toRelative();
-  const relativeDateCreated = getRelativeDate(dateCreated);
+  const relativeDateCreated = formatTimeAgoCompact(dateCreated);
 
   // const relativeDateUpdated = DateTime.fromFormat(
   //   dateUpdated,
@@ -55,7 +55,7 @@ const CollectionCard = ({
   //   .plus({ hour: 8 })
   //   .toRelative();
 
-  const relativeDateUpdated = getRelativeDate(dateUpdated);
+  const relativeDateUpdated = formatTimeAgoCompact(dateUpdated);
 
   const handleViewFolder = () => {
     setTitle(folderName);
