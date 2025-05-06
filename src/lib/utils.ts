@@ -1,19 +1,19 @@
 /* eslint-disable prefer-destructuring */
 import { type ClassValue, clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 import {
   addHours,
+  differenceInDays,
+  differenceInHours,
+  differenceInMinutes,
+  differenceInMonths,
+  differenceInSeconds,
+  differenceInYears,
   format as fnsFormat,
   intervalToDuration,
-  differenceInSeconds,
-  differenceInMinutes,
-  differenceInHours,
-  differenceInMonths,
-  differenceInDays,
-  differenceInYears,
 } from 'date-fns';
-import { DateTime } from 'luxon';
 import { toZonedTime } from 'date-fns-tz';
+import { DateTime } from 'luxon';
+import { twMerge } from 'tailwind-merge';
 
 const date = new Date();
 
@@ -129,6 +129,8 @@ export const getFileExtension = (fileName: string): string => {
 };
 
 export const formatTimeAgoCompact = (baseDate: string | Date): string => {
+  if (!baseDate || baseDate === '') return '';
+
   const now = new Date();
 
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
