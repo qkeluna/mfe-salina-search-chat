@@ -165,7 +165,7 @@ const TranscriptNotes = () => {
               <div className="items-center flex">
                 <DropdownSort
                   // variant="ghost"
-                  buttonClassName="w-fit border-none shadow-none hover:bg-hover-main bg-transparent text-icon-main p-2"
+                  buttonClassName="w-fit border-none shadow-none hover:bg-hover-main hover:text-text-main bg-transparent text-icon-main p-2"
                   buttonChildClass="justify-start"
                   iconClassName={cn(
                     'w-6 h-6',

@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
-import SortData from '@/components/customs/DropdownSort/SortData';
 import AddToChatroomContent from '@/components/customs/ChatDashboard/AddToChatroomContent';
 import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
+import SortData from '@/components/customs/DropdownSort/SortData';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
 import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
 import { Modal } from '@/components/customs/Wrappers';
@@ -25,14 +25,18 @@ import {
 import { useToast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { useFolderService } from '@/dataServices/bebot/folder';
+import useMediaQuery from '@/hooks/useMediaQuery';
 import { SortChatroom } from '@/lib/constants';
+import { isValidObjectId } from '@/lib/helpers/boolHelpers';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IUpdateFolderRequestPayload } from '@/lib/typings/IBebotFolder';
+import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { SlashIcon } from '@radix-ui/react-icons';
+import { PlusIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
@@ -43,9 +47,6 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom';
-import useMediaQuery from '@/hooks/useMediaQuery';
-import { cn } from '@/lib/utils';
-import { isValidObjectId } from '@/lib/helpers/boolHelpers';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -295,9 +296,9 @@ const ViewCollection = () => {
         </div>
         <Button
           id="add-chatroom-button-collection"
-          icon={<Icon.Plus className="h-4 w-4 " color="white" />}
+          icon={<PlusIcon height={14} width={14} className="text-white" />}
           size="sm"
-          className="font-semibold text-xs max-w-32"
+          className="font-semibold text-xs max-w-36 ml-auto mt-[2px]"
           onClick={() => setAddToChatroomOpen(true)}
         >
           Add Chatroom
@@ -306,7 +307,7 @@ const ViewCollection = () => {
       <div className="flex gap-2">
         <Searchbar className="max-[600px]:w-full" />
         <SortData
-          selectTriggerClassName="min-w-0 font-medium w-[6.5rem] max-[490px]:w-[5rem] bg-background-main text-text-paragraph border-stroke-main"
+          selectTriggerClassName="font-normal min-w-0 bg-background-main text-text-paragraph border-stroke-main"
           setSort={setSort}
           sortItems={SortChatroom}
         />
