@@ -6,22 +6,52 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-underscore-dangle */
+import SalinaLogo from '@/assets/New Salina Favicon.svg';
 import { AnimatedLoader } from '@/components/customs/AnimatedLoader/AnimatedLoader';
 import MessageBar from '@/components/customs/Chat/MessageBar';
+import MessagePair from '@/components/customs/Chat/MessagePair';
 import ShareButton from '@/components/customs/Chat/ShareButton';
+import ErrorPage from '@/components/customs/Errors/ErrorPage';
+import UploadCard from '@/components/customs/MyFiles/UploadCard';
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import ScrollToBottom from '@/components/customs/ScrollToBottom/ScrollToBottom';
+import ActivitySidebar from '@/components/customs/Sidebar/ActivitySidebar/ActivitySidebar';
+import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
 import AgentSidebar from '@/components/customs/Sidebar/AgentSidebar';
 import FileSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
+import NotesSidebar from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
+import { Button } from '@/components/ui';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from '@/components/ui/resizable';
 import { ToastAction } from '@/components/ui/toast';
 import { useToast } from '@/components/ui/use-toast';
+import newTokenService from '@/dataServices/auth/newToken';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
+import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { uploadProgressService } from '@/dataServices/bebot/uploadProgress';
+import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
+import useGetChatrooms from '@/hooks/useGetChatrooms';
+import useMediaQuery from '@/hooks/useMediaQuery';
+import { useScrollToBottom } from '@/hooks/useScrollToBottom';
 import useUploadFile from '@/hooks/useUploadFile';
+import {
+  getActivityIcon,
+  isDuplicate,
+  renderValue,
+} from '@/lib/helpers/activityHelper';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
+import { getInitials } from '@/lib/helpers/getInitials';
+import { persistVideoData } from '@/lib/helpers/localforagehelper';
 import { secondsToDuration } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
+import { videoFiles } from '@/lib/static/myFiles/fileType';
 import {
   ActivityItem,
   IChat,
@@ -30,6 +60,10 @@ import {
   MessageType,
 } from '@/lib/typings/IBebotChatHistory';
 import { IChatroomAutoGenerateRequestPayload } from '@/lib/typings/IBebotChatroom';
+import { HandleQueryType } from '@/lib/typings/ISalina';
+import { UploadedFileProps } from '@/lib/typings/IUpload';
+import { cn } from '@/lib/utils';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { BEBOT } from '@/shared/endpoints/endpoints';
 import '@/styles/scrollbar.css';
@@ -41,47 +75,13 @@ import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useVideoStore } from '@/zustand/stores/videoStore';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { HandleQueryType } from '@/lib/typings/ISalina';
-import UploadCard from '@/components/customs/MyFiles/UploadCard';
-import ActivitySidebar from '@/components/customs/Sidebar/ActivitySidebar/ActivitySidebar';
-import NotesSidebar from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
-import { Button } from '@/components/ui';
-import newTokenService from '@/dataServices/auth/newToken';
-import { bebotUploadService } from '@/dataServices/bebot/upload';
-import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
-import useMediaQuery from '@/hooks/useMediaQuery';
-import { useScrollToBottom } from '@/hooks/useScrollToBottom';
-import { persistVideoData } from '@/lib/helpers/localforagehelper';
-import { videoFiles } from '@/lib/static/myFiles/fileType';
-import { UploadedFileProps } from '@/lib/typings/IUpload';
-import { cn } from '@/lib/utils';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { useVideoStore } from '@/zustand/stores/videoStore';
-import { AnimatePresence, motion } from 'framer-motion';
-import SalinaLogo from '@/assets/New Salina Favicon.svg';
-import MessagePair from '@/components/customs/Chat/MessagePair';
-import ErrorPage from '@/components/customs/Errors/ErrorPage';
-import { useWebSocket } from '@/providers/WebsocketProvider';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from '@/components/ui/resizable';
-import { getInitials } from '@/lib/helpers/getInitials';
-import {
-  getActivityIcon,
-  isDuplicate,
-  renderValue,
-} from '@/lib/helpers/activityHelper';
-import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
-import { getImageUrl } from '@/lib/helpers/getFqdn';
-import useGetChatrooms from '@/hooks/useGetChatrooms';
 
 const Chat = () => {
   const queryClient = useQueryClient();
@@ -123,8 +123,6 @@ const Chat = () => {
     setCurrentFileId,
     multipleFileId,
     setMultipleFileId,
-    // fileIdError,
-    // setFileIdError,
   } = useFileStore();
 
   const { user, setSalinaToken, salinaToken } = useAuthStore();
@@ -250,11 +248,8 @@ const Chat = () => {
   } = useMutation(autoGenerateChatroomName);
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
   const { mutateAsync: deleteChatMutation } = useMutation(deleteChat);
-  const {
-    mutateAsync: chatFeedbackMutation,
-    // isSuccess: isChatFeedbackSuccess,
-    isLoading: isLoadingFeedback,
-  } = useMutation(chatFeedback);
+  const { mutateAsync: chatFeedbackMutation, isLoading: isLoadingFeedback } =
+    useMutation(chatFeedback);
   const { mutateAsync: getUrlMutation } = useMutation(getURL);
 
   // States
@@ -326,25 +321,17 @@ const Chat = () => {
     isRefetching: isRefetchingChatHistory,
     refetch: chatHistoryRefresh,
     isError: isErrorChatHistory,
-  } = getChatHistory(
-    {
-      payload: {
-        chat_room_id: currentRoomId!,
-        page: 1,
-        limit: 10,
-      },
-
-      enabled: !!(
-        // chatRoomData &&
-        // chatRoomData?.data.length !== 0 &&
-        currentRoomId!
-      ),
-
-      retry: 1,
+  } = getChatHistory({
+    payload: {
+      chat_room_id: currentRoomId!,
+      page: 1,
+      limit: 10,
     },
 
-    // !!(chatRoomData && chatRoomData?.data.length !== 0 && currentRoomId!),
-  );
+    enabled: !!currentRoomId!,
+
+    retry: 1,
+  });
 
   // Memoized chat history data
   const getChatHistoryData = useMemo(() => {
@@ -370,14 +357,13 @@ const Chat = () => {
             suggestion: item.suggested_replies,
             file: item.files && item.files.length > 0 ? item.files : undefined,
             file_id: item.file_id,
-            // isSummarizedText: true,
             isContextCleared: item.is_context_cleared,
             feedback: item.feedback,
             isAgentSelected: item.is_agent_selected,
             agentName: item.agent_name,
             imageUrl: item.image_url
               ? getImageUrl(item.image_url, salinaToken.access_token)
-              : undefined, // item.image_url
+              : undefined,
             imageErrorMsg: item.error_message,
             scrapedLinks: item.scraped_links,
             createdDate: item.date_created,
@@ -396,8 +382,6 @@ const Chat = () => {
     isError,
     error: progressError,
   } = getFileProgress(
-    // isInDocumentView && fileID
-    //   ? fileID
     currentFileId?.length === 1 &&
       chatRoomData?.data?.[0]?.files?.length &&
       chatRoomData?.data?.[0]?.files?.length > 0
@@ -422,13 +406,6 @@ const Chat = () => {
         file: undefined,
         feedback: null,
       },
-      // {
-      //   type: 'assistant',
-      //   id: '1',
-      //   message: '',
-      //   file: undefined,
-      //   feedback: null,
-      // },
     ],
   );
 
@@ -507,7 +484,6 @@ const Chat = () => {
       },
     );
 
-    // await ;
     setShowPip(false);
   };
 
@@ -827,19 +803,10 @@ const Chat = () => {
           setIsBotTyping(false);
           setChatStoreBotTyping(false);
         }
-        // queryClient.invalidateQueries(['user_subscription']);
       } else {
         const splitText = xhr.responseText.split('}{');
         const cleanText = splitText.map((item) =>
           item
-            // .replace(`"content": "`, '')
-            // .replace(/"$/, '')
-            // .replace('{', '')
-            // .replace('}', '')
-            // .replace('\\"', '"')
-            // .replace('\\n\\n', '\n\n')
-            // .replace('\\n', '\n')
-            // .replace('\\u', ''), // commented out because of the \u issue not showing the emojis
             .replace(`"content": "`, '')
             .replace(/"$/, '')
             .replace('\\"', '"')
@@ -941,8 +908,6 @@ const Chat = () => {
           ...transcodedData,
           file_name: audioVideoLinks.data.file_name,
           video_base64: getVideoBlob,
-          // audio_base64: getAudioBlob,
-          // audio_url: audioUrl,
           video_url: videoUrl,
         });
       }
@@ -967,38 +932,6 @@ const Chat = () => {
     ) {
       if (callShortSummarize) {
         setIsUploadingFile(false);
-        setRefetch(false);
-        // const chatroomDataFiles = chatRoomData.data[0].files || [];
-
-        // let latestFile;
-
-        // Special case for two files, one of which is a note
-        // if (chatroomDataFiles.length === 2) {
-        //   const firstFile = chatRoomData?.data?.[0]?.files[0];
-        //   const secondFile = chatRoomData?.data?.[0]?.files[1];
-
-        //   if (
-        //     (firstFile.file_type === 'file' ||
-        //       firstFile.file_type === 'pdf' ||
-        //       firstFile.file_type === 'video') &&
-        //     secondFile.file_type === 'note'
-        //   ) {
-        //     latestFile = chatRoomData?.data?.[0]?.files[0];
-        //   } else if (fileIdError !== '') {
-        //     latestFile = chatRoomData?.data?.[0]?.files.find(
-        //       (file) => file._id !== fileIdError,
-        //     );
-
-        //     if (latestFile) {
-        //       setFileIdError('');
-        //     }
-        //   } else {
-        //     latestFile = currentFileId;
-        //   }
-        // } else {
-        //   latestFile = currentFileId;
-        // }
-
         setRefetch(false);
 
         const basePayload = {
@@ -1605,7 +1538,6 @@ const Chat = () => {
         handleAutoGenerateChatroomName({
           chat_room_id: currentRoomId || '',
           chat: getChatHistoryData[0]?.content || '', // first assistant chat
-          // file_id: multipleFileId || currentFileId || '',
           remaining_tokens: 100000,
         });
       } else if (generateImage || selectedMode === 'image') {
@@ -1613,7 +1545,6 @@ const Chat = () => {
         handleAutoGenerateChatroomName({
           chat_room_id: currentRoomId || '',
           chat: getChatHistoryData[1].content || '', // first user chat
-          // file_id: multipleFileId || currentFileId || '',
           remaining_tokens: 100000,
         });
       }
@@ -1703,29 +1634,6 @@ const Chat = () => {
     }
   }, [chatRoomData]);
 
-  // Redirects to home page if the original query is modified
-  // useEffect(() => {
-  //   if (query) {
-  //     const storedQueryString = sessionStorage.getItem('currentQuery');
-
-  //     if (!storedQueryString) {
-  //       sessionStorage.setItem('currentQuery', query);
-  //       setQuery(query);
-  //     } else if (query !== storedQueryString) {
-  //       sessionStorage.removeItem('currentQuery');
-  //       window.location.href = '/home';
-  //     }
-
-  //     setSearchParams(
-  //       (prev) => {
-  //         prev.delete('query');
-  //         return prev;
-  //       },
-  //       { replace: true },
-  //     );
-  //   }
-  // }, [query]);
-
   useEffect(() => {
     if (aiSearch && aiSearch === 'true' && rid && query) {
       handleQuery({
@@ -1803,12 +1711,6 @@ const Chat = () => {
     }
   }, [fileID]);
 
-  // useEffect(() => {
-  //   if (uid && user && uid !== user._id) {
-  //     window.location.href = MAIN_ROUTES.HOME;
-  //   }
-  // }, [uid]);
-
   useEffect(() => {
     if (
       chatRoomData &&
@@ -1840,8 +1742,6 @@ const Chat = () => {
       const isUploadDone = chatRoomData?.data[0]?.files.every(
         (file) => file.status === 'Done' && file.progress_bar === 100,
       );
-
-      // console.log(isUploadDone);
 
       if (!isUploadDone) {
         setRefetch(true);
@@ -1963,11 +1863,7 @@ const Chat = () => {
                       )}
                     >
                       {hasNextPage && !isChatHistoryLoading ? (
-                        <div className="" ref={topRef}>
-                          {/* <AnimatedLoader /> */}
-                          {/* <p>asdasd</p> */}
-                          {/* <RandomLoader /> */}
-                        </div>
+                        <div className="" ref={topRef} />
                       ) : null}
 
                       {getChatHistoryData.length !== 0 && chatroomIsLoading ? (

@@ -27,12 +27,3 @@ export const abbreviateNumber = (value: number) => {
 export const bytesToMB = (bytes: number) => {
   return (bytes / (1024 * 1024)).toFixed(2);
 };
-
-// convert currency
-// export const convertNumber = (value: string) => {
-//   if (typeof value === typeof undefined) {
-//     return 0;
-//   }
-//   const a = abbreviateNumber(parseFloat(value));
-//   return `PHP ${a}`;
-// };

@@ -1,9 +1,6 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import { cn } from '@/lib/utils';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
-// import LogoWord from '@/assets/New Salina Logo Words.svg';
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
@@ -19,11 +16,12 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu';
-import { CONFIG } from '@/config/config';
 import { ellipseText } from '@/lib/helpers/ellipseText';
-import { getImageUrl } from '@/lib/helpers/getFqdn';
+import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
 import { mainLang } from '@/lib/lang/mainLang';
+import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import { useAppEvents } from '@/zustand/stores/AppEvents';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -67,16 +65,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
   const isInChat = pathname.includes('/chat') && !pathname.includes('/agents');
 
   const imageUrl = useMemo(() => {
-    if (user.profile_image) {
-      const containsHttps = user.profile_image.includes('https');
-
-      return getImageUrl(
-        `${containsHttps ? '' : CONFIG.API_URL}${!containsHttps && !user.profile_image.startsWith('/') ? '/' : ''}${user.profile_image}` ||
-          '',
-        salinaToken.access_token || '',
-      );
-    }
-    return '';
+    return getUserAvatar(user.profile_image, salinaToken.access_token);
   }, [user.profile_image, salinaToken.access_token]);
 
   const items = [
@@ -181,19 +170,11 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         window.location.reload();
         setIsInactiveModalOpen(false);
       },
-      // icon: <LogoutOutlined className=" text-base  " />,
     },
   ];
 
   return (
-    <nav
-      className={cn(
-        'select-none bg-background-main h-14 px-4 w-full flex items-center justify-between border-b border-stroke-auth-nav',
-        // (isInChatHomeRoute || isFilesRoute) &&
-        //   'border-b border-stroke-card',
-        // isInEmbedAgentCustomizePage && 'bg-background-500',
-      )}
-    >
+    <nav className="select-none bg-background-main h-14 px-4 w-full flex items-center justify-between border-b border-stroke-auth-nav">
       <div
         className="min-[850px]:hidden flex cursor-pointer items-center"
         onClick={() => setSidebarOpen(!isSidebarOpen)}
@@ -204,26 +185,11 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
       <a
         href={MAIN_ROUTES.HOME}
         className="hidden min-[850px]:flex justify-center items-center cursor-pointer"
-        // onContextMenu={(e) => {
-        //   e.preventDefault(); // Prevent default right-click behavior
-        //   window.open(
-        //     MAIN_ROUTES.HOME,
-        //     '_blank',
-        //     'noopener,noreferrer',
-        //   ); // Open link in a new tab
-        // }}
+        aria-label="Salina Logo"
       >
-        {/* <img
-          id="unified-salina-logo-word"
-          src={LogoWord}
-          onClick={() => {
-            window.location.href = MAIN_ROUTES.HOME;
-          }}
-          alt="unified-salina-logo-word"
-        /> */}
         <Icon.SalinaLogo className="text-text-main" />
       </a>
-      {/* </Link> */}
+
       <div className="flex items-center justify-end">
         {isInChat && (
           <div className="mr-8">
@@ -240,8 +206,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
             size="sm"
             icon={<PlusIcon height={14} width={14} color="white" />}
             onClick={() => {
-              // window.location.href = MAIN_ROUTES.HOME;
-              // navigate('asd');
               resetMainStore();
               reset();
               resetChatroom();
@@ -250,7 +214,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
               setVideoDetails(undefined);
               setShowPdfViewer(false);
               setActivePdfID(undefined);
-              // navigate(MAIN_ROUTES.HOME);
               window.location.href = MAIN_ROUTES.HOME;
             }}
           >
@@ -266,7 +229,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
                 hasChevron={false}
                 className="bg-transparent hover:bg-transparent focus:bg-transparent dark:bg-transparent dark:hover:bg-transparent dark:focus:bg-transparent dark:data-[active]:bg-transparent dark:data-[state=open]:bg-transparent"
                 onPointerMove={(event) => event.preventDefault()}
-                // onPointerLeave={(event) => event.preventDefault()}
               >
                 <ImageAvatar className="h-7 w-7 !border-0">
                   <AvatarImage
@@ -283,7 +245,6 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
               <NavigationMenuContent
                 className="z-[50] relative"
                 onPointerEnter={(event) => event.preventDefault()}
-                // onPointerLeave={(event) => event.preventDefault()}
               >
                 <ul className="grid w-[400px] p-4 pt-2 md:w-[170px]">
                   <p className="pl-2 hidden font-semibold mb-2 text-[.8rem]">

@@ -304,15 +304,6 @@ const AgentSidebar = ({
                   }}
                 />
               </div>
-              {/* <div className="rounded-full hover:bg-[#F5F6F7] h-5 w-5 flex items-center justify-center">
-                <Button
-                  variant="ghost"
-                  onClick={() => setShowAgentSidebar(false)}
-                  className="p-2 m-0 flex items-center justify-center"
-                >
-                  <Close className="w-5 h-5" />
-                </Button>
-              </div> */}
             </div>
             <div className="flex items-center justify-evenly gap-2 px-3 pb-3 border-b border-stroke-card">
               {/* Search */}
@@ -331,7 +322,7 @@ const AgentSidebar = ({
               <div className="items-center flex">
                 {/* Sort button */}
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
+                  <DropdownMenuTrigger>
                     <TooltipWrapper side="bottom" content="Sort">
                       <Button
                         id="sort-agent-button-sidebar"

@@ -4,8 +4,8 @@
 import Icon from '@/assets/icons/Icon';
 import { Checkbox } from '@/components/ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { CONFIG } from '@/config/config';
 import { ellipseText } from '@/lib/helpers/ellipseText';
+import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
 import { bytesToMB } from '@/lib/helpers/numberFormat';
 import {
   FileItem,
@@ -18,11 +18,10 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { DateTime } from 'luxon';
-import { useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useLocation } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-import { getImageUrl } from '@/lib/helpers/getFqdn';
 import CustomCode from '../CustomElements/CustomCode';
 import FileCard from './FileCard';
 import MessageActions from './MessageActions';
@@ -65,8 +64,7 @@ const UserChat = ({
   isDeleting,
   messagePair,
   isFileAttachmentQuery,
-}: // inTranscriptChat,
-Props) => {
+}: Props) => {
   const { user, salinaToken } = useAuthStore();
   const currentRef = useRef<HTMLDivElement>(null);
   const { share } = useMainStore(['share']);
@@ -76,12 +74,9 @@ Props) => {
   const makewithaidocs = pathname.includes('document');
   const isInDocument = pathname.includes('document/chat');
 
-  const [imageUrl] = useState(() =>
-    getImageUrl(
-      `${CONFIG.API_URL}${user.profile_image}`,
-      salinaToken.access_token,
-    ),
-  );
+  const imageUrl = useMemo(() => {
+    return getUserAvatar(user.profile_image, salinaToken.access_token);
+  }, [user.profile_image, salinaToken.access_token]);
 
   const relativeDateCreated = formatTimeAgoCompact(createdDate || '');
 
@@ -156,7 +151,6 @@ Props) => {
               makewithairoute &&
                 !makewithaidocs &&
                 'min-w-0 w-full relative xl:max-w-[320px] max-w-[260px]',
-              // makewithaidocs && 'min-w-0 w-full relative max-w-[260px]',
             )}
           >
             <div ref={currentRef}>
@@ -289,7 +283,6 @@ Props) => {
             {file && file.length > 1 ? (
               <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                 {file.map((file: any) => (
-                  // p-2 bg-white border rounded-md w-full max-w-[200px] flex items-center gap-2
                   <div className="p-2 bg-background-main border rounded-md w-[200px] flex items-center gap-2">
                     <Icon.File
                       width={30}
@@ -298,7 +291,6 @@ Props) => {
                     />
                     <div className="w-full min-w-0">
                       <h1 className="font-semibold text-[.8rem] truncate pr-2">
-                        {/* {ellipseText(file.file_name || '', 10)} */}
                         {file.file_name}
                       </h1>
                       <div className="flex items-center gap-1 text-xs">

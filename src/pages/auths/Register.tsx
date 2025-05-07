@@ -4,6 +4,8 @@
 /* eslint-disable no-unsafe-optional-chaining */
 import { AnimatedLoader } from '@/components/customs/AnimatedLoader/AnimatedLoader';
 import { Divider } from '@/components/customs/Divider/Divider';
+import Password from '@/components/customs/FormFields/Password';
+import ValidationError from '@/components/customs/FormFields/ValidationError';
 import Heading from '@/components/customs/Typography/Heading';
 import SubHeading from '@/components/customs/Typography/SubHeading';
 import { Button, Input } from '@/components/ui';
@@ -20,6 +22,7 @@ import { toastLang } from '@/lib/lang/toastLang';
 import { IUser } from '@/lib/typings/IUser';
 import { Validate } from '@/lib/typings/IValidate';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { AUTH_ROUTES, PUBLIC_ROUTES } from '@/routings/publicRoutes';
 import { COMMON } from '@/shared/common/common';
 import '@/styles/ReCaptcha.css';
@@ -36,9 +39,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import validator from 'validator';
-import { useTheme } from '@/providers/ThemeProvider';
-import ValidationError from '@/components/customs/FormFields/ValidationError';
-import Password from '@/components/customs/FormFields/Password';
 import Login from './Login';
 
 type Props = {
@@ -91,18 +91,11 @@ const Register = ({ type }: Props) => {
   };
 
   const [validate, setValidate] = useState<Validate>({
-    // username: false,
-    // fname: false,
-    // lname: false,
     email: false,
     password: false,
   });
 
-  // this block is for enabling registration access for inited users
-
   useEffect(() => {
-    // console.log('type', type);
-    // if (window.location.href.includes('ai-beta')) {
     if (!hashToken) {
       if (window.location.href.includes('ai-beta')) {
         // navigate('/login');
@@ -115,23 +108,15 @@ const Register = ({ type }: Props) => {
       formRef.current.email.value = hashTokenValues?.email;
 
       setValidate({
-        // fname: false,
-        // lname: false,
-        // username: false,
         email: true,
         password: false,
       });
     } catch (ex) {
-      // console.log(ex);
       navigate('/login');
     }
-    // }
   }, [hashToken, formRef]);
 
-  // end of block for enabling registration access for inited users
-
-  // * Function for validating form values. If its not valid, submit button
-  // * will be disabled
+  // Function for validating form values. If its not valid, submit button will be disabled
   const validateFormValues = async () => {
     const { email, password } = formRef?.current;
 
@@ -167,7 +152,6 @@ const Register = ({ type }: Props) => {
   };
 
   const handleRegister = async (e: any) => {
-    // if (!isVerified) return;
     e.preventDefault();
     if (!isLoaded) {
       toast({
@@ -232,12 +216,6 @@ const Register = ({ type }: Props) => {
         }
       },
     });
-
-    // try {
-    //   await mutateAsync(payload);
-
-    //   // redirect
-    // } catch {}
   };
 
   const handleOnSignInWithGoogle = useGoogleLogin({
@@ -349,12 +327,6 @@ const Register = ({ type }: Props) => {
     });
   };
 
-  // useEffect(() => {
-  //   if (isObjectTrue(validate)) {
-  //     setIsVerified(false);
-  //   }
-  // }, [validate]);
-
   useEffect(() => {
     if (googleUserInfo) {
       handleOnLoginWithGoogle(googleUserInfo.id);
@@ -382,49 +354,6 @@ const Register = ({ type }: Props) => {
         onSubmit={(e) => handleRegister(e)}
       >
         <div className="w-full mb-4">
-          {/* <div className="flex items-start justify-between gap-2 my-4">
-            <div>
-              <Input
-                className="bg-input-and-foreground-main text-text-paragraph"
-                id="fname-input-register"
-                name="fname"
-                placeholder={authLang.placeholders.fname}
-                type="text"
-              />
-              <ValidationError
-                errorText={errorLang.name}
-                value={formRef?.current?.fname?.value}
-                validate={validate}
-                inputName="fname"
-              />
-            </div>
-            <div>
-              <Input
-                className="bg-input-and-foreground-main text-text-paragraph"
-                id="lname-input-register"
-                name="lname"
-                placeholder={authLang.placeholders.lname}
-                type="text"
-              />
-              <ValidationError
-                errorText={errorLang.name}
-                value={formRef?.current?.lname?.value}
-                validate={validate}
-                inputName="lname"
-              />
-            </div>
-          </div> */}
-
-          {/* <Input
-            id="username-input-register"
-            name="username"
-            placeholder={authLang.placeholders.username}
-            type="text"
-            maxLength={20}
-            className="my-4 bg-input-and-foreground-main text-text-paragraph"
-            autoComplete="off"
-          /> */}
-
           <div className="hidden mb-3">
             <Input
               id="honeypot"
@@ -439,7 +368,7 @@ const Register = ({ type }: Props) => {
             id="email-input-register"
             name={authLang.placeholders.email.toLowerCase()}
             placeholder={authLang.placeholders.email}
-            disabled={!!hashToken} //! !(window.location.href.includes('ai-beta') || hashToken)
+            disabled={!!hashToken}
             maxLength={100}
             type="email"
           />
@@ -457,21 +386,6 @@ const Register = ({ type }: Props) => {
           validate={validate}
           inputName="password"
         />
-        {/* {!isObjectTrue(validate) && (
-          <>
-            <ReCAPTCHA
-              theme={theme === 'light' ? 'light' : 'dark'}
-              onExpired={handleCaptchaExpire}
-              onChange={handleCaptchaChange}
-              ref={recaptchaRef}
-              sitekey={CONFIG.RECAPTCHA_SITE_KEY}
-              className="g-recaptcha rc-anchor-normal ml-[27px] "
-            />
-            {captchaEmpty && (
-              <span className="text-red-500">ReCaptcha is required</span>
-            )}
-          </>
-        )} */}
 
         <Button
           id="register-button"
@@ -509,10 +423,7 @@ const Register = ({ type }: Props) => {
         id="continue-button-google"
         variant="outline"
         disabled={isLoginLoading || isLoading}
-        className={cn(
-          'w-full px-4 py-1 h-8 mb-1 mt-3 border border-solid border-stroke-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph/80',
-          // window.location.href.includes('ai-beta') && 'hidden',
-        )}
+        className="w-full px-4 py-1 h-8 mb-1 mt-3 border border-solid border-stroke-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph/80"
         onClick={() => handleOnSignInWithGoogle()}
       >
         <div className="flex items-center justify-center gap-2">
@@ -521,7 +432,6 @@ const Register = ({ type }: Props) => {
         </div>
       </Button>
 
-      {/* {!window.location.href.includes('ai-beta') && <Divider label="OR" />} */}
       <Divider label="OR" />
 
       <Button

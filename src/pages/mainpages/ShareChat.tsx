@@ -5,7 +5,6 @@ import AgentSelected from '@/components/customs/Chat/AgentSelected';
 import BotChat from '@/components/customs/Chat/BotChat';
 import SourceCard from '@/components/customs/Chat/SourceCard';
 import UserChat from '@/components/customs/Chat/UserChat';
-
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
@@ -146,28 +145,6 @@ const ShareChat = () => {
     }
   }, [bottomInview, chatRef, fetchNextPage, hasNextPage]);
 
-  // // Fetch continue chat payload
-  // useEffect(() => {
-  //   const fetchContinueChatPayload = async () => {
-  //     const storedPayload = sessionStorage.getItem('continueChatPayload'); // Get stored payload from session storage
-  //     if (storedPayload) {
-  //       try {
-  //         const payload = JSON.parse(storedPayload);
-  //         await processContinueChat({
-  //           share_id: payload.share_id,
-  //           chat_room_id: payload.chat_room_id,
-  //         });
-  //         setIsWaitingContinueChat(false);
-  //         sessionStorage.removeItem('continueChatPayload');
-  //       } catch (error) {
-  //         console.error(error);
-  //       }
-  //     }
-  //   };
-
-  //   fetchContinueChatPayload();
-  // }, [getCurrentUser()?.is_user_verified, !isNewChatClicked]);
-
   useEffect(() => {
     if (chatRef && chatRef.current) {
       const { scrollHeight } = chatRef.current;
@@ -203,9 +180,6 @@ const ShareChat = () => {
   return (
     <div className="relative flex justify-center w-full bg-input-and-foreground-main h-screen">
       <div
-        // className={`${user.token ? 'h-[calc(100vh-150px)] px-4' : 'h-[calc(100vh-150px)] px-8 2xl:ml-16 md:px-0'} w-full rounded-md justify-center flex overflow-x-hidden ${
-        //   showPdfViewer ? '2xl:px-[100px]' : '2xl:px-[400px]'
-        // } pt-3 scrollbar`}
         className={cn(
           'w-full rounded-md justify-center flex overflow-x-hidden h-[calc(100vh-150px)] px-4 2xl:px-[400px] pt-3 scrollbar',
           !getCurrentUser()?.token &&

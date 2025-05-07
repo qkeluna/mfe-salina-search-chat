@@ -1,6 +1,9 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
+import ChatScrapedLinksModal from '@/components/customs/Agents/ChatBot/ChatScrapedLinksModal';
+import { Modal } from '@/components/customs/Wrappers';
+import { Button } from '@/components/ui';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -8,28 +11,37 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
 } from '@/components/ui/alert-dialog';
+import { useTheme } from '@/providers/ThemeProvider';
+import { PrivateRoutes, PublicRoutes } from '@/routes';
 import axios from 'axios';
 import { useCallback, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
-import ChatScrapedLinksModal from '@/components/customs/Agents/ChatBot/ChatScrapedLinksModal';
-import { Modal } from '@/components/customs/Wrappers';
-import { Button } from '@/components/ui';
-import { useTheme } from '@/providers/ThemeProvider';
-import { PrivateRoutes, PublicRoutes } from '@/routes';
 import Provider from './Provider';
 import { copyText } from './lib/helpers/copyText';
 import { chatLang } from './lib/lang/chatLang';
 import { IIPInfoResponse } from './lib/typings/IGeolocation';
 import { cn } from './lib/utils';
+import { PUBLIC_ROUTES } from './routings/publicRoutes';
 import { useAgentListStore } from './zustand/stores/agentStore';
 import { useAuthStore } from './zustand/stores/authStore';
 import { useLogStore } from './zustand/stores/logStore';
 import { useMainStore } from './zustand/stores/mainStore';
 import { shareStore } from './zustand/stores/shareStore';
-import { PUBLIC_ROUTES } from './routings/publicRoutes';
 
+/**
+ * Main component that serves as the entry point for the application.
+ *
+ * This component:
+ * - Manages authentication state and redirects unauthenticated users
+ * - Handles route rendering based on authentication status
+ * - Displays modals, alerts, and shared content dialogs
+ * - Collects geolocation data for logging purposes
+ * - Manages window communication for authentication in popup windows
+ *
+ * @returns The main application UI with appropriate routes and global components
+ */
 const App = () => {
   const { modalConfig, closeModal, share, setShare, openSourceModal } =
     useMainStore([

@@ -70,7 +70,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
               <Button
                 id="dropdown-button-makewithai"
                 variant="ghost"
-                className="text-xs font-medium h-6 p-1 flex items-center gap-1 ml-2 hover:bg-hover-main"
+                className="text-xs font-medium p-2 flex items-center gap-1 ml-2 hover:bg-hover-main"
                 onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                 disabled={botResponse.isTyping}
               >

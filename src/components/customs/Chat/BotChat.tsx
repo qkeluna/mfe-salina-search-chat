@@ -10,7 +10,6 @@
 import SalinaLogo from '@/assets/New Salina Favicon.svg';
 import Icon from '@/assets/icons/Icon';
 import LogoLoader from '@/assets/lottie-files/animation-logo-30x30.json';
-import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
 import { Button, Checkbox } from '@/components/ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/helpers/getInitials';
@@ -24,6 +23,7 @@ import '@/styles/CustomTable.css';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
 import { EyeIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
@@ -31,41 +31,41 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { z } from 'zod';
 // import { URLSearchParams } from 'url';
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
 import { useToast } from '@/components/ui/use-toast';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { ChildrenProps } from '@/hooks/useMarkDown';
 import useMoveTime from '@/hooks/useMoveTime';
 import useUploadFile from '@/hooks/useUploadFile';
 import { FOOTNOTES_REGEX, MARKDOWN_CLEANUP_REGEX } from '@/lib/constants';
+import { renderAvatar } from '@/lib/helpers/activityHelper';
 import {
   displayFootNote,
   extractTimestampStart,
 } from '@/lib/helpers/stringHelpers';
 import { chatWithVideo } from '@/lib/lang/chatWithVideoLang';
+import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { assistantActions } from '@/lib/static/AssistantActions/assistantActions';
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn, formatTimeAgoCompact } from '@/lib/utils';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { errorLang } from '@/lib/lang/errorLang';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
-import { renderAvatar } from '@/lib/helpers/activityHelper';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import LottieReact from '../AnimatedLoader/LottieReact';
-import Action from './Action';
-import CustomCode from '../CustomElements/CustomCode';
 import LazyLoader from '../AnimatedLoader/LazyLoader';
+import LottieReact from '../AnimatedLoader/LottieReact';
+import CustomCode from '../CustomElements/CustomCode';
 import Heading from '../Typography/Heading';
 import { Grid } from '../Wrappers';
+import Action from './Action';
 import AnimatedButton from './AnimatedButton';
 import ExpiringMessage from './ExpiringMessage';
 import ImageModal from './ImageModal';
@@ -160,7 +160,6 @@ const BotChat = ({
   sourceContent,
   isHideAction,
   isLoadingFeedback,
-  botResponse,
   isLastMessage,
   isDeleting,
   messagePair,
@@ -449,19 +448,9 @@ const BotChat = ({
         )}
       >
         <div className="flex items-center gap-2">
-          {botResponse && isLastMessage ? (
+          {isRequestPending && isLastMessage ? (
             <div className="w-8 aspect-square">
-              <LottieReact
-                // className="w-12 aspect-square"
-                animationData={LogoLoader}
-                // options={{
-                //   rendererSettings: {
-                //     preserveAspectRatio: 'xMidYMid meet',
-                //   },
-                //   height: 100,
-                //   width: 100,
-                // }}
-              />
+              <LottieReact animationData={LogoLoader} />
             </div>
           ) : (
             <Avatar className="h-8 w-8 !border-0">
