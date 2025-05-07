@@ -194,7 +194,6 @@ const ChatDashboard = () => {
                       modalOpen: true,
                       modalChildren: (
                         <MoveToCollectionModal
-                          // isInsideFolder={isInsideFolder}
                           refetchSideFolders={refetchFolder}
                           refetchChatroom={refetch}
                         />
@@ -245,7 +244,6 @@ const ChatDashboard = () => {
           </div>
         )}
       </div>
-      {/* 350: 1, 750: 3, 1080: 4, 1980: 5, */}
       {isLoading || (isRefetching && !isFetchingNextPage) ? (
         <ResponsiveMasonry
           className="w-full"
@@ -291,15 +289,12 @@ const ChatDashboard = () => {
                     className="w-full"
                     key={item.key}
                     style={{ verticalAlign: 'bottom' }}
-                    // ref={index === chatRoomItems.length - 2 ? bottomRef : null}
                   >
                     <ItemCard
                       id={item.key}
                       name={item.name || 'New Chat'}
                       description={item.description || ''}
                       date_created={item.date_updated || ''}
-                      // folderId={undefined}
-                      // fileId={item.file_id}
                       attachments={item?.files}
                       refetchChatRooms={refetch}
                     />

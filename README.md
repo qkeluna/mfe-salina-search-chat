@@ -172,7 +172,7 @@ The project, **Salina**, is designed to assist users with video transcription an
 
       - Run:
         ```bash
-        git clone https://yourusername@bitbucket.org/metawhale/mfe_transcriptions_ui.git
+        git clone https://yourusername@bitbucket.org/metawhale/mfe_home_search_chat_ui.git
         ```
 
 2. **Install dependencies with Yarn**

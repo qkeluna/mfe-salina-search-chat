@@ -17,7 +17,9 @@ import {
   extractServerErrorMessage,
   isObjectTrue,
 } from '@/lib/helpers/stringHelpers';
-// import { generateCodeVerifier, generateState, Google } from 'arctic';
+import Password from '@/components/customs/FormFields/Password';
+import ValidationError from '@/components/customs/FormFields/ValidationError';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { authLang } from '@/lib/lang/authLang';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -25,6 +27,7 @@ import { ls } from '@/lib/ls';
 import { IUser } from '@/lib/typings/IUser';
 import { Validate } from '@/lib/typings/IValidate';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { AUTH_ROUTES, PUBLIC_ROUTES } from '@/routings/publicRoutes';
 import { COMMON } from '@/shared/common/common';
@@ -44,10 +47,6 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
-import { useTheme } from '@/providers/ThemeProvider';
-import ValidationError from '@/components/customs/FormFields/ValidationError';
-import Password from '@/components/customs/FormFields/Password';
 import Register from './Register';
 
 type Props = {
@@ -87,8 +86,6 @@ const Login = ({ type }: Props) => {
     googleUserAccessToken,
   );
 
-  // console.log('googleUserInfo', googleUserInfo);
-
   // register if google profile does not exist
   const { mutateAsync: registerMutateAsync, isLoading: isRegisterLoading } =
     useMutation(registerService);
@@ -108,10 +105,6 @@ const Login = ({ type }: Props) => {
       {
         onSuccess: (continueChatResponse) => {
           if (continueChatResponse.data.chat_room_id) {
-            // console.log(
-            //   `continueChatResponse.data`,
-            //   `${window.location.origin}/chats/chat?rid=${continueChatResponse.data.chat_room_id}`,
-            // );
             setUser(user);
             window.location.href = `${window.location.origin}/chats/chat?rid=${continueChatResponse.data.chat_room_id}`;
           }
@@ -121,8 +114,6 @@ const Login = ({ type }: Props) => {
   };
 
   const handleLogin = async (e: any) => {
-    // setIsWaitingContinueChat(true);
-    // closeModal();
     e.preventDefault();
     const { email, password } = formRef?.current;
 
@@ -149,17 +140,12 @@ const Login = ({ type }: Props) => {
       }
 
       if (isNewChatClicked) {
-        // navigate(MAIN_ROUTES.HOME);
         window.location.href = window.location.origin + MAIN_ROUTES.HOME;
       }
 
       setUser(response.data);
 
       setIsNewChatInAgentClicked(true);
-
-      // if (response.data.detail === 'User Not Verified') {
-      //   navigate(AUTH_ROUTES.ACCOUNT_VERIFY);
-      // }
     } catch (error) {
       if (error instanceof AxiosError) {
         if (error.response?.data?.detail === 'User Not Verified') {
@@ -168,7 +154,6 @@ const Login = ({ type }: Props) => {
           });
         } else {
           const { detail } = extractServerErrorMessage(error);
-          // console.log('message', message);
           toast({
             variant: 'destructive',
             title: toastLang.error,
@@ -194,7 +179,6 @@ const Login = ({ type }: Props) => {
       });
     },
     onError: () => {
-      // console.log('onError');
       setGoogleUserAccessToken(undefined);
       toast({
         variant: 'destructive',
@@ -202,8 +186,6 @@ const Login = ({ type }: Props) => {
         description: errorLang.googleError,
       });
     },
-
-    // redirect_uri: `${window.location.origin}/chats/chat/shared`,
   });
 
   const handleOnLoginWithGoogle = async (googleUserId: string) => {
@@ -228,7 +210,6 @@ const Login = ({ type }: Props) => {
           access_token: data?.access_token,
           refresh_token: data?.refresh_token,
         });
-        // window.location.href = MAIN_ROUTES.HOME;
 
         if (isShared && shareId && type === 'continue') {
           await handleContinueChat({ user: userUsingGoogleLogin });
@@ -252,52 +233,20 @@ const Login = ({ type }: Props) => {
             handleOnRegisterWithGoogle();
             return;
           }
-
-          // toast({
-          //   variant: 'destructive',
-          //   title: toastLang.error,
-          //   description: errorLang.googleError,
-          // });
         }
 
         setGoogleUserAccessToken(undefined);
         removeGoogleUserInfo();
       },
     });
-
-    // try {
-    //   const response = await mutateAsync(payload);
-    // } catch {
-    //   if (
-    //     (loginError as any).response?.data.server_response ===
-    //       'Cannot Find your Google Account' &&
-    //     (loginError as any).response?.status === 401
-    //   ) {
-    //     // eslint-disable-next-line @typescript-eslint/no-use-before-define
-    //     handleOnRegisterWithGoogle();
-    //     return;
-    //   }
-
-    //   toast({
-    //     variant: 'destructive',
-    //     title: toastLang.error,
-    //     description: errorLang.googleError,
-    //   });
-    //   setGoogleUserAccessToken(undefined);
-    //   removeGoogleUserInfo();
-    // }
   };
 
   /**
    * This will register user using googles user info.
    * Then if success it will automatically login and redirect to dashboard
    */
-
   const handleOnRegisterWithGoogle = async () => {
     const payload = {
-      // username: `${googleUserInfo?.given_name || ''}${
-      //   googleUserInfo?.family_name || ''
-      // }`,
       account_type: 'google',
       email: googleUserInfo?.email || '',
       first_name: googleUserInfo?.given_name || '',
@@ -329,27 +278,9 @@ const Login = ({ type }: Props) => {
         }
       },
     });
-
-    // try {
-    //   await registerMutateAsync(payload);
-    //   if (googleUserInfo?.id) {
-    //     handleOnLoginWithGoogle(googleUserInfo.id);
-    //   }
-    // } catch {
-    //   toast({
-    //     variant: 'destructive',
-    //     title: toastLang.error,
-    //     description: errorRegister
-    //       ? (errorRegister as any).response?.data?.server_response
-    //       : errorLang.googleError,
-    //   });
-    //   setGoogleUserAccessToken(undefined);
-    //   removeGoogleUserInfo();
-    // }
   };
 
-  // * Function for validating form values. If its not valid, submit button
-  // * will be disabled
+  // Function for validating form values. If its not valid, submit button will be disabled
   const validateFormValues = () => {
     const { email, password, remember } = formRef?.current;
 
@@ -422,7 +353,7 @@ const Login = ({ type }: Props) => {
           />
         </div>
         <Password name="password" className="mb-4" />
-        {/* remember */}
+
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <Checkbox
@@ -444,13 +375,7 @@ const Login = ({ type }: Props) => {
               {authLang.login.remember}
             </label>
           </div>
-          <Link
-            to={AUTH_ROUTES.FORGOT}
-            // className={cn(
-            //   '',
-            //   window.location.href.includes('ai-beta') && 'hidden',
-            // )}
-          >
+          <Link to={AUTH_ROUTES.FORGOT}>
             <span className="text-sm text-text-paragraph cursor-pointer font-semibold">
               {authLang.login.forgotPass}
             </span>
@@ -492,32 +417,9 @@ const Login = ({ type }: Props) => {
         id="login-button-google"
         variant="outline"
         disabled={isRegisterLoading || isLoading}
-        className={cn(
-          'w-full px-4 py-1 h-8 mb-1 mt-3 border border-solid border-stroke-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph/80',
-          // window.location.href.includes('ai-beta') && 'hidden',
-        )}
+        className="w-full px-4 py-1 h-8 mb-1 mt-3 border border-solid border-stroke-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph/80"
         onClick={async () => {
           handleOnSignInWithGoogle();
-
-          // const google = new Google(
-          //   '***REMOVED***',
-          //   '***REMOVED***',
-          //   'http://localhost:5175/chats/chat/shared',
-          // );
-
-          // const state = generateState();
-          // const codeVerifier = generateCodeVerifier();
-
-          // const url = await google.createAuthorizationURL(state, codeVerifier, [
-          //   'email',
-          //   'profile',
-          // ]);
-
-          // console.log('url', url);
-
-          // console.log('url', url.searchParams.get('redirect_uri'));
-
-          // window.location.href = url.href;
         }}
       >
         <div className="flex items-center justify-center gap-2">
@@ -526,8 +428,6 @@ const Login = ({ type }: Props) => {
         </div>
       </Button>
 
-      {/* {!window.location.href.includes('ai-beta') && <Divider label="OR" />} */}
-
       <Divider label="OR" />
 
       <Button
@@ -535,7 +435,6 @@ const Login = ({ type }: Props) => {
         variant="outline"
         className={cn(
           'w-full px-4 py-1 h-8 font-semibold text-sm mt-3 bg-text-main hover:bg-text-main/80 text-background-main',
-          // window.location.href.includes('ai-beta') && 'hidden',
           theme === 'light' &&
             'bg-transparent hover:bg-hover-main text-text-paragraph',
         )}

@@ -75,7 +75,6 @@ const ViewCollection = () => {
 
   const [searchParams] = useSearchParams();
   const searchTitle = searchParams.get('query');
-  // const folderId = searchParams.get('id');
 
   const { collection } = useParams();
 
@@ -142,7 +141,6 @@ const ViewCollection = () => {
 
   // Transform raw chatroom data into a standardized format for display
   // Maps API response to include key properties like ID, name, dates, file info
-
   const chatRoomItems =
     chatRoomMemo.length > 0
       ? chatRoomMemo.map((item) => {
@@ -182,7 +180,6 @@ const ViewCollection = () => {
   const handleUpdateFolder = (payload: IUpdateFolderRequestPayload) => {
     updateFolderMutation(payload, {
       onSuccess: () => {
-        // window.location.reload();
         refetchFolder();
         refetchChatrooms();
         setAddToChatroomOpen(false);
@@ -372,8 +369,6 @@ const ViewCollection = () => {
                         name={item.name || 'New Chat'}
                         description={item.description || ''}
                         date_created={item.date_updated || ''}
-                        // folderId={folderId || undefined}
-                        // fileId={item.file_id}
                         attachments={item?.files}
                         isInsideFolder
                         refetchChatRooms={refetchChatrooms}
