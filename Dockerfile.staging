@@ -29,6 +29,7 @@ ENV VITE_SALINA_TRANSCODER_URL=https://api-staging.salina.app/transcoder
 ENV VITE_APP_BASENAME=
 ENV VITE_APP_GOOGLE_CLIENT_ID=***REMOVED***
 ENV VITE_APP_GOOGLE_USERINFO_API=https://www.googleapis.com/oauth2/v1/userinfo
+ENV VITE_API_URL_V2=https://api-staging.salina.app/salina_v2
 
 #BUBOY
 ENV VITE_AGENT_BUBOY_API_URL=https://api-staging.salina.app/buboy
