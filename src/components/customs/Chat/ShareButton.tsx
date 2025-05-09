@@ -124,7 +124,7 @@ const ShareButton = ({ isDeleting }: Props) => {
           id="share-messages-button-chatroom"
           variant="secondary"
           className={cn(
-            'w-full',
+            'w-full disabled:opacity-100',
             isChatWithFile && 'w-full',
             showSidebar && !isDesktopView && 'md:w-[18rem]',
             isTranscription && 'md:w-full relative ml-6 mr-4',
@@ -156,6 +156,7 @@ const ShareButton = ({ isDeleting }: Props) => {
         <Button
           id="cancel-share-button-chatroom"
           variant="outline"
+          className="bg-background-main hover:bg-hover-main hover:text-text-paragraph"
           onClick={() =>
             setShare({
               isShareMode: false,
