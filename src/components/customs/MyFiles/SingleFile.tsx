@@ -21,7 +21,7 @@ import { useMutation } from 'react-query';
 import remarkGfm from 'remark-gfm';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { getVideoThumnailIDB } from '@/lib/helpers/localforagehelper';
+// import { getVideoThumnailIDB } from '@/lib/helpers/localforagehelper';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { Button } from '@/components/ui';
@@ -31,14 +31,14 @@ import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useNavigate } from 'react-router';
-import { useLocation, useParams } from 'react-router-dom';
+// import { useNavigate } from 'react-router';
+import { useParams } from 'react-router-dom';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import DropdownSort from '../DropdownSort/DropdownSort';
 import FileMenus from './FileMenus';
 import MoveToFolderModal from './MoveToFolderModal';
-import TooltipWrapper from '../Wrappers/TooltipWrapper';
+// import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import ViewChatsModal from './ViewChatsModal';
 
 type Props = { refetch: boolean; filesLenght?: number } & IFiles;
@@ -92,9 +92,10 @@ const SingleFile = (props: Props) => {
     _id,
     transcription_data,
     description,
-    thumbnail_sources,
+    // thumbnail_sources,
+    thumbnail_urls,
     transcription_id,
-    platform,
+    // platform,
     filesLenght,
     user_total_chat_count,
     chat_rooms,
@@ -103,9 +104,9 @@ const SingleFile = (props: Props) => {
     status,
   } = props;
 
-  const { pathname } = useLocation();
+  // const { pathname } = useLocation();
   const { folderIdPath } = useParams();
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const { socket } = useWebSocket();
   const { isListLayout, setSingleFile, setCurrentFileId, multipleFileId } =
     useFileStore();
@@ -135,7 +136,7 @@ const SingleFile = (props: Props) => {
 
   const [fetchChatRoomData] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [displayCurrentStatus, setDisplayCurrentStatus] = useState(status);
+  const [displayCurrentStatus] = useState(status);
 
   const isSelectedToAddFiles = selectedFiles.includes(_id!);
 
@@ -223,8 +224,8 @@ const SingleFile = (props: Props) => {
     // console.log('thumbnail_sources', thumbnail_sources);
     // console.log('thumbnail_sources.large', thumbnail_sources?.large);
 
-    if (thumbnail_sources) {
-      return getImageUrl(thumbnail_sources.small, salinaToken.access_token);
+    if (thumbnail_urls) {
+      return getImageUrl(thumbnail_urls.small, salinaToken.access_token);
     }
 
     return '';
@@ -241,6 +242,8 @@ const SingleFile = (props: Props) => {
       const thumbnail = await getVideoCover(
         responseLink.data.presigned_urls.raw,
       );
+
+      // console.log('thumbnail', thumbnail);
 
       useUploadVideoThumbnail({
         extension: 'jpg',
@@ -280,10 +283,10 @@ const SingleFile = (props: Props) => {
 
   const fileState = () => {
     if (displayCurrentStatus !== 'Done') {
-      let progress = 0;
+      // let progress = 0;
 
       if (videoFiles.includes(file_type?.toLowerCase()!)) {
-        progress = 100;
+        // progress = 100;
       }
 
       return (
@@ -342,13 +345,15 @@ const SingleFile = (props: Props) => {
   useEffect(() => {
     const thumbnail = extractThumbnail();
 
+    // console.log('thumbnail', thumbnail);
+
     if (thumbnail) {
       setImageUrl(thumbnail);
       return;
     }
 
     if (transcription_id && file_type?.toLowerCase() === 'video') {
-      console.log('uploading thumbnail', transcription_id);
+      // console.log('uploading thumbnail', transcription_id);
       uploadvideoThumbnail({ processID: transcription_id });
     }
 
