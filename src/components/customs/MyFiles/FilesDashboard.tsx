@@ -1,8 +1,8 @@
-import { useSearchParams } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useEffect } from 'react';
-import { cn } from '@/lib/utils';
+import { useSearchParams } from 'react-router-dom';
 import AllFiles from './AllFiles';
 import AllFolders from './AllFolders';
 import UploadCard from './UploadCard';
@@ -39,7 +39,7 @@ const FilesDashboard = ({ isModal }: FilesDashboardProps) => {
             <p
               className={cn(
                 'font-medium text-xl mb-3 text-text-paragraph',
-                isModal && 'text-base'
+                isModal && 'text-base',
               )}
             >
               Files

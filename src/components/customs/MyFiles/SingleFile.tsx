@@ -27,12 +27,14 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 // import { IVideoDataDB } from '@/zustand/stores/videoStore';
 import { Button } from '@/components/ui';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { useTheme } from '@/providers/ThemeProvider';
+import { useWebSocket } from '@/providers/WebsocketProvider';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useNavigate } from 'react-router';
 import { useLocation, useParams } from 'react-router-dom';
-import { useWebSocket } from '@/providers/WebsocketProvider';
 import DropdownSort from '../DropdownSort/DropdownSort';
 import FileMenus from './FileMenus';
 import MoveToFolderModal from './MoveToFolderModal';
@@ -66,12 +68,9 @@ const SingleFile = (props: Props) => {
   const { socket } = useWebSocket();
   const { isListLayout, setSingleFile, setCurrentFileId, multipleFileId } =
     useFileStore();
-
+  const { salinaToken } = useAuthStore();
   const { selectedFiles, setSelectedFiles, addMyFilesModalOpen } =
     useMyFilesStore();
-  // const { getURL } = bebotUploadService();
-  // const { mutateAsync: getUrlMutation, isLoading: isLoadingPdfUrl } =
-  //   useMutation(getURL);
 
   const { setCurrentRoomId } = useChatroomStore();
   const {
@@ -132,30 +131,6 @@ const SingleFile = (props: Props) => {
   const [thumbnail, setThumbnail] = useState<string>();
   const [isFromLocalFile, setIsFromLocalFile] = useState(false);
 
-  // const viewPdf = async () => {
-  //   if (videoFiles.includes(file_type!)) return;
-
-  //   try {
-  //     const response: any = await getUrlMutation({ file_id: [_id] });
-
-  //     setPdfViewerDetailes({
-  //       url: response?.data?.[0]?.url,
-  //       fileName: response?.data?.[0]?.file_name,
-  //       fileId: response?.data?.[0]?._id,
-  //     });
-
-  //     setIsListLayout(true);
-  //   } catch (error) {
-  //     const { message } = extractServerErrorMessage(error);
-
-  //     toast({
-  //       variant: 'destructive',
-  //       title: toastLang.error,
-  //       description: message || errorLang.tryAgain,
-  //     });
-  //   }
-  // };
-
   const clickFile = () => {
     // console.log(file_type);
     if (videoFiles.includes(file_type!)) {
@@ -183,22 +158,7 @@ const SingleFile = (props: Props) => {
       socket.emit('join_room', transcription_id);
       return;
     }
-    // if (videoFiles.includes(file_type!) && file_type !== 'video') {
-    //   navigate(
-    //     `${MAIN_ROUTES.TRANSCRIPTION}/transcript?processId=${transcription_id}&fileId=${_id}`,
-    //     {
-    //       replace: true,
-    //       state: { prevPath: pathname, prevPathName: pathname },
-    //     },
-    //   );
 
-    //   socket.emit('join_room', transcription_id);
-    //   return;
-    // }
-    // if (pdfViewerDetailes.fileId !== _id && !isLoadingPdfUrl) {
-    //   //   // setFetchChatRoomData(true);
-
-    //   viewPdf();
     if (chat_rooms.length === 0) {
       createChatRoomFn({ file_id: _id! });
     }
@@ -221,17 +181,7 @@ const SingleFile = (props: Props) => {
         },
       );
     }
-
-    // if (pdfViewerDetailes.fileId !== _id && !isLoadingPdfUrl) {
-    //   //   // setFetchChatRoomData(true);
-
-    //   viewPdf();
-    // }
   };
-  // const retrieveThumbnail = async () => {
-  //   const videoData = await getVideoData('files', _id);
-  //   return videoData.thumbnail || undefined;
-  // };
 
   const extractThumbnail = () => {
     if (file_type === 'youtube') {
@@ -253,16 +203,19 @@ const SingleFile = (props: Props) => {
     }
 
     if (thumbnail_sources && platform === 'bebot') {
-      return thumbnail_sources.large;
+      return getImageUrl(thumbnail_sources.large, salinaToken.access_token);
     }
 
     if (thumbnail_sources) {
-      return thumbnail_sources.small;
+      return getImageUrl(thumbnail_sources.small, salinaToken.access_token);
     }
 
     return '';
     // return <Audio2 />;
   };
+
+  const imgURL = thumbnail ?? extractThumbnail();
+  console.log({ imgURL });
 
   const extractDescription = () => {
     if (description?.length !== 0) {
@@ -469,7 +422,7 @@ const SingleFile = (props: Props) => {
               </div>
             ) : (
               <Img
-                src={thumbnail ?? extractThumbnail()}
+                src={imgURL}
                 decode={false}
                 loader={
                   <Skeleton className="h-[10rem] w-full rounded-none bg-slate-900/10" />
