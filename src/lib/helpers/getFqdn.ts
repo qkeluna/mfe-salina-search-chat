@@ -9,9 +9,19 @@ export const getFqdn = (url: string) => {
 };
 
 export const getImageUrl = (url: string, token: string): string => {
-  if (!url) return '';
+  if (!url) {
+    // console.log('getImageUrl: URL is empty or null');
+    return '';
+  }
 
+  if (!token) {
+    // console.log('getImageUrl: Token is empty or null');
+    // Still proceed but log the issue
+  }
+
+  // Make sure URL is properly formatted
   const imageUrl = `${window.location.origin}/resources/u/r/load/?url=${encodeURIComponent(url)}&token=${token}`;
+  console.log('getImageUrl: generated URL', imageUrl);
 
   return imageUrl;
 };

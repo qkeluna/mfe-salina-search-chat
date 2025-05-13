@@ -136,7 +136,7 @@ const AllFiles = () => {
       />
     );
   }
-
+  console.log('11getFilesData', getFilesData);
   return (
     <div className="">
       {!getFilesData?.length && !getFilesLoading && !isRefecthingFiles && (
