@@ -388,6 +388,10 @@ export const fileSchema = z.object({
     .object({ small: z.string(), medium: z.string(), large: z.string() })
     .optional(),
 
+  thumbnail_urls: z
+    .object({ small: z.string(), medium: z.string(), large: z.string() })
+    .optional(),
+
   token_count: z.number(),
   user_total_chat_count: z.number(),
 });

@@ -4,19 +4,19 @@
 /* eslint-disable consistent-return */
 // import DocLoader from '@/assets/lottie-files/lottie-doc-loader.json';
 // import { FileUpload, Link } from '@/components/customs/ChatWithVideo';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useFileServices } from '@/dataServices/bebot/getFiles';
+import { FILES_LIMIT } from '@/lib/constants';
 import { GetFilesPayload } from '@/lib/typings/IFile';
 import { cn } from '@/lib/utils';
 import { useFileStore } from '@/zustand/stores/fileStore';
+import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { useEffect, useMemo } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useSearchParams } from 'react-router-dom';
-import { FILES_LIMIT } from '@/lib/constants';
-import useMyFilesStore from '@/zustand/stores/myFilesStore';
-import { Skeleton } from '@/components/ui/skeleton';
-import SingleFile from './SingleFile';
 import FilesLoader from '../AnimatedLoader/FilesLoader';
+import SingleFile from './SingleFile';
 
 const AllFiles = () => {
   const [searchParams] = useSearchParams();
@@ -113,7 +113,7 @@ const AllFiles = () => {
             isListLayout
             dataLength={Math.min(
               getFilesData?.length || FILES_LIMIT,
-              FILES_LIMIT
+              FILES_LIMIT,
             )}
           />
         </div>
@@ -136,7 +136,6 @@ const AllFiles = () => {
       />
     );
   }
-
   return (
     <div className="">
       {!getFilesData?.length && !getFilesLoading && !isRefecthingFiles && (
@@ -165,7 +164,7 @@ const AllFiles = () => {
                   className={cn(
                     'w-[100%] inline-block ',
                     // flex-[1_1_auto] max-w-[20rem]
-                    isListLayout && 'w-full'
+                    isListLayout && 'w-full',
                   )}
                   // className="w-full"
                 >
@@ -203,7 +202,7 @@ const AllFiles = () => {
                 className={cn(
                   'w-[100%]',
                   // flex-[1_1_auto] max-w-[20rem]
-                  isListLayout && 'w-full'
+                  isListLayout && 'w-full',
                 )}
                 // className="w-full"
               >

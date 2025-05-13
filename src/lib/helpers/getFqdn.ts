@@ -9,8 +9,11 @@ export const getFqdn = (url: string) => {
 };
 
 export const getImageUrl = (url: string, token: string): string => {
-  if (!url) return '';
+  if (!url) {
+    return '';
+  }
 
+  // Make sure URL is properly formatted
   const imageUrl = `${window.location.origin}/resources/u/r/load/?url=${encodeURIComponent(url)}&token=${token}`;
 
   return imageUrl;
