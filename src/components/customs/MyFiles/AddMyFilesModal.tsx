@@ -177,10 +177,10 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
         <div className="flex gap-4 px-8">
           <div>
             <DropdownSort
-              buttonClassName="border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-hover-card h-full text-text-paragraph hover:text-text-paragraph"
+              buttonClassName="border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-hover-card text-text-paragraph hover:text-text-paragraph"
               buttonChildClass="flex-row-reverse gap-1"
               icon={<CaretDownIcon className="w-4 h-4 ml-auto opacity-50" />}
-              disabled={!singleFile.hasFiles}
+              // disabled={!singleFile.hasFiles}
               name={
                 getActiveSortName({
                   menuItems: myFilesLang.fileTypes,

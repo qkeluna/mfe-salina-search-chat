@@ -70,6 +70,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import useAudioRecorder from '@/hooks/useAudioRecorder';
 import { AiFillThunderbolt } from 'react-icons/ai';
 import { FiX } from 'react-icons/fi';
+import useMoveTime from '@/hooks/useMoveTime';
 import MicButton from '../Mic/MicButton';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
@@ -249,6 +250,9 @@ const MessageBar = ({
     isValidationSuccess,
     reset,
   } = useUrlValidator();
+
+  const { handleVideoControls } = useMoveTime();
+
   const { updateChatRoom } = bebotChatroomService();
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
   const { mutateAsync: clearContextMutation } = useMutation(clearContext);
@@ -1116,7 +1120,11 @@ const MessageBar = ({
                       <DropdownMenuItem
                         data-testid="my-files-button-chatroom"
                         id="my-files-button-chatroom"
-                        onClick={() => setAddMyFilesModalOpen(true)}
+                        onClick={() => {
+                          setAddMyFilesModalOpen(true);
+
+                          handleVideoControls({ playVideo: false });
+                        }}
                         disabled={fileList.length >= 3 || !!generateImage}
                         className="gap-2 cursor-pointer"
                       >
@@ -1413,9 +1421,11 @@ const MessageBar = ({
       {/* My Files Modal */}
       <Dialog
         open={addMyFilesModalOpen}
-        onOpenChange={(open) => setAddMyFilesModalOpen(open)}
+        onOpenChange={(open) => {
+          setAddMyFilesModalOpen(open);
+        }}
       >
-        <DialogContent className="max-w-6xl px-0 pb-0 max-h-[90vh] border-stroke-card">
+        <DialogContent className="max-w-6xl px-0 pb-0 max-h-[90vh] border-stroke-card z-[999]">
           <AddMyFilesModal refetch={refetchChatroom} />
         </DialogContent>
       </Dialog>

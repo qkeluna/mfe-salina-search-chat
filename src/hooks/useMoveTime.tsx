@@ -76,9 +76,22 @@ const useMoveTime = () => {
     }
   };
 
+  const handleVideoControls = ({ playVideo }: { playVideo?: boolean }) => {
+    if (!videoJSPlayerRef.player_) {
+      return;
+    }
+
+    if (playVideo) {
+      videoJSPlayerRef.play();
+    } else {
+      videoJSPlayerRef.pause();
+    }
+  };
+
   return {
     jumpTime,
     handleMoveTime,
+    handleVideoControls,
   };
 };
 
