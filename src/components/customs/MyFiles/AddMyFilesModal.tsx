@@ -1,35 +1,33 @@
 /* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable react/button-has-type */
-import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { CaretDownIcon } from '@radix-ui/react-icons';
-import { getActiveSortName } from '@/lib/helpers/stringHelpers';
-import { useFileStore } from '@/zustand/stores/fileStore';
-import { useSearchParams } from 'react-router-dom';
-import { myFilesLang } from '@/lib/lang/myFilesLang';
-import { Button } from '@/components/ui';
 import Icon from '@/assets/icons/Icon';
-import useMyFilesStore from '@/zustand/stores/myFilesStore';
-import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-import { IUpdateChatRoomRequestPayload } from '@/lib/typings/IBebotChatroom';
-import { useMutation, useQueryClient } from 'react-query';
-import { toastLang } from '@/lib/lang/toastLang';
+import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
-import { errorLang } from '@/lib/lang/errorLang';
-import { useFolderStore } from '@/zustand/stores/folderStore';
+import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { chatThreadService } from '@/dataServices/buboy/chatThread';
+import { getActiveSortName } from '@/lib/helpers/stringHelpers';
+import { errorLang } from '@/lib/lang/errorLang';
+import { myFilesLang } from '@/lib/lang/myFilesLang';
+import { toastLang } from '@/lib/lang/toastLang';
 import { IUpdateChatThreadFileRequestPayload } from '@/lib/typings/IAgentChatThread';
+import { IUpdateChatRoomRequestPayload } from '@/lib/typings/IBebotChatroom';
 import { useChatBotResponseStore } from '@/zustand/stores/chatBotResponse';
-import { cn } from '@/lib/utils';
-import { useTheme } from '@/providers/ThemeProvider';
-import { useMainStore } from '@/zustand/stores/mainStore';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
-import FileTypeSort from './FileTypeSort';
-import FilesSortComponent from './FilesSortComponent';
-import FilesDashboard from './FilesDashboard';
-import FolderView from './FolderView';
-import Searchbar from '../Searchbar/Searchbar';
+import { useFileStore } from '@/zustand/stores/fileStore';
+import { useFolderStore } from '@/zustand/stores/folderStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import useMyFilesStore from '@/zustand/stores/myFilesStore';
+import { CaretDownIcon } from '@radix-ui/react-icons';
+import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQueryClient } from 'react-query';
+import { useSearchParams } from 'react-router-dom';
 import DropdownSort from '../DropdownSort/DropdownSort';
+import Searchbar from '../Searchbar/Searchbar';
+import FileTypeSort from './FileTypeSort';
+import FilesDashboard from './FilesDashboard';
+import FilesSortComponent from './FilesSortComponent';
+import FolderView from './FolderView';
 
 interface Props {
   refetch?: () => void;
@@ -75,8 +73,6 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
     mutateAsync: updateChatThreadFileMutation,
     isLoading: isLoadingChatThreadFile,
   } = useMutation(updateChatThreadFile);
-
-  const { theme } = useTheme();
 
   const handleInsertFiles = async (payload: IUpdateChatRoomRequestPayload) => {
     updateChatroomMutation(payload, {
@@ -177,10 +173,9 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
         <div className="flex gap-4 px-8">
           <div>
             <DropdownSort
-              buttonClassName="border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-hover-card text-text-paragraph hover:text-text-paragraph"
+              buttonClassName="border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
               buttonChildClass="flex-row-reverse gap-1"
               icon={<CaretDownIcon className="w-4 h-4 ml-auto opacity-50" />}
-              // disabled={!singleFile.hasFiles}
               name={
                 getActiveSortName({
                   menuItems: myFilesLang.fileTypes,
@@ -198,7 +193,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
               }
               innerChildClass="mr-auto block"
               disabled={!singleFile.hasFiles}
-              buttonClassName="ml-auto w-[6rem] border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-hover-card text-text-paragraph hover:text-text-paragraph"
+              buttonClassName="ml-auto w-[6rem] border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
               name={
                 getActiveSortName({
                   menuItems: myFilesLang.menuItem,
@@ -240,30 +235,30 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
           </div>
         ) : (
           <>
-            <p className="mb-4 font-medium text-text-paragraph">Folders</p>
+            {folder && folder.hasFolders && (
+              <p className="mb-4 font-medium text-text-paragraph">Folders</p>
+            )}
             <FilesDashboard isModal />
           </>
         )}
       </div>
 
       {selectedFiles.length > 0 && (
-        <div
-          className={cn(
-            'fixed bottom-0 flex justify-between w-full px-8 py-4 bg-background-main border-t border-gray-500 text-text-paragraph',
-            theme === 'light' && 'bg-gray-400',
-          )}
-        >
+        <div className="fixed bottom-0 flex justify-between w-full px-8 py-4 bg-background-main border-t border-stroke-card text-text-paragraph">
           <div className="flex items-center gap-2 font-semibold">
             <button onClick={() => setSelectedFiles([])}>
               <Icon.Close className="size-4 " />
             </button>
-            <p>{selectedFiles.length} files selected</p>
+            <p>
+              {selectedFiles.length}{' '}
+              {selectedFiles.length === 1 ? 'file' : 'files'} selected
+            </p>
           </div>
           <div className="flex gap-4">
             <Button
               size="sm"
               variant="outline"
-              className="bg-background-main text-text-paragraph border-stroke-card hover:bg-hover-card hover:text-text-paragraph"
+              className="bg-background-main text-text-paragraph border-stroke-card hover:bg-hover-main hover:text-text-paragraph"
               onClick={() => setSelectedFiles([])}
             >
               Cancel

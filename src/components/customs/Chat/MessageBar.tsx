@@ -62,17 +62,17 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
+import useAudioRecorder from '@/hooks/useAudioRecorder';
+import useMoveTime from '@/hooks/useMoveTime';
 import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import useAudioRecorder from '@/hooks/useAudioRecorder';
 import { AiFillThunderbolt } from 'react-icons/ai';
 import { FiX } from 'react-icons/fi';
-import useMoveTime from '@/hooks/useMoveTime';
-import MicButton from '../Mic/MicButton';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import MicButton from '../Mic/MicButton';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
 import SearchContent from '../Searchbar/SearchContent';
 import UploadCardModal from '../Transcoder/UploadCardModal';
@@ -485,8 +485,7 @@ const MessageBar = ({
       );
     } else {
       setDisableAgentSidebar(
-        (!activeChatroomId ||
-          !chatHistoryLength ||
+        (!chatHistoryLength ||
           (!chatHistoryLength && multipleFileId.length > 1) ||
           isLoading ||
           isBotTyping ||
@@ -1425,7 +1424,7 @@ const MessageBar = ({
           setAddMyFilesModalOpen(open);
         }}
       >
-        <DialogContent className="max-w-6xl px-0 pb-0 max-h-[90vh] border-stroke-card z-[999]">
+        <DialogContent className="max-w-6xl px-0 pb-0 max-h-[90vh] border-stroke-card">
           <AddMyFilesModal refetch={refetchChatroom} />
         </DialogContent>
       </Dialog>

@@ -286,6 +286,7 @@ export const processGeneratingKeywords = [
   'Composing',
   'Creating',
   'Crafting',
+  'Associating',
 ];
 
 export const processGeneratingResponseKeywords = [

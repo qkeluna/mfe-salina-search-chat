@@ -24,6 +24,13 @@ const FileCard = ({ file }: Props) => {
   const [fileCurrentStatus, setFileCurrentStatus] = useState('');
   const [isProgressVisible, setIsProgressVisible] = useState(false);
 
+  const getProgressBarColor = (progress: number): string => {
+    if (progress === 100) return 'bg-[#32D291]';
+    if (progress <= 40) return 'bg-[#FBCC42]';
+    if (progress > 40 && progress <= 99) return 'bg-[#3090FB]';
+    return 'bg-[#27286D]'; // Default color
+  };
+
   useEffect(() => {
     socket.emit('join_room', file.file_id);
 
@@ -115,17 +122,7 @@ const FileCard = ({ file }: Props) => {
               <Progress
                 value={fileProgressBar || 0}
                 className="relative w-full h-2"
-                indicatorColor={
-                  fileProgressBar === 100
-                    ? 'bg-[#32D291]'
-                    : fileProgressBar && fileProgressBar <= 40
-                      ? 'bg-[#FBCC42]'
-                      : fileProgressBar &&
-                          fileProgressBar <= 99 &&
-                          fileProgressBar > 40
-                        ? 'bg-[#3090FB]'
-                        : 'bg-[#27286D]'
-                }
+                indicatorColor={getProgressBarColor(fileProgressBar)}
               />
               <span className="font-bold">{fileProgressBar}%</span>
             </div>
