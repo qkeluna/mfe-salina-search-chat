@@ -21,16 +21,12 @@ const MyFilesSortItem = () => {
             activeSort === item.value ? 'bg-hover-main' : ''
           }`}
           onClick={() => {
-            // if (activeSort === 'folders') {
-            //   console.log('remove query');
-            // }
-
             setSearchParams(
               (prevParams) => {
                 prevParams.set('type', item.value);
                 return prevParams;
               },
-              { replace: true }
+              { replace: true },
             );
           }}
         >
