@@ -7,8 +7,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useTheme } from '@/providers/ThemeProvider';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { TooltipWrapper } from '../customs/Wrappers';
 
 export const ModeToggle = () => {
@@ -22,7 +22,7 @@ export const ModeToggle = () => {
           <Button
             variant="ghost"
             size="icon"
-            className="relative border-none focus-visible:outline-none focus-visible:ring-0 hover:bg-hover-icon"
+            className="relative border-none focus-visible:outline-none mt-2 focus-visible:ring-0 hover:bg-hover-icon"
           >
             <span className="relative flex items-center justify-center">
               <Sun className="absolute h-5 w-5 transition-transform duration-300 text-text-paragraph dark:rotate-90 dark:scale-0" />
