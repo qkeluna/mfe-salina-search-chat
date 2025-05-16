@@ -38,6 +38,7 @@ import { ellipseText } from '@/lib/helpers/ellipseText';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
+import { useTheme } from '@/providers/ThemeProvider';
 import Heading from '../Typography/Heading';
 import { Modal } from '../Wrappers';
 import CollectionCard from './CollectionCard';
@@ -67,6 +68,7 @@ const CollectionSidebar = ({
   const [searchParams] = useSearchParams();
 
   const { pathname } = useLocation();
+  const { theme } = useTheme();
 
   const inChatDashBoard = pathname === MAIN_ROUTES.CHAT_HOMEPAGE;
 
@@ -438,10 +440,12 @@ const CollectionSidebar = ({
       <AlertDialog open={deleteFolderOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
+            <AlertDialogTitle className="text-text-paragraph">
               Delete {ellipseText(title, 25)} Collection
             </AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogDescription
+              className={cn('', theme !== 'light' && 'text-text-paragraph')}
+            >
               This action cannot be undone. This will permanently delete this
               collection from our servers.
             </AlertDialogDescription>
