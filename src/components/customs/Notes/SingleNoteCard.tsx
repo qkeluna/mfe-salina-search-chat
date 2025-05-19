@@ -16,9 +16,12 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import Icon from '@/assets/icons/Icon';
 import Logo from '@/assets/New Salina Favicon.svg';
+import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { toastLang } from '@/lib/lang/toastLang';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -28,7 +31,6 @@ import { useState } from 'react';
 import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Button } from '@/components/ui';
 import MoveToFolderModal from '../MyFiles/MoveToFolderModal';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
@@ -38,6 +40,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
     'setIsNotesClicked',
     'setActiveNoteId',
   ]);
+  const { salinaToken } = useAuthStore();
   const { setSelectedNote, setSelectedNoteToMove, selectedNote } =
     useNotesStore();
   const { pathname } = useLocation();
@@ -155,6 +158,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
               src={item?.images[0]}
               alt=""
               className="w-full h-20 rounded-md object-cover"
+              crossOrigin="anonymous"
             />
           </div>
         )}
@@ -167,8 +171,11 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
             <img
               className="w-5 h-5 rounded-full"
               src={
-                `https://www.google.com/s2/favicons?domain=${item?.website?.url}` ||
-                Logo
+                getImageUrl(
+                  // `https://www.google.com/s2/favicons?domain=${item?.website?.url}`,
+                  `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${item?.website?.url}`,
+                  salinaToken.access_token,
+                ) || Logo
               }
               alt="salina_logo"
             />
