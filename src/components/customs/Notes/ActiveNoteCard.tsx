@@ -19,14 +19,16 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 // @ts-nocheck
 import { useNotes } from '@/dataServices/salina/getNotes';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
+import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { motion, useElementScroll } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { IoMdAdd, IoMdClose } from 'react-icons/io';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { cn } from '@/lib/utils';
-import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 // import ActiveNoteTags from './ActiveNoteTags';
 import ActiveNoteCardSkeleton from '../Skeletons/ActiveNoteCardSkeleton';
 import BlockNoteContent from './BlockNoteContent';
@@ -35,6 +37,7 @@ import ChatwithNotesModal from './ChatWithNotesModal';
 const ActiveNoteCard = ({ noteid, close }: any) => {
   const { selectedNote, setSelectedNote } = useNotesStore();
   const { content } = useMakeWithAiStore();
+  const { salinaToken } = useAuthStore();
   const queryClient = useQueryClient();
   const [isEdit, setIsEdit] = useState(false);
   const { updateNote, getNotes } = useNotes();
@@ -294,10 +297,15 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             {selectedNote?.images && selectedNote?.images?.length !== 0 && (
               <div className="rounded-md w-full flex justify-center">
                 <img
-                  src={selectedNote?.images[0]}
+                  src={
+                    // selectedNote?.images[0]
+                    getImageUrl(
+                      `${selectedNote?.images[0]}`,
+                      salinaToken.access_token,
+                    )
+                  }
                   alt="img"
                   className="rounded-md object-contain w-full max-w-[600px]"
-                  crossOrigin="anonymous"
                 />
               </div>
             )}

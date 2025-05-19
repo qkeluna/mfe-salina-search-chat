@@ -155,10 +155,10 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         {item?.images?.length !== 0 && (
           <div className="flex items-center justify-center rounded-md border border-stroke-card min-w-[100px]">
             <img
-              src={item?.images[0]}
+              // src={item?.images[0]}
+              src={getImageUrl(`${item?.images[0]}`, salinaToken.access_token)}
               alt=""
               className="w-full h-20 rounded-md object-cover"
-              crossOrigin="anonymous"
             />
           </div>
         )}
