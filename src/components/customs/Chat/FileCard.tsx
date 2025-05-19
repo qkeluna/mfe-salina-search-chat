@@ -48,7 +48,10 @@ const FileCard = ({ file }: Props) => {
     if (fileProgressData) {
       disregardWebsocket.current = true;
 
-      setFileProgressBar(fileProgressData.data.progress);
+      setFileProgressBar((prev) => {
+        if (prev && prev >= fileProgressData.data.progress) return prev;
+        return fileProgressData.data.progress;
+      });
       setFileCurrentStatus(fileProgressData.data.status);
 
       if (
@@ -78,13 +81,19 @@ const FileCard = ({ file }: Props) => {
         status: string;
         progress_bar: number;
       };
-      setFileProgressBar(parsedData.progress_bar);
+
+      setFileProgressBar((prev) => {
+        if (prev && prev >= parsedData.progress_bar) return prev;
+        return parsedData.progress_bar;
+      });
+
       setFileCurrentStatus(parsedData.status);
 
       if (parsedData.progress_bar === 100 && parsedData.status === 'Done') {
         setIsUploadingFile(false);
         setTimeout(() => {
           setIsProgressVisible(false);
+          setFileProgressBar(0);
         }, 1000);
         socket.off(statusEvent);
       } else {
