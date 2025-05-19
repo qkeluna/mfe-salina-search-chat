@@ -297,6 +297,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                   src={selectedNote?.images[0]}
                   alt="img"
                   className="rounded-md object-contain w-full max-w-[600px]"
+                  crossOrigin="anonymous"
                 />
               </div>
             )}
