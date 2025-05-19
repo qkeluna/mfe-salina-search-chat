@@ -8,9 +8,11 @@ import { DateTime } from 'luxon';
 import Icon from '@/assets/icons/Icon';
 import { videoType } from '@/lib/static/videoType';
 import { cn } from '@/lib/utils';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useChatStore } from '@/zustand/stores/chatStore';
+import { useQueryClient } from 'react-query';
+import { IUploadProgressResponsePayload } from '@/lib/typings/IBebotUpload';
 
 interface Props {
   file: FileItem;
@@ -18,9 +20,18 @@ interface Props {
 
 const FileCard = ({ file }: Props) => {
   const { socket } = useWebSocket();
+  const queryClient = useQueryClient();
+
+  // Access cached data using the same query key
+  const fileProgressData =
+    queryClient.getQueryData<IUploadProgressResponsePayload>([
+      'file_progress',
+      file.file_id!,
+    ]);
+
   const { setIsUploadingFile } = useChatStore(['setIsUploadingFile']);
 
-  const [fileProgressBar, setFileProgressBar] = useState(0);
+  const [fileProgressBar, setFileProgressBar] = useState<null | number>(null);
   const [fileCurrentStatus, setFileCurrentStatus] = useState('');
   const [isProgressVisible, setIsProgressVisible] = useState(false);
 
@@ -31,11 +42,38 @@ const FileCard = ({ file }: Props) => {
     return 'bg-[#27286D]'; // Default color
   };
 
+  const disregardWebsocket = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (fileProgressData) {
+      disregardWebsocket.current = true;
+
+      setFileProgressBar(fileProgressData.data.progress);
+      setFileCurrentStatus(fileProgressData.data.status);
+
+      if (
+        fileProgressData.data.progress === 100 &&
+        fileProgressData.data.status === 'Done'
+      ) {
+        setIsUploadingFile(false);
+        setTimeout(() => {
+          disregardWebsocket.current = false;
+          setIsProgressVisible(false);
+        }, 1000);
+      } else {
+        setIsProgressVisible(true);
+        setIsUploadingFile(true);
+      }
+    }
+  }, [fileProgressData]);
+
   useEffect(() => {
     socket.emit('join_room', file.file_id);
 
     const statusEvent = `extraction_status_${file.file_id}`;
     socket.on(statusEvent, (data: any) => {
+      if (disregardWebsocket.current) return;
+
       const parsedData = JSON.parse(data) as {
         status: string;
         progress_bar: number;
@@ -108,7 +146,7 @@ const FileCard = ({ file }: Props) => {
       <div
         className={cn(
           'items-center justify-between text-xs mt-2 hidden',
-          fileProgressBar && isProgressVisible && 'flex',
+          fileProgressBar !== null && isProgressVisible && 'flex',
         )}
       >
         {/* {file && fileProgress !== 100 && ( */}
@@ -122,7 +160,7 @@ const FileCard = ({ file }: Props) => {
               <Progress
                 value={fileProgressBar || 0}
                 className="relative w-full h-2"
-                indicatorColor={getProgressBarColor(fileProgressBar)}
+                indicatorColor={getProgressBarColor(fileProgressBar || 0)}
               />
               <span className="font-bold">{fileProgressBar}%</span>
             </div>
