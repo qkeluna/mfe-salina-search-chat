@@ -15,7 +15,6 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import Icon from '@/assets/icons/Icon';
-import Logo from '@/assets/New Salina Favicon.svg';
 import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
@@ -177,7 +176,8 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
               )}
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
-                target.src = Logo;
+                target.src =
+                  'https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://undefined&size=16';
               }}
               alt="salina_logo"
             />
