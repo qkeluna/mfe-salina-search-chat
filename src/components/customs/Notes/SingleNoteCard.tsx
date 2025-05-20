@@ -170,13 +170,15 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           ) : (
             <img
               className="w-5 h-5 rounded-full"
-              src={
-                getImageUrl(
-                  // `https://www.google.com/s2/favicons?domain=${item?.website?.url}`,
-                  `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${item?.website?.url}`,
-                  salinaToken.access_token,
-                ) || Logo
-              }
+              src={getImageUrl(
+                // `https://www.google.com/s2/favicons?domain=${item?.website?.url}`,
+                `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${item?.website?.url}`,
+                salinaToken.access_token,
+              )}
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.src = Logo;
+              }}
               alt="salina_logo"
             />
           )}
