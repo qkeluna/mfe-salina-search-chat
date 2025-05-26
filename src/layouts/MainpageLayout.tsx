@@ -235,7 +235,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                             }}
                             alt="unified-salina-logo-word"
                           /> */}
-                          <Icon.SalinaLogo className="w-14 h-14 text-icon-main" />
+                          <Icon.SalinaLogoBeta width='100' height='55' className="text-icon-main" />
                         </a>
                       </div>
                       <div
