@@ -187,7 +187,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         className="hidden min-[850px]:flex justify-center items-center cursor-pointer"
         aria-label="Salina Logo"
       >
-        <Icon.SalinaLogo className="text-text-main" />
+        <Icon.SalinaLogoBeta className="text-text-main" />
       </a>
 
       <div className="flex items-center justify-end">

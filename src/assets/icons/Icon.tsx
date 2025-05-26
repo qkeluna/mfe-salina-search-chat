@@ -63,6 +63,7 @@ import Result from './Result';
 import SalinaBot from './SalinaBot';
 import SalinaFavicon from './SalinaFavicon';
 import SalinaLogo from './SalinaLogo';
+import SalinaLogoBeta from './SalinaLogoBeta';
 import SalinaLogoUnified from './SalinaLogoUnified';
 import SearchThinIcon from './SearchThinIcon';
 import Send from './Send';
@@ -158,6 +159,7 @@ const Icon = {
   SalinaBot,
   SalinaFavicon,
   SalinaLogo,
+  SalinaLogoBeta,
   SalinaLogoUnified,
   SearchThinIcon,
   Send,
