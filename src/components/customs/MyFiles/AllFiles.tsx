@@ -223,7 +223,7 @@ const AllFiles = () => {
           )}
         </>
       )}
-      {addMyFilesModalOpen && (
+      {addMyFilesModalOpen && isFetchingNextPage && (
         <div className="flex gap-4">
           {Array.from({ length: 4 }, (_, index) => (
             <Skeleton
@@ -235,7 +235,7 @@ const AllFiles = () => {
       )}
 
       {!isFilehasNextPage && getFilesData.length !== 0 && (
-        <p className="text-center text-[.9rem] mt-4">{`You’ve reached the end. `}</p>
+        <p className="text-center text-[.9rem] mt-4 text-text-paragraph">{`You've reached the end. `}</p>
       )}
 
       {!isFetchingNextPage && (
