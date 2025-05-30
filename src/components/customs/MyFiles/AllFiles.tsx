@@ -139,7 +139,7 @@ const AllFiles = () => {
   return (
     <div className="">
       {!getFilesData?.length && !getFilesLoading && !isRefecthingFiles && (
-        <div className="bg-red-500/0 w-full h-[5rem] flex justify-center items-center">
+        <div className="bg-red-500/0 w-full h-[5rem] flex justify-center items-center text-text-paragraph">
           <p>No Available Files</p>
         </div>
       )}
