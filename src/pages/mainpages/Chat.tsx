@@ -888,6 +888,7 @@ const Chat = () => {
   // Fetches data for video processing
   const fetchData = async () => {
     if (audioVideoLinks) {
+
       setVideoLink(audioVideoLinks.data.presigned_urls.raw);
 
       const getVideo = await fetch(audioVideoLinks.data.presigned_urls.raw);

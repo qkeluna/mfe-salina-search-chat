@@ -1,11 +1,15 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable react/no-find-dom-node */
 import Icon from '@/assets/icons/Icon';
+import { useSetPlayerLink } from '@/hooks/useSetPlayerLink';
+import {
+  getAudioBase64IDB,
+  getVideoBase64IDB,
+} from '@/lib/helpers/localforagehelper';
+import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { memo, useEffect, useMemo, useRef } from 'react';
-import { useSetPlayerLink } from '@/hooks/useSetPlayerLink';
-import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
 import VideoJSContainer from './VideoJSContainer';
 
 interface Props {
@@ -52,16 +56,52 @@ const VideoUploadPlayer = memo(({ isPip = false }: Props) => {
       if (!videoDetails?.file_url?.converted || !videoDetails?.file_url?.raw)
         return;
 
-      const { audioUrl, videoUrl } = await getVideoAndAudioBlob(
-        videoDetails.file_url.converted,
-        videoDetails.file_url.raw,
-      );
+      const fileType = uploadFileTypeChecker(videoDetails?.transcription_name);
 
-      setPlayerLink({
-        file_name: videoDetails?.transcription_name,
-        audioUrl,
-        videoUrl,
-      });
+      if (fileType === 'audio') {
+        const { audioUrl, videoUrl } = await getVideoAndAudioBlob(
+          videoDetails.file_url.converted,
+          videoDetails.file_url.raw,
+        );
+
+        setPlayerLink({
+          file_name: videoDetails?.transcription_name,
+          audioUrl,
+          videoUrl,
+        });
+      } else {
+        const videoBase64 = await getVideoBase64IDB(videoDetails._id);
+        const audioBase64 = await getAudioBase64IDB(videoDetails._id);
+
+        let audioBlob;
+        let videoBlob;
+        let audioUrl;
+        let videoUrl;
+
+        if (audioBase64) {
+          audioBlob = audioBase64;
+        }
+
+        if (videoBase64) {
+          videoBlob = videoBase64;
+        }
+
+        if (audioBlob) {
+          audioUrl = URL.createObjectURL(audioBlob);
+        }
+
+        if (videoBlob) {
+          videoUrl = URL.createObjectURL(videoBlob);
+        }
+
+        if (audioUrl && videoUrl) {
+          setPlayerLink({
+            file_name: videoDetails?.transcription_name,
+            audioUrl,
+            videoUrl,
+          });
+        }
+      }
     };
 
     fetchUrls();

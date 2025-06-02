@@ -21,6 +21,9 @@ export const useSetPlayerLink = () => {
   const { setVideoLink } = transcribeStore(['setVideoLink']);
 
   const setPlayerLink = ({ file_name, audioUrl, videoUrl }: Props) => {
+    console.log('file_name', file_name);
+    console.log('audioUrl', audioUrl);
+    console.log('videoUrl', videoUrl);
     if (file_name) {
       if (uploadFileTypeChecker(file_name) === 'audio') {
         return setVideoLink(audioUrl);
