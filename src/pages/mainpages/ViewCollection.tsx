@@ -270,7 +270,10 @@ const ViewCollection = () => {
                           key="edit"
                           textValue="Edit"
                           className="cursor-pointer flex items-center gap-1"
-                          onClick={() => setEditFolderOpen(true)}
+                          onClick={() => {
+                            setSelectedFolderId(collection as string);
+                            setEditFolderOpen(true);
+                          }}
                         >
                           Edit
                         </DropdownMenuItem>
