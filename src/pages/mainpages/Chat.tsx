@@ -194,6 +194,8 @@ const Chat = () => {
     agentQuery,
     setAgentQuery,
     setIsError,
+    setFileUploadError,
+    setOpenRedirectModal,
   } = useChatStore([
     'setChat',
     'chat',
@@ -209,6 +211,8 @@ const Chat = () => {
     'agentQuery',
     'setIsDoneGeneratingActivity',
     'setIsError',
+    'setFileUploadError',
+    'setOpenRedirectModal',
   ]);
 
   const { setShowPip, setResetPlayerState } = videoPlayerStore([
@@ -1490,9 +1494,8 @@ const Chat = () => {
       }
 
       if (isInDocumentChatView && getChatHistoryData.length <= 1) {
-        setTimeout(() => {
-          window.location.href = '/home';
-        }, 2500);
+        setFileUploadError(progressUploadError || '');
+        setOpenRedirectModal(true);
       } else {
         toast({
           variant: 'destructive',

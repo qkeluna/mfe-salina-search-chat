@@ -1,4 +1,21 @@
 /* eslint-disable no-underscore-dangle */
+import TranscriptChat from '@/components/customs/Chat/TranscriptChat';
+import ErrorPage from '@/components/customs/Errors/ErrorPage';
+import ChatIconSection from '@/components/customs/Navigation/ChatIconSection';
+import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
+import AgentSidebar from '@/components/customs/Sidebar/AgentSidebar';
+import FilesSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
+import TranscriptNotes from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
+import ChatroomProvider from '@/components/customs/Wrappers/ChatroomProvider';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
   ResizableHandle,
   ResizablePanel,
@@ -7,26 +24,19 @@ import {
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import useGetChatrooms from '@/hooks/useGetChatrooms';
 import useMediaQuery from '@/hooks/useMediaQuery';
+import { languageOptionsDocs } from '@/lib/static/languages/Languages';
 import { cn } from '@/lib/utils';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { languageOptionsDocs } from '@/lib/static/languages/Languages';
-import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
-import AgentSidebar from '@/components/customs/Sidebar/AgentSidebar';
-import ErrorPage from '@/components/customs/Errors/ErrorPage';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import ChatIconSection from '@/components/customs/Navigation/ChatIconSection';
-import FilesSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
-import TranscriptChat from '@/components/customs/Chat/TranscriptChat';
-import TranscriptNotes from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
-import ChatroomProvider from '@/components/customs/Wrappers/ChatroomProvider';
+import { useTimer } from 'react-timer-hook';
 import ChatWithDocsRooms from './ChatWithDocsRooms';
 import ChatWithDocumentChatrooms from './ChatWithDocumentChatrooms';
 import ChatWithDocumentHeader from './ChatWithDocumentHeader';
@@ -69,10 +79,20 @@ const ChatParent = () => {
     'setFileTranslatedData',
   ]);
   const { getUrlQuery, getURL } = bebotUploadService();
-  const { isBotTyping, isUploadingFile, isError } = useChatStore([
+  const {
+    isBotTyping,
+    isUploadingFile,
+    isError,
+    fileUploadError,
+    openRedirectModal,
+    setOpenRedirectModal,
+  } = useChatStore([
     'isBotTyping',
     'isUploadingFile',
     'isError',
+    'fileUploadError',
+    'openRedirectModal',
+    'setOpenRedirectModal',
   ]);
   const { setRefetch: setRefetchChatroom } = useChatDashboardStore();
   const { setShowPip } = videoPlayerStore(['setShowPip']);
@@ -182,6 +202,28 @@ const ChatParent = () => {
       ((showPdfViewer && !showDocumentChat) ||
         (showNotes && isNotesClicked) ||
         (showDocumentChat && chatroomIdFromParams));
+
+  // 15 seconds expiration timer
+  const getExpiryTimestamp = () => {
+    const time = new Date();
+    time.setSeconds(time.getSeconds() + 15);
+    return time;
+  };
+
+  const { seconds, restart } = useTimer({
+    expiryTimestamp: getExpiryTimestamp(),
+    onExpire: () => {
+      setOpenRedirectModal(false);
+      window.location.replace('/home');
+    },
+    autoStart: false,
+  });
+
+  useEffect(() => {
+    if (openRedirectModal) {
+      restart(getExpiryTimestamp());
+    }
+  }, [openRedirectModal]);
 
   useEffect(() => {
     setRefetchChatroom(chatRoomRefetch);
@@ -385,6 +427,33 @@ const ChatParent = () => {
           </ResizablePanelGroup>
         </div>
       </div>
+
+      <AlertDialog open={openRedirectModal}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-text-paragraph">
+              Failed to Upload File
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-text-paragraph/80">
+              {fileUploadError}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex !justify-between items-center">
+            <p className="text-xxs text-text-paragraph/80 italic">
+              Redirecting in {seconds} {seconds === 1 ? 'second' : 'seconds'}
+            </p>
+
+            <AlertDialogAction
+              onClick={() => {
+                setOpenRedirectModal(false);
+                window.location.replace('/home');
+              }}
+            >
+              Back to homepage
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ChatroomProvider>
   );
 };

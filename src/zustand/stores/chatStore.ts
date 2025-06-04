@@ -69,6 +69,12 @@ export interface ChatStore {
 
   isDoneGeneratingActivity: boolean;
   setIsDoneGeneratingActivity: (value: boolean) => void;
+
+  fileUploadError: string;
+  setFileUploadError: (value: string) => void;
+
+  openRedirectModal: boolean;
+  setOpenRedirectModal: (value: boolean) => void;
 }
 
 const chatStore = create<ChatStore>()((set) => {
@@ -149,6 +155,12 @@ const chatStore = create<ChatStore>()((set) => {
     isDoneGeneratingActivity: false,
     setIsDoneGeneratingActivity: (value: boolean) =>
       set({ isDoneGeneratingActivity: value }),
+
+    fileUploadError: '',
+    setFileUploadError: (value: string) => set({ fileUploadError: value }),
+
+    openRedirectModal: false,
+    setOpenRedirectModal: (value: boolean) => set({ openRedirectModal: value }),
   };
 });
 
