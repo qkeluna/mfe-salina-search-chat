@@ -784,8 +784,8 @@ const Chat = () => {
         xhr.responseText.includes('image_url')
       ) {
         queryClient.invalidateQueries(['chat_history']);
-        await chatHistoryRefresh();
         setIsDoneGeneratingActivity(true);
+        await chatHistoryRefresh();
 
         if (mode === 'short_summarize') {
           handleUpdateChatroom(currentRoomId as string, true, selectedModel);

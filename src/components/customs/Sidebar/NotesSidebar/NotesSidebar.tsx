@@ -42,7 +42,7 @@ const TranscriptNotes = () => {
     'setShowPdfViewer',
   ]);
   const { createNote, getInfiniteNotes } = useNotes();
-  const { notes, setSelectedNote } = useNotesStore();
+  const { setSelectedNote } = useNotesStore();
   const { setContent } = useMakeWithAiStore();
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
@@ -173,7 +173,6 @@ const TranscriptNotes = () => {
                   )}
                   // @ts-ignore
                   sortChildren={<NoteSortComponent />}
-                  disabled={!(notes.length > 1)}
                 />
 
                 <TooltipWrapper side="bottom" content="New Note">

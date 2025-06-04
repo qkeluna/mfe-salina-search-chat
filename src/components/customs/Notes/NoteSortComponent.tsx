@@ -64,7 +64,7 @@ const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
             key={item.value}
             textValue={item.value}
             className={`cursor-pointer ${
-              activeSort === item.value ? 'bg-[#f1f5f9]' : ''
+              activeSort === item.value ? 'bg-hover-main' : ''
             }`}
             onClick={() => {
               if (refetchFiles) {
