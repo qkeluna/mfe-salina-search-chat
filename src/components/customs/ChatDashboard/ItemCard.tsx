@@ -9,21 +9,28 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { toast } from '@/components/ui/use-toast';
+import { useFolderService } from '@/dataServices/bebot/folder';
 import { markDownElements } from '@/hooks/useMarkDown';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import { IUpdateFolderRequestPayload } from '@/lib/typings/IBebotFolder';
 import { IFiles } from '@/lib/typings/IFile';
+import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { MoreVertical } from 'lucide-react'; // Bookmark
 import ReactMarkdown from 'react-markdown';
+import { useMutation, useQueryClient } from 'react-query';
 import {
   useLocation,
   useOutletContext,
+  useParams,
   useSearchParams,
 } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import AttachmentModal from './AttachmentModal';
 import EditCard from './EditCard';
@@ -60,8 +67,8 @@ const ItemCard = ({
   isInsideFolder,
   refetchChatRooms,
 }: Props) => {
+  const queryClient = useQueryClient();
   const {
-    // setMoveModalOpen,
     setSelectedChatId,
     selectedChatId,
     isBulkDelete,
@@ -83,11 +90,12 @@ const ItemCard = ({
 
   const context = isInChat ? null : useOutletContext<OutletContext>();
   const refetchFolder = context ? context.refetchFolder : undefined;
+  const { collection } = useParams();
+  const collectionId = collection as string;
 
-  // const createdDate = DateTime.fromFormat(
-  //   date_created,
-  //   'yyyy-MM-dd HH:mm:ss',
-  // ).plus({ hour: 8 });
+  const { updateFolder } = useFolderService();
+  const { mutateAsync: updateFolderMutation } = useMutation(updateFolder);
+
   const relativeCreatedDate = formatTimeAgoCompact(date_created);
 
   const isSelectedForBulkDelete = selectedChatrooms.includes(id);
@@ -132,6 +140,38 @@ const ItemCard = ({
     }
   };
 
+  const handleUpdateFolder = (payload: IUpdateFolderRequestPayload) => {
+    updateFolderMutation(payload, {
+      onSuccess: async () => {
+        await Promise.allSettled([
+          [
+            'infiniteChatrooms_inside_folder',
+            'infinite_folders',
+            'infinite_chatrooms',
+          ].forEach((queryKey) => {
+            queryClient.invalidateQueries({
+              queryKey,
+            });
+          }),
+        ]);
+
+        setSelectedChatId([]);
+        toast({
+          variant: 'success',
+          title: toastLang.success,
+          description: 'Chat has been removed from collection',
+        });
+      },
+      onError: (error: any) => {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: error.response?.data.message || errorLang.tryAgain,
+        });
+      },
+    });
+  };
+
   return (
     <div
       className={cn(
@@ -145,27 +185,10 @@ const ItemCard = ({
         }
         handleNavigate();
       }}
-      // onClick={() => {
-      //   if (isSelectedForBulkDelete && isBulkDelete) {
-      //     const filteredArray = selectedChatrooms.filter((item) => item !== id);
-      //     setSelectedChatrooms(filteredArray);
-      //   } else if (!isSelectedForBulkDelete && isBulkDelete) {
-      //     setSelectedChatrooms([...selectedChatrooms, id]);
-      //   }
-      // }}
     >
       <div className="space-y-1">
         <div className="mb-2">
-          <div
-            className=""
-            // onClick={() => {
-            //   if (fromModal) {
-            //     fromModalSelection();
-            //     return;
-            //   }
-            //   handleNavigate();
-            // }}
-          >
+          <div>
             <div className="flex items-center justify-between gap-4">
               <p className="font-semibold bg-red-500/0 w-full text-[1.1rem] truncate">
                 {typeof name === 'string' ? name : name.conversation_name}
@@ -177,10 +200,7 @@ const ItemCard = ({
                   <TooltipWrapper content="View Attachments">
                     <Button
                       id="view-attachments-button-item-card"
-                      className={cn(
-                        'p-[.1rem] h-min bg-red-500/0 rounded-full',
-                        // isInChatWithDocumentRoute && 'hidden',
-                      )}
+                      className="p-[.1rem] h-min bg-red-500/0 rounded-full"
                       variant="ghost"
                       icon={<Icon.Attachment className="w-[1.5rem]" />}
                       onClick={(e) => {
@@ -254,7 +274,6 @@ const ItemCard = ({
                             <EditCard
                               cardId={id}
                               cardName={name}
-                              // refetch={refetch}
                             />
                           ),
                           modalClass: 'w-[min(90%,30rem)] p-0 overflow',
@@ -283,6 +302,32 @@ const ItemCard = ({
                       Delete
                     </DropdownMenuItem>
 
+                    {isInsideFolder && collectionId && (
+                      <DropdownMenuItem
+                        id="remove-from-folder-button-item-card"
+                        key="remove-from-folder-item-card"
+                        textValue="remove from folder"
+                        className="flex items-center gap-1 cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+
+                          setSelectedChatId([id]);
+
+                          const updateFolderPayload: IUpdateFolderRequestPayload =
+                            {
+                              folder_id: collectionId,
+                              chat_room_ids: [id],
+                              method: 'remove',
+                              folder_type: 'chat_room',
+                            };
+
+                          handleUpdateFolder(updateFolderPayload);
+                        }}
+                      >
+                        Remove from collection
+                      </DropdownMenuItem>
+                    )}
+
                     <DropdownMenuItem
                       id="add-to-bookmark-button-item-card"
                       key="add-to-bookmark-collection"
@@ -292,7 +337,6 @@ const ItemCard = ({
                         e.stopPropagation();
 
                         setSelectedChatId([id]);
-                        // setMoveModalOpen(true);
 
                         setModalConfig({
                           modalOpen: true,
@@ -305,10 +349,6 @@ const ItemCard = ({
                           ),
                           modalClass:
                             'w-[min(90%,40rem)] pt-4 px-6 pb-8 overflow',
-                          // onClose: () => {
-                          //   // walkthroughDone();
-                          //   console.log('done');
-                          // },
                         });
                       }}
                     >
