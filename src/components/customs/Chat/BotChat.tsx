@@ -133,6 +133,8 @@ interface Props {
     assistant: MessageType[];
   }[];
   isRequestPending?: boolean;
+  isChatHistoryLoading?: boolean;
+  isFetchingChatHistory?: boolean;
 }
 
 const BotChat = ({
@@ -165,6 +167,8 @@ const BotChat = ({
   isDeleting,
   messagePair,
   isRequestPending,
+  isChatHistoryLoading,
+  isFetchingChatHistory,
 }: Props) => {
   const { toast } = useToast();
 
@@ -1016,10 +1020,10 @@ const BotChat = ({
 
           {isDoneGeneratingActivity &&
             isSuggestReply &&
-            !suggestedReplies && (
+            (isChatHistoryLoading || isFetchingChatHistory) && (
               <SuggestedRepliesSkeleton />
             )}
-  
+
           {!isBotTyping &&
             !isShare &&
             !share.isShareMode &&

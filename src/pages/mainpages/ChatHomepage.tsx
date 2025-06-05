@@ -5,54 +5,29 @@ import CollectionSidebar from '@/components/customs/ChatDashboard/CollectionSide
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { Button, Input } from '@/components/ui';
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { useTheme } from '@/providers/ThemeProvider';
 import { useToast } from '@/components/ui/use-toast';
-import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { useFolderService } from '@/dataServices/bebot/folder';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import '@/styles/scrollbar.css';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { PlusIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useMutation } from 'react-query';
 import { Outlet } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
+import DeleteModal from '@/components/customs/ChatDashboard/DeleteModal';
 
 // Chat Dashboard
 const ChatHomepage = () => {
-  const deleteButtonRef = useRef<HTMLButtonElement | null>(null); // Ref for delete button
   const { toast } = useToast();
 
   // State and functions from chat dashboard store
   const {
     createModalOpen,
     setCreateModalOpen,
-    openDeleteDialog,
-    setOpenDeleteDialog,
-    selectedChatrooms,
-    refetch,
-    setSelectedChatrooms,
-    setIsBulkDelete,
-    isBulkDelete,
   } = useChatDashboardStore();
-
-  const { deleteChatRoom } = bebotChatroomService();
-  const {
-    mutateAsync: deleteChatroomMutation,
-    isLoading: isDeleteChatroomLoading,
-  } = useMutation(deleteChatRoom);
-
-  const { theme } = useTheme();
 
   const [collectionName, setCollectionName] = useState('');
   const [collectionDesc, setCollectionDesc] = useState('');
@@ -73,34 +48,6 @@ const ChatHomepage = () => {
     { folder_type: 'chat_room', sort: 'date-created-desc' },
     true,
   );
-
-  // Handle delete chat room
-  const handleDeleteChatRoom = () => {
-    const chatRoomIds = selectedChatrooms.join(',');
-    deleteChatroomMutation(
-      { chat_room_ids: chatRoomIds },
-      {
-        onSuccess: (response) => {
-          if (refetch) {
-            refetch();
-            refetchFolder();
-          }
-          setSelectedChatrooms([]);
-          setIsBulkDelete(false);
-          setOpenDeleteDialog(false);
-          toast({
-            variant: 'success',
-            title: toastLang.success,
-            description: response.message || 'Chatroom has been deleted',
-          });
-        },
-        onError: (error: any) => {
-          setOpenDeleteDialog(false);
-          console.error(error);
-        },
-      },
-    );
-  };
 
   // Handle add folder
   const handleAddFolder = () => {
@@ -129,15 +76,6 @@ const ChatHomepage = () => {
       },
     );
   };
-
-  // Focus delete button when delete dialog is open
-  useEffect(() => {
-    setTimeout(() => {
-      if (deleteButtonRef.current) {
-        deleteButtonRef.current.focus();
-      }
-    }, 0);
-  }, [openDeleteDialog]);
 
   return (
     <div
@@ -186,6 +124,7 @@ const ChatHomepage = () => {
           refetch={refetchFolder}
         />
       </div>
+
       {createModalOpen && (
         <Modal
           open={createModalOpen}
@@ -194,7 +133,7 @@ const ChatHomepage = () => {
           children={
             <div className="flex flex-col py-6 px-8 gap-2">
               <Heading level={4} className="font-semibold">
-                Create collection
+                Create Collection
               </Heading>
               <Input
                 id="collection-input-chathome"
@@ -216,7 +155,7 @@ const ChatHomepage = () => {
                   id="cancel-button-chathome"
                   variant="outline"
                   size="sm"
-                  disabled={isDeleteChatroomLoading}
+                  disabled={addFolderLoading}
                   onClick={() => setCreateModalOpen(false)}
                 >
                   Cancel
@@ -236,50 +175,8 @@ const ChatHomepage = () => {
           }
         />
       )}
-      <AlertDialog open={openDeleteDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-text-paragraph">
-              Delete Chat
-            </AlertDialogTitle>
-            <AlertDialogDescription
-              className={cn('', theme !== 'light' && 'text-text-paragraph')}
-            >
-              This action cannot be undone. This will permanently delete this
-              conversation from our servers.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <Button
-              id="cancel-alert-button-chathome"
-              variant="outline"
-              disabled={isDeleteChatroomLoading}
-              onClick={() => {
-                if (!isBulkDelete) {
-                  setSelectedChatrooms([]);
-                }
-                setOpenDeleteDialog(false);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              id="continue-delete-button-chathome"
-              ref={deleteButtonRef}
-              disabled={isDeleteChatroomLoading}
-              loading={isDeleteChatroomLoading}
-              variant="default"
-              onClick={() => {
-                if (selectedChatrooms.length) {
-                  handleDeleteChatRoom();
-                }
-              }}
-            >
-              Continue
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+
+      <DeleteModal />
     </div>
   );
 };

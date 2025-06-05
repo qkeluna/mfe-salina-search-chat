@@ -3,15 +3,13 @@
 /* eslint-disable react/jsx-no-undef */
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
+import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
+import SortData from '@/components/customs/DropdownSort/SortData';
+import Searchbar from '@/components/customs/Searchbar/Searchbar';
+import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
+import Heading from '@/components/customs/Typography/Heading';
+import { useChatroomProvider } from '@/components/customs/Wrappers/ChatroomProvider';
 import { Button } from '@/components/ui';
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,12 +17,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useTheme } from '@/providers/ThemeProvider';
-import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { FILES_LIMIT, SortChatroom } from '@/lib/constants';
 import { mainLang } from '@/lib/lang/mainLang';
-import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -32,18 +27,13 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { PlusIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import SortData from '@/components/customs/DropdownSort/SortData';
-import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
-import Searchbar from '@/components/customs/Searchbar/Searchbar';
-import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
-import Heading from '@/components/customs/Typography/Heading';
-import { useChatroomProvider } from '@/components/customs/Wrappers/ChatroomProvider';
+import DeleteModal from '../ChatDashboard/DeleteModal';
 
 type Props = {
   chatDrawer?: boolean;
@@ -66,10 +56,8 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
 
   const {
     isBulkDelete,
-    openDeleteDialog,
     setOpenDeleteDialog,
     selectedChatrooms,
-    refetch,
     setSelectedChatrooms,
     setIsBulkDelete,
   } = useChatDashboardStore();
@@ -88,19 +76,11 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
     'setVideoLink',
     'setShowChatroom',
   ]);
-  const { createChatRoom, deleteChatRoom } = bebotChatroomService();
+  const { createChatRoom } = bebotChatroomService();
   const {
     mutateAsync: createChatroomMutation,
     isLoading: isCreateChatroomLoading,
   } = useMutation(createChatRoom);
-  const {
-    mutateAsync: deleteChatroomMutation,
-    isLoading: isDeleteChatroomLoading,
-  } = useMutation(deleteChatRoom);
-
-  const { theme } = useTheme();
-
-  const deleteButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
@@ -173,40 +153,6 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
       console.error(error);
     }
   };
-
-  const handleDeleteChatRoom = () => {
-    const chatRoomIds = selectedChatrooms.join(',');
-    deleteChatroomMutation(
-      { chat_room_ids: chatRoomIds },
-      {
-        onSuccess: (response) => {
-          if (refetch) {
-            refetch();
-          }
-          setSelectedChatrooms([]);
-          setIsBulkDelete(false);
-          setOpenDeleteDialog(false);
-          toast({
-            variant: 'success',
-            title: toastLang.success,
-            description: response.message || 'Chatroom has been deleted',
-          });
-        },
-        onError: (error: any) => {
-          setOpenDeleteDialog(false);
-          console.error(error);
-        },
-      },
-    );
-  };
-
-  useEffect(() => {
-    setTimeout(() => {
-      if (deleteButtonRef.current) {
-        deleteButtonRef.current.focus();
-      }
-    }, 0);
-  }, [openDeleteDialog]);
 
   useEffect(() => {
     if (bottomInView && hasNextPage) {
@@ -512,44 +458,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
         )
       )}
 
-      <AlertDialog open={openDeleteDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-text-paragraph">
-              Delete Chat
-            </AlertDialogTitle>
-            <AlertDialogDescription
-              className={cn('', theme !== 'light' && 'text-text-paragraph')}
-            >
-              This action cannot be undone. This will permanently delete this
-              conversation from our servers.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <Button
-              id="cancel-alert-button-chathome"
-              variant="outline"
-              onClick={() => setOpenDeleteDialog(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              id="continue-delete-button-chatdocument"
-              ref={deleteButtonRef}
-              disabled={isDeleteChatroomLoading}
-              loading={isDeleteChatroomLoading}
-              variant="default"
-              onClick={() => {
-                if (selectedChatrooms.length) {
-                  handleDeleteChatRoom();
-                }
-              }}
-            >
-              Continue
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeleteModal />
 
       {!isRefetching && <div ref={bottomRef} className="h-5" />}
     </div>

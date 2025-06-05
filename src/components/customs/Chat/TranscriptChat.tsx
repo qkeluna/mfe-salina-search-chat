@@ -127,6 +127,7 @@ const TranscriptChat = () => {
     defaultQuery,
     setDefaultQuery,
     setIsUploadingFile,
+    setIsDoneGeneratingActivity,
   } = useChatStore([
     'setIsUploadingFile',
     'isVideoAttaching',
@@ -138,6 +139,7 @@ const TranscriptChat = () => {
     'setIsVideoAttaching',
     'chat',
     'setChat',
+    'setIsDoneGeneratingActivity',
   ]);
 
   const {
@@ -209,6 +211,7 @@ const TranscriptChat = () => {
     isLoading,
     fetchNextPage,
     hasNextPage,
+    isFetching: isFetchingChatHistory,
     isRefetching: isRefetchingChatHistory,
     refetch: chatHistoryRefresh,
     isError: chatHistoryError,
@@ -574,7 +577,8 @@ const TranscriptChat = () => {
         xhr.responseText.includes('image_url')
       ) {
         queryClient.invalidateQueries(['chat_history']);
-        chatHistoryRefresh();
+        setIsDoneGeneratingActivity(true);
+        await chatHistoryRefresh();
 
         if (fileList.length > 0) {
           setFileList([]);
@@ -1181,6 +1185,8 @@ const TranscriptChat = () => {
                           isLastMessage={index === messages.length - 1}
                           botResponse={botResponse}
                           initialFootnotes={initialFootnotes}
+                          isChatHistoryLoading={isLoading}
+                          isFetchingChatHistory={isFetchingChatHistory}
                         />
                       )}
 

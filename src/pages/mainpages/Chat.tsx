@@ -320,6 +320,7 @@ const Chat = () => {
   const {
     data: chatHistory,
     isLoading: isChatHistoryLoading,
+    isFetching: isFetchingChatHistory,
     fetchNextPage,
     hasNextPage,
     isRefetching: isRefetchingChatHistory,
@@ -1085,6 +1086,8 @@ const Chat = () => {
         query={query || ''}
         fileParams={!!fileParams}
         isRequestPending={isRequestPending}
+        isChatHistoryLoading={isChatHistoryLoading}
+        isFetchingChatHistory={isFetchingChatHistory}
       />
     ));
   };

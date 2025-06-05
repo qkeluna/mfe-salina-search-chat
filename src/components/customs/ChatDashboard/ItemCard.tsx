@@ -9,12 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { toast } from '@/components/ui/use-toast';
-import { useFolderService } from '@/dataServices/bebot/folder';
 import { markDownElements } from '@/hooks/useMarkDown';
-import { errorLang } from '@/lib/lang/errorLang';
-import { toastLang } from '@/lib/lang/toastLang';
-import { IUpdateFolderRequestPayload } from '@/lib/typings/IBebotFolder';
 import { IFiles } from '@/lib/typings/IFile';
 import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
@@ -23,7 +18,6 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { MoreVertical } from 'lucide-react'; // Bookmark
 import ReactMarkdown from 'react-markdown';
-import { useMutation, useQueryClient } from 'react-query';
 import {
   useLocation,
   useOutletContext,
@@ -35,6 +29,7 @@ import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import AttachmentModal from './AttachmentModal';
 import EditCard from './EditCard';
 import MoveToCollectionModal from './MoveToCollectionModal';
+import { useFolderStore } from '@/zustand/stores/folderStore';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -67,7 +62,6 @@ const ItemCard = ({
   isInsideFolder,
   refetchChatRooms,
 }: Props) => {
-  const queryClient = useQueryClient();
   const {
     setSelectedChatId,
     selectedChatId,
@@ -81,6 +75,7 @@ const ItemCard = ({
     'setModalConfig',
   ]);
   const { setSelectedAgent } = useChatroomStore();
+  const { folder, setFolder } = useFolderStore();
   const [, setSearchParams] = useSearchParams();
   const { pathname, state } = useLocation();
   const isInChat = pathname.includes('document/chat');
@@ -92,9 +87,6 @@ const ItemCard = ({
   const refetchFolder = context ? context.refetchFolder : undefined;
   const { collection } = useParams();
   const collectionId = collection as string;
-
-  const { updateFolder } = useFolderService();
-  const { mutateAsync: updateFolderMutation } = useMutation(updateFolder);
 
   const relativeCreatedDate = formatTimeAgoCompact(date_created);
 
@@ -138,38 +130,6 @@ const ItemCard = ({
       const filteredArray = selectedChatId.filter((item) => item !== id);
       setSelectedChatId(filteredArray);
     }
-  };
-
-  const handleUpdateFolder = (payload: IUpdateFolderRequestPayload) => {
-    updateFolderMutation(payload, {
-      onSuccess: async () => {
-        await Promise.allSettled([
-          [
-            'infiniteChatrooms_inside_folder',
-            'infinite_folders',
-            'infinite_chatrooms',
-          ].forEach((queryKey) => {
-            queryClient.invalidateQueries({
-              queryKey,
-            });
-          }),
-        ]);
-
-        setSelectedChatId([]);
-        toast({
-          variant: 'success',
-          title: toastLang.success,
-          description: 'Chat has been removed from collection',
-        });
-      },
-      onError: (error: any) => {
-        toast({
-          variant: 'destructive',
-          title: toastLang.error,
-          description: error.response?.data.message || errorLang.tryAgain,
-        });
-      },
-    });
   };
 
   return (
@@ -313,15 +273,12 @@ const ItemCard = ({
 
                           setSelectedChatId([id]);
 
-                          const updateFolderPayload: IUpdateFolderRequestPayload =
-                            {
-                              folder_id: collectionId,
-                              chat_room_ids: [id],
-                              method: 'remove',
-                              folder_type: 'chat_room',
-                            };
-
-                          handleUpdateFolder(updateFolderPayload);
+                          setFolder({
+                            ...folder,
+                            isOpenModal: true,
+                            method: 'remove',
+                            folderId: collectionId,
+                          });
                         }}
                       >
                         Remove from collection
