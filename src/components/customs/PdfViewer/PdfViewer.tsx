@@ -253,7 +253,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
             ref={pdfRef}
             src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
               activePdfID?.file?.url,
-            )}#page=${activePdfID?.page}`}
+            )}#page=${activePdfID?.page}&pagemode=none`}
           />
         </>
       )}
