@@ -60,8 +60,7 @@ const AgentPill = ({
   const { currentRoomId, currentChatId, selectedAgent } = useChatroomStore();
 
   const { selectAgent } = chatHistoryService();
-  const { chat, isDoneFetching, isBotTyping } = useChatStore([
-    'chat',
+  const { isDoneFetching, isBotTyping } = useChatStore([
     'isDoneFetching',
     'isBotTyping',
   ]);
@@ -93,17 +92,14 @@ const AgentPill = ({
             queryClient.invalidateQueries(['salina_chat_history']);
           }
 
-          if (chat && chat.refetch) {
-            chat.refetch();
-          }
-
+          await queryClient.invalidateQueries(['chat_history']);
           setIsProcessing(false);
         },
         onError: (error: any) => {
           setBotResponse({ isDone: true });
           setIsProcessing(false);
           console.error(error);
-        },
+        }
       },
     );
   };
@@ -179,9 +175,8 @@ const AgentPill = ({
               <LucideEdit3
                 className={cn(
                   'hidden opacity-0 h-5 w-5 scale-75 group-hover:opacity-100 group-hover:inline-block transition-opacity m-0 p-0',
-                  (agent.default_agent || isProcessing) && 'group-hover:hidden',
+                  (agent.default_agent || isProcessing) && 'group-hover:hidden',  
                 )}
-                height={14}
                 onClick={handleEdit}
               />
               {isProcessing && <AnimatedLoader className='text-text-paragraph mr-1' height={14} width={14} />}
