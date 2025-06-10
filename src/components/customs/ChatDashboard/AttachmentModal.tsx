@@ -31,12 +31,11 @@ const AttachmentModal = ({ attachments }: Props) => {
   const debounceHandler = _.debounce(handleInputChange, 500);
 
   return (
-    <div className="p-2">
+    <div className="p-2 flex flex-col gap-3">
       <p className="font-semibold text-[1.3rem]">Attachments</p>
       <div className="mr-3">
         <Input
           id="attachments-input-attachmentmodal"
-          className="mb-3"
           onChange={debounceHandler}
           placeholder="Search Atttachments"
         />

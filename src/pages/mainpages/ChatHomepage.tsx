@@ -131,7 +131,7 @@ const ChatHomepage = () => {
           className="w-[35dvw] h-fit !p-0"
           onClose={() => setCreateModalOpen(false)}
           children={
-            <div className="flex flex-col py-6 px-8 gap-2">
+            <div className="flex flex-col p-5 gap-2">
               <Heading level={4} className="font-semibold">
                 Create Collection
               </Heading>

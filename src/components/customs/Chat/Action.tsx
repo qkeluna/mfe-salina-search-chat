@@ -4,7 +4,6 @@ import { transcriptionTabs } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
-// import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
 import { useLocation, useNavigate } from 'react-router-dom';
 import BodyText from '../Typography/BodyText';
@@ -34,12 +33,6 @@ const Action = ({
     pathname.includes('transcription') && index < 2 ? 'hidden' : '';
   const isOnLearn = pathname.includes('learn') && index > 1 ? 'hidden' : '';
   const navigate = useNavigate();
-  // const [searchParams] = useSearchParams();
-  // const processId = searchParams.get('processId');
-  // const { setActiveTab } = transcribeStore();
-  // const type = searchParams.get('type');
-  // const fileId = searchParams.get('fileId');
-  // const roomId = searchParams.get('roomId');
   const { currentRoomId } = useChatroomStore();
   const { currentFileId } = useFileStore();
 
@@ -48,25 +41,11 @@ const Action = ({
   }&fileId=${currentFileId}&roomId=${currentRoomId}&type=${type}`;
 
   const navTranscription = (navTo: string) => {
-    // setActiveTab(navTo);
-    // window.location.href = `/transcription?${params}`;
 
     if (navTo === transcriptionTabs.CLOSECAPTION) {
       window.location.href = `/transcriptions/closecaption?${params}`;
-      // navigate(`/transcriptions/closecaption?${params}`, {
-      //   state: {
-      //     prevPath: `/chat?rid=${currentRoomId}`,
-      //     prevPathName: pathname,
-      //   },
-      // });
     } else {
       window.location.href = `/transcriptions/transcription?${params}`;
-      // navigate(`/transcriptions/transcription?${params}`, {
-      //   state: {
-      //     prevPath: `/chat?rid=${currentRoomId}`,
-      //     prevPathName: pathname,
-      //   },
-      // });
     }
   };
 

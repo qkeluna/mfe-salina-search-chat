@@ -194,6 +194,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                 className="py-1 px-4 h-8 font-semibold text-xs bg-button-new-chat hover:bg-button-new-chat/80"
                 size="sm"
                 icon={<PlusIcon height={14} width={14} color="white" />}
+                loading={isCreateChatroomLoading}
                 onClick={() => {
                   createChatRoomFn({ file_id: fileIdFromParams! });
                 }}
