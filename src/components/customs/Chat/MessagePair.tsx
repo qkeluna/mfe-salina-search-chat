@@ -47,6 +47,8 @@ interface MessagePairProps {
   query?: string;
   fileParams?: boolean;
   isRequestPending?: boolean;
+  isChatHistoryLoading?: boolean;
+  isFetchingChatHistory?: boolean;
 }
 
 const MessagePair = ({
@@ -72,6 +74,8 @@ const MessagePair = ({
   query,
   fileParams,
   isRequestPending,
+  isChatHistoryLoading,
+  isFetchingChatHistory,
 }: MessagePairProps) => {
   const isLastMessage = isLastPair;
 
@@ -174,6 +178,8 @@ const MessagePair = ({
                   isDeleting={isDeleting}
                   messagePair={messagePair}
                   isRequestPending={isRequestPending}
+                  isChatHistoryLoading={isChatHistoryLoading}
+                  isFetchingChatHistory={isFetchingChatHistory}
                 />
 
                 {/* Agent Selected and Context Cleared */}

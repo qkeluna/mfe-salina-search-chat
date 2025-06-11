@@ -280,7 +280,9 @@ const CollectionSidebar = ({
                           //   (folderId && folderId === item._id)) &&
                           //   'bg-[#F6F8FC]',
                         )}
-                        onClick={() => setSelectedFolderId(item._id)}
+                        onClick={() => {
+                          setSelectedFolderId(item._id);
+                        }}
                       >
                         <div className="flex flex-col gap-2 bg-red-500/0 w-[90%]">
                           <p className="text-sm font-semibold truncate bg-red-500/0">

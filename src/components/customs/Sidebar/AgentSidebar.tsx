@@ -181,19 +181,9 @@ const AgentSidebar = ({
       sort,
       user_id: user?._id,
       agent_type: 'chat_bot',
-      folder_id: foldersData?.data[0]._id,
+      folder_id: folderId || foldersData?.data[0]._id,
     },
   });
-
-  // const { data: foldersData, isLoading: isFoldersLoading } = getFolders(
-  //   {
-  //     agent_name: searchAgent,
-  //     limit: 100,
-  //     sort,
-  //     user_id: user?._id,
-  //   },
-  //   !!user,
-  // );
 
   const agentsDataMemo = useMemo(() => {
     if (agentsData) {

@@ -37,35 +37,17 @@ const CollectionCard = ({
 }: Props) => {
   const navigate = useNavigate();
 
-  const { setEditFolderOpen, setDeleteFolderOpen, setSelectedFolderId } =
+  const { setEditFolderOpen, setDeleteFolderOpen, setSelectedFolderId, setSelectedChatId } =
     useChatDashboardStore();
 
-  // const relativeDateCreated = DateTime.fromFormat(
-  //   dateCreated,
-  //   'yyyy-MM-dd HH:mm:ss',
-  // )
-  //   .plus({ hour: 8 })
-  //   .toRelative();
   const relativeDateCreated = formatTimeAgoCompact(dateCreated);
-
-  // const relativeDateUpdated = DateTime.fromFormat(
-  //   dateUpdated,
-  //   'yyyy-MM-dd HH:mm:ss',
-  // )
-  //   .plus({ hour: 8 })
-  //   .toRelative();
 
   const relativeDateUpdated = formatTimeAgoCompact(dateUpdated);
 
   const handleViewFolder = () => {
     setTitle(folderName);
     setPrevTitle(folderName);
-    // setSelectedFolderId(folderId);
-    // navigate(
-    //   `${MAIN_ROUTES.CHAT_HOMEPAGE}/${encodeURIComponent(
-    //     folderName,
-    //   )}?id=${folderId}`,
-    // );
+    setSelectedChatId([]);
     navigate(`${MAIN_ROUTES.CHAT_HOMEPAGE}/${folderId}`);
   };
 

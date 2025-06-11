@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { IFiles } from '@/lib/typings/IFile';
+import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -20,14 +21,15 @@ import ReactMarkdown from 'react-markdown';
 import {
   useLocation,
   useOutletContext,
+  useParams,
   useSearchParams,
 } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import AttachmentModal from './AttachmentModal';
 import EditCard from './EditCard';
 import MoveToCollectionModal from './MoveToCollectionModal';
+import { useFolderStore } from '@/zustand/stores/folderStore';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -61,7 +63,6 @@ const ItemCard = ({
   refetchChatRooms,
 }: Props) => {
   const {
-    // setMoveModalOpen,
     setSelectedChatId,
     selectedChatId,
     isBulkDelete,
@@ -74,6 +75,7 @@ const ItemCard = ({
     'setModalConfig',
   ]);
   const { setSelectedAgent } = useChatroomStore();
+  const { folder, setFolder } = useFolderStore();
   const [, setSearchParams] = useSearchParams();
   const { pathname, state } = useLocation();
   const isInChat = pathname.includes('document/chat');
@@ -83,11 +85,9 @@ const ItemCard = ({
 
   const context = isInChat ? null : useOutletContext<OutletContext>();
   const refetchFolder = context ? context.refetchFolder : undefined;
+  const { collection } = useParams();
+  const collectionId = collection as string;
 
-  // const createdDate = DateTime.fromFormat(
-  //   date_created,
-  //   'yyyy-MM-dd HH:mm:ss',
-  // ).plus({ hour: 8 });
   const relativeCreatedDate = formatTimeAgoCompact(date_created);
 
   const isSelectedForBulkDelete = selectedChatrooms.includes(id);
@@ -145,27 +145,10 @@ const ItemCard = ({
         }
         handleNavigate();
       }}
-      // onClick={() => {
-      //   if (isSelectedForBulkDelete && isBulkDelete) {
-      //     const filteredArray = selectedChatrooms.filter((item) => item !== id);
-      //     setSelectedChatrooms(filteredArray);
-      //   } else if (!isSelectedForBulkDelete && isBulkDelete) {
-      //     setSelectedChatrooms([...selectedChatrooms, id]);
-      //   }
-      // }}
     >
       <div className="space-y-1">
         <div className="mb-2">
-          <div
-            className=""
-            // onClick={() => {
-            //   if (fromModal) {
-            //     fromModalSelection();
-            //     return;
-            //   }
-            //   handleNavigate();
-            // }}
-          >
+          <div>
             <div className="flex items-center justify-between gap-4">
               <p className="font-semibold bg-red-500/0 w-full text-[1.1rem] truncate">
                 {typeof name === 'string' ? name : name.conversation_name}
@@ -177,10 +160,7 @@ const ItemCard = ({
                   <TooltipWrapper content="View Attachments">
                     <Button
                       id="view-attachments-button-item-card"
-                      className={cn(
-                        'p-[.1rem] h-min bg-red-500/0 rounded-full',
-                        // isInChatWithDocumentRoute && 'hidden',
-                      )}
+                      className="p-[.1rem] h-min bg-red-500/0 rounded-full"
                       variant="ghost"
                       icon={<Icon.Attachment className="w-[1.5rem]" />}
                       onClick={(e) => {
@@ -254,7 +234,6 @@ const ItemCard = ({
                             <EditCard
                               cardId={id}
                               cardName={name}
-                              // refetch={refetch}
                             />
                           ),
                           modalClass: 'w-[min(90%,30rem)] p-0 overflow',
@@ -283,6 +262,29 @@ const ItemCard = ({
                       Delete
                     </DropdownMenuItem>
 
+                    {isInsideFolder && collectionId && (
+                      <DropdownMenuItem
+                        id="remove-from-folder-button-item-card"
+                        key="remove-from-folder-item-card"
+                        textValue="remove from folder"
+                        className="flex items-center gap-1 cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+
+                          setSelectedChatId([id]);
+
+                          setFolder({
+                            ...folder,
+                            isOpenModal: true,
+                            method: 'remove',
+                            folderId: collectionId,
+                          });
+                        }}
+                      >
+                        Remove from collection
+                      </DropdownMenuItem>
+                    )}
+
                     <DropdownMenuItem
                       id="add-to-bookmark-button-item-card"
                       key="add-to-bookmark-collection"
@@ -292,7 +294,6 @@ const ItemCard = ({
                         e.stopPropagation();
 
                         setSelectedChatId([id]);
-                        // setMoveModalOpen(true);
 
                         setModalConfig({
                           modalOpen: true,
@@ -305,10 +306,6 @@ const ItemCard = ({
                           ),
                           modalClass:
                             'w-[min(90%,40rem)] pt-4 px-6 pb-8 overflow',
-                          // onClose: () => {
-                          //   // walkthroughDone();
-                          //   console.log('done');
-                          // },
                         });
                       }}
                     >

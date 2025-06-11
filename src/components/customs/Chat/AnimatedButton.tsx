@@ -1,6 +1,7 @@
 // import { ellipseText } from '@/lib/helpers/ellipseText';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { Icon } from '@iconify/react';
 import { useLocation } from 'react-router-dom';
 
@@ -13,21 +14,7 @@ const AnimatedButton = ({ item, onClick, id }: Props) => {
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInSentenceRoute = pathname.includes('/sentence');
-  // useEffect(() => {
-  //   const tl = gsap.timeline({
-  //     defaults: { duration: 0.5, opacity: 0, x: -100 },
-  //   });
-
-  //   // Animation for each button
-  //   tl.from(buttonRef.current, {
-  //     delay: 0.2, // Adjust the delay as needed
-  //   });
-
-  //   // Optionally, you can reverse the animation when the component is unmounted
-  //   return () => {
-  //     tl.reverse();
-  //   };
-  // }, []);
+  const { theme } = useTheme();
 
   return (
     <Button
@@ -39,12 +26,17 @@ const AnimatedButton = ({ item, onClick, id }: Props) => {
       )}
       onClick={onClick}
     >
-      <div className="flex justify-between items-center w-full gap-4 text-text-paragraph">
+      <div
+        className={cn(
+          'flex justify-between items-center w-full gap-4 text-text-paragraph font-normal group',
+          theme === 'light' && 'text-[#333333] hover:text-text-paragraph',
+        )}
+      >
         {item}
 
         <Icon
           icon="fluent:send-24-filled"
-          className="h-4 w-4 flex-shrink-0 text-icon-main"
+          className="h-4 w-4 flex-shrink-0 text-stroke-card group-hover:text-icon-main"
         />
       </div>
     </Button>

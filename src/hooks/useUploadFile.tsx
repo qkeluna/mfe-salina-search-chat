@@ -35,10 +35,8 @@ import { useAudioStreamService } from '@/dataServices/salina/audioStream';
 import useCreateVideoChatService, {
   CreateChatRoomPayload,
 } from '@/dataServices/salina/createVideoChat';
-import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { chatLang } from '@/lib/lang/chatLang';
 import useWebSocketHook from './useWebsocket';
-import { useSetPlayerLink } from './useSetPlayerLink';
 
 export type CreateFileIdAndRoomIdProps = {
   transcriptionName?: string;
@@ -111,8 +109,6 @@ const useUploadFile = () => {
 
   const { mutateAsync } = useMutation(useUploadVideoFile);
 
-  const { getVideoLinksDao } = useUploadVideo();
-
   const { mutateAsync: linkUploadMutation } = useMutation(useLinkUpload);
 
   const { mutateAsync: mutateCreateFileIdAndRoomId } =
@@ -120,8 +116,6 @@ const useUploadFile = () => {
 
   const { mutateAsync: getFileProgressStatus } =
     useMutation(getFileProgressDao);
-
-  const { setPlayerLink } = useSetPlayerLink();
 
   /**
    * Fetches the audio link for a given process ID and updates the state accordingly.
@@ -175,38 +169,9 @@ const useUploadFile = () => {
     file_name?: string;
   }) => {
     try {
-      const videoLinkResponse = await getVideoLinksDao({
-        process_id: processId,
-        file_type: 'mp4',
-      });
-
-      const { raw, converted } = videoLinkResponse.data.presigned_urls;
-
       if (hasPIP) {
         setShowPip(true);
       }
-
-      const getAudio = await fetch(converted);
-
-      const getAudioBlob = await getAudio.blob();
-      const audioUrl = URL.createObjectURL(getAudioBlob);
-      const getVideo = await fetch(raw);
-      const getVideoBlob = await getVideo.blob();
-      const videoUrl = URL.createObjectURL(getVideoBlob);
-
-      // setTranscodedData({
-      //   file_name,
-      //   video_base64: getVideoBlob,
-      //   audio_base64: getVideoBlob,
-      //   audio_url: audioUrl,
-      //   video_url: videoUrl,
-      // });
-
-      setPlayerLink({
-        file_name: file_name!,
-        audioUrl,
-        videoUrl,
-      });
     } catch (error) {
       const { message } = extractServerErrorMessage(error);
 

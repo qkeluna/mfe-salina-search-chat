@@ -5,15 +5,17 @@
 import { Button } from '@/components/ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { HoverCard, HoverCardTrigger } from '@/components/ui/hover-card';
-import { useTheme } from '@/providers/ThemeProvider';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { useSendMessage } from '@/hooks/useSendMessage';
 import { ellipseText } from '@/lib/helpers/ellipseText';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { getInitials } from '@/lib/helpers/getInitials';
 import { abbreviateNumber } from '@/lib/helpers/numberFormat';
 import { IAgentFolderDetails } from '@/lib/typings/IAgentFolder';
 import { IAgent } from '@/lib/typings/IAgentHomepage';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatBotResponseStore } from '@/zustand/stores/chatBotResponse';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
@@ -24,25 +26,21 @@ import { StarFilledIcon } from '@radix-ui/react-icons';
 import { LucideEdit3, Rocket, ThumbsUp } from 'lucide-react';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { getImageUrl } from '@/lib/helpers/getFqdn';
-import { useAuthStore } from '@/zustand/stores/authStore';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import SubHeading from '../Typography/SubHeading';
+import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 
 type Props = {
   onClick?: () => void;
   agent: IAgent | IAgentFolderDetails;
-  // setSelectedAgent: React.Dispatch<React.SetStateAction<IAgent | undefined>>;
-  // showDrawer: () => void;
   inFolder?: boolean;
 };
 
 const AgentPill = ({
   onClick,
-  agent, // setSelectedAgent,
+  agent,
   inFolder,
 }: Props) => {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { uploadToApp } = useUploadStore();
   const [searchParams] = useSearchParams();
@@ -53,7 +51,6 @@ const AgentPill = ({
   const location = useLocation();
   const { pathname } = location;
   const isInChatWithVideo = pathname === '/video/chat';
-  // const isInChat = pathname === '/chat';
 
   const { getSuggestedReplies } = useSendMessage();
   const { setBotResponse } = useChatBotResponseStore();
@@ -63,8 +60,7 @@ const AgentPill = ({
   const { currentRoomId, currentChatId, selectedAgent } = useChatroomStore();
 
   const { selectAgent } = chatHistoryService();
-  const { chat, isDoneFetching, isBotTyping } = useChatStore([
-    'chat',
+  const { isDoneFetching, isBotTyping } = useChatStore([
     'isDoneFetching',
     'isBotTyping',
   ]);
@@ -91,20 +87,19 @@ const AgentPill = ({
       },
       {
         onSuccess: async () => {
-          // setShowAgentSidebar(false);
           if (isInChatWithVideo) {
             await getSuggestedReplies(videoRoomId!, fileIdFromParams!);
             queryClient.invalidateQueries(['salina_chat_history']);
           }
 
-          if (chat && chat.refetch) {
-            chat.refetch();
-          }
+          await queryClient.invalidateQueries(['chat_history']);
+          setIsProcessing(false);
         },
         onError: (error: any) => {
           setBotResponse({ isDone: true });
+          setIsProcessing(false);
           console.error(error);
-        },
+        }
       },
     );
   };
@@ -123,7 +118,6 @@ const AgentPill = ({
         agent.agent_name,
         currentFileId ? [currentFileId] : undefined,
       );
-      // setSelectedAgent(agent.agent_name);
     }
   };
 
@@ -131,9 +125,7 @@ const AgentPill = ({
     const agentType =
       agent.agent_type === 'instruct_bot' ? 'instruct-bot' : 'chat-bot';
 
-    navigate(
-      `/agents/${agentType}?agent=${agent._id}&thread=${agent.chat_thread_id}`,
-    );
+    window.location.href = `my-agents/agents/${agentType}?agent=${agent._id}`;
   };
 
   return (
@@ -159,41 +151,37 @@ const AgentPill = ({
             theme !== 'light' &&
               agent.agent_name === selectedAgent &&
               'bg-home-card',
+              isProcessing && 'cursor-not-allowed'
           )}
           onClick={() => {
             if (isInChatWithVideo) {
               setBotResponse({ isDone: false });
             }
-            // if (isInChat) {
-            //   setIsDoneFetching(false);
-            // }
-            // setSelectedAgent(agent.agent_name);
           }}
         >
           <div className="flex items-center justify-center gap-2">
             <div className="flex items-center gap-2" onClick={handleOnClick}>
-              <Avatar className="h-5 w-5 group-hover:hidden">
+              <Avatar className={cn("h-5 w-5 group-hover:hidden", agent.default_agent && 'group-hover:block', isProcessing && 'group-hover:hidden')}>
                 <AvatarImage
                   src={getImageUrl(
                     agent.avatar as string,
                     salinaToken.access_token,
                   )}
                 />
-                <AvatarFallback className="flex items-center justify-center bg-white w-full border">
-                  {getInitials(agent.agent_name)}
+                <AvatarFallback className="flex items-center justify-center bg-white w-full border border-stroke-card">
+                  {getInitials(agent.agent_name).slice(0, 1)}
                 </AvatarFallback>
               </Avatar>
               <LucideEdit3
                 className={cn(
                   'hidden opacity-0 h-5 w-5 scale-75 group-hover:opacity-100 group-hover:inline-block transition-opacity m-0 p-0',
+                  (agent.default_agent || isProcessing) && 'group-hover:hidden',  
                 )}
-                height={14}
                 onClick={handleEdit}
               />
-              {/* <div className="truncate max-w-[150px] flex gap-2 break-all"> */}
+              {isProcessing && <AnimatedLoader className='text-text-paragraph mr-1' height={14} width={14} />}
               <div className="flex gap-2">
                 {ellipseText(agent.agent_name, inFolder ? 15 : 20)}
-                {/* {agent.agent_name} */}
                 {agent.default_agent && <StarFilledIcon color="#F0AD00" />}
               </div>
             </div>
@@ -204,7 +192,7 @@ const AgentPill = ({
         className="z-50 w-[168px] p-2 bg-black bg-opacity-80 flex flex-col items-start justify-start gap-2 text-white rounded-sm shadow-md"
         align="start"
       >
-        <SubHeading level={6} className="font-bold truncate w-full">
+        <SubHeading level={6} className="font-bold truncate w-full text-white">
           {agent.agent_name}
         </SubHeading>
         <span className="text-xxs font-medium">{agent.agent_description}</span>

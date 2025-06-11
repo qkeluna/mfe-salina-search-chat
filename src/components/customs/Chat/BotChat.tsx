@@ -63,6 +63,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import LazyLoader from '../AnimatedLoader/LazyLoader';
 import LottieReact from '../AnimatedLoader/LottieReact';
 import CustomCode from '../CustomElements/CustomCode';
+import SuggestedRepliesSkeleton from '../Skeletons/SuggestedRepliesSkeleton';
 import Heading from '../Typography/Heading';
 import { Grid } from '../Wrappers';
 import Action from './Action';
@@ -132,6 +133,8 @@ interface Props {
     assistant: MessageType[];
   }[];
   isRequestPending?: boolean;
+  isChatHistoryLoading?: boolean;
+  isFetchingChatHistory?: boolean;
 }
 
 const BotChat = ({
@@ -164,6 +167,8 @@ const BotChat = ({
   isDeleting,
   messagePair,
   isRequestPending,
+  isChatHistoryLoading,
+  isFetchingChatHistory,
 }: Props) => {
   const { toast } = useToast();
 
@@ -232,7 +237,10 @@ const BotChat = ({
       'setIsNotesClicked',
     ]);
   const { videoInfo } = useUploadFile();
-  const { isImageExpired } = useChatStore(['isImageExpired']);
+  const { isImageExpired, isDoneGeneratingActivity } = useChatStore([
+    'isImageExpired',
+    'isDoneGeneratingActivity',
+  ]);
 
   const [isImageLoaded, setImageLoaded] = useState(false);
 
@@ -1009,17 +1017,12 @@ const BotChat = ({
               )}
             </div>
           )}
-          {/* <Sources /> */}
 
-          {/* https://www.google.com/s2/favicons?sz=128&domain=cnbc.com */}
-          {/* {scrapedLinks && !isLastMessage && (
-            <>
-              <br />
-              <hr />
-
-              <ChatScrapedLinks scrapedLinks={scrapedLinks} />
-            </>
-          )} */}
+          {isDoneGeneratingActivity &&
+            isSuggestReply &&
+            (isChatHistoryLoading || isFetchingChatHistory) && (
+              <SuggestedRepliesSkeleton />
+            )}
 
           {!isBotTyping &&
             !isShare &&

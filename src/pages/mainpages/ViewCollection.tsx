@@ -35,6 +35,7 @@ import { IUpdateFolderRequestPayload } from '@/lib/typings/IBebotFolder';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
+import { useFolderStore } from '@/zustand/stores/folderStore';
 import { SlashIcon } from '@radix-ui/react-icons';
 import { PlusIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -64,6 +65,8 @@ const ViewCollection = () => {
     setSelectedFolderId,
     setRefetch,
   } = useChatDashboardStore();
+
+  const { folder, setFolder } = useFolderStore();
 
   // Hooks
 
@@ -214,6 +217,15 @@ const ViewCollection = () => {
     }
   }, [chatroomBottomInView, chatroomsHasNextPage]);
 
+  useEffect(() => {
+    if (currentFolderData) {
+      setFolder({
+        ...folder,
+        folderName: currentFolderData.folder_name,
+      })
+    }
+  }, [currentFolderData])
+
   if (!isCollectionValid || !isFolderExisting) {
     window.location.href = '/home';
   }
@@ -270,7 +282,10 @@ const ViewCollection = () => {
                           key="edit"
                           textValue="Edit"
                           className="cursor-pointer flex items-center gap-1"
-                          onClick={() => setEditFolderOpen(true)}
+                          onClick={() => {
+                            setSelectedFolderId(collection as string);
+                            setEditFolderOpen(true);
+                          }}
                         >
                           Edit
                         </DropdownMenuItem>

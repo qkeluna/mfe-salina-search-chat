@@ -255,7 +255,7 @@ const MessageBar = ({
 
   const { updateChatRoom } = bebotChatroomService();
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
-  const { mutateAsync: clearContextMutation } = useMutation(clearContext);
+  const { mutateAsync: clearContextMutation, isLoading: isClearingContext } = useMutation(clearContext);
   const { mutateAsync: selectAgentMutation } = useMutation(selectAgent);
   const { shareChat } = chatHistoryService();
   const { mutateAsync: shareChatMutation, isLoading: isShareLoading } =
@@ -660,11 +660,13 @@ const MessageBar = ({
           )}
         >
           <div className="relative flex items-center justify-center w-full gap-1 my-3">
-            <button
+            <TooltipWrapper content="Clear Context" side='bottom'>
+            <Button
               data-testid="context-clear-button-chatroom"
               id="context-clear-button-chatroom"
-              className="absolute p-0 transform -translate-y-1/2 bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2"
-              type="button"
+              className="absolute p-0 transform -translate-y-1/2 bg-transparent hover:bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2"
+              variant='ghost'
+              loading={isClearingContext}
               onClick={() => {
                 handleClearContext({
                   file_id: currentFileId || undefined,
@@ -691,9 +693,12 @@ const MessageBar = ({
                 className={cn(
                   'text-icon-main',
                   !isLoading && 'text-placeholder-main',
+                  isClearingContext && 'hidden'
                 )}
               />
-            </button>
+            </Button>
+            </TooltipWrapper>
+
             <motion.textarea
               id="query-area-chatroom"
               animate={{ height }}

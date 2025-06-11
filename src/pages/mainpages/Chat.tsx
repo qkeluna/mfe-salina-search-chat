@@ -194,6 +194,8 @@ const Chat = () => {
     agentQuery,
     setAgentQuery,
     setIsError,
+    setFileUploadError,
+    setOpenRedirectModal,
   } = useChatStore([
     'setChat',
     'chat',
@@ -209,6 +211,8 @@ const Chat = () => {
     'agentQuery',
     'setIsDoneGeneratingActivity',
     'setIsError',
+    'setFileUploadError',
+    'setOpenRedirectModal',
   ]);
 
   const { setShowPip, setResetPlayerState } = videoPlayerStore([
@@ -316,6 +320,7 @@ const Chat = () => {
   const {
     data: chatHistory,
     isLoading: isChatHistoryLoading,
+    isFetching: isFetchingChatHistory,
     fetchNextPage,
     hasNextPage,
     isRefetching: isRefetchingChatHistory,
@@ -780,8 +785,8 @@ const Chat = () => {
         xhr.responseText.includes('image_url')
       ) {
         queryClient.invalidateQueries(['chat_history']);
-        await chatHistoryRefresh();
         setIsDoneGeneratingActivity(true);
+        await chatHistoryRefresh();
 
         if (mode === 'short_summarize') {
           handleUpdateChatroom(currentRoomId as string, true, selectedModel);
@@ -1081,6 +1086,8 @@ const Chat = () => {
         query={query || ''}
         fileParams={!!fileParams}
         isRequestPending={isRequestPending}
+        isChatHistoryLoading={isChatHistoryLoading}
+        isFetchingChatHistory={isFetchingChatHistory}
       />
     ));
   };
@@ -1490,9 +1497,8 @@ const Chat = () => {
       }
 
       if (isInDocumentChatView && getChatHistoryData.length <= 1) {
-        setTimeout(() => {
-          window.location.href = '/home';
-        }, 2500);
+        setFileUploadError(progressUploadError || '');
+        setOpenRedirectModal(true);
       } else {
         toast({
           variant: 'destructive',
@@ -1589,10 +1595,10 @@ const Chat = () => {
 
   // Fetch next page when top is in view
   useEffect(() => {
-    if (topInview) {
+    if (topInview && hasNextPage && !isFetchingChatHistory) {
       fetchNextPage();
     }
-  }, [topInview]);
+  }, [topInview, hasNextPage, isFetchingChatHistory, fetchNextPage]);
 
   // Set selected model based on chat room data
   useEffect(() => {
