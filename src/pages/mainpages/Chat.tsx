@@ -1595,10 +1595,10 @@ const Chat = () => {
 
   // Fetch next page when top is in view
   useEffect(() => {
-    if (topInview) {
+    if (topInview && hasNextPage && !isFetchingChatHistory) {
       fetchNextPage();
     }
-  }, [topInview]);
+  }, [topInview, hasNextPage, isFetchingChatHistory, fetchNextPage]);
 
   // Set selected model based on chat room data
   useEffect(() => {
