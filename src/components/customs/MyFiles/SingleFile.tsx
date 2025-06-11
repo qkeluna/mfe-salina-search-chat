@@ -7,10 +7,12 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
 import { Skeleton } from '@/components/ui/skeleton';
+import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { getFileTypeIcon, videoFiles } from '@/lib/static/myFiles/fileType';
 import { IFiles } from '@/lib/typings/IFile';
 import { cn, getDateDistanceV1 } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { motion } from 'framer-motion';
 import { Clock } from 'lucide-react';
@@ -19,26 +21,25 @@ import { Img } from 'react-image';
 import ReactMarkdown from 'react-markdown';
 import { useMutation } from 'react-query';
 import remarkGfm from 'remark-gfm';
-import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 // import { getVideoThumnailIDB } from '@/lib/helpers/localforagehelper';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
 import { Button } from '@/components/ui';
 import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 // import { useNavigate } from 'react-router';
-import { useParams } from 'react-router-dom';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
+import { useParams } from 'react-router-dom';
 import DropdownSort from '../DropdownSort/DropdownSort';
 import FileMenus from './FileMenus';
 import MoveToFolderModal from './MoveToFolderModal';
 // import TooltipWrapper from '../Wrappers/TooltipWrapper';
+import FileProgress from './FileProgress';
 import ViewChatsModal from './ViewChatsModal';
 
 type Props = { refetch: boolean; filesLenght?: number } & IFiles;
@@ -136,7 +137,7 @@ const SingleFile = (props: Props) => {
 
   const [fetchChatRoomData] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [displayCurrentStatus] = useState(status);
+  const [displayCurrentStatus, setDisplayCurrentStatus] = useState(status);
 
   const isSelectedToAddFiles = selectedFiles.includes(_id!);
 
@@ -283,18 +284,22 @@ const SingleFile = (props: Props) => {
 
   const fileState = () => {
     if (displayCurrentStatus !== 'Done') {
-      // let progress = 0;
+      let progress = 0;
 
       if (videoFiles.includes(file_type?.toLowerCase()!)) {
-        // progress = 100;
+        progress = 100;
       }
 
       return (
         <div className="bg-card-main h-[10rem] flex justify-center items-center px-5">
-          <div className="text-center">
-            <p>Processing File...</p>
-            <p>{displayCurrentStatus}</p>
-          </div>
+          <FileProgress
+            fileType={file_type!}
+            displayCurrentStatus={displayCurrentStatus}
+            setDisplayCurrentStatus={setDisplayCurrentStatus}
+            progress={progress}
+            processId={transcription_id}
+            fileId={_id}
+          />
         </div>
       );
     }
@@ -314,6 +319,8 @@ const SingleFile = (props: Props) => {
         loader={
           <Skeleton className="h-[10rem] w-full rounded-none bg-slate-900/10" />
         }
+        // isLoading={true}
+        // onLoad={() => setLoading(false)}
         container={(children) => {
           return (
             <motion.div
@@ -323,6 +330,7 @@ const SingleFile = (props: Props) => {
                 opacity: 0,
               }}
               animate={{
+                // height: 'auto',
                 height: `${videoFiles.includes(file_type?.toLowerCase()!) ? 'auto' : '10rem'}`,
                 opacity: 1,
               }}
@@ -337,6 +345,7 @@ const SingleFile = (props: Props) => {
         }}
         loading="lazy"
         unloader={<Skeleton className="h-[10rem] w-full rounded-none" />}
+        // className="w-full max-h-[20rem] h-auto object-cover border border-solid border-b-0"
         className="w-full max-h-[20rem] h-auto object-cover"
       />
     );

@@ -1,10 +1,10 @@
 /* eslint-disable consistent-return */
-import { gsap } from 'gsap/all';
-import { CSSPlugin } from 'gsap';
-import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { useStopwatch } from 'react-timer-hook';
 import { ClockIcon } from '@radix-ui/react-icons';
+import { CSSPlugin } from 'gsap';
+import { gsap } from 'gsap/all';
+import { useEffect, useRef, useState } from 'react';
+import { useStopwatch } from 'react-timer-hook';
 
 interface Props {
   className?: string;
@@ -13,6 +13,8 @@ interface Props {
   hasStatus?: boolean;
   statusClassname?: string;
   timer?: boolean;
+  uploadStatus?: string;
+  errorStatus?: string;
 }
 
 const ProgressBar = ({
@@ -22,6 +24,8 @@ const ProgressBar = ({
   hasStatus = false,
   statusClassname,
   timer = false,
+  uploadStatus,
+  errorStatus,
 }: Props) => {
   const [progressBar, setProgressBar] = useState(
     Number(progress) < 0 ? 0 : Number(progress),
@@ -29,7 +33,7 @@ const ProgressBar = ({
   const bar = useRef<HTMLDivElement>(null);
   gsap.registerPlugin(CSSPlugin);
 
-  const { minutes, seconds, start } = useStopwatch();
+  const { minutes, seconds, start, pause } = useStopwatch();
 
   // useEffect(() => {
   //   const timeline = gsap.timeline();
@@ -75,6 +79,15 @@ const ProgressBar = ({
   }, [progressBar, progress]);
 
   useEffect(() => {
+    if (errorStatus) {
+      pause();
+      return;
+    }
+
+    start();
+  }, [errorStatus]);
+
+  useEffect(() => {
     start();
   }, []);
 
@@ -84,7 +97,7 @@ const ProgressBar = ({
         <div
           data-progress={progress}
           className={cn(
-            `flex-auto w-full h-2 border border-[#32D291] rounded-lg bg-gray-500`,
+            `flex-auto w-full h-2 border border-progressbar-bg rounded-lg bg-progressbar-bg`,
             className,
           )}
         >
@@ -117,6 +130,11 @@ const ProgressBar = ({
             {seconds.toString().padStart(2, '0')}
           </p>
         </div>
+      )}
+      {uploadStatus && (
+        <p className={cn('text-xs text-main', errorStatus && 'text-red-500')}>
+          - {errorStatus || uploadStatus}
+        </p>
       )}
     </div>
   );

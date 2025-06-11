@@ -36,6 +36,7 @@ type PushJobPayload = {
   url: string;
   file_id: string;
   chat_room_id?: string;
+  type?: string;
 };
 
 type UploadVideoFilePayload = {
@@ -154,10 +155,18 @@ export const useUploadVideo = () => {
       ...payload,
       transcriber: 'assemblyai',
       diarized: true,
-      chat_room_id: payload.chat_room_id,
+      // chat_room_id: payload.chat_room_id,
     };
 
-    const response = await POST<any>({
+    const response = await POST<{
+      success: boolean;
+      server_response: string;
+      data: {
+        file_id: string;
+        chat_room_id: string;
+        process_id: string;
+      };
+    }>({
       url: SALINA.NEW_WORKFLOW.PUSH,
       // params: {
       //   token: transformedPayload,
