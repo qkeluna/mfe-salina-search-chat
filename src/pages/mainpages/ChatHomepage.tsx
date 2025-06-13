@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import '@/styles/scrollbar.css';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { PlusIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { Outlet } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -31,6 +31,8 @@ const ChatHomepage = () => {
 
   const [collectionName, setCollectionName] = useState('');
   const [collectionDesc, setCollectionDesc] = useState('');
+
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const { addFolder, getInfiniteFolders } = useFolderService();
 
@@ -76,6 +78,14 @@ const ChatHomepage = () => {
       },
     );
   };
+
+  useEffect(() => {
+    setTimeout(() => {
+      if (createModalOpen && inputRef.current) {
+        inputRef.current.focus();
+      }
+    }, 0);
+  }, [createModalOpen]);
 
   return (
     <div
@@ -137,10 +147,16 @@ const ChatHomepage = () => {
               </Heading>
               <Input
                 id="collection-input-chathome"
+                ref={inputRef}
                 value={collectionName}
                 placeholder="Collection name"
                 className="w-full text-sm"
                 onChange={(e) => setCollectionName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    handleAddFolder();
+                  }
+                }}
               />
               <Textarea
                 id="query-area-chathome"

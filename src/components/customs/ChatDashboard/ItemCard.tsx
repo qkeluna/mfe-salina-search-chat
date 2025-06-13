@@ -15,6 +15,7 @@ import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { MoreVertical } from 'lucide-react'; // Bookmark
 import ReactMarkdown from 'react-markdown';
@@ -25,11 +26,11 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
+import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import AttachmentModal from './AttachmentModal';
 import EditCard from './EditCard';
 import MoveToCollectionModal from './MoveToCollectionModal';
-import { useFolderStore } from '@/zustand/stores/folderStore';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -67,8 +68,10 @@ const ItemCard = ({
     selectedChatId,
     isBulkDelete,
     selectedChatrooms,
+    isUpdatingCollection,
     setSelectedChatrooms,
     setOpenDeleteDialog,
+    setIsDraggingActive,
   } = useChatDashboardStore();
   const { setShowAgentSidebar, setModalConfig } = useMainStore([
     'setShowAgentSidebar',
@@ -132,11 +135,37 @@ const ItemCard = ({
     }
   };
 
+  const handleDragStart = (chatId: string) => {
+    setIsDraggingActive(true);
+
+    const isMultipleSelected = selectedChatrooms.length > 0;
+
+    if (isMultipleSelected) {
+      setSelectedChatId(
+        isSelectedForBulkDelete
+          ? selectedChatrooms
+          : [...selectedChatrooms, chatId],
+      );
+    } else {
+      setSelectedChatId([chatId]);
+      setSelectedChatrooms([]);
+    }
+  };
+
+  const handleDragEnd = () => {
+    setIsDraggingActive(false);
+    setSelectedChatId([]);
+    setSelectedChatrooms([]);
+  };
+
   return (
     <div
       className={cn(
-        'hover:shadow-lg duration-500 p-4 shadow-sm border-stroke-card bg-card-main hover:bg-hover-card border transition-all rounded-md cursor-pointer relative overflow-hidden group text-text-paragraph',
+        'hover:shadow-lg duration-500 p-4 shadow-sm border-stroke-card bg-card-main hover:bg-hover-card border transition-all rounded-md cursor-pointer active:cursor-grabbing relative overflow-hidden group text-text-paragraph',
         (isSelectedForBulkDelete || isItemSelected) && 'bg-nav-main',
+        isUpdatingCollection &&
+          selectedChatId.includes(id) &&
+          'hover:shadow-none hover:bg-hover-card/80',
       )}
       onClick={() => {
         if (fromModal) {
@@ -145,9 +174,28 @@ const ItemCard = ({
         }
         handleNavigate();
       }}
+      draggable={true}
+      onDragStart={() => handleDragStart(id)}
+      onDragEnd={handleDragEnd}
     >
-      <div className="space-y-1">
-        <div className="mb-2">
+      <div className="space-y-1 relative">
+        <div
+          className={cn(
+            'hidden',
+            isUpdatingCollection &&
+              selectedChatId.includes(id) &&
+              'absolute top-0 left-0 w-full h-full flex items-center justify-center',
+          )}
+        >
+          <AnimatedLoader className="text-text-paragraph/80" />
+        </div>
+
+        <div
+          className={cn(
+            'mb-2',
+            isUpdatingCollection && selectedChatId.includes(id) && 'opacity-0 ',
+          )}
+        >
           <div>
             <div className="flex items-center justify-between gap-4">
               <p className="font-semibold bg-red-500/0 w-full text-[1.1rem] truncate">
@@ -192,7 +240,12 @@ const ItemCard = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between w-full">
+        <div
+          className={cn(
+            'flex items-center justify-between w-full',
+            isUpdatingCollection && selectedChatId.includes(id) && 'opacity-0',
+          )}
+        >
           <span className="flex items-center justify-center gap-1 text-xxs">
             <Icon.ClockOutlined
               width={12}
@@ -231,10 +284,7 @@ const ItemCard = ({
                         setModalConfig({
                           modalOpen: true,
                           modalChildren: (
-                            <EditCard
-                              cardId={id}
-                              cardName={name}
-                            />
+                            <EditCard cardId={id} cardName={name} />
                           ),
                           modalClass: 'w-[min(90%,30rem)] p-0 overflow',
                         });
@@ -319,7 +369,14 @@ const ItemCard = ({
         </div>
       </div>
 
-      <div className="absolute aspect-square w-[2rem] rotate-45 bg-primary-500 transition-all opacity-0 group-hover:opacity-[1] left-0 top-0 -translate-x-1/2 -translate-y-1/2" />
+      <div
+        className={cn(
+          'absolute aspect-square w-[2rem] rotate-45 bg-primary-500 transition-all opacity-0 group-hover:opacity-[1] left-0 top-0 -translate-x-1/2 -translate-y-1/2',
+          isUpdatingCollection &&
+            selectedChatId.includes(id) &&
+            'group-hover:opacity-0',
+        )}
+      />
     </div>
   );
 };

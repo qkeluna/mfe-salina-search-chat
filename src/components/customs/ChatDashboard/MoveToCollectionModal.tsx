@@ -79,24 +79,9 @@ const MoveToCollectionModal = ({
   const { mutateAsync: updateFolderMutation, isLoading: updateFolderLoading } =
     useMutation(updateFolder);
 
-  //   const folderItems =
-  //     foldersDataMemo.length > 0
-  //       ? foldersDataMemo.map((item) => {
-  //           return {
-  //             ...item,
-  //             folderItemCount: item.chat_rooms?.length,
-  //           };
-  //         })
-  //       : [];
-
   const handleUpdateFolder = (payload: IUpdateFolderRequestPayload) => {
     updateFolderMutation(payload, {
       onSuccess: async () => {
-        // refetch();
-        // queryClient.invalidateQueries({
-        //   queryKey: ['infiniteChatrooms_inside_folder', 'infinite_folders'],
-        // });
-
         queryClient.resetQueries({
           queryKey: ['infiniteChatrooms_inside_folder'],
         });
@@ -107,8 +92,7 @@ const MoveToCollectionModal = ({
         if (refetchChatroom) {
           refetchChatroom();
         }
-        // setMoveModalOpen(false);
-        // setEditFolderOpen(false);
+
         setSelectedFolderId('');
         closeModal();
         toast({
@@ -116,14 +100,6 @@ const MoveToCollectionModal = ({
           title: toastLang.success,
           description: 'Chat has been moved to collection',
         });
-
-        // if (payload.folder_name && folderId) {
-        //   navigate(
-        //     `${MAIN_ROUTES.CHAT_HOMEPAGE}/${encodeURIComponent(
-        //       payload.folder_name,
-        //     )}?id=${payload.folder_id}`,
-        //   );
-        // }
       },
       onError: (error: any) => {
         toast({

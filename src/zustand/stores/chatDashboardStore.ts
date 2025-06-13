@@ -25,8 +25,11 @@ export interface ChatDashboardStore {
   refetch: any;
   setRefetch: (value: any) => void;
 
-  // refetch: any;
-  // setRefetch: (value: any) => void;
+  isDraggingActive: boolean;
+  setIsDraggingActive: (value: boolean) => void;
+
+  isUpdatingCollection: boolean;
+  setIsUpdatingCollection: (value: boolean) => void;
 }
 
 export const useChatDashboardStore = create<ChatDashboardStore>()((set) => {
@@ -55,5 +58,11 @@ export const useChatDashboardStore = create<ChatDashboardStore>()((set) => {
 
     refetch: () => {},
     setRefetch: (value: any) => set({ refetch: value }),
+
+    isDraggingActive: false,
+    setIsDraggingActive: (value: boolean) => set({ isDraggingActive: value }),
+
+    isUpdatingCollection: false,
+    setIsUpdatingCollection: (value: boolean) => set({ isUpdatingCollection: value }),
   };
 });

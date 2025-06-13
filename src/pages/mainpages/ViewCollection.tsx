@@ -40,30 +40,28 @@ import { SlashIcon } from '@radix-ui/react-icons';
 import { PlusIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { useMutation } from 'react-query';
+import { useMutation, useQueryClient } from 'react-query';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import {
   useNavigate,
-  useOutletContext,
   useParams,
   useSearchParams,
 } from 'react-router-dom';
-
-interface OutletContext {
-  refetchFolder: () => void;
-}
 
 const ViewCollection = () => {
   // Stores
 
   const {
+    selectedChatId,
+    addToChatroomOpen,
+    isDraggingActive,
     setEditFolderOpen,
     setDeleteFolderOpen,
     setAddToChatroomOpen,
-    addToChatroomOpen,
     setSelectedChatId,
     setSelectedFolderId,
     setRefetch,
+    setIsUpdatingCollection,
   } = useChatDashboardStore();
 
   const { folder, setFolder } = useFolderStore();
@@ -74,8 +72,8 @@ const ViewCollection = () => {
   const { ref: chatroomBottomRef, inView: chatroomBottomInView } = useInView({
     threshold: 0,
   });
-  const { refetchFolder } = useOutletContext<OutletContext>();
   const isDesktopView = useMediaQuery('(min-width: 770px)');
+  const queryClient = useQueryClient();
 
   const [searchParams] = useSearchParams();
   const searchTitle = searchParams.get('query');
@@ -97,6 +95,8 @@ const ViewCollection = () => {
   // States
 
   const [sort, setSort] = useState('date-updated-desc');
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
+
   const isCollectionValid = collection
     ? isValidObjectId(collection)
     : undefined;
@@ -183,11 +183,22 @@ const ViewCollection = () => {
   // Update folder
   const handleUpdateFolder = (payload: IUpdateFolderRequestPayload) => {
     updateFolderMutation(payload, {
-      onSuccess: () => {
-        refetchFolder();
-        refetchChatrooms();
+      onSuccess: async () => {
+        await Promise.allSettled([
+          [
+            'infiniteChatrooms_inside_folder',
+            'infinite_folders',
+            'infinite_chatrooms',
+          ].forEach((queryKey) => {
+            queryClient.invalidateQueries({
+              queryKey,
+            });
+          }),
+        ]);
+
         setAddToChatroomOpen(false);
         setEditFolderOpen(false);
+        setIsDraggingOver(false);
         setSelectedChatId([]);
         toast({
           variant: 'success',
@@ -203,6 +214,30 @@ const ViewCollection = () => {
         });
       },
     });
+  };
+
+  const handleDrop = () => {
+    if (selectedChatId.length > 0 && isDraggingActive) {
+      setIsUpdatingCollection(true);
+
+      const updateFolderPayload: IUpdateFolderRequestPayload = {
+        folder_id: collection as string,
+        chat_room_ids: selectedChatId,
+        method: 'remove',
+        folder_type: 'chat_room',
+      };
+
+      handleUpdateFolder(updateFolderPayload);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    setIsDraggingOver(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDraggingOver(false);
   };
 
   useEffect(() => {
@@ -222,9 +257,9 @@ const ViewCollection = () => {
       setFolder({
         ...folder,
         folderName: currentFolderData.folder_name,
-      })
+      });
     }
-  }, [currentFolderData])
+  }, [currentFolderData]);
 
   if (!isCollectionValid || !isFolderExisting) {
     window.location.href = '/home';
@@ -243,10 +278,13 @@ const ViewCollection = () => {
             <BreadcrumbList className="flex items-center gap-4">
               <BreadcrumbItem className="flex w-fit">
                 <BreadcrumbLink
-                  className="cursor-pointer text-xl text-textPrimary-500 hover:underline"
+                  className={cn("cursor-pointer text-xl text-textPrimary-500 hover:underline", isDraggingOver && 'text-text-paragraph font-semibold')}
                   onClick={() => {
                     navigate(MAIN_ROUTES.CHAT_HOMEPAGE);
                   }}
+                  onDrop={handleDrop}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
                 >
                   My Chats
                 </BreadcrumbLink>
@@ -372,7 +410,7 @@ const ViewCollection = () => {
                 1080: 3,
               }}
             >
-              <Masonry gutter="1rem" className="mt-6">
+              <Masonry gutter="1rem">
                 {chatRoomItems.length > 0 &&
                   chatRoomItems.map((item) => (
                     <div

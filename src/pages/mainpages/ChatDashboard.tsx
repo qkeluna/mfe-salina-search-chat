@@ -42,8 +42,8 @@ const ChatDashboard = () => {
     setSelectedChatrooms,
     setSelectedChatId,
     setOpenDeleteDialog,
-    // openDeleteDialog,
     setRefetch,
+    setIsDraggingActive,
   } = useChatDashboardStore();
 
   const { setModalConfig } = useMainStore(['setModalConfig']);
@@ -133,6 +133,8 @@ const ChatDashboard = () => {
                   onClick={() => {
                     setIsBulkDelete(false);
                     setSelectedChatrooms([]);
+                    setSelectedChatId([]);
+                    setIsDraggingActive(false);
                   }}
                 >
                   <Icon.Close className="size-4 text-text-paragraph" />

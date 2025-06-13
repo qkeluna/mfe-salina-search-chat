@@ -86,8 +86,6 @@ const CollectionSidebar = ({
     refetch: refetchChatrooms,
   } = useChatDashboardStore();
 
-  // console.log(selectedFolderId);
-
   const { updateFolder, deleteFolder } = useFolderService();
 
   const { mutateAsync: updateFolderMutation, isLoading: updateFolderLoading } =
@@ -102,10 +100,6 @@ const CollectionSidebar = ({
 
   const [title, setTitle] = useState('');
   const [prevTitle, setPrevTitle] = useState('');
-
-  // const folderChatrooms = state
-  //   ? (state.chatRooms as Array<z.infer<typeof chatroomSchema>>)
-  //   : [];
 
   const folderId = searchParams.get('id');
 

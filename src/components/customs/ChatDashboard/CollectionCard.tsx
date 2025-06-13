@@ -9,12 +9,20 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { formatTimeAgoCompact } from '@/lib/utils';
+import { toast } from '@/components/ui/use-toast';
+import { useFolderService } from '@/dataServices/bebot/folder';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import { IUpdateFolderRequestPayload } from '@/lib/typings/IBebotFolder';
+import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { Clock, MoreVertical } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useMutation, useQueryClient } from 'react-query';
+import { useNavigate, useParams } from 'react-router-dom';
 import { TooltipWrapper } from '../Wrappers';
+import { cp } from 'fs';
 
 interface Props {
   folderName: string;
@@ -36,13 +44,66 @@ const CollectionCard = ({
   setPrevTitle,
 }: Props) => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
-  const { setEditFolderOpen, setDeleteFolderOpen, setSelectedFolderId, setSelectedChatId } =
-    useChatDashboardStore();
+  const {
+    setEditFolderOpen,
+    setDeleteFolderOpen,
+    setSelectedFolderId,
+    selectedChatId,
+    isDraggingActive,
+    setSelectedChatId,
+    setIsUpdatingCollection,
+  } = useChatDashboardStore();
 
   const relativeDateCreated = formatTimeAgoCompact(dateCreated);
-
   const relativeDateUpdated = formatTimeAgoCompact(dateUpdated);
+
+  const { collection } = useParams();
+  const collectionId = collection as string;
+
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
+
+  const { updateFolder } = useFolderService();
+  const { mutateAsync: updateFolderMutation } = useMutation(updateFolder);
+
+  const handleUpdateFolder = (payload: IUpdateFolderRequestPayload) => {
+    updateFolderMutation(payload, {
+      onSuccess: async () => {
+        await Promise.allSettled([
+          [
+            'infiniteChatrooms_inside_folder',
+            'infinite_folders',
+            'infinite_chatrooms',
+          ].forEach((queryKey) => {
+            queryClient.invalidateQueries({
+              queryKey,
+            });
+          }),
+        ]);
+
+        setSelectedFolderId('');
+        setSelectedChatId([]);
+        setIsUpdatingCollection(false);
+        setIsDraggingOver(false);
+        toast({
+          variant: 'success',
+          title: toastLang.success,
+          description: 'Chat has been moved to collection',
+        });
+      },
+      onError: (error: any) => {
+        setIsUpdatingCollection(false);
+        setIsDraggingOver(false);
+
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: error.response?.data.message || errorLang.tryAgain,
+        });
+      },
+    });
+  };
 
   const handleViewFolder = () => {
     setTitle(folderName);
@@ -51,10 +112,53 @@ const CollectionCard = ({
     navigate(`${MAIN_ROUTES.CHAT_HOMEPAGE}/${folderId}`);
   };
 
+  const handleDrop = () => {
+    if (selectedChatId.length > 0 && isDraggingActive) {
+      if (collectionId === folderId) {
+        return;
+      }
+
+      setIsUpdatingCollection(true);
+
+      console.log({ folderId, collectionId });
+
+      const updateFolderPayload: IUpdateFolderRequestPayload = {
+        folder_id: collectionId ? collectionId : folderId,
+        chat_room_ids: selectedChatId,
+        method: collectionId ? 'move' : 'add',
+        folder_type: 'chat_room',
+      };
+
+      if (collectionId) {
+        updateFolderPayload.new_folder_id = folderId;
+      }
+
+      console.log({ updateFolderPayload });
+      handleUpdateFolder(updateFolderPayload);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDraggingOver(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDraggingOver(false);
+  };
+
   return (
     <div
-      className="flex flex-col gap-2 w-full bg-background-home-agents rounded-md px-5 py-3 cursor-pointer text-text-paragraph hover:shadow-lg duration-500"
+      className={cn(
+        'flex flex-col gap-2 w-full bg-background-home-agents rounded-md px-5 py-3 cursor-pointer text-text-paragraph hover:shadow-lg duration-500',
+        isDraggingOver && 'bg-single-folder opacity-35 shadow-lg',
+        isDraggingOver && collectionId === folderId && 'cursor-no-drop shadow-none',
+        collectionId === folderId && 'bg-single-folder opacity-35 pointer-events-none',
+      )}
       onClick={() => handleViewFolder()}
+      onDrop={handleDrop}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
     >
       <div className="flex items-center gap-2 justify-between">
         <span className="font-semibold text-sm bg-red-500/0 truncate w-full">
