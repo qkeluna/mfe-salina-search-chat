@@ -55,11 +55,14 @@ const ActivityTrackerItem = ({
     if (text.includes('"function_name"')) {
       const parts = text.split('```');
       const textArea = parts[0];
-      const codeBlock = parts[1].replace('json', '').trim();
-
-      // console.log(`textArea: ${textArea} codeBlock: ${codeBlock}`);
-
-      return `${textArea}\n\`\`\`json\n${codeBlock.trim()}\n\`\`\``;
+      
+      // Check if parts[1] exists
+      if (parts.length > 1 && parts[1]) {
+        const codeBlock = parts[1].replace('json', '').trim();
+        return `${textArea}\n\`\`\`json\n${codeBlock.trim()}\n\`\`\``;
+      }
+      
+      return text;
     }
     return text;
   };
