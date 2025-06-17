@@ -1,6 +1,7 @@
 import { agentInitialValue } from '@/lib/constants';
 import { IAgent } from '@/lib/typings/IAgentHomepage';
 import {
+  ChatModel,
   IQueryParams,
   IReferenceClickPayload,
 } from '@/lib/typings/IBebotChatroom';
@@ -60,6 +61,9 @@ export interface ChatroomStoreState {
 
   isSlowProcessDone: boolean;
   setIsSlowProcessDone: (value: boolean) => void;
+
+  chatModels: ChatModel[];
+  setChatModels: (value: ChatModel[]) => void;
 }
 
 export const useChatroomStore = create<ChatroomStoreState>()(
@@ -132,6 +136,9 @@ export const useChatroomStore = create<ChatroomStoreState>()(
         isSlowProcessDone: false,
         setIsSlowProcessDone: (value: boolean) =>
           set({ isSlowProcessDone: value }),
+
+        chatModels: [],
+        setChatModels: (value: ChatModel[]) => set({ chatModels: value }),
       };
     },
     {

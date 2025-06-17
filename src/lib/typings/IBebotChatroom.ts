@@ -6,6 +6,7 @@ import {
   updateChatroomRequestSchema,
   updateChatroomResponseSchema,
 } from '@/schema/bebot';
+import { ResponseMetaPaginationSchema } from '@/schema/common';
 import { z } from 'zod';
 
 export type IChatRoomRequestPayload = z.infer<typeof chatroomRequestSchema>;
@@ -73,4 +74,22 @@ export interface IQueryParams {
   query: string;
   mode: string;
   source: string;
+}
+
+export interface ChatModel {
+  _id: string;
+  model: string,
+  name: string,
+  description: string | null,
+  max_tokens: string | null,
+  context_window_token: string | null,
+  is_active: boolean,
+  provider: string | null
+}
+
+export interface IChatModelsResponse {
+  success: boolean;
+  server_response: boolean;
+  data: ChatModel[];
+  metadata: z.infer<typeof ResponseMetaPaginationSchema>;
 }

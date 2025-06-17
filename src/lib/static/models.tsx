@@ -17,6 +17,11 @@ export const selectOptions = [
     value: 'gpt-4o',
     icon: <AiFillThunderbolt className="text-primary-500 size-full" />,
   },
+  {
+    label: 'GPT 4.1',
+    value: 'gpt-4.1',
+    icon: <AiFillThunderbolt className="text-primary-500 size-full" />,
+  },
   //   h-6 w-6 rounded-full bg-single-folder group-hover:bg-white mr-4 flex items-center justify-center
   // {
   //   label: 'GPT 4',
@@ -75,8 +80,20 @@ export const selectOptions = [
     ),
   },
   // {
-  //   label: 'Gemini 1.5 Pro',
-  //   value: `google/gemini-1.5-pro`,
+  //   label: 'Claude 4 - Sonnet',
+  //   value: 'anthropic/claude-sonnet-4-20250514',
+  //   icon: (
+  //     <img
+  //       src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.anthropic.com&size=128"
+  //       alt="sonnet"
+  //       height={12}
+  //       width={12}
+  //     />
+  //   ),
+  // },
+  // {
+  //   label: 'Gemini 2.5 Flash',
+  //   value: `gemini-2.5-flash-preview-05-20`,
   //   icon: <Gemini />,
   // },
   // {
