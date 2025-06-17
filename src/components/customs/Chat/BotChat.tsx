@@ -339,7 +339,7 @@ const BotChat = ({
     children,
   }: ReferenceProps) => {
     const commonClassName =
-      'text-[#27286D] hover:text-white ml-1.5 font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full';
+      'text-[#1462EC] hover:text-[#1462EC]/60 ml-1.5 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full';
 
     return isExternalLink ? (
       <a
@@ -606,7 +606,6 @@ const BotChat = ({
                       .replace(FOOTNOTES_REGEX, '')
                       .replace(/\s*"marker":\s*"End of Sources"*/, ''),
                     sources: recoverFootNotes(),
-
                     isSharedInPublic: isShare,
                   })}
                   remarkPlugins={[remarkGfm]}
@@ -629,7 +628,7 @@ const BotChat = ({
                     ),
                     h3: ({ children, ...props }) => (
                       <h3
-                        className="text-2xl font-semibold tracking-tight text-text-paragraph"
+                        className="text-xl font-semibold tracking-tight text-text-paragraph"
                         {...props}
                       >
                         {children}
@@ -637,7 +636,7 @@ const BotChat = ({
                     ),
                     h4: ({ children, ...props }) => (
                       <h4
-                        className="text-xl font-semibold tracking-tight text-text-paragraph"
+                        className="text-lg font-semibold tracking-tight text-text-paragraph"
                         {...props}
                       >
                         {children}
@@ -661,7 +660,7 @@ const BotChat = ({
                     ),
                     ul: ({ children, ...props }) => (
                       <ul
-                        className="list-disc ml-5 mt-1 mb-2 text-text-paragraph"
+                        className="list-disc ml-5 mt-1 mb-4 text-base text-text-paragraph"
                         {...props}
                       >
                         {children}
@@ -669,11 +668,19 @@ const BotChat = ({
                     ),
                     ol: ({ children, ...props }) => (
                       <ol
-                        className="list-decimal ml-5 mt-1 mb-2 text-text-paragraph"
+                        className="list-decimal ml-5 mt-1 mb-4 text-base text-text-paragraph"
                         {...props}
                       >
                         {children}
                       </ol>
+                    ),
+                    li: ({ children, ...props }) => (
+                      <li
+                        className="list-disc ml-5 mt-1 mb-4 text-base text-text-paragraph"
+                        {...props}
+                      >
+                        {children}
+                      </li>
                     ),
                     blockquote: ({ children, ...props }) => (
                       <blockquote
@@ -683,9 +690,14 @@ const BotChat = ({
                         {children}
                       </blockquote>
                     ),
+                    strong: ({ children, ...props }) => (
+                      <strong className="font-semibold text-text-paragraph" {...props}>
+                        {children}
+                      </strong>
+                    ),
                     p: ({ children, ...props }) => (
                       <p
-                        className="mb-4 whitespace-pre-line break-words text-[0.968rem] leading-7 text-text-paragraph"
+                        className="mb-4 whitespace-pre-line break-words text-base leading-7 text-text-paragraph"
                         {...props}
                       >
                         {children}
@@ -707,7 +719,7 @@ const BotChat = ({
                         return (
                           <div className="inline-block" id="footnote-file">
                             <div
-                              className="text-[#27286D] w-fit ml-1.5  flex items-center justify-center hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
+                              className="text-[#1462EC] w-fit ml-1.5  flex items-center justify-center hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full"
                               onClick={() => {
                                 setShowNotes(true);
                                 setShowPip(false);
@@ -879,7 +891,7 @@ const BotChat = ({
                         return (
                           <div
                             className={cn(
-                              'mb-2 text-[#27286D] w-fit ml-1.5 hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full inline-block',
+                              'mb-2 text-[#1462EC] w-fit ml-1.5 hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full inline-block',
                             )}
                             id="footnote-video"
                             onMouseDown={() => {
@@ -927,7 +939,7 @@ const BotChat = ({
                     },
                     sub: ({ children, ...props }) => (
                       <sub
-                        className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#27286D] px-1 rounded-full"
+                        className="text-[#1462EC] hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#1462EC] px-1 rounded-full"
                         {...props}
                       >
                         {children}
@@ -935,7 +947,7 @@ const BotChat = ({
                     ),
                     sup: ({ children, ...props }) => (
                       <sub
-                        className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#27286D] px-1 rounded-full"
+                        className="text-[#1462EC] hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#1462EC] px-1 rounded-full"
                         {...props}
                       >
                         {children}

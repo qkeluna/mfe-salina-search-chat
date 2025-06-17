@@ -3,6 +3,7 @@ import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { Icon } from '@iconify/react';
+import ReactMarkdown from 'react-markdown';
 import { useLocation } from 'react-router-dom';
 
 interface Props {
@@ -32,7 +33,7 @@ const AnimatedButton = ({ item, onClick, id }: Props) => {
           theme === 'light' && 'text-[#333333] hover:text-text-paragraph',
         )}
       >
-        {item}
+        <ReactMarkdown children={item} />
 
         <Icon
           icon="fluent:send-24-filled"

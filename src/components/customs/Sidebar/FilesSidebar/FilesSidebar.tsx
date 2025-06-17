@@ -202,7 +202,7 @@ const FilesSidebar = ({
       {showFilesSidebar && (
         <motion.div
           className={cn(
-            'bg-background-main border-l border-stroke-card text-text-paragraph h-[calc(100vh-60px)] w-[350px] min-w-0 flex flex-col gap-2 right-auto relative',
+            'bg-background-main border-l border-stroke-card text-text-paragraph h-[calc(100vh-60px)] w-[350px] min-w-0 flex flex-col gap-2 right-0 relative',
             parentClassname,
             (showAgentSidebar || (!isInDocument && showPdfViewer)) && 'hidden',
             (isPortrait || !isDesktopView) && 'absolute z-10 right-0',

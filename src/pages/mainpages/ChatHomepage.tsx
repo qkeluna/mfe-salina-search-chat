@@ -80,13 +80,13 @@ const ChatHomepage = () => {
   return (
     <div
       className={cn(
-        'grid min-[965px]:grid-cols-[3.5fr_18rem] w-full scrollbar h-[92dvh] overflow-y-auto bg-input-and-foreground-main',
+        'grid min-[965px]:grid-cols-[3.5fr_18rem] w-full scrollbar h-[92dvh] overflow-y-auto bg-input-and-foreground-main rounded-lg',
       )}
     >
       <div className="py-4 px-6 bg-red-500/0 w-full">
         <Outlet context={{ refetchFolder }} />
       </div>
-      <div className="bg-red-300/0 min-[965px]:border-l space-y-4 border-stroke-card px-5 pt-5 min-w-0 mb-5 w-full min-[965px]:mb-0 order-first min-[965px]:order-last">
+      <div className="bg-red-300/0 min-[965px]:border-l space-y-4 border-stroke-main px-5 pt-5 min-w-0 mb-5 w-full min-[965px]:mb-0 order-first min-[965px]:order-last">
         {foldersLoading ? (
           <div className="flex flex-col space-y-4 w-full">
             <Skeleton className="w-[80%] h-8 rounded-md" />
@@ -94,7 +94,7 @@ const ChatHomepage = () => {
           </div>
         ) : (
           <>
-            <Heading className="font-semibold mb-1" level={4}>
+            <Heading className="font-semibold mb-1 text-text-heading" level={4}>
               My Collections
             </Heading>
             <Button

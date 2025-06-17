@@ -4,6 +4,7 @@ import Icon from '@/assets/icons/Icon';
 import AddToChatroomContent from '@/components/customs/ChatDashboard/AddToChatroomContent';
 import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
 import SortData from '@/components/customs/DropdownSort/SortData';
+import EmptyDashboard from '@/components/customs/EmptyDashboard/EmptyDashboard';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
 import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
 import { Modal } from '@/components/customs/Wrappers';
@@ -256,7 +257,7 @@ const ViewCollection = () => {
                 <SlashIcon className="text-textPrimary-500" />
               </BreadcrumbSeparator>
               <BreadcrumbItem className="flex gap-2">
-                <BreadcrumbLink className="truncate max-w-[20rem] text-xl font-semibold hover:underline cursor-default bg-red-500/0 text-text-paragraph">
+                <BreadcrumbLink className="truncate max-w-[20rem] text-xl font-semibold hover:underline cursor-default bg-red-500/0 text-text-heading">
                   {currentFolderData
                     ? ellipseText(currentFolderData.folder_name, 25)
                     : ''}
@@ -319,7 +320,7 @@ const ViewCollection = () => {
           Add Chatroom
         </Button>
       </div>
-      <div className="flex gap-2">
+      <div className="flex gap-2 mt-[7px]">
         <Searchbar className="max-[600px]:w-full" />
         <SortData
           selectTriggerClassName="font-normal min-w-0 bg-background-main text-text-paragraph border-stroke-main"
@@ -338,7 +339,7 @@ const ViewCollection = () => {
             1980: 5,
           }}
         >
-          <Masonry gutter="1rem" className="">
+          <Masonry gutter="1rem" className="mt-2">
             {Array.from({
               length: Math.min(chatRoomItems.length || 15, 15),
             }).map((_, idx) => {
@@ -360,9 +361,9 @@ const ViewCollection = () => {
         <>
           {' '}
           {chatRoomItems.length === 0 && !isChatroomsLoading ? (
-            <div className="flex items-center justify-center p-2 w-full text-text-paragraph">
-              <span className="text-xxs">Nothing to see here</span>
-            </div>
+              <div className="flex items-center justify-center p-2 w-full">
+                <EmptyDashboard />
+              </div>
           ) : (
             <ResponsiveMasonry
               className="w-full"
@@ -372,7 +373,7 @@ const ViewCollection = () => {
                 1080: 3,
               }}
             >
-              <Masonry gutter="1rem" className="mt-6">
+              <Masonry gutter="1rem" className="mt-2">
                 {chatRoomItems.length > 0 &&
                   chatRoomItems.map((item) => (
                     <div

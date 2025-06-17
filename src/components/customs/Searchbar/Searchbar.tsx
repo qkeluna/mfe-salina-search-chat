@@ -56,7 +56,7 @@ const Searchbar = ({ className }: SearchbarProps) => {
   return (
     <Input
       id="search-input-searchbar"
-      icon={<SearchIcon size={20} className="aspect-square text-[#7B7B80]" />}
+      icon={<SearchIcon size={20} className="aspect-square text-placeholder-main" />}
       searchTextOffset="pl-[2.5rem]"
       // defaultValue={queryValue!}
       placeholder={`${myAgents ? 'Search' : 'Search'}`}

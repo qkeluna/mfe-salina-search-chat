@@ -122,26 +122,15 @@ const FileCard = ({ file }: Props) => {
             <Icon.File width={40} height={40} className="text-[#3090FB]" />
           )}
         </div>
-        {/* <File width={40} height={40} color="#3090FB" /> */}
-        <div className="flex flex-col items-start justify-start ml-2 text-xs text-text-paragraph">
-          <span className="w-full font-bold">
+        <div className="flex flex-col items-start justify-start ml-2 text-text-paragraph">
+          <span className="w-full text-base font-medium">
             {ellipseText(file.file_name || file.title || '', 40)}
           </span>
 
-          <span className="text-[.65rem]">
+          <span className="text-xs text-placeholder-main">
             {file.file_type && convertMimeToExtension(file.file_type) && (
               <span className="font-medium uppercase">{file.file_type}</span>
             )}
-            {/* {(file.file_type && convertMimeToExtension(file.file_type)) || (
-              <span
-                className={cn(
-                  'uppercar',
-                  !videoFiles.includes(file.file_type) && 'upppercase',
-                )}
-              >
-                {file.file_type}
-              </span>
-            )} */}
             {file.publisher && `• ${file.publisher}`}{' '}
             {file.file_size && `• ${bytesToMB(file.file_size)}MB`}
             {file.date_published &&

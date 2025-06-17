@@ -53,11 +53,11 @@ const CollectionCard = ({
 
   return (
     <div
-      className="flex flex-col gap-2 w-full bg-background-home-agents rounded-md px-5 py-3 cursor-pointer text-text-paragraph hover:shadow-lg duration-500"
+      className="flex flex-col gap-2 w-full bg-background-home-agents rounded-md px-5 py-3 cursor-pointer text-text-paragraph hover:shadow-lg hover:bg-placeholder-main duration-500"
       onClick={() => handleViewFolder()}
     >
       <div className="flex items-center gap-2 justify-between">
-        <span className="font-semibold text-sm bg-red-500/0 truncate w-full">
+        <span className="font-medium text-sm bg-red-500/0 truncate w-full">
           {folderName}
         </span>
         <DropdownMenu>
@@ -67,7 +67,7 @@ const CollectionCard = ({
               asChild
               className="cursor-pointer"
             >
-              <MoreVertical className="cursor-pointer rotate-90 h-4 flex-shrink-0 font-normal" />
+              <MoreVertical className="cursor-pointer rotate-90 h-4 flex-shrink-0 font-normal text-[#71717A]" />
             </DropdownMenuTrigger>
           </TooltipWrapper>
           <DropdownMenuContent
@@ -120,7 +120,7 @@ const CollectionCard = ({
         className="flex items-center justify-between text-xxs gap-3"
         onClick={() => handleViewFolder()}
       >
-        <div className="flex items-center gap-1 ">
+        <div className="flex items-center gap-1 text-[#71717A]">
           <Clock className="h-[10px] w-[10px]" /> {relativeDateCreated}
         </div>
         <span className="hidden">Updated {relativeDateUpdated}</span>

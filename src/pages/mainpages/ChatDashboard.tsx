@@ -117,7 +117,7 @@ const ChatDashboard = () => {
   return (
     <div className="w-full min-w-0 space-y-[1rem]">
       <div className="flex items-center h-[2.5rem]">
-        <Heading className="font-semibold text-black " level={4}>
+        <Heading className="font-semibold text-text-heading" level={4}>
           My Chats
         </Heading>
       </div>
@@ -230,11 +230,12 @@ const ChatDashboard = () => {
                 sortItems={SortChatroom}
               />
             </div>
-            <div className="flex items-center justify-end gap-1">
+            <div className="flex items-center justify-end">
               <Button
                 id="select-button-chatdashboard"
                 variant="outline"
                 className="bg-background-main text-text-paragraph border-stroke-main text-sm px-3 py-2 hover:bg-hover-main hover:text-text-paragraph"
+                childClass="gap-1"
                 icon={<Icon.CheckboxUnchecked className="size-4" />}
                 onClick={() => setIsBulkDelete(true)}
               >

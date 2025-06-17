@@ -414,7 +414,7 @@ const ActivitySidebar = ({
   return (
     <div
       className={cn(
-        'w-[394px] bg-home-card py-10 px-6 space-y-4 sticky top-0 overflow-y-auto scrollbar',
+        'w-[394px] bg-home-card pl-3 space-y-4 sticky top-0 overflow-y-auto scrollbar',
         isLastMessage && 'h-[calc(100vh-61px)]',
       )}
     >

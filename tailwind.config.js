@@ -89,15 +89,6 @@ module.exports = {
           500: '#32D291',
         },
 
-        // 'salina-dark': {
-        //   background: '#202020',
-        //   card: '#393937', // default state
-        //   'input-field': '#2B2A27',
-        //   placeholder: '#A4A39F',
-        //   stroke: '#6C6A60',
-        //   text: '#DFDFDF',
-        // },
-
         // background
         'background-main': 'rgb(var(--color-background-main) / <alpha-value>)',
         'background-home': 'rgb(var(--color-background-home) / <alpha-value>)',
@@ -137,6 +128,7 @@ module.exports = {
         'placeholder-main':
           'rgb(var(--color-placeholder-main) / <alpha-value>)',
         'text-main': 'hsl(var(--color-text-main))',
+        'text-heading': 'rgb(var(--color-text-heading) / <alpha-value>)',
         'text-paragraph': 'rgb(var(--color-text-paragraph) / <alpha-value>)',
         'text-transcript-header':
           'rgb(var(--color-text-transcript-header) / <alpha-value>)',
