@@ -255,7 +255,8 @@ const MessageBar = ({
 
   const { updateChatRoom } = bebotChatroomService();
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
-  const { mutateAsync: clearContextMutation, isLoading: isClearingContext } = useMutation(clearContext);
+  const { mutateAsync: clearContextMutation, isLoading: isClearingContext } =
+    useMutation(clearContext);
   const { mutateAsync: selectAgentMutation } = useMutation(selectAgent);
   const { shareChat } = chatHistoryService();
   const { mutateAsync: shareChatMutation, isLoading: isShareLoading } =
@@ -660,43 +661,44 @@ const MessageBar = ({
           )}
         >
           <div className="relative flex items-center justify-center w-full gap-1 my-3">
-            <TooltipWrapper content="Clear Context" side='bottom'>
-            <Button
-              data-testid="context-clear-button-chatroom"
-              id="context-clear-button-chatroom"
-              className="absolute p-0 transform -translate-y-1/2 bg-transparent hover:bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2"
-              variant='ghost'
-              loading={isClearingContext}
-              onClick={() => {
-                handleClearContext({
-                  file_id: currentFileId || undefined,
-                  chat_room_id: (currentRoomId as string) || activeChatroomId!,
-                  message: '',
-                  user_id: user._id,
-                });
-              }}
-              disabled={
-                !activeChatroomId ||
-                isBotTyping ||
-                isLoading ||
-                (messages && messages.length < 2) ||
-                !!(
-                  fileProgress &&
-                  fileProgress <= 100 &&
-                  fileStatus === 'Processing'
-                )
-              }
-            >
-              <Icon.BroomIcon
-                height={24}
-                width={20}
-                className={cn(
-                  'text-icon-main',
-                  !isLoading && 'text-placeholder-main',
-                  isClearingContext && 'hidden'
-                )}
-              />
-            </Button>
+            <TooltipWrapper content="Clear Context" side="bottom">
+              <Button
+                data-testid="context-clear-button-chatroom"
+                id="context-clear-button-chatroom"
+                className="absolute p-0 transform -translate-y-1/2 bg-transparent hover:bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2"
+                variant="ghost"
+                loading={isClearingContext}
+                onClick={() => {
+                  handleClearContext({
+                    file_id: currentFileId || undefined,
+                    chat_room_id:
+                      (currentRoomId as string) || activeChatroomId!,
+                    message: '',
+                    user_id: user._id,
+                  });
+                }}
+                disabled={
+                  !activeChatroomId ||
+                  isBotTyping ||
+                  isLoading ||
+                  (messages && messages.length < 2) ||
+                  !!(
+                    fileProgress &&
+                    fileProgress <= 100 &&
+                    fileStatus === 'Processing'
+                  )
+                }
+              >
+                <Icon.BroomIcon
+                  height={24}
+                  width={20}
+                  className={cn(
+                    'text-icon-main',
+                    !isLoading && 'text-placeholder-main',
+                    isClearingContext && 'hidden',
+                  )}
+                />
+              </Button>
             </TooltipWrapper>
 
             <motion.textarea
@@ -1007,16 +1009,20 @@ const MessageBar = ({
             )}
             <div className="w-full flex flex-wrap md:flex-nowrap items-center justify-between gap-2 h-[2rem]">
               <div className="flex items-center justify-start h-full gap-2">
-                <div className="items-center px-3 py-1 border border-solid h-full rounded-md text-sm flex gap-2 bg-card-main hover:bg-hover-card border-stroke-main focus:stroke-main text-text-paragraph">
-                  <span className="flex items-center justify-center p-1 rounded-full bg-single-folder size-6 group-hover:bg-white">
-                    {selectedModelLabel?.icon || (
-                      <AiFillThunderbolt className="text-primary-500 size-full" />
-                    )}
-                  </span>
-                  <span className={cn('', isInDocumentTranslateAI && 'hidden')}>
-                    {selectedModelLabel?.label || 'GPT 4o'}
-                  </span>
-                </div>
+                <TooltipWrapper side="bottom" content={isInDocumentTranslateAI ? selectedModelLabel?.label || 'GPT 4o' : ''}>
+                  <div className="items-center px-3 py-1 border border-solid h-full rounded-md text-sm flex gap-2 bg-card-main hover:bg-hover-card border-stroke-main focus:stroke-main text-text-paragraph">
+                    <span className="flex items-center justify-center p-1 rounded-full bg-single-folder size-6 group-hover:bg-white">
+                      {selectedModelLabel?.icon || (
+                        <AiFillThunderbolt className="text-primary-500 size-full" />
+                      )}
+                    </span>
+                    <span
+                      className={cn('', isInDocumentTranslateAI && 'hidden')}
+                    >
+                      {selectedModelLabel?.label || 'GPT 4o'}
+                    </span>
+                  </div>
+                </TooltipWrapper>
 
                 <Popover>
                   <TooltipWrapper side="bottom" content="Select Focus">

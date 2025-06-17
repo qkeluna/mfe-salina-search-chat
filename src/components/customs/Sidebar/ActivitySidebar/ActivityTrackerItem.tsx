@@ -62,7 +62,12 @@ const ActivityTrackerItem = ({
         return `${textArea}\n\`\`\`json\n${codeBlock.trim()}\n\`\`\``;
       }
       
-      return text;
+      try {
+        JSON.parse(text);
+        return `\`\`\`json\n${text}\n\`\`\``;
+      } catch {
+        return text;
+      }
     }
     return text;
   };
@@ -96,7 +101,7 @@ const ActivityTrackerItem = ({
             );
           },
           pre: ({ children, ...props }) => (
-            <pre className="scrollbar mb-4" {...props}>
+            <pre className="scrollbar my-2" {...props}>
               {children}
             </pre>
           ),
