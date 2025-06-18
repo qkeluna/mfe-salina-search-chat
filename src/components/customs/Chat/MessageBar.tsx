@@ -1009,7 +1009,7 @@ const MessageBar = ({
             )}
             <div className="w-full flex flex-wrap md:flex-nowrap items-center justify-between gap-2 h-[2rem]">
               <div className="flex items-center justify-start h-full gap-2">
-                <TooltipWrapper side="bottom" content={isInDocumentTranslateAI ? selectedModelLabel?.label || 'GPT 4o' : ''}>
+                <TooltipWrapper side="bottom" content={isInDocumentTranslateAI ? selectedModelLabel?.label || 'GPT 4o' : ''} disableTooltip={!isInDocumentTranslateAI}>
                   <div className="items-center px-3 py-1 border border-solid h-full rounded-md text-sm flex gap-2 bg-card-main hover:bg-hover-card border-stroke-main focus:stroke-main text-text-paragraph">
                     <span className="flex items-center justify-center p-1 rounded-full bg-single-folder size-6 group-hover:bg-white">
                       {selectedModelLabel?.icon || (

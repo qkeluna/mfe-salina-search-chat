@@ -1,4 +1,5 @@
-// import { Gemini } from '@/assets/icons';
+import Deepseek from '@/assets/icons/Deepseek';
+import Gemini from '@/assets/icons/Gemini';
 import { AiFillThunderbolt } from 'react-icons/ai';
 // import { Icon } from '@iconify/react';
 
@@ -79,23 +80,28 @@ export const selectOptions = [
       />
     ),
   },
-  // {
-  //   label: 'Claude 4 - Sonnet',
-  //   value: 'anthropic/claude-sonnet-4-20250514',
-  //   icon: (
-  //     <img
-  //       src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.anthropic.com&size=128"
-  //       alt="sonnet"
-  //       height={12}
-  //       width={12}
-  //     />
-  //   ),
-  // },
-  // {
-  //   label: 'Gemini 2.5 Flash',
-  //   value: `gemini-2.5-flash-preview-05-20`,
-  //   icon: <Gemini />,
-  // },
+  {
+    label: 'Deepseek Chat',
+    value: 'deepseek-chat',
+    icon: <Deepseek className="size-3" />,
+  },
+  {
+    label: 'Claude 4 - Sonnet',
+    value: 'anthropic/claude-sonnet-4-20250514',
+    icon: (
+      <img
+        src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.anthropic.com&size=128"
+        alt="sonnet"
+        height={12}
+        width={12}
+      />
+    ),
+  },
+  {
+    label: 'Gemini 2.5 Flash',
+    value: `gemini-2.5-flash-preview-05-20`,
+    icon: <Gemini />,
+  },
   // {
   //   label: 'Gemini 1.5 Flash',
   //   value: `google/gemini-1.5-flash`,
