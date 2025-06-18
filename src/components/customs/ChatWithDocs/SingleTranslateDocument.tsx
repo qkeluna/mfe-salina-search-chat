@@ -190,10 +190,11 @@ const SingleTranslateDocument = ({
           editable
           formattingToolbar={false}
           theme={theme === 'light' ? 'light' : 'dark'}
+          sideMenu={false}
           onFocus={handleEditorFocus}
           onBlur={handleEditorBlur}
         >
-          <EditorToolbars isTranslate selectedText={selectedText} />
+          <EditorToolbars isTranslate selectedText={selectedText}/>
         </BlockNoteView>
       ) : (
         <div className="bg-red-500/0 w-full flex justify-start items-center">

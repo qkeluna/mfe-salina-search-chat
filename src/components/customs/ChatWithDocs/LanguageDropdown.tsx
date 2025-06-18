@@ -4,108 +4,22 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import { toast } from '@/components/ui/use-toast';
 import { MAX_LANG_PER_COL } from '@/lib/constants';
-import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
-import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import React from 'react';
-import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
-import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
 import { languageOptionsDocs } from '@/lib/static/languages/Languages';
+import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
 import { useSearchParams } from 'react-router-dom';
-import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import RenderColumn from './RenderColumn';
+import TranslateLanguageButton from './TranslateLanguageButton';
 
 interface LanguageDropdownProps {
   languageOptions: SelectedLanguage[];
 }
 
-const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
-  languageOptions,
-}) => {
-  const [searchParams, setSearchParams] = useSearchParams();
+const LanguageDropdown = ({ languageOptions }: LanguageDropdownProps) => {
   const { supportedLanguages } = useSupportedLanguageStore();
 
-  const fileIdFromParams = searchParams.get('fileId');
-  const hasTranslationLanguage = searchParams.get('translationLanguage');
-
-  const { docsQueueTranslate } = userTranslateRequestService();
-
-  const {
-    setSelectedLanguageValue,
-    setSelectedLanguageLabel,
-    setIsTranslatingTranscript,
-    setTranslatedMarkdownData,
-    setTranslationTargetLanguage,
-    setTranslatedProgress,
-    setHideTranslatedData,
-    fileTranslatedData,
-  } = useTranslatedStore([
-    'setSelectedLanguageValue',
-    'setSelectedLanguageLabel',
-    'setIsTranslatingTranscript',
-    'setTranslatedMarkdownData',
-    'setTranslationTargetLanguage',
-    'setTranslatedProgress',
-    'setHideTranslatedData',
-    'fileTranslatedData',
-  ]);
-
-  const handleLanguageSelect = async (language: SelectedLanguage) => {
-    try {
-      const isTranslated = fileTranslatedData?.some(
-        (file) => file.language_code === language.value.toLocaleLowerCase(),
-      );
-
-      if (hasTranslationLanguage) {
-        setSearchParams(
-          (prevParams) => {
-            prevParams.delete('translationLanguage');
-            return prevParams;
-          },
-          { replace: true },
-        );
-      }
-
-      if (!isTranslated) {
-        await docsQueueTranslate({
-          _id: fileIdFromParams!,
-          language_translation_iso_code: language.value,
-        });
-
-        setIsTranslatingTranscript(true);
-      }
-
-      setSearchParams(
-        (prevParams) => {
-          prevParams.set(
-            'translationLanguage',
-            language.value.toLocaleLowerCase(),
-          );
-          return prevParams;
-        },
-        { replace: true },
-      );
-
-      setTranslatedProgress(0);
-      setHideTranslatedData(true);
-      setTranslatedMarkdownData({
-        splits: [],
-        _id: '',
-        original_document_id: '',
-      });
-      setSelectedLanguageValue(language.value);
-      setSelectedLanguageLabel(language.label);
-      setTranslationTargetLanguage(language);
-    } catch (error) {
-      const { message } = extractServerErrorMessage(error);
-
-      toast({
-        variant: 'destructive',
-        title: 'Something went wrong!',
-        description:
-          message || 'Please wait for the other translation to finish.',
-      });
-    }
-  };
+  const [searchParams] = useSearchParams();
+  const translationLanguage = searchParams.get('translationLanguage');
 
   const calculateColumns = () => {
     const totalLanguages = languageOptions.length;
@@ -125,8 +39,7 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
           return [];
         }
 
-        return supportedLanguages.sieve;
-        break;
+        return supportedLanguages.sieve.filter((lang) => lang.value !== '');
       case 'yandex':
         if (supportedLanguages.yandex.length === 0) {
           toast({
@@ -138,12 +51,10 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
         }
 
         return supportedLanguages.yandex;
-        break;
       case 'docs':
         return languageOptionsDocs;
       default:
         return languageOptions;
-        break;
     }
   };
 
@@ -152,10 +63,11 @@ const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
       <div className="flex w-full">
         <RenderColumn
           languageOptions={renderLanguages('docs')}
-          handleLanguageSelect={handleLanguageSelect}
           columns={calculateColumns()}
         />
       </div>
+
+      {translationLanguage && <TranslateLanguageButton isInDropdown />}
     </div>
   );
 };
