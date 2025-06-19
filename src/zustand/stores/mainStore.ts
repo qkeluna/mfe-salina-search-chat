@@ -2,6 +2,7 @@ import { shareInitialValues } from '@/lib/static/defaultValues';
 // import { AiFillAlipaySquare } from 'react-icons/ai';
 import { ChatModel } from '@/lib/typings/IBebotChatroom';
 import { create, StateCreator } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
 interface ContentItem {
@@ -225,15 +226,14 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
 });
 
 export const mainStore = create<MainStoreState>()(
-  // persist(middleWare, {
-  //   name: 'salina-mainStore',
-  //   storage: createJSONStorage(() => sessionStorage),
+  persist(middleWare, {
+    name: 'salina-mainStore',
+    storage: createJSONStorage(() => sessionStorage),
 
-  //   partialize: (state) => ({
-  //     selectedModel: state.selectedModel,
-  //   }),
-  // }),
-  middleWare,
+    partialize: (state) => ({
+      selectedModel: state.selectedModel,
+    }),
+  }),
 );
 
 export const useMainStore = createStoreWithSelectors(mainStore);

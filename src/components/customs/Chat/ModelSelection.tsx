@@ -62,9 +62,9 @@ const ModelSelection = () => {
         disableTooltip={!isInDocumentTranslateAI}
       >
         <SelectTrigger
-          hasChevron={false} // add chevron icon
+          hasChevron={false} // remove pointer events when selection is needed
           id="select-model-home"
-          className="w-fit h-8 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-main pointer-events-none"
+          className="w-fit h-8 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-main pointer-events-none" // remove pointer events when selection is needed
           disabled={!!generateImage}
         >
           <SelectValue />
