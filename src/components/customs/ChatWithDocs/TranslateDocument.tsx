@@ -45,11 +45,13 @@ const TranslateDocument = () => {
     hideTranslatedData,
     translatedMarkdownData,
     isTranslatingTranscript,
+    translatedProgress,
     setIsTranslatingTranscript,
     setTranslatedMarkdownData,
     setTranslatedProgress,
     setHideTranslatedData,
     fileTranslatedData,
+    setFileTranslatedData,
     isPolling,
     setIsPolling,
     currentPollingController,
@@ -59,11 +61,13 @@ const TranslateDocument = () => {
     'hideTranslatedData',
     'translatedMarkdownData',
     'isTranslatingTranscript',
+    'translatedProgress',
     'setIsTranslatingTranscript',
     'setTranslatedMarkdownData',
     'setTranslatedProgress',
     'setHideTranslatedData',
     'fileTranslatedData',
+    'setFileTranslatedData',
     'isPolling',
     'setIsPolling',
     'currentPollingController',
@@ -180,18 +184,6 @@ const TranslateDocument = () => {
     );
   };
 
-  console.log({
-    isSaving,
-    hasNextPage,
-    fileIdFromParams,
-    paragraphs: paragraphs.current.has(currentPageIndexRef.current),
-  });
-
-  console.log(isSaving ||
-    !hasNextPage ||
-    !fileIdFromParams ||
-    paragraphs.current.has(currentPageIndexRef.current));
-
   const getNextParagraph = useCallback(async () => {
     if (
       isSaving ||
@@ -270,6 +262,14 @@ const TranslateDocument = () => {
             language: language.value,
           });
 
+          const currentProgress = translatedProgress;
+
+          if (
+            currentProgress &&
+            currentProgress >= response.data.progress_percent_whole
+          )
+            return;
+
           setTranslatedProgress(
             getTotalPercentage([response.data.progress_percent_whole || 0]),
           );
@@ -280,6 +280,15 @@ const TranslateDocument = () => {
           ) {
             setIsPolling(false);
             setIsTranslatingTranscript(false);
+
+            setFileTranslatedData([
+              ...fileTranslatedData,
+              {
+                language_code: language.value.toLocaleLowerCase(),
+                language: language.label,
+              },
+            ]);
+
             return response;
           }
 
@@ -300,6 +309,8 @@ const TranslateDocument = () => {
           controller.signal.addEventListener('abort', () => {
             clearTimeout(timeoutId);
           });
+        } finally {
+          setTranslatedProgress
         }
       };
 
