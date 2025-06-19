@@ -78,13 +78,13 @@ export interface IQueryParams {
 
 export interface ChatModel {
   _id: string;
-  model: string,
-  name: string,
-  description: string | null,
-  max_tokens: string | null,
-  context_window_token: string | null,
-  is_active: boolean,
-  provider: string | null
+  model: string;
+  name: string;
+  description: string | null;
+  max_tokens?: string | null;
+  context_window_token: number | null;
+  is_active: boolean;
+  provider?: string | null;
 }
 
 export interface IChatModelsResponse {

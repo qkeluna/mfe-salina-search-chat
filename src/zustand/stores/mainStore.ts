@@ -1,7 +1,7 @@
 import { shareInitialValues } from '@/lib/static/defaultValues';
 // import { AiFillAlipaySquare } from 'react-icons/ai';
+import { ChatModel } from '@/lib/typings/IBebotChatroom';
 import { create, StateCreator } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
 interface ContentItem {
@@ -53,8 +53,13 @@ export interface MainStoreState {
   setSelectedSearchSource: (value?: ContentItem) => void;
   searchPopoverOpen: boolean;
   setSearchPopoverOpen: (value: boolean) => void;
+
   selectedModel: string;
   setSelectedModel: (value: string) => void;
+
+  selectedModelObject: ChatModel | undefined;
+  setSelectedModelObject: (value: ChatModel | undefined) => void;
+
   generateImage?: boolean;
   setGenerateImage: (value: boolean) => void;
   query: string;
@@ -142,8 +147,10 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
     set({ selectedSearchSource: value }),
   searchPopoverOpen: false,
   setSearchPopoverOpen: (value: boolean) => set({ searchPopoverOpen: value }),
+
   selectedModel: 'gpt-4o',
   setSelectedModel: (value: string) => set({ selectedModel: value }),
+
   generateImage: false,
   setGenerateImage: (value: boolean) => set({ generateImage: value }),
   query: '',
@@ -211,17 +218,22 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
 
   isReferenceClicked: false,
   setIsReferenceClicked: (value: boolean) => set({ isReferenceClicked: value }),
+
+  selectedModelObject: undefined,
+  setSelectedModelObject: (value: ChatModel | undefined) =>
+    set({ selectedModelObject: value }),
 });
 
-const mainStore = create<MainStoreState>()(
-  persist(middleWare, {
-    name: 'salina-mainStore',
-    storage: createJSONStorage(() => sessionStorage),
+export const mainStore = create<MainStoreState>()(
+  // persist(middleWare, {
+  //   name: 'salina-mainStore',
+  //   storage: createJSONStorage(() => sessionStorage),
 
-    partialize: (state) => ({
-      selectedModel: state.selectedModel,
-    }),
-  })
+  //   partialize: (state) => ({
+  //     selectedModel: state.selectedModel,
+  //   }),
+  // }),
+  middleWare,
 );
 
 export const useMainStore = createStoreWithSelectors(mainStore);

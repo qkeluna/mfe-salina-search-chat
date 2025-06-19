@@ -159,6 +159,7 @@ const Chat = () => {
     setShowFilesSidebar,
     showPdfViewer,
     setShowPdfViewer,
+    setSelectedModelObject,
   } = useMainStore([
     'showAgentSidebar',
     'showFilesSidebar',
@@ -178,6 +179,8 @@ const Chat = () => {
     'setShowFilesSidebar',
     'showPdfViewer',
     'setShowPdfViewer',
+    'selectedModelObject',
+    'setSelectedModelObject',
   ]);
 
   const {
@@ -1599,10 +1602,15 @@ const Chat = () => {
   useEffect(() => {
     if (chatRoomData && chatRoomData.data.length > 0) {
       if (
-        chatRoomData.data[0].model_id.length > 0 && 
+        chatRoomData.data[0].model_id.length > 0 &&
         chatRoomData.data[0].model_id[0].model
       ) {
         setSelectedModel(chatRoomData.data[0].model_id[0].model);
+      }
+
+      if (chatRoomData.data[0].chatroom_used_model) {
+        setSelectedModelObject(chatRoomData.data[0].chatroom_used_model);
+        setSelectedModel(chatRoomData.data[0].chatroom_used_model.model);
       }
 
       // enable PIP for first load
