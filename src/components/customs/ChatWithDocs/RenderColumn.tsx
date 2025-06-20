@@ -5,10 +5,10 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-plusplus */
 import Icon from '@/assets/icons/Icon';
-import { useTheme } from '@/providers/ThemeProvider';
 import { MAX_LANG_PER_COL } from '@/lib/constants';
 import { LanguageProps } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -21,25 +21,31 @@ type RenderLanguageProps = {
 const RenderColumn: React.FC<{
   languageOptions: LanguageProps[];
   columns: number;
-  handleLanguageSelect: (language: LanguageProps) => void;
-}> = ({ languageOptions, handleLanguageSelect, columns }) => {
+}> = ({ languageOptions, columns }) => {
   const [searchParams] = useSearchParams();
   const translationLanguage = searchParams.get('translationLanguage');
   const translationService = searchParams.get('translationService');
+
   const {
     selectedPlatform,
     setHideTranslatedData,
     translatedBy,
     fileTranslatedData,
+    selectedLanguage,
+    setSelectedLanguage,
   } = useTranslatedStore([
     'selectedPlatform',
     'setHideTranslatedData',
     'translatedBy',
     'fileTranslatedData',
+    'selectedLanguage',
+    'setSelectedLanguage',
   ]);
+
   const { theme } = useTheme();
 
   const sortedLanguages = languageOptions
+    .filter((lang) => lang.value !== '')
     .slice()
     .sort((a, b) => a.label.localeCompare(b.label)) as RenderLanguageProps[];
 
@@ -109,9 +115,12 @@ const RenderColumn: React.FC<{
               className={cn(
                 'px-2 py-1 rounded-lg flex flex-row cursor-pointer text-sm w-[120px] focus:bg-hover-main hover:bg-hover-main',
                 renderTranslatedLanguage({ language }) &&
-                  'bg-[#E3FFE7] focus:bg-[#D0FFD7] text-black focus:text-black',
+                  'bg-[#F0FFF2] focus:bg-[#F0FFF2] text-black focus:text-black',
                 selectedTranslatedOption({ language }) &&
-                  'bg-[#E3FFE7] focus:bg-[#D0FFD7] text-black focus:text-black',
+                  'bg-[#BEFFC6] focus:bg-[#BEFFC6] text-black focus:text-black',
+                selectedLanguage?.value &&
+                  selectedLanguage.value === language.value &&
+                  'bg-[#E8F3FF] focus:bg-[#E8F3FF] text-black focus:text-black',
               )}
               onClick={() => {
                 const validateSelectedLanguage = selectedTranslatedOption({
@@ -123,7 +132,7 @@ const RenderColumn: React.FC<{
                   return;
                 }
 
-                handleLanguageSelect(language);
+                setSelectedLanguage(language);
               }}
             >
               {language.index === 0 && (

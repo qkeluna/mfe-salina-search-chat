@@ -1,5 +1,5 @@
 import { create, StateCreator } from 'zustand';
-import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import { LanguageProps, SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
@@ -36,12 +36,6 @@ export interface TranslatedFile {
 }
 
 interface TranslatedStoreType {
-  selectedLanguageLabel: string | null;
-  setSelectedLanguageLabel: (label: string | null) => void;
-
-  selectedLanguageValue: string | null;
-  setSelectedLanguageValue: (value: string | null) => void;
-
   selectedPlatform: string;
   setSelectedPlatform: (platform: string) => void;
 
@@ -90,16 +84,10 @@ interface TranslatedStoreType {
   setIsPolling: (value: boolean) => void;
   currentPollingController: AbortController | null;
   setCurrentPollingController: (controller: AbortController | null) => void;
-}
 
-// const getTranslationServiceFromUrl = (): string => {
-//   const params = new URLSearchParams(window.location.search);
-//   return params.get('translationService') || ''; // default to empty string if 'platform' param is not found
-// };
-// const translationLanguage = (): string => {
-//   const params = new URLSearchParams(window.location.search);
-//   return params.get('translationService') || ''; // default to empty string if 'platform' param is not found
-// };
+  selectedLanguage: LanguageProps;
+  setSelectedLanguage: (language: LanguageProps) => void;
+}
 
 const LanguageInitialValue = {
   label: '',
@@ -121,13 +109,6 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   setIsLoadingTranslation: (isLoading) =>
     set({ isLoadingTranslation: isLoading }),
 
-  selectedLanguageLabel: null,
-  setSelectedLanguageLabel: (label) => set({ selectedLanguageLabel: label }),
-
-  selectedLanguageValue: null,
-  setSelectedLanguageValue: (value) => set({ selectedLanguageValue: value }),
-
-  //
   isTranslatingTranscript: false,
   setIsTranslatingTranscript: (isTranslatingTranscript) =>
     set({ isTranslatingTranscript }),
@@ -177,8 +158,6 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   resetTranslatedData: () =>
     set({
       translationTargetLanguage: LanguageInitialValue,
-      selectedLanguageLabel: null,
-      selectedLanguageValue: null,
       hideTranslatedData: true,
       isTranslatingTranscript: false,
     }),
@@ -199,6 +178,11 @@ const middleWare: StateCreator<TranslatedStoreType> = (set) => ({
   currentPollingController: null,
   setCurrentPollingController: (controller) =>
     set({ currentPollingController: controller }),
+
+  // store both label and value of selected language
+  selectedLanguage: LanguageInitialValue,
+  setSelectedLanguage: (language: LanguageProps) =>
+    set({ selectedLanguage: language }),
 });
 
 export const translatedStore = create<TranslatedStoreType>()(middleWare);

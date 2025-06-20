@@ -156,6 +156,7 @@ export const BEBOT = {
     CHAT_WITH_FILE_MICROSUMMARIZE: `${CONFIG.BEBOT_LLM_API_URL_V1}/files/microsummarize`,
     CHAT_WITH_AGENT: `${CONFIG.BEBOT_LLM_API_URL_V1}/agents/chat`,
     CHAT_BOT_CHAT: `${CONFIG.BEBOT_LLM_API_URL_V1}/agents/chatbot/chat`,
+    CHAT_MODELS: `${CONFIG.BEBOT_API_URL_V2}/llm/models`,
   },
   SUMMARIZER: {
     CREATE: '/summarizer/create',

@@ -137,6 +137,7 @@ const Chat = () => {
     selectedAgent,
     query,
     clearQuery,
+    chatModels,
   } = useChatroomStore();
 
   const {
@@ -158,6 +159,7 @@ const Chat = () => {
     setShowFilesSidebar,
     showPdfViewer,
     setShowPdfViewer,
+    setSelectedModelObject,
   } = useMainStore([
     'showAgentSidebar',
     'showFilesSidebar',
@@ -177,6 +179,8 @@ const Chat = () => {
     'setShowFilesSidebar',
     'showPdfViewer',
     'setShowPdfViewer',
+    'selectedModelObject',
+    'setSelectedModelObject',
   ]);
 
   const {
@@ -237,8 +241,12 @@ const Chat = () => {
   // Services
 
   const { getFileProgress } = uploadProgressService();
-  const { getChatRoom, updateChatRoom, autoGenerateChatroomName } =
-    bebotChatroomService();
+  const {
+    getChatRoom,
+    updateChatRoom,
+    autoGenerateChatroomName,
+    getChatroomModels,
+  } = bebotChatroomService();
   const { refetch: refetchChatroomForDocument } = useGetChatrooms();
   const { deleteChat, chatFeedback, getChatHistory } = chatHistoryService();
   const { getURL } = bebotUploadService();
@@ -420,39 +428,30 @@ const Chat = () => {
     isSummarized?: boolean,
     model?: string,
   ) => {
-    let modelId: string;
-
-    switch (model) {
-      case 'gpt-4o':
-        modelId = '6662627d7f832d199c661416';
-        break;
-      case 'gpt-4':
-        modelId = '6526414bb9e834b0b9cfc996';
-        break;
-      case 'Mixtral-8x7B-Instruct-v0.1':
-        modelId = '6629c4cc8f24c808cfa00bf1';
-        break;
-      case 'groq/mixtral-8x7b-32768':
-        modelId = '6629c4fd8f24c808cfa00bf3';
-        break;
-      case 'anthropic/claude-3-opus-20240229':
-        modelId = '6629c53f8f24c808cfa00bf6';
-        break;
-      case 'groq/llama3-70b-8192':
-        modelId = '6629c57a8f24c808cfa00bf9';
-        break;
-      case 'anthropic/claude-3-5-sonnet-20240620':
-        modelId = '669489d514ff307555ea1185';
-        break;
-      case 'google/gemini-1.5-pro':
-        modelId = '66dfbdbf4b71229be76278bd';
-        break;
-      case 'google/gemini-1.5-flash':
-        modelId = '66dfbdd84b71229be76278bf';
-        break;
-      default:
-        modelId = '';
+    if (!model) {
+      try {
+        await updateChatroomMutation({
+          chat_room_id,
+          is_summarized: isSummarized,
+        });
+        queryClient.invalidateQueries(['chatrooms']);
+        chatRoomRefetch();
+      } catch (error) {
+        console.error(error);
+      }
+      return;
     }
+
+    // Find the model ID from the chatModels array
+    const selectedChatModel = chatModels.find(
+      (chatModel) => chatModel.model === model,
+    );
+
+    if (!selectedChatModel) {
+      return;
+    }
+
+    const modelId = selectedChatModel?._id || '';
 
     try {
       await updateChatroomMutation({
@@ -893,7 +892,6 @@ const Chat = () => {
   // Fetches data for video processing
   const fetchData = async () => {
     if (audioVideoLinks) {
-
       setVideoLink(audioVideoLinks.data.presigned_urls.raw);
 
       const getVideo = await fetch(audioVideoLinks.data.presigned_urls.raw);
@@ -1610,6 +1608,11 @@ const Chat = () => {
         setSelectedModel(chatRoomData.data[0].model_id[0].model);
       }
 
+      if (chatRoomData.data[0].chatroom_used_model) {
+        setSelectedModelObject(chatRoomData.data[0].chatroom_used_model);
+        setSelectedModel(chatRoomData.data[0].chatroom_used_model.model);
+      }
+
       // enable PIP for first load
       if (
         chatRoomData.data[0].files &&
@@ -1824,6 +1827,13 @@ const Chat = () => {
       setParentX(0);
     }
   }, [showAgentSidebar, showFilesSidebar, showNotes, showPdfViewer]);
+
+  // Get chatroom models
+  useEffect(() => {
+    if (chatModels.length === 0) {
+      getChatroomModels();
+    }
+  }, [chatModels]);
 
   if (
     (chatRoomData === undefined && isInChat && !chatroomIsLoading) ||

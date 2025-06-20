@@ -33,10 +33,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import LanguageDropdownButton from './LanguageDropdownButton';
-import LanguageDropdown from './LanguageDropdown';
 import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
+import LanguageDropdown from './LanguageDropdown';
+import LanguageDropdownButton from './LanguageDropdownButton';
 import SingleTranslateDocument from './SingleTranslateDocument';
+import TranslateLanguageButton from './TranslateLanguageButton';
 
 const TranslateDocument = () => {
   const {
@@ -44,11 +45,13 @@ const TranslateDocument = () => {
     hideTranslatedData,
     translatedMarkdownData,
     isTranslatingTranscript,
+    translatedProgress,
     setIsTranslatingTranscript,
     setTranslatedMarkdownData,
     setTranslatedProgress,
     setHideTranslatedData,
     fileTranslatedData,
+    setFileTranslatedData,
     isPolling,
     setIsPolling,
     currentPollingController,
@@ -58,22 +61,28 @@ const TranslateDocument = () => {
     'hideTranslatedData',
     'translatedMarkdownData',
     'isTranslatingTranscript',
+    'translatedProgress',
     'setIsTranslatingTranscript',
     'setTranslatedMarkdownData',
     'setTranslatedProgress',
     'setHideTranslatedData',
     'fileTranslatedData',
+    'setFileTranslatedData',
     'isPolling',
     'setIsPolling',
     'currentPollingController',
     'setCurrentPollingController',
   ]);
+
+  const { activePdfID } = useMainStore(['activePdfID']);
+
   const {
     updateTranslatedDocs,
     getPaginatedTranslateDocs,
     getTranslateProgress,
     getEditTranslateProgress,
   } = useTranslateQuery();
+
   const {
     downloadTranslatedAsPDF,
     downloadTranslatedAsTxt,
@@ -96,7 +105,7 @@ const TranslateDocument = () => {
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
   });
-  const { activePdfID } = useMainStore(['activePdfID']);
+  
   const { mutateAsync: downloadTranslatedAsPDFMutation } = useMutation(
     downloadTranslatedAsPDF,
   );
@@ -178,7 +187,7 @@ const TranslateDocument = () => {
   const getNextParagraph = useCallback(async () => {
     if (
       isSaving ||
-      !hasNextPage ||
+      // !hasNextPage ||
       !fileIdFromParams ||
       paragraphs.current.has(currentPageIndexRef.current)
     )
@@ -253,6 +262,14 @@ const TranslateDocument = () => {
             language: language.value,
           });
 
+          const currentProgress = translatedProgress;
+
+          if (
+            currentProgress &&
+            currentProgress >= response.data.progress_percent_whole
+          )
+            return;
+
           setTranslatedProgress(
             getTotalPercentage([response.data.progress_percent_whole || 0]),
           );
@@ -263,6 +280,15 @@ const TranslateDocument = () => {
           ) {
             setIsPolling(false);
             setIsTranslatingTranscript(false);
+
+            setFileTranslatedData([
+              ...fileTranslatedData,
+              {
+                language_code: language.value.toLocaleLowerCase(),
+                language: language.label,
+              },
+            ]);
+
             return response;
           }
 
@@ -283,6 +309,8 @@ const TranslateDocument = () => {
           controller.signal.addEventListener('abort', () => {
             clearTimeout(timeoutId);
           });
+        } finally {
+          setTranslatedProgress
         }
       };
 
@@ -502,10 +530,16 @@ const TranslateDocument = () => {
       >
         {hideTranslatedData ? (
           <div className="flex flex-col w-full">
-            <p className="font-semibold text-[32px] leading-10">
-              {chatLang.translate.heading}
-            </p>
-            <p className="text-sm">{chatLang.translate.subheading}</p>
+            <div className="flex items-center justify-between w-full">
+              <div className="flex flex-col">
+                <p className="font-semibold text-[32px] leading-10">
+                  {chatLang.translate.heading}
+                </p>
+                <p className="text-sm">{chatLang.translate.subheading}</p>
+              </div>
+
+              <TranslateLanguageButton />
+            </div>
 
             <div className="flex w-full mt-5">
               <LanguageDropdown languageOptions={languageOptionsDocs} />

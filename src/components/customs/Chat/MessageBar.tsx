@@ -32,7 +32,6 @@ import { errorLang } from '@/lib/lang/errorLang';
 import { homeLang } from '@/lib/lang/homeLang';
 import { modalLang } from '@/lib/lang/modalLang';
 import { toastLang } from '@/lib/lang/toastLang';
-import { selectOptions } from '@/lib/static/models';
 import {
   IShareChatRequestPayload,
   IShareChatResponsePayload,
@@ -69,7 +68,6 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { AiFillThunderbolt } from 'react-icons/ai';
 import { FiX } from 'react-icons/fi';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import MicButton from '../Mic/MicButton';
@@ -81,6 +79,7 @@ import UploadVideo from '../UploadVideo/UploadVideo';
 import { Flex } from '../Wrappers';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import FileAttachmentsCard from './FileAttachmentsCard';
+import ModelSelection from './ModelSelection';
 import UploadFile from './UploadFile';
 
 interface Props {
@@ -208,7 +207,6 @@ const MessageBar = ({
     setGenerateImage,
     setSelectedPlatform,
     showFilesSidebar,
-    selectedModel,
     setShare,
     share,
     setDisableAgentSidebar,
@@ -228,7 +226,6 @@ const MessageBar = ({
     'setGenerateImage',
     'setSelectedPlatform',
     'showFilesSidebar',
-    'selectedModel',
     'setShare',
     'share',
     'setDisableAgentSidebar',
@@ -255,7 +252,8 @@ const MessageBar = ({
 
   const { updateChatRoom } = bebotChatroomService();
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
-  const { mutateAsync: clearContextMutation, isLoading: isClearingContext } = useMutation(clearContext);
+  const { mutateAsync: clearContextMutation, isLoading: isClearingContext } =
+    useMutation(clearContext);
   const { mutateAsync: selectAgentMutation } = useMutation(selectAgent);
   const { shareChat } = chatHistoryService();
   const { mutateAsync: shareChatMutation, isLoading: isShareLoading } =
@@ -349,10 +347,6 @@ const MessageBar = ({
       },
     });
   };
-
-  const selectedModelLabel = selectOptions.filter(
-    (item) => item.value === selectedModel,
-  )[0];
 
   const handleAttachVideo = (url: string) => {
     resetChatWithVideo();
@@ -660,43 +654,44 @@ const MessageBar = ({
           )}
         >
           <div className="relative flex items-center justify-center w-full gap-1 my-3">
-            <TooltipWrapper content="Clear Context" side='bottom'>
-            <Button
-              data-testid="context-clear-button-chatroom"
-              id="context-clear-button-chatroom"
-              className="absolute p-0 transform -translate-y-1/2 bg-transparent hover:bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2"
-              variant='ghost'
-              loading={isClearingContext}
-              onClick={() => {
-                handleClearContext({
-                  file_id: currentFileId || undefined,
-                  chat_room_id: (currentRoomId as string) || activeChatroomId!,
-                  message: '',
-                  user_id: user._id,
-                });
-              }}
-              disabled={
-                !activeChatroomId ||
-                isBotTyping ||
-                isLoading ||
-                (messages && messages.length < 2) ||
-                !!(
-                  fileProgress &&
-                  fileProgress <= 100 &&
-                  fileStatus === 'Processing'
-                )
-              }
-            >
-              <Icon.BroomIcon
-                height={24}
-                width={20}
-                className={cn(
-                  'text-icon-main',
-                  !isLoading && 'text-placeholder-main',
-                  isClearingContext && 'hidden'
-                )}
-              />
-            </Button>
+            <TooltipWrapper content="Clear Context" side="bottom">
+              <Button
+                data-testid="context-clear-button-chatroom"
+                id="context-clear-button-chatroom"
+                className="absolute p-0 transform -translate-y-1/2 bg-transparent hover:bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2"
+                variant="ghost"
+                loading={isClearingContext}
+                onClick={() => {
+                  handleClearContext({
+                    file_id: currentFileId || undefined,
+                    chat_room_id:
+                      (currentRoomId as string) || activeChatroomId!,
+                    message: '',
+                    user_id: user._id,
+                  });
+                }}
+                disabled={
+                  !activeChatroomId ||
+                  isBotTyping ||
+                  isLoading ||
+                  (messages && messages.length < 2) ||
+                  !!(
+                    fileProgress &&
+                    fileProgress <= 100 &&
+                    fileStatus === 'Processing'
+                  )
+                }
+              >
+                <Icon.BroomIcon
+                  height={24}
+                  width={20}
+                  className={cn(
+                    'text-icon-main',
+                    !isLoading && 'text-placeholder-main',
+                    isClearingContext && 'hidden',
+                  )}
+                />
+              </Button>
             </TooltipWrapper>
 
             <motion.textarea
@@ -1007,16 +1002,7 @@ const MessageBar = ({
             )}
             <div className="w-full flex flex-wrap md:flex-nowrap items-center justify-between gap-2 h-[2rem]">
               <div className="flex items-center justify-start h-full gap-2">
-                <div className="items-center px-3 py-1 border border-solid h-full rounded-md text-sm flex gap-2 bg-input-and-foreground-main hover:bg-hover-card border-stroke-main focus:stroke-main text-text-paragraph">
-                  <span className="flex items-center justify-center p-1 rounded-full bg-single-folder size-6 group-hover:bg-white">
-                    {selectedModelLabel?.icon || (
-                      <AiFillThunderbolt className="text-primary-500 size-full" />
-                    )}
-                  </span>
-                  <span className={cn('', isInDocumentTranslateAI && 'hidden')}>
-                    {selectedModelLabel?.label || 'GPT 4o'}
-                  </span>
-                </div>
+                <ModelSelection />
 
                 <Popover>
                   <TooltipWrapper side="bottom" content="Select Focus">

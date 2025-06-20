@@ -2,8 +2,15 @@
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
-import { Button } from '@/components/ui';
 import Icon from '@/assets/icons/Icon';
+import AgentSelected from '@/components/customs/Chat/AgentSelected';
+import BotChat from '@/components/customs/Chat/BotChat';
+import ContextCleared from '@/components/customs/Chat/ContextCleared';
+import MessageBar from '@/components/customs/Chat/MessageBar';
+import ShareButton from '@/components/customs/Chat/ShareButton';
+import UserChat from '@/components/customs/Chat/UserChat';
+import UploadCard from '@/components/customs/MyFiles/UploadCard';
+import { Button } from '@/components/ui';
 import { ToastAction } from '@/components/ui/toast';
 import { toast } from '@/components/ui/use-toast';
 import newTokenService from '@/dataServices/auth/newToken';
@@ -21,6 +28,7 @@ import {
 import { IChatroomAutoGenerateRequestPayload } from '@/lib/typings/IBebotChatroom';
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { BEBOT } from '@/shared/endpoints/endpoints';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -35,17 +43,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import ShareButton from '@/components/customs/Chat/ShareButton';
-import UserChat from '@/components/customs/Chat/UserChat';
-import BotChat from '@/components/customs/Chat/BotChat';
-import AgentSelected from '@/components/customs/Chat/AgentSelected';
-import ContextCleared from '@/components/customs/Chat/ContextCleared';
-import MessageBar from '@/components/customs/Chat/MessageBar';
-import UploadCard from '@/components/customs/MyFiles/UploadCard';
-import { useWebSocket } from '@/providers/WebsocketProvider';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
-import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
 import ErrorPage from '../Errors/ErrorPage';
+import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
 
 const TranscriptChat = () => {
   const xhr = new XMLHttpRequest();
@@ -70,6 +70,7 @@ const TranscriptChat = () => {
     updateChatRoom,
     autoGenerateChatroomName,
     createChatRoom,
+    getChatroomModels,
   } = bebotChatroomService();
   const { getChatHistory, chatFeedback, deleteChat } = chatHistoryService();
   const { getFileProgress } = uploadProgressService();
@@ -115,6 +116,7 @@ const TranscriptChat = () => {
     isSuggestReply,
     setSelectedAgent,
     setCurrentRoomId,
+    chatModels,
   } = useChatroomStore();
   const {
     setChat,
@@ -273,56 +275,36 @@ const TranscriptChat = () => {
       },
     ],
   );
+
   const handleUpdateChatroom = async (
     chat_room_id: string,
     isSummarized?: boolean,
     model?: string,
   ) => {
-    let modelId: string;
-
-    switch (model) {
-      case 'gpt-4o':
-        modelId = '6662627d7f832d199c661416';
-        break;
-      case 'gpt-4':
-        modelId = '6526414bb9e834b0b9cfc996';
-        break;
-      case 'Mixtral-8x7B-Instruct-v0.1':
-        modelId = '6629c4cc8f24c808cfa00bf1';
-        break;
-      case 'groq/mixtral-8x7b-32768':
-        modelId = '6629c4fd8f24c808cfa00bf3';
-        break;
-      case 'anthropic/claude-3-opus-20240229':
-        modelId = '6629c53f8f24c808cfa00bf6';
-        break;
-      case 'groq/llama3-70b-8192':
-        modelId = '6629c57a8f24c808cfa00bf9';
-        break;
-      case 'anthropic/claude-3-5-sonnet-20240620':
-        modelId = '669489d514ff307555ea1185';
-        break;
-      case 'google/gemini-1.5-pro':
-        modelId = '66dfbdbf4b71229be76278bd';
-        break;
-      case 'google/gemini-1.5-flash':
-        modelId = '66dfbdd84b71229be76278bf';
-        break;
-      default:
-        modelId = '';
+    if (!model) {
+      try {
+        await updateChatroomMutation({
+          chat_room_id,
+          is_summarized: isSummarized,
+        });
+        queryClient.invalidateQueries(['chatrooms']);
+        chatRoomRefetch();
+      } catch (error) {
+        console.error(error);
+      }
+      return;
     }
 
-    // model === 'gpt-4'
-    //         ? '6526414bb9e834b0b9cfc996'
-    //         : model === 'Mixtral-8x7B-Instruct-v0.1'
-    //           ? '6629c4cc8f24c808cfa00bf1'
-    //           : model === 'groq/mixtral-8x7b-32768'
-    //             ? '6629c4fd8f24c808cfa00bf3'
-    //             : model === 'anthropic/claude-3-opus-20240229'
-    //               ? '6629c53f8f24c808cfa00bf6'
-    //               : model === 'groq/llama3-70b-8192'
-    //                 ? '6629c57a8f24c808cfa00bf9'
-    //                 : undefined,
+    // Find the model ID from the chatModels array
+    const selectedChatModel = chatModels.find(
+      (chatModel) => chatModel.model === model,
+    );
+
+    if (!selectedChatModel) {
+      return;
+    }
+
+    const modelId = selectedChatModel?._id || '';
 
     try {
       await updateChatroomMutation({
@@ -1012,6 +994,13 @@ const TranscriptChat = () => {
       setCurrentFileId(fileId);
     }
   }, [fileId]);
+
+  // Get chatroom models
+  useEffect(() => {
+    if (chatModels.length === 0) {
+      getChatroomModels();
+    }
+  }, [chatModels]);
 
   if (
     (chatRoomData === undefined && !chatroomIsLoading) ||

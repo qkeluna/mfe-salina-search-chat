@@ -216,7 +216,7 @@ const LanguageDropdownButton = () => {
           </div>
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="translate-x-4">
+      <DropdownMenuContent className="-translate-x-[2px]" align="start">
         <LanguageDropdown languageOptions={allLanguage} />
       </DropdownMenuContent>
     </DropdownMenu>
