@@ -10,6 +10,7 @@ import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
 import { useSearchParams } from 'react-router-dom';
 import RenderColumn from './RenderColumn';
 import TranslateLanguageButton from './TranslateLanguageButton';
+import { useTranslatedStore } from '@/zustand/stores/translateStore';
 
 interface LanguageDropdownProps {
   languageOptions: SelectedLanguage[];
@@ -20,6 +21,10 @@ const LanguageDropdown = ({ languageOptions }: LanguageDropdownProps) => {
 
   const [searchParams] = useSearchParams();
   const translationLanguage = searchParams.get('translationLanguage');
+
+  const { hideTranslatedData } = useTranslatedStore([
+    'hideTranslatedData',
+  ]);
 
   const calculateColumns = () => {
     const totalLanguages = languageOptions.length;
@@ -67,7 +72,7 @@ const LanguageDropdown = ({ languageOptions }: LanguageDropdownProps) => {
         />
       </div>
 
-      {translationLanguage && <TranslateLanguageButton isInDropdown />}
+      {translationLanguage && !hideTranslatedData && <TranslateLanguageButton isInDropdown />}
     </div>
   );
 };

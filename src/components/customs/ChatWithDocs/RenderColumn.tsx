@@ -121,6 +121,7 @@ const RenderColumn: React.FC<{
                 selectedLanguage?.value &&
                   selectedLanguage.value === language.value &&
                   'bg-[#E8F3FF] focus:bg-[#E8F3FF] text-black focus:text-black',
+                translationLanguage && translationLanguage === language.value && 'pointer-events-none',
               )}
               onClick={() => {
                 const validateSelectedLanguage = selectedTranslatedOption({

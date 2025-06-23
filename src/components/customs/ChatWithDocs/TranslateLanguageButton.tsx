@@ -103,6 +103,7 @@ const TranslateLanguageButton = ({
       setIsTranslateButtonClicked(false);
     }
   };
+
   return (
     <div className={cn('', isInDropdown && 'flex justify-end pr-2')}>
       <Button
@@ -111,7 +112,8 @@ const TranslateLanguageButton = ({
         disabled={
           !selectedLanguage.value ||
           !selectedLanguage.label ||
-          isTranslateButtonClicked
+          isTranslateButtonClicked ||
+          selectedLanguage.value === hasTranslationLanguage
         }
         loading={isTranslateButtonClicked}
         onClick={() => handleLanguageSelect(selectedLanguage)}
