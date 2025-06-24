@@ -1,3 +1,4 @@
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   DropdownMenu,
@@ -12,15 +13,15 @@ import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { useSupportedLanguageStore } from '@/zustand/stores/languageStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import Icon from '@/assets/icons/Icon';
 // import useTranslate from '@/hooks/useTranslate';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import LanguageDropdown from './LanguageDropdown';
 
 const LanguageDropdownButton = () => {
   const [searchParams] = useSearchParams();
+  const [isOpen, setIsOpen] = useState(false);
 
   const translationLanguage = searchParams.get('translationLanguage');
   const translationService = searchParams.get('translationService');
@@ -184,8 +185,42 @@ const LanguageDropdownButton = () => {
     });
   }, [yandexLanguagesMemo, sieveLanguagesMemo]);
 
+  useEffect(() => {
+    // Add a class to the body when dropdown is open
+    document.body.classList.toggle('language-dropdown-open', isOpen);
+
+    // Create a style element if it doesn't exist
+    let styleElement = document.getElementById('block-note-hover-style');
+    if (!styleElement) {
+      styleElement = document.createElement('style');
+      styleElement.id = 'block-note-hover-style';
+      document.head.appendChild(styleElement);
+    }
+
+    // Update the style rules
+    if (isOpen) {
+      styleElement.textContent = `
+        .bn-side-menu,
+        .bn-side-menu-trigger,
+        .bn-side-menu-buttons {
+          display: none !important;
+        }
+      `;
+    } else {
+      styleElement.textContent = '';
+    }
+
+    // Cleanup
+    return () => {
+      document.body.classList.remove('language-dropdown-open');
+      if (styleElement && styleElement.parentNode) {
+        styleElement.parentNode.removeChild(styleElement);
+      }
+    };
+  }, [isOpen]);
+
   return (
-    <DropdownMenu>
+    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger
         disabled={
           isTranslatingTranscript ||
