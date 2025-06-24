@@ -263,7 +263,7 @@ const ActivitySidebar = ({
                   <div className="flex-wrap gap-1 flex">
                     {getData.map((data, dataIndex) => {
                       const elements = processElements(data, dataIndex);
-                      
+
                       return (
                         <div
                           key={`data-${dataIndex}`}
@@ -328,13 +328,16 @@ const ActivitySidebar = ({
   const handleUpdateActivityMetadata = async () => {
     if (!timelineData || !isDoneGeneratingActivity) return;
 
+    const titleFromTimeline = new Set(timelineData.map((item) => item.title));
+
     const latestAssistantMessage = messages
       ?.filter((message) => message.type === 'assistant')
       .slice(-1)[0];
 
     if (latestAssistantMessage?.id !== '1') {
-      const updatedActivities =
-        latestAssistantMessage?.metadata?.activities.map((activity, index) => {
+      const updatedActivities = latestAssistantMessage?.metadata?.activities
+        .filter((activity) => titleFromTimeline.has(activity.activity))
+        .map((activity, index) => {
           return {
             ...activity,
             duration: getDisplayTime(index),
@@ -409,7 +412,7 @@ const ActivitySidebar = ({
     if (totalDuration > 0 && isDoneGeneratingActivity) {
       handleUpdateActivityMetadata();
     }
-  }, [totalDuration, isDoneGeneratingActivity]);
+  }, [totalDuration, isDoneGeneratingActivity, messages]);
 
   return (
     <div
