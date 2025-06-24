@@ -328,13 +328,16 @@ const ActivitySidebar = ({
   const handleUpdateActivityMetadata = async () => {
     if (!timelineData || !isDoneGeneratingActivity) return;
 
+    const titleFromTimeline = new Set(timelineData.map((item) => item.title));
+
     const latestAssistantMessage = messages
       ?.filter((message) => message.type === 'assistant')
       .slice(-1)[0];
 
     if (latestAssistantMessage?.id !== '1') {
-      const updatedActivities =
-        latestAssistantMessage?.metadata?.activities.map((activity, index) => {
+      const updatedActivities = latestAssistantMessage?.metadata?.activities
+        .filter((activity) => titleFromTimeline.has(activity.activity))
+        .map((activity, index) => {
           return {
             ...activity,
             duration: getDisplayTime(index),
