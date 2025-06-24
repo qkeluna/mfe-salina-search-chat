@@ -95,6 +95,18 @@ export const activityMetadataSchema = z.object({
   ),
 });
 
+export const chatroomModelSchema = z.object({
+  context_window_token: z.number(),
+  description: z.string(),
+  is_active: z.boolean(),
+  max_token: z.number(),
+  model: z.string(),
+  name: z.string(),
+  _id: z.string(),
+  provider_image_url: z.string().nullable(),
+  provider: z.string().nullable(),
+});
+
 export const chatroomSchema = z.object({
   date_created: z.string(),
   date_updated: z.string(),
@@ -124,17 +136,7 @@ export const chatroomSchema = z.object({
   type: z.string().optional(),
   // files: z.any(),
   length: z.number().optional(),
-  chatroom_used_model: z
-    .object({
-      context_window_token: z.number(),
-      description: z.string(),
-      is_active: z.boolean(),
-      max_token: z.number(),
-      model: z.string(),
-      name: z.string(),
-      _id: z.string(),
-    })
-    .optional(),
+  chatroom_used_model: chatroomModelSchema.optional(),
 });
 
 export const chatroomRequestSchema = z.object({

@@ -1,6 +1,5 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-import Deepseek from '@/assets/icons/Deepseek';
 import {
   Select,
   SelectContent,
@@ -10,14 +9,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { ChatModel } from '@/lib/typings/IBebotChatroom';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { AiFillThunderbolt } from 'react-icons/ai';
 import { useLocation } from 'react-router-dom';
-import { getImageUrl } from '@/lib/helpers/getFqdn';
-import { useAuthStore } from '@/zustand/stores/authStore';
 import { TooltipWrapper } from '../Wrappers';
 
 const ModelSelection = () => {
