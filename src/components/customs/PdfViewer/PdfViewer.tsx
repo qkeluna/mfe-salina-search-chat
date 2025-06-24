@@ -207,11 +207,11 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     <motion.div
       ref={ViewerRef}
       className={cn(
-        'border-l border-stroke-card pl-1 relative right-auto h-auto bg-transparent text-text-paragraph',
+        'relative right-auto h-auto bg-transparent text-text-paragraph',
         result,
         (isPortrait || !isDesktopView) &&
           'z-10 absolute right-0 h-full bg-background-main',
-        isInDocument && 'h-full right-0',
+        isInDocument && 'h-full right-0 bg-background-main rounded-lg',
         !isDesktopView && isInDocument && 'w-[85%]',
       )}
       initial={{ x: '100%' }}

@@ -163,7 +163,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
   return (
     <div
       className={cn(
-        'w-full space-y-[1rem] px-6 py-4 h-[92dvh] overflow-y-auto scrollbar min-w-0 text-text-paragraph',
+        'bg-background-main rounded-lg w-full space-y-[1rem] px-6 py-4 h-[92dvh] overflow-y-auto scrollbar min-w-0 text-text-paragraph',
         !isInChat && 'w-[350px] p-0 pt-2 space-y-[0.8rem]',
         (isInMakeWithAiVideo || isInSentence) &&
           'w-full p-0 pt-2 space-y-[0.8rem]',
@@ -274,7 +274,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                 <Button
                   id="bulk-delete-button-document"
                   variant="outline"
-                  className="bg-background-main hover:bg-hover-main text-xs text-text-paragraph hover:text-text-paragraph border-stroke-main"
+                  className="bg-input-field hover:bg-hover-main text-xs text-text-paragraph hover:text-text-paragraph border-stroke-main"
                   icon={<Icon.DeleteIcon className="h-3 w-3" />}
                   onClick={() => setIsBulkDelete(true)}
                 >
@@ -282,7 +282,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                 </Button>
 
                 <SortData
-                  selectTriggerClassName="font-medium min-w-0 bg-background-main text-text-paragraph border-stroke-main"
+                  selectTriggerClassName="font-medium min-w-0 bg-input-field text-text-paragraph border-stroke-main"
                   setSort={setSort}
                   sortItems={SortChatroom}
                 />

@@ -225,7 +225,7 @@ const ChatDashboard = () => {
             <div className="w-full flex gap-2">
               <Searchbar className="max-[600px]:w-full" />
               <SortData
-                selectTriggerClassName="font-normal min-w-0 bg-background-main text-text-paragraph border-stroke-main"
+                selectTriggerClassName="font-normal min-w-0 bg-input-field text-text-paragraph border-stroke-main"
                 setSort={setSort}
                 sortItems={SortChatroom}
               />
@@ -234,7 +234,7 @@ const ChatDashboard = () => {
               <Button
                 id="select-button-chatdashboard"
                 variant="outline"
-                className="bg-background-main text-text-paragraph border-stroke-main text-sm px-3 py-2 hover:bg-hover-main hover:text-text-paragraph"
+                className="bg-input-field text-text-paragraph border-stroke-main text-sm px-3 py-2 hover:bg-hover-main hover:text-text-paragraph"
                 childClass="gap-1"
                 icon={<Icon.CheckboxUnchecked className="size-4" />}
                 onClick={() => setIsBulkDelete(true)}

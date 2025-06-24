@@ -1,6 +1,6 @@
 /* Custom CSS to override BlockNote styles */
 .bn-container[data-color-scheme=dark] {
-  --bn-colors-editor-background: #2B2A27;
+  --bn-colors-editor-background: #2B2A27 !important;
   --bn-colors-side-menu: #FBFAF9 !important;
   --bn-colors-hovered-background: #202020 !important;
 }

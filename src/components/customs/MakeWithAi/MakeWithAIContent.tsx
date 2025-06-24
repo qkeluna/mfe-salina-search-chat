@@ -56,7 +56,7 @@ const MakeWithAIContent = ({
   return (
     <div
       className={cn(
-        '',
+        'bg-background-main rounded-lg',
         !showMakeWithAiContent && 'border-l-[2px] border-stroke-card',
       )}
       style={{
@@ -64,7 +64,7 @@ const MakeWithAIContent = ({
         transform: `translateX(${parentX}px)`,
       }}
     >
-      <div className="flex items-center justify-between bg-input-and-foreground-main">
+      <div className="flex items-center justify-between bg-input-and-foreground-main rounded-lg">
         <Tabs defaultValue="results" value={activeTab} className="w-full">
           <div className="flex items-center justify-between">
             <TabsList className="bg-home-card px-2 h-12 m-4">

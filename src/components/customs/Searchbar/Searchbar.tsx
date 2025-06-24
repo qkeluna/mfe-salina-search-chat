@@ -61,7 +61,7 @@ const Searchbar = ({ className }: SearchbarProps) => {
       // defaultValue={queryValue!}
       placeholder={`${myAgents ? 'Search' : 'Search'}`}
       className={cn(
-        'w-[320px] truncate bg-background-main text-text-paragraph',
+        'w-[320px] truncate bg-input-field text-text-paragraph',
         className,
       )}
       onChange={debounceHandler}

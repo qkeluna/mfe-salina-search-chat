@@ -136,7 +136,7 @@ const ItemCard = ({
     <div
       className={cn(
         'p-4 bg-card-main transition-all rounded-md cursor-pointer relative overflow-hidden group text-text-paragraph duration-500 shadow-sm outline-transparent hover:bg-input-and-foreground-main hover:outline hover:outline-1 hover:outline-stroke-card hover:shadow-lg',
-        (isSelectedForBulkDelete || isItemSelected) && 'bg-nav-main',
+        (isSelectedForBulkDelete || isItemSelected) && 'bg-input-and-foreground-main outline outline-1 outline-stroke-card shadow-lg',
       )}
       onClick={() => {
         if (fromModal) {

@@ -213,6 +213,7 @@ const MessageBar = ({
     setShowActivitySidebar,
     setModalConfig,
     closeModal,
+    setActiveIcon,
   } = useMainStore([
     'showAgentSidebar',
     'setShowAgentSidebar',
@@ -232,6 +233,7 @@ const MessageBar = ({
     'setShowActivitySidebar',
     'setModalConfig',
     'closeModal',
+    'setActiveIcon',
   ]);
 
   const { showNotes, setShowNotes } = transcribeStore([
@@ -619,6 +621,7 @@ const MessageBar = ({
                 onClick={() => {
                   setShowFilesSidebar(true);
                   setShowActivitySidebar(false);
+                  setActiveIcon('files');
                 }}
               >
                 <p className="flex items-center gap-2 text-xs font-medium text-text-paragraph">
@@ -705,7 +708,7 @@ const MessageBar = ({
               rows={1}
               placeholder={homeLang.placeholders.searchBar}
               className={cn(
-                'bg-input-and-foreground-main text-text-paragraph placeholder-placeholder-main max-h-[300px] p-5 !pr-[6.5rem] scrollbar !pl-12 rounded-md text-start w-full m-0 resize-none placeholder-opacity-30 focus:ring-0 focus-visible:ring-0 text-md md:text-sm',
+                'bg-input-custom-textarea text-text-paragraph placeholder-placeholder-main max-h-[300px] p-5 !pr-[6.5rem] scrollbar !pl-12 rounded-md text-start w-full m-0 resize-none placeholder-opacity-30 focus:ring-0 focus-visible:ring-0 text-md md:text-sm',
                 theme === 'light' && 'border border-solid border-stroke-main',
               )}
               style={{
@@ -1194,6 +1197,7 @@ const MessageBar = ({
                       }
                       onClick={() => {
                         setShowAgentSidebar(!showAgentSidebar);
+                        setActiveIcon(showAgentSidebar ? '' : 'agents');
                         setShowFilesSidebar(false);
                         setCurrentChatId(id);
 

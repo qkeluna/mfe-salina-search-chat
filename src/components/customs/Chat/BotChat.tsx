@@ -476,7 +476,7 @@ const BotChat = ({
         </div>
 
         <motion.div
-          className="bg-input-and-foreground-main w-full text-left rounded-lg text-[0.968rem] leading-7"
+          className="bg-background-main w-full text-left rounded-lg text-[0.968rem] leading-7"
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           animate={{
             paddingBottom:

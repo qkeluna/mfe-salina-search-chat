@@ -34,49 +34,83 @@
   }
 
   :root {
+    /* Brand Colors */
+    --color-brand-primary: 224 80 68;
+    --color-brand-secondary: 51 51 51;
+
+    /* Button Colors */
+    --color-button-primary: 224 80 68;
+    --color-button-primary-hover: 232 117 106;
+    --color-button-secondary: 51 51 51;
+    --color-button-secondary-hover: 72 72 72;
+    --color-button-tertiary: 255 255 255;
+    --color-button-tertiary-hover: 235 234 233;
+
+    /* Neutral Colors */
+    --color-neutral-white: 255 255 255;
+    --color-background-neutral: 245 245 245;
+    --color-neutral-stroke: 237 237 237;
+    --color-neutral-stroke-card: 243 243 243;
+    --color-neutral-card: 249 249 249;
+    --color-neutral-card-hover: 235 234 233;
+    --color-lighter-gray: 234 234 234;
+    --color-mid-gray: 185 185 185;
+    --color-dark-gray: 113 113 122;
+    --color-neutral-tooltip: 250 249 246;
+
+    /* Accent Colors */
+    --color-purple-light: 241 230 252;
+    --color-purple-dark: 125 41 209;
+    --color-blue-light: 230 236 252;
+    --color-blue-dark: 20 98 236;
+    --color-video: 221 32 38;
+
+    /* Light Mode Colors / Default */
+
     /* background */
-    --color-background-main: 255 255 255;
-    --color-background-home: 255 255 255;
-    --color-background-home-agents: 234 234 234;
+    --color-background-main: var(--color-neutral-white);
+    --color-background-home-agents: var(--color-lighter-gray);
     --color-background-translated: 251 250 248;
-    --color-button-new-chat: 0 0 0;
-    --color-message-bar-files: 234 234 234;
-    --color-accent-main: 224 80 68;
+    --color-button-new-chat: var(--color-button-secondary);
+    --color-message-bar-files: var(--color-lighter-gray);
+    --color-accent-main: var(--color-brand-primary);
     --color-user-chat: 228 228 231;
-    --color-card-main: 249 249 249;
-    --color-input-and-foreground-main: 255 255 255;
-    --color-input-custom-textarea: 251 250 248;
-    --color-nav-main: 245 245 245;
-    --color-home-card: 245 245 245;
+    --color-card-main: var(--color-neutral-card);
+    --color-input-and-foreground-main: var(--color-neutral-white);
+    --color-input-field: var(--color-neutral-white);
+    --color-input-custom-textarea: var(--color-neutral-white);
+    --color-nav-main: var(--color-background-neutral);
+    --color-home-card: var(--color-background-neutral);
     --color-language-dropdown-nav: 231 239 245;
     --color-single-folder: 247 247 247;
     --color-code-block: 43 43 43;
     --color-skeleton-main: 232 232 232;
+    --color-note-card: var(--color-neutral-card);
 
     /* icon */
     --color-icon-main: 1 1 11;
 
     /* stroke */
-    --color-stroke-main: 237 237 237;
+    --color-stroke-main:var(--color-neutral-stroke);
     --color-stroke-public-nav: 226 232 240;
     --color-stroke-auth-nav: 228 228 231;
     --color-stroke-card: 228 228 231;
 
     /* text */
-    --color-placeholder-main: 185 185 185;
+    --color-placeholder-main: var(--color-mid-gray);
     --color-text-main: 0 0% 0%;
     --color-text-heading: 52 52 52;
-    --color-text-paragraph: 51 51 51;
+    --color-text-paragraph: var(--color-brand-secondary);
     --color-text-transcript-header: 0 0 0;
-    --color-text-transcript-header-active: 224 80 68;
+    --color-text-transcript-header-active: var(--color-brand-primary);
     --color-text-language-dropdown: 39 40 109;
 
     /* hover */
-    --color-hover-main: 245 245 245;
+    --color-hover-main: var(--color-background-neutral);
     --color-hover-icon: 235 234 233;
     --color-hover-dropdown: 235 234 233;
     --color-hover-suggested-replies: 15 23 43;
-    --color-hover-card: 255 255 255;
+    --color-hover-card: var(--color-neutral-white);
     --color-hover-collection-modal: 246 248 252;
 
     /* shadow */
@@ -84,28 +118,30 @@
     --radius: 0.5rem;
   }
 
+  /* Dark Mode Colors */
   html.dark {
     /* background */
-    --color-background-main: 32 32 32;
-    --color-background-home: 43 42 39;
+    --color-background-main: 43 42 39; /* 32 32 32 */
     --color-background-home-agents: 38 37 35;
     --color-background-translated: 57 57 55;
-    --color-button-new-chat: 224 80 68;
+    --color-button-new-chat: var(--color-brand-primary);
     --color-message-bar-files: 57 57 55;
-    --color-accent-main: 224 80 68;
+    --color-accent-main: var(--color-brand-primary);
     --color-user-chat: 57 57 55;
-    --color-card-main: 57 57 55;
-    --color-input-and-foreground-main: 43 42 39;
+    --color-card-main: 32 32 32; /* 57 57 55 */
+    --color-input-and-foreground-main: 57 57 55;
+    --color-input-field: 32 32 32;
     --color-input-custom-textarea: 43 42 39;
     --color-nav-main: 32 32 32;
-    --color-home-card: 57 57 55;
+    --color-home-card: 32 32 32; /* 57 57 55 */
     --color-language-dropdown-nav: 57 57 55;
     --color-single-folder: 57 57 55;
     --color-code-block: 57 57 55;
     --color-skeleton-main: 50 50 48;
+    --color-note-card: 57 57 55;
 
     /* icon */
-    --color-icon-main: 255 255 255;
+    --color-icon-main: var(--color-neutral-white);
 
     /* stroke */
     --color-stroke-main: 108 106 96;

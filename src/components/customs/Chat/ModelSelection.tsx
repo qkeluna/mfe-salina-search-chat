@@ -64,7 +64,7 @@ const ModelSelection = () => {
         <SelectTrigger
           hasChevron={false} // add chevron icon
           id="select-model-home"
-          className="w-fit h-8 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-main pointer-events-none"
+          className="w-fit h-8 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-icon pointer-events-none"
           disabled={!!generateImage}
         >
           <SelectValue />

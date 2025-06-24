@@ -38,6 +38,16 @@ module.exports = {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
       },
+      padding: {
+        small: '8px',
+        medium: '16px',
+        large: '20px',
+        xl: '24px',
+      },
+      borderRadius: {
+        container: '16px',
+        innerRadius: '8px',
+      },
       colors: {
         borderColor: {
           400: '#E4E4E7',
@@ -50,7 +60,6 @@ module.exports = {
         primary: {
           foreground: 'white',
           100: '#FFE3E0',
-          // 200: '#E8F1FF',
           400: '#3738A8',
           500: '#E05044',
         },
@@ -84,14 +93,8 @@ module.exports = {
           500: '#7B7B80',
         },
 
-        'salina-green': {
-          400: '#D9FFD4',
-          500: '#32D291',
-        },
-
         // background
         'background-main': 'rgb(var(--color-background-main) / <alpha-value>)',
-        'background-home': 'rgb(var(--color-background-home) / <alpha-value>)',
         'background-home-agents':
           'rgb(var(--color-background-home-agents) / <alpha-value>)',
         'background-translated':
@@ -102,6 +105,7 @@ module.exports = {
         'card-main': 'rgb(var(--color-card-main) / <alpha-value>)',
         'input-and-foreground-main':
           'rgb(var(--color-input-and-foreground-main) / <alpha-value>)',
+        'input-field': 'rgb(var(--color-input-field) / <alpha-value>)',
         'input-custom-textarea':
           'rgb(var(--color-input-custom-textarea) / <alpha-value>)',
         'nav-main': 'rgb(var(--color-nav-main) / <alpha-value>)',
@@ -113,6 +117,7 @@ module.exports = {
         'single-folder': 'rgb(var(--color-single-folder) / <alpha-value>)',
         'code-block': 'rgb(var(--color-code-block) / <alpha-value>)',
         'skeleton-main': 'rgb(var(--color-skeleton-main) / <alpha-value>)',
+        'note-card': 'rgb(var(--color-note-card) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',
@@ -148,9 +153,11 @@ module.exports = {
         // shadow
         'shadow-main': 'rgb(var(--color-shadow-main) / <alpha-value>)',
       },
+
       fontSize: {
         xxs: '10px',
       },
+
       boxShadow: {
         shadowHover: `0px 0.3px 0.2px hsl(var(--shadow-color) / 0.76),
         0px 0.7px 0.6px -0.7px hsl(var(--shadow-color) / 0.68),
@@ -161,6 +168,7 @@ module.exports = {
         -0.1px 23.5px 19px -3.9px hsl(var(--shadow-color) / 0.24),
         -0.2px 36.7px 29.7px -4.6px hsl(var(--shadow-color) / 0.15)`,
       },
+
       screens: {
         md: '770px',
         '3xl': '1320px',

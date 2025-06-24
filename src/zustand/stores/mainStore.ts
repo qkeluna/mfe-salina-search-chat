@@ -114,6 +114,9 @@ export interface MainStoreState {
 
   isReferenceClicked: boolean;
   setIsReferenceClicked: (value: boolean) => void;
+
+  activeIcon: string;
+  setActiveIcon: (value: string) => void;
 }
 
 const middleWare: StateCreator<MainStoreState> = (set) => ({
@@ -222,6 +225,9 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
   selectedModelObject: undefined,
   setSelectedModelObject: (value: ChatModel | undefined) =>
     set({ selectedModelObject: value }),
+
+  activeIcon: '',
+  setActiveIcon: (value: string) => set({ activeIcon: value }),
 });
 
 export const mainStore = create<MainStoreState>()(

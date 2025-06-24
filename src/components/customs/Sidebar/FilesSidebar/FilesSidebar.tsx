@@ -58,26 +58,21 @@ const FilesSidebar = ({
     showAgentSidebar,
     setShowFilesSidebar,
     setShowActivitySidebar,
+    setActiveIcon,
   } = useMainStore([
     'showFilesSidebar',
     'showPdfViewer',
     'showAgentSidebar',
     'setShowFilesSidebar',
     'setShowActivitySidebar',
+    'setActiveIcon',
   ]);
 
   const { setShowNotes } = transcribeStore([
-    // 'showNotes',
     'setShowNotes',
   ]);
 
   const { socket } = useWebSocket();
-
-  // useEffect(() => {
-  //   refetch();
-  // }, [showNotes]);
-
-  // console.log('fileSidebarData');
 
   const groupedByDate = useMemo(() => {
     return (
@@ -86,9 +81,7 @@ const FilesSidebar = ({
       fileSidebarData.data[0].files &&
       fileSidebarData.data[0].files.length > 0 &&
       fileSidebarData.data[0].files.reduce((acc: any, item: any) => {
-        // const date = item.date_created.split(' ')[0]; // Extracting the date part
         const date = item.date_created.split('T')[0]; // Extracting the date part
-        // console.log(`item: ${item}, date: ${date}`);
 
         const fileItem = { ...item, date_created: item.date_created };
 
@@ -117,8 +110,6 @@ const FilesSidebar = ({
   }, [groupedByDate, searchParams]);
 
   const filteredData = useMemo(() => {
-    // if (!searchQuery) return groupedByDate;
-
     const lowerCaseQuery = searchQuery.toLowerCase();
 
     const dates = Object.keys(groupedByDate);
@@ -202,7 +193,7 @@ const FilesSidebar = ({
       {showFilesSidebar && (
         <motion.div
           className={cn(
-            'bg-background-main border-l border-stroke-card text-text-paragraph h-[calc(100vh-60px)] w-[350px] min-w-0 flex flex-col gap-2 right-0 relative',
+            'bg-background-main rounded-lg text-text-paragraph h-[calc(100vh-60px)] w-[392px] min-w-0 flex flex-col gap-2 right-0 relative',
             parentClassname,
             (showAgentSidebar || (!isInDocument && showPdfViewer)) && 'hidden',
             (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
@@ -217,14 +208,14 @@ const FilesSidebar = ({
             delay: 0,
           }}
         >
-          <div className="flex px-3 pt-3 justify-between">
-            {' '}
-            <p className="font-semibold text-sm">Files</p>
+          <div className="flex px-6 pt-6 justify-between">
+            <h3 className="font-semibold text-xl">Files</h3>
             <FiX
               className="cursor-pointer"
               size={24}
               onClick={() => {
                 setShowFilesSidebar(false);
+                setActiveIcon('');
 
                 if (isInChat && !isInDocument) {
                   setShowActivitySidebar(true);
@@ -233,7 +224,7 @@ const FilesSidebar = ({
             />
           </div>
 
-          <div className="px-3 py-2 flex items-center gap-2">
+          <div className="px-6 py-2 flex items-center gap-2">
             <div className="relative w-full">
               <Input
                 id="search-input-filesidebar"
@@ -241,7 +232,7 @@ const FilesSidebar = ({
                 value={searchQuery}
                 placeholder="Search"
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="!pl-10 w-full"
+                className="!pl-10 w-full bg-input-field"
               />
               <div className="absolute top-1/2 left-2 -translate-y-1/2">
                 <SearchIcon className="w-5" color="#7B7B80" />
@@ -265,13 +256,12 @@ const FilesSidebar = ({
               />
             </div>
           </div>
-          {/* <Checkbox className="h-5 w-5 " /> */}
 
-          <div className="scrollbar px-4 bg-red-500/0 h-full space-y-5 border-t border-stroke-card pt-2">
+          <div className="scrollbar px-6 pt-6 bg-red-500/0 h-full space-y-5 border-t border-stroke-card">
             {Object.entries(filteredData).map(([date, files], idx) => {
               return (
                 <div className="bg-red-500/0" key={`file-side-bar-key-${idx}`}>
-                  <p className="font-semibold text-sm">
+                  <p className="font-medium text-base">
                     {toTitleCase(
                       DateTime.fromISO(date || '')
                         .plus({ hour: 8 })
@@ -286,7 +276,6 @@ const FilesSidebar = ({
                       setTimeout(() => {
                         socket.emit('join_room', item._id);
                       }, 1000);
-                      // console.log('hello');
 
                       return (
                         <SingleFile

@@ -2118,7 +2118,7 @@ const Chat = () => {
                 >
                   <motion.div
                     className={cn(
-                      'w-full border-l border-stroke-card h-[calc(100vh-60px)] right-auto relative',
+                      'w-full h-[calc(100vh-60px)] right-auto relative',
                       (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
                       isPortrait && 'w-[80%]',
                     )}
@@ -2140,7 +2140,7 @@ const Chat = () => {
               ) : (
                 <motion.div
                   className={cn(
-                    'w-[350px] border-l border-stroke-card h-[calc(100vh-60px)] right-auto relative',
+                    'w-[392px] h-[calc(100vh-60px)] right-auto relative',
                     (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
                     isPortrait && 'w-[80%]',
                   )}

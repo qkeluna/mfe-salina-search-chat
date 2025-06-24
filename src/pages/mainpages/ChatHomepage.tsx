@@ -80,7 +80,7 @@ const ChatHomepage = () => {
   return (
     <div
       className={cn(
-        'grid min-[965px]:grid-cols-[3.5fr_18rem] w-full scrollbar h-[92dvh] overflow-y-auto bg-input-and-foreground-main rounded-lg',
+        'grid min-[965px]:grid-cols-[3.5fr_18rem] w-full scrollbar h-[92dvh] overflow-y-auto bg-background-main rounded-lg',
       )}
     >
       <div className="py-4 px-6 bg-red-500/0 w-full">
@@ -100,7 +100,7 @@ const ChatHomepage = () => {
             <Button
               id="create-collection-button-chathome"
               variant="outline"
-              className="bg-background-main py-1 px-4 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+              className="bg-input-field py-1 px-4 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
               icon={
                 <PlusIcon
                   height={14}

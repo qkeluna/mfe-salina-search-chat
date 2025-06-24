@@ -441,7 +441,7 @@ const TranslateDocument = () => {
   // }
 
   return (
-    <div className="select-none bg-background-main px-4 w-full flex flex-col items-start justify-between border-b border-stroke-card h-full">
+    <div className="select-none bg-background-main rounded-lg px-4 w-full flex flex-col items-start justify-between border-b border-stroke-card h-full">
       <div className={cn('flex justify-between py-4 w-full')}>
         {!hideTranslatedData && <LanguageDropdownButton />}
 

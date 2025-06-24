@@ -98,7 +98,7 @@ const MakeWithAiDashboard = () => {
   return (
     <div
       className={cn(
-        'grid grid-cols-[300px_minmax(0px,_1fr)_0px] text-text-paragraph',
+        'bg-background-main rounded-lg grid grid-cols-[300px_minmax(0px,_1fr)_0px] text-text-paragraph',
         isDesktop && 'grid-cols-[400px_minmax(0px,_1fr)_0px]',
         !showMakeWithAiContent && 'grid grid-cols-[30px_minmax(0px,_1fr)_0px]',
         isDesktop &&
@@ -108,7 +108,7 @@ const MakeWithAiDashboard = () => {
     >
       <div
         className={cn(
-          'relative border-r border-stroke-card w-[300px]',
+          'relative w-[300px] border-r border-stroke-card',
           !showMakeWithAiContent && 'bg-hover-icon/50',
           isDesktop && 'w-[400px]',
         )}
@@ -132,7 +132,7 @@ const MakeWithAiDashboard = () => {
       </div>
       <div
         className={cn(
-          'z-0',
+          'z-0 rounded-lg',
           !showMakeWithAiContent &&
             'z-10 relative bg-input-and-foreground-main',
         )}
