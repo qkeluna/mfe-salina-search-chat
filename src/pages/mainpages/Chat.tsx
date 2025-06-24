@@ -200,6 +200,7 @@ const Chat = () => {
     setIsError,
     setFileUploadError,
     setOpenRedirectModal,
+    isDoneGeneratingActivity,
   } = useChatStore([
     'setChat',
     'chat',
@@ -217,6 +218,7 @@ const Chat = () => {
     'setIsError',
     'setFileUploadError',
     'setOpenRedirectModal',
+    'isDoneGeneratingActivity',
   ]);
 
   const { setShowPip, setResetPlayerState } = videoPlayerStore([

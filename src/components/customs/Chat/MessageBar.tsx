@@ -180,6 +180,7 @@ const MessageBar = ({
     isFileAttaching,
     setIsFileAttaching,
     defaultQuery,
+    isDoneGeneratingActivity,
   } = useChatStore([
     'isLoading',
     'uploadFileModalOpen',
@@ -191,6 +192,7 @@ const MessageBar = ({
     'setUploadVideoModalOpen',
     'setIsVideoAttaching',
     'setIsFileAttaching',
+    'isDoneGeneratingActivity',
   ]);
 
   const { user } = useAuthStore();
@@ -741,7 +743,8 @@ const MessageBar = ({
                       progressLoading ||
                       (userQuery === '' && !isBotTyping) ||
                       uploadToApp.UploadedFiles.length !== 0 ||
-                      disableMessageBar
+                      disableMessageBar ||
+                      isDoneGeneratingActivity
                     )
                       return;
 
@@ -881,7 +884,8 @@ const MessageBar = ({
                 uploadToApp.UploadedFiles.length !== 0 ||
                 disableMessageBar ||
                 isLoadingLinkMetaData ||
-                (isSuccess && isValidationSuccess && !result?.is_live)
+                (isSuccess && isValidationSuccess && !result?.is_live) ||
+                isDoneGeneratingActivity
               }
               onClick={() => {
                 if (

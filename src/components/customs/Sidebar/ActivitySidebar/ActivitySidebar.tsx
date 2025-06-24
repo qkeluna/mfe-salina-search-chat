@@ -263,7 +263,7 @@ const ActivitySidebar = ({
                   <div className="flex-wrap gap-1 flex">
                     {getData.map((data, dataIndex) => {
                       const elements = processElements(data, dataIndex);
-                      
+
                       return (
                         <div
                           key={`data-${dataIndex}`}
@@ -409,7 +409,7 @@ const ActivitySidebar = ({
     if (totalDuration > 0 && isDoneGeneratingActivity) {
       handleUpdateActivityMetadata();
     }
-  }, [totalDuration, isDoneGeneratingActivity]);
+  }, [totalDuration, isDoneGeneratingActivity, messages]);
 
   return (
     <div
