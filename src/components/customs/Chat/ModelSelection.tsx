@@ -16,6 +16,8 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { AiFillThunderbolt } from 'react-icons/ai';
 import { useLocation } from 'react-router-dom';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { TooltipWrapper } from '../Wrappers';
 
 const ModelSelection = () => {
@@ -88,41 +90,11 @@ const ModelSelection = () => {
 export default ModelSelection;
 
 export const ModelItem = ({ item }: { item: ChatModel }) => {
-  const notificationTypeMap: Record<string, { icon: JSX.Element }> = {
-    'anthropic/claude-3-5-sonnet-20240620': {
-      icon: (
-        <img
-          src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.anthropic.com&size=128"
-          alt="sonnet"
-          height={12}
-          width={12}
-        />
-      ),
-    },
-    'gpt-4o': {
-      icon: <AiFillThunderbolt className="text-primary-500 size-full" />,
-    },
-    'gpt-4.1': {
-      icon: <AiFillThunderbolt className="text-primary-500 size-full" />,
-    },
-    'anthropic/claude-sonnet-4-20250514': {
-      icon: (
-        <img
-          src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.anthropic.com&size=128"
-          alt="sonnet"
-          height={12}
-          width={12}
-        />
-      ),
-    },
-    'deepseek-chat': {
-      icon: <Deepseek className="size-3" />,
-    },
-  };
+  const { salinaToken } = useAuthStore();
 
-  const modelIcon = notificationTypeMap[item.model]?.icon ?? (
-    <AiFillThunderbolt className="text-primary-500 size-full" />
-  );
+  const modelIcon = item.provider_image_url
+    ? getImageUrl(item.provider_image_url, salinaToken.access_token || '')
+    : null;
 
   return (
     <SelectItem
@@ -131,10 +103,15 @@ export const ModelItem = ({ item }: { item: ChatModel }) => {
       value={item.model}
       key={item.model}
     >
-      <div className="flex items-center">
-        <span className="size-5 p-1 rounded-full bg-single-folder group-hover:bg-hover-card-main mr-4 flex items-center justify-center">
-          {modelIcon}
+      <div className="flex items-center gap-2">
+        <span className="rounded-full bg-single-folder group-hover:bg-hover-card-main flex items-center justify-center">
+          {modelIcon ? (
+            <img src={modelIcon} alt={item.name} className="size-5" />
+          ) : (
+            <AiFillThunderbolt className="text-primary-500 size-full" />
+          )}
         </span>
+
         <span className="mr-1">{item.name}</span>
       </div>
     </SelectItem>

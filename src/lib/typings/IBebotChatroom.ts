@@ -85,6 +85,7 @@ export interface ChatModel {
   context_window_token: number | null;
   is_active: boolean;
   provider?: string | null;
+  provider_image_url: string | null;
 }
 
 export interface IChatModelsResponse {
