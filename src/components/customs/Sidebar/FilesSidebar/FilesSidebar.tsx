@@ -14,6 +14,7 @@ import useMediaQuery from '@/hooks/useMediaQuery';
 import { toTitleCase } from '@/lib/helpers/toTitleCase';
 import { IFiles, IFilesSideBar } from '@/lib/typings/IFile';
 import { cn } from '@/lib/utils';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -23,7 +24,6 @@ import { DateTime } from 'luxon';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { useWebSocket } from '@/providers/WebsocketProvider';
 import DropdownSort from '../../DropdownSort/DropdownSort';
 import FileTypeSort from '../../MyFiles/FileTypeSort';
 import SingleFile from './SingleFile';
@@ -68,9 +68,7 @@ const FilesSidebar = ({
     'setActiveIcon',
   ]);
 
-  const { setShowNotes } = transcribeStore([
-    'setShowNotes',
-  ]);
+  const { setShowNotes } = transcribeStore(['setShowNotes']);
 
   const { socket } = useWebSocket();
 

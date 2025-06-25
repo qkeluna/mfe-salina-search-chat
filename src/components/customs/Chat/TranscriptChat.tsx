@@ -1056,7 +1056,7 @@ const TranscriptChat = () => {
         <div className="relative flex flex-col w-full">
           <div
             className={cn(
-              'bg-input-and-foreground-main h-[calc(100vh-50px)] flex flex-col items-center justify-start relative rounded-t-lg',
+              'bg-background-main h-[calc(100vh-50px)] flex flex-col items-center justify-start relative rounded-t-lg',
               isInSentenceRoute && 'h-[calc(100vh-75px)]',
               showTimeline && isInSentenceRoute && 'h-[calc(100vh-210px)]',
             )}

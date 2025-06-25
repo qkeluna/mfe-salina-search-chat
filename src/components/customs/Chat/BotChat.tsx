@@ -376,13 +376,11 @@ const BotChat = ({
 
     return (
       <div className="inline-block">
-        <HoverCard>
+        <HoverCard openDelay={1} closeDelay={1}>
           <HoverCardTrigger>{children}</HoverCardTrigger>
           <HoverCardPrimitive.Portal>
             <HoverCardContent className="flex flex-col gap-2 p-4" align="start">
-              <h3 className="text-xs font-semibold leading-5">
-                {content.title}
-              </h3>
+              <h3 className="text-xs font-medium leading-5">{content.title}</h3>
 
               {content.websiteName && (
                 <div className="flex items-center gap-1">
@@ -691,7 +689,10 @@ const BotChat = ({
                       </blockquote>
                     ),
                     strong: ({ children, ...props }) => (
-                      <strong className="font-semibold text-text-paragraph" {...props}>
+                      <strong
+                        className="font-semibold text-text-paragraph"
+                        {...props}
+                      >
                         {children}
                       </strong>
                     ),

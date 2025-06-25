@@ -35,6 +35,7 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
     setShowActivitySidebar,
     setDisableAgentSidebar,
     setModalConfig,
+    setActiveIcon,
   } = useMainStore([
     'setShowDocumentChat',
     'setShowPdfViewer',
@@ -43,6 +44,7 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
     'setShowActivitySidebar',
     'setDisableAgentSidebar',
     'setModalConfig',
+    'setActiveIcon',
   ]);
 
   const { setShowNotes } = transcribeStore(['setShowNotes']);
@@ -87,6 +89,7 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
       setShowFilesSidebar(false);
       setShowNotes(false);
       setDisableAgentSidebar(true);
+      setActiveIcon('');
     }
   }, []);
 

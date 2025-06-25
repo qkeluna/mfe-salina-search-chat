@@ -421,7 +421,7 @@ const ChatParent = () => {
                 ) : (
                   <motion.div
                     className={cn(
-                      'w-[350px] order-last',
+                      'w-[392px] order-last',
                       showPdfViewer && 'order-2',
                     )}
                     initial={{ opacity: 0, x: '100%' }}

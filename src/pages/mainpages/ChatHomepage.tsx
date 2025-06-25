@@ -2,9 +2,11 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
 import CollectionSidebar from '@/components/customs/ChatDashboard/CollectionSidebar';
+import DeleteModal from '@/components/customs/ChatDashboard/DeleteModal';
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { Button, Input } from '@/components/ui';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 import { useFolderService } from '@/dataServices/bebot/folder';
@@ -16,18 +18,13 @@ import { PlusIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useMutation } from 'react-query';
 import { Outlet } from 'react-router-dom';
-import { Skeleton } from '@/components/ui/skeleton';
-import DeleteModal from '@/components/customs/ChatDashboard/DeleteModal';
 
 // Chat Dashboard
 const ChatHomepage = () => {
   const { toast } = useToast();
 
   // State and functions from chat dashboard store
-  const {
-    createModalOpen,
-    setCreateModalOpen,
-  } = useChatDashboardStore();
+  const { createModalOpen, setCreateModalOpen } = useChatDashboardStore();
 
   const [collectionName, setCollectionName] = useState('');
   const [collectionDesc, setCollectionDesc] = useState('');

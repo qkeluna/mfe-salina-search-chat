@@ -12,12 +12,12 @@ import {
 } from '@/components/ui/tooltip';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { useChatStore } from '@/zustand/stores/chatStore';
-import { useUploadStore } from '@/zustand/stores/uploadStore';
 
 interface IContainer {
   icon: React.ReactNode;
@@ -207,6 +207,7 @@ const ChatIconSection = ({
           setActiveIcon(showDocumentChat ? '' : 'chat');
           setShowMakeWithAiContent(true);
         }
+        setActiveIcon(isInTranslateAI && showDocumentChat ? '' : 'chat');
         setShowAgentSidebar(false);
         setShowNotes(false);
 
@@ -367,7 +368,8 @@ const ChatIconSection = ({
                   childClass="gap-0"
                   className={cn(
                     'p-1 h-7 hover:bg-hover-main',
-                    activeIcon === container.type && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+                    activeIcon === container.type &&
+                      'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
                   )}
                 />
               </div>

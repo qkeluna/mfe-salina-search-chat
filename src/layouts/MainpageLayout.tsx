@@ -35,11 +35,7 @@ import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
-
 import { useLocation } from 'react-router-dom';
-// import { ReactQueryDevtools } from 'react-query/devtools';
-// import ShareButton from '@/components/customs/Chat/ShareButton';
-// import ChatBar from '@/components/customs/ChatAgent/ChatBar';
 
 const MainpageLayout = ({ className, children }: ILayout) => {
   const parentRef = useRef<HTMLDivElement | null>(null);
@@ -73,11 +69,9 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const milliseconds = minutes * 60 * 1000;
 
   const chat = 'bg-nav-main w-full overflow-y-auto rounded-lg p-1';
-  const chatHome =
-    'bg-nav-main overflow-hidden w-full rounded-lg p-2';
+  const chatHome = 'bg-nav-main overflow-hidden w-full rounded-lg p-2';
   const agents = 'h-screen grid grid-cols-1 w-full overflow-hidden';
-  const defaultClass =
-    'overflow-y-auto h-[calc(100vh-54px)] flex flex-col w-full scrollbar p-2';
+  const defaultClass = `overflow-y-auto h-[calc(100vh-54px)] w-full p-1 ${!isDocumentChatView && 'flex flex-col scrollbar p-2'}`;
 
   const handleClassName = () => {
     return isInChatPage &&
@@ -136,11 +130,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             />
           )}
 
-          <div
-            className={cn(
-              'flex items-start justify-start h-screen',
-            )}
-          >
+          <div className={cn('flex items-start justify-start h-screen')}>
             <div className="hidden cursor-pointer w-[64px] bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none">
               <a href={MAIN_ROUTES.HOME}>
                 <img
@@ -183,6 +173,9 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                           href={MAIN_ROUTES.HOME}
                           className="flex justify-center items-center cursor-pointer"
                         >
+                          <p className="text-text-paragraph hidden">
+                            Salina Logo
+                          </p>
                           <Icon.SalinaLogoBeta
                             width="100"
                             height="55"

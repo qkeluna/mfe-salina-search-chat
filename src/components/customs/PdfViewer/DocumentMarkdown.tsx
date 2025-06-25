@@ -224,7 +224,8 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
               disabled={isUploadingFile || !isSlowProcessDone}
               className={cn(
                 'relative text-sm font-normal bg-transparent focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:shadow-none data-[state=inactive]:shadow-none data-[state=active]:bg-transparent data-[state=inactive]:hover:text-accent-main data-[state=inactive]:text-text-paragraph',
-                activePdfTab === 'document' && 'data-[state=active]:text-accent-main',
+                activePdfTab === 'document' &&
+                  'data-[state=active]:text-accent-main',
               )}
             >
               Doc
@@ -241,7 +242,8 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
               value="pdf"
               className={cn(
                 'relative text-sm font-normal bg-transparent focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:shadow-none data-[state=inactive]:shadow-none data-[state=active]:bg-transparent data-[state=inactive]:hover:text-accent-main data-[state=inactive]:text-text-paragraph',
-                activePdfTab === 'pdf' && 'data-[state=active]:text-accent-main',
+                activePdfTab === 'pdf' &&
+                  'data-[state=active]:text-accent-main',
               )}
             >
               PDF
@@ -257,7 +259,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
         </div>
         <TabsContent value="document" ref={tabContentRef}>
           <div
-            className="h-[calc(100vh-148px)] w-full px-2 pt-2 overflow-y-auto scrollbar"
+            className="h-[calc(100vh-120px)] w-full px-2 pt-2 overflow-y-auto scrollbar"
             ref={blockRefs}
           >
             {isSaving || isLoading ? (
@@ -293,7 +295,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
             {markdown.length !== 0 && <div ref={bottomRef} className="h-1" />}
           </div>
         </TabsContent>
-        <TabsContent value="pdf" className='mt-1'>
+        <TabsContent value="pdf" className="mt-1">
           <iframe
             className="w-full h-[calc(100vh-104px)] !border-0 !outline-0 !bg-background-main scrollbar"
             title="PDF Viewer"
