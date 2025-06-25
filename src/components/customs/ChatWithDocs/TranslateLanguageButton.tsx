@@ -4,6 +4,7 @@ import userTranslateRequestService from '@/dataServices/salina/postTranslate';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -15,6 +16,8 @@ interface TranslateLanguageButtonProps {
 const TranslateLanguageButton = ({
   isInDropdown = false,
 }: TranslateLanguageButtonProps) => {
+  const { socket } = useWebSocket();
+
   const [searchParams, setSearchParams] = useSearchParams();
 
   const fileIdFromParams = searchParams.get('fileId');
@@ -62,6 +65,8 @@ const TranslateLanguageButton = ({
       }
 
       if (!isTranslated) {
+        socket.emit('join_room', fileIdFromParams!);
+
         await docsQueueTranslate({
           _id: fileIdFromParams!,
           language_translation_iso_code: language.value,

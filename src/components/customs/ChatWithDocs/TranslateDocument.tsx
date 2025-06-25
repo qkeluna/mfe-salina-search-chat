@@ -24,8 +24,10 @@ import { chatLang } from '@/lib/lang/chatLang';
 import { languageOptionsDocs } from '@/lib/static/languages/Languages';
 import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import {
+  TranslatedMarkdownText,
   UpdatedTranslatedMarkdownText,
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
@@ -40,6 +42,8 @@ import SingleTranslateDocument from './SingleTranslateDocument';
 import TranslateLanguageButton from './TranslateLanguageButton';
 
 const TranslateDocument = () => {
+  const { socket } = useWebSocket();
+
   const {
     translationTargetLanguage,
     hideTranslatedData,
@@ -105,7 +109,7 @@ const TranslateDocument = () => {
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
   });
-  
+
   const { mutateAsync: downloadTranslatedAsPDFMutation } = useMutation(
     downloadTranslatedAsPDF,
   );
@@ -310,7 +314,7 @@ const TranslateDocument = () => {
             clearTimeout(timeoutId);
           });
         } finally {
-          setTranslatedProgress
+          setTranslatedProgress(0);
         }
       };
 
@@ -320,6 +324,40 @@ const TranslateDocument = () => {
       setIsPolling(false);
     }
   };
+
+  // Handle processing of websocket translate data
+  const processWebSocketTranslateData = useCallback(
+    (rawData: string) => {
+      try {
+        const translationDataArray: TranslatedMarkdownText[] =
+          JSON.parse(rawData);
+
+        translationDataArray.forEach((translationData) => {
+          const formattedMarkdown = translationData.splits
+            .map((split) => {
+              const { sentence } = split;
+
+              if (/^#{1,6}\s/.test(sentence)) {
+                return `\n${sentence} \n`;
+              }
+              return sentence;
+            })
+            .join(' ')
+            .replace(/\n(#{1,6}\s[^\n]+)\n/g, '\n$1 \n')
+            .replace(/(?<=\S)\s(#{2,6}\s)/g, '\n$1');
+
+          setMarkdown((prev) => [...prev, formattedMarkdown]);
+
+          paragraphs.current.set(paragraphs.current.size + 1, [
+            formattedMarkdown,
+          ]);
+        });
+      } catch (error) {
+        console.error('Error parsing websocket translation data:', error);
+      }
+    },
+    [setMarkdown],
+  );
 
   useEffect(() => {
     const isTranslated = fileTranslatedData?.some(
@@ -344,6 +382,24 @@ const TranslateDocument = () => {
       }
     };
   }, [isTranslatingTranscript, translationLanguage]);
+
+  useEffect(() => {
+    const handleTranslateData = (data: any) => {
+      // console.log('translate data from websocket:', data);
+
+      if (typeof data === 'string') {
+        processWebSocketTranslateData(data);
+      } else if (Array.isArray(data) && data.length > 0) {
+        processWebSocketTranslateData(JSON.stringify(data));
+      }
+    };
+
+    socket.on('translate', handleTranslateData);
+
+    return () => {
+      socket.off('translate', handleTranslateData);
+    };
+  }, [socket, processWebSocketTranslateData]);
 
   useEffect(() => {
     if (translationLanguage && !isTranslatingTranscript) {
@@ -376,9 +432,10 @@ const TranslateDocument = () => {
       !isTranslatingTranscript &&
       markdown.length === 0
     ) {
-      paragraphs.current.clear();
-      currentPageIndexRef.current = 1;
-      getNextParagraph();
+      // paragraphs.current.clear();
+      // currentPageIndexRef.current = 1;
+      // getNextParagraph();
+      // console.log('Translation complete');
     }
   }, [isPolling, translationLanguage, isTranslatingTranscript]);
 
@@ -545,26 +602,31 @@ const TranslateDocument = () => {
               <LanguageDropdown languageOptions={languageOptionsDocs} />
             </div>
           </div>
-        ) : markdown.length > 0 ? (
-          markdown.map((item, index) => (
-            <SingleTranslateDocument
-              key={`translate-md-p-${index}`}
-              translatedParagraphArray={paragraphs}
-              translatedParagraph={item}
-              translatedParagraphId={index}
-              handleSave={handleSave}
-              // setCurrentPageIndex={setCurrentPageIndex}
-              setMarkdown={setMarkdown}
-              setIsSaving={setIsSaving}
-              parentRef={parentRef}
-            />
-          ))
         ) : (
-          <LearnComponentSkeleton
-            skeletonNumber={16}
-            skeletonClassName="w-full mt-5"
-            parentClassName="p-0"
-          />
+          <>
+            {markdown.length > 0 &&
+              markdown.map((item, index) => (
+                <SingleTranslateDocument
+                  key={`translate-md-p-${index}`}
+                  translatedParagraphArray={paragraphs}
+                  translatedParagraph={item}
+                  translatedParagraphId={index}
+                  handleSave={handleSave}
+                  setMarkdown={setMarkdown}
+                  setIsSaving={setIsSaving}
+                  parentRef={parentRef}
+                />
+              ))}
+
+            {(markdown.length === 0 ||
+              (isTranslatingTranscript && translatedProgress < 100)) && (
+              <LearnComponentSkeleton
+                skeletonNumber={markdown.length === 0 ? 16 : 4}
+                skeletonClassName="w-full my-5"
+                parentClassName="p-0"
+              />
+            )}
+          </>
         )}
 
         {markdown.length !== 0 && <div ref={bottomRef} className="h-1" />}
