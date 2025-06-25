@@ -17,7 +17,7 @@ import {
 import { Menu, Button } from '@mantine/core';
 import Icon from '@/assets/icons/Icon';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
-// import NotesDropdownContent from '@/components/customs/MakeWithAi/NotesDropdownContent';
+import NotesDropdownContent from '../MakeWithAi/NotesDropdownContent';
 
 const ToolbarContext = createContext({ isTranslate: false, selectedText: '' });
 
@@ -74,8 +74,7 @@ const SideMenuContent = (props: any) => {
 };
 
 const FormattingToolbarContent = () => {
-  // const { isTranslate, selectedText } = useContext(ToolbarContext);
-  const { isTranslate } = useContext(ToolbarContext);
+  const { isTranslate, selectedText } = useContext(ToolbarContext);
   return (
     <FormattingToolbar>
       <BlockTypeSelect key="blockTypeSelect" />
@@ -107,8 +106,7 @@ const FormattingToolbarContent = () => {
             </Button>
           </Menu.Target>
           <Menu.Dropdown>
-            {/* TODO: Connect to NotesDropdownContent endpoint */}
-            {/* <NotesDropdownContent content={selectedText} isTranslate /> */}
+            <NotesDropdownContent content={selectedText} isTranslate />
           </Menu.Dropdown>
         </Menu>
       )}

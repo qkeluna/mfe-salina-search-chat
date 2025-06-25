@@ -58,8 +58,8 @@ const TranslateDocument = () => {
     setFileTranslatedData,
     isPolling,
     setIsPolling,
-    currentPollingController,
-    setCurrentPollingController,
+    // currentPollingController,
+    // setCurrentPollingController,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'hideTranslatedData',
@@ -74,8 +74,8 @@ const TranslateDocument = () => {
     'setFileTranslatedData',
     'isPolling',
     'setIsPolling',
-    'currentPollingController',
-    'setCurrentPollingController',
+    // 'currentPollingController',
+    // 'setCurrentPollingController',
   ]);
 
   const { activePdfID } = useMainStore(['activePdfID']);
@@ -104,7 +104,7 @@ const TranslateDocument = () => {
   const paragraphs = useRef<Map<number, string[]>>(new Map());
   const currentPageIndexRef = useRef<number>(1);
   const hasSplitsRef = useRef<boolean>(true);
-  const abortControllerRef = useRef(new AbortController());
+  // const abortControllerRef = useRef(new AbortController());
 
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
@@ -244,84 +244,127 @@ const TranslateDocument = () => {
     }
   }, [isSaving, hasNextPage, fileIdFromParams, translationLanguage]);
 
+  // TODO: uncomment this if polling is needed / remove completely if not needed
   // Handle polling to get the translation progress for a document
   // Ensure polling continues even when switching tabs
+  // const handleGetTranslationProgress = async (language: SelectedLanguage) => {
+  //   if (isPolling) return;
+
+  //   const controller = new AbortController();
+  //   setCurrentPollingController(controller);
+  //   setIsPolling(true);
+
+  //   try {
+  //     const pollTranslateProgress = async (retryInterval: number = 1000) => {
+  //       try {
+  //         if (abortControllerRef.current.signal.aborted) {
+  //           setIsTranslatingTranscript(false);
+  //           return;
+  //         }
+
+  //         const response = await getTranslateProgress({
+  //           process_id: fileIdFromParams!,
+  //           language: language.value,
+  //         });
+
+  //         const currentProgress = translatedProgress;
+
+  //         if (
+  //           currentProgress &&
+  //           currentProgress >= response.data.progress_percent_whole
+  //         )
+  //           return;
+
+  //         setTranslatedProgress(
+  //           getTotalPercentage([response.data.progress_percent_whole || 0]),
+  //         );
+
+  //         if (
+  //           response.data.progress_percent_whole === 100 ||
+  //           response.data.progress_percent_whole === 100.0
+  //         ) {
+  //           setIsPolling(false);
+  //           setIsTranslatingTranscript(false);
+
+  //           setFileTranslatedData([
+  //             ...fileTranslatedData,
+  //             {
+  //               language_code: language.value.toLocaleLowerCase(),
+  //               language: language.label,
+  //             },
+  //           ]);
+
+  //           return response;
+  //         }
+
+  //         const timeoutId = setTimeout(() => {
+  //           pollTranslateProgress(retryInterval);
+  //         }, retryInterval);
+
+  //         controller.signal.addEventListener('abort', () => {
+  //           clearTimeout(timeoutId);
+  //         });
+  //       } catch (error) {
+  //         if (abortControllerRef.current.signal.aborted) return;
+
+  //         const timeoutId = setTimeout(() => {
+  //           pollTranslateProgress(retryInterval);
+  //         }, retryInterval);
+
+  //         controller.signal.addEventListener('abort', () => {
+  //           clearTimeout(timeoutId);
+  //         });
+  //       } finally {
+  //         setTranslatedProgress(0);
+  //       }
+  //     };
+
+  //     await pollTranslateProgress();
+  //   } catch (error) {
+  //     console.error(error);
+  //     setIsPolling(false);
+  //   }
+  // };
+
+  // TODO: comment / remove this if polling is needed
   const handleGetTranslationProgress = async (language: SelectedLanguage) => {
-    if (isPolling) return;
-
-    const controller = new AbortController();
-    setCurrentPollingController(controller);
-    setIsPolling(true);
-
     try {
-      const pollTranslateProgress = async (retryInterval: number = 1000) => {
-        try {
-          if (abortControllerRef.current.signal.aborted) {
-            setIsTranslatingTranscript(false);
-            return;
-          }
+      const response = await getTranslateProgress({
+        process_id: fileIdFromParams!,
+        language: language.value,
+      });
 
-          const response = await getTranslateProgress({
-            process_id: fileIdFromParams!,
-            language: language.value,
-          });
+      const currentProgress = translatedProgress;
 
-          const currentProgress = translatedProgress;
+      if (
+        currentProgress &&
+        currentProgress >= response.data.progress_percent_whole
+      )
+        return;
 
-          if (
-            currentProgress &&
-            currentProgress >= response.data.progress_percent_whole
-          )
-            return;
+      setTranslatedProgress(
+        getTotalPercentage([response.data.progress_percent_whole || 0]),
+      );
 
-          setTranslatedProgress(
-            getTotalPercentage([response.data.progress_percent_whole || 0]),
-          );
+      if (
+        response.data.progress_percent_whole === 100 ||
+        response.data.progress_percent_whole === 100.0
+      ) {
+        setIsPolling(false);
+        setIsTranslatingTranscript(false);
 
-          if (
-            response.data.progress_percent_whole === 100 ||
-            response.data.progress_percent_whole === 100.0
-          ) {
-            setIsPolling(false);
-            setIsTranslatingTranscript(false);
+        setFileTranslatedData([
+          ...fileTranslatedData,
+          {
+            language_code: language.value.toLocaleLowerCase(),
+            language: language.label,
+          },
+        ]);
+      }
 
-            setFileTranslatedData([
-              ...fileTranslatedData,
-              {
-                language_code: language.value.toLocaleLowerCase(),
-                language: language.label,
-              },
-            ]);
-
-            return response;
-          }
-
-          const timeoutId = setTimeout(() => {
-            pollTranslateProgress(retryInterval);
-          }, retryInterval);
-
-          controller.signal.addEventListener('abort', () => {
-            clearTimeout(timeoutId);
-          });
-        } catch (error) {
-          if (abortControllerRef.current.signal.aborted) return;
-
-          const timeoutId = setTimeout(() => {
-            pollTranslateProgress(retryInterval);
-          }, retryInterval);
-
-          controller.signal.addEventListener('abort', () => {
-            clearTimeout(timeoutId);
-          });
-        } finally {
-          setTranslatedProgress(0);
-        }
-      };
-
-      await pollTranslateProgress();
+      return response;
     } catch (error) {
-      console.error(error);
-      setIsPolling(false);
+      console.error('Error getting translation progress:', error);
     }
   };
 
@@ -359,38 +402,50 @@ const TranslateDocument = () => {
     [setMarkdown],
   );
 
+  // TODO: uncomment this if polling is needed / remove completely if not needed
+  // useEffect(() => {
+  //   const isTranslated = fileTranslatedData?.some(
+  //     (file) => file.language_code === translationLanguage,
+  //   );
+
+  //   if (isTranslatingTranscript && !isTranslated && translationLanguage) {
+  //     const language = languageOptionsDocs.find(
+  //       (lang) => lang.value.toLocaleLowerCase() === translationLanguage,
+  //     );
+
+  //     if (language) {
+  //       handleGetTranslationProgress(language);
+  //     }
+  //   }
+
+  //   return () => {
+  //     if (!translationLanguage) {
+  //       currentPollingController?.abort();
+  //       setIsPolling(false);
+  //       setCurrentPollingController(null);
+  //     }
+  //   };
+  // }, [isTranslatingTranscript, translationLanguage]);
+
   useEffect(() => {
-    const isTranslated = fileTranslatedData?.some(
-      (file) => file.language_code === translationLanguage,
-    );
-
-    if (isTranslatingTranscript && !isTranslated && translationLanguage) {
-      const language = languageOptionsDocs.find(
-        (lang) => lang.value.toLocaleLowerCase() === translationLanguage,
-      );
-
-      if (language) {
-        handleGetTranslationProgress(language);
-      }
-    }
-
-    return () => {
-      if (!translationLanguage) {
-        currentPollingController?.abort();
-        setIsPolling(false);
-        setCurrentPollingController(null);
-      }
-    };
-  }, [isTranslatingTranscript, translationLanguage]);
-
-  useEffect(() => {
-    const handleTranslateData = (data: any) => {
+    const handleTranslateData = async (data: any) => {
       // console.log('translate data from websocket:', data);
 
       if (typeof data === 'string') {
         processWebSocketTranslateData(data);
       } else if (Array.isArray(data) && data.length > 0) {
         processWebSocketTranslateData(JSON.stringify(data));
+      }
+
+      // TODO: uncomment this if polling is needed / remove completely if not needed
+      if (translationLanguage) {
+        const language = languageOptionsDocs.find(
+          (lang) => lang.value.toLocaleLowerCase() === translationLanguage,
+        );
+
+        if (language) {
+          await handleGetTranslationProgress(language);
+        }
       }
     };
 
@@ -399,7 +454,7 @@ const TranslateDocument = () => {
     return () => {
       socket.off('translate', handleTranslateData);
     };
-  }, [socket, processWebSocketTranslateData]);
+  }, [socket, processWebSocketTranslateData, translationLanguage]);
 
   useEffect(() => {
     if (translationLanguage && !isTranslatingTranscript) {
@@ -440,10 +495,10 @@ const TranslateDocument = () => {
   }, [isPolling, translationLanguage, isTranslatingTranscript]);
 
   useEffect(() => {
-    if (bottomInView && hasNextPage) {
+    if (bottomInView && hasNextPage && !isTranslatingTranscript) {
       getNextParagraph();
     }
-  }, [bottomInView]);
+  }, [bottomInView, hasNextPage, isTranslatingTranscript]);
 
   const handleSave = async (
     objectId: number,

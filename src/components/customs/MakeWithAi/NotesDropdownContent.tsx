@@ -121,7 +121,7 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
             onClick={() => {
               handleCreateNewNote();
             }}
-            className="bg-gray-200 hover:bg-gray-400 duration-300 cursor-pointer mx-2 text-xs rounded-md font-medium text-secondary-500"
+            className="bg-gray-200 hover:bg-gray-400 duration-300 cursor-pointer mx-2 text-xs rounded-md font-medium text-secondary-500 flex items-center"
           >
             {' '}
             <Icon.Plus color="black" className="w-4 h-4 mr-2" /> New Note

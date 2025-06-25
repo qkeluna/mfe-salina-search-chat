@@ -122,6 +122,7 @@ const SingleTranslateDocument = ({
 
   // Example usage: Store the highlighted text in a variable
   document.addEventListener('mouseup', () => {
+    setIsEditing(false);
     setSelectedText(getHighlightedText()!);
   });
 
@@ -194,7 +195,7 @@ const SingleTranslateDocument = ({
           onFocus={handleEditorFocus}
           onBlur={handleEditorBlur}
         >
-          <EditorToolbars isTranslate selectedText={selectedText}/>
+          <EditorToolbars isTranslate selectedText={selectedText} />
         </BlockNoteView>
       ) : (
         <div className="bg-red-500/0 w-full flex justify-start items-center">
