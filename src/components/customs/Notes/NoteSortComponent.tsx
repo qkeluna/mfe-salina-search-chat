@@ -19,7 +19,7 @@ type FilesSortComponentPrps = {
 
 const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeSort = searchParams.get('sort') || 'date_created-desc';
+  const activeSort = searchParams.get('sort') || 'date-updated-desc';
 
   // Array of sorting options available for notes
   const notesSortlang = [
