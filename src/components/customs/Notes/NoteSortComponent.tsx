@@ -11,6 +11,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
+import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 type FilesSortComponentPrps = {
@@ -20,6 +21,31 @@ type FilesSortComponentPrps = {
 const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeSort = searchParams.get('sort') || 'date-updated-desc';
+
+  useEffect(() => {
+    // Initialize session storage with default sort if not already set
+    const currentSort = sessionStorage.getItem('sort-params');
+    if (!currentSort) {
+      sessionStorage.setItem(
+        'sort-params',
+        JSON.stringify('date-updated-desc'),
+      );
+    }
+  }, []);
+
+  // Reset to default sort when sort parameter is removed
+  useEffect(() => {
+    const sortParam = searchParams.get('sort');
+    if (!sortParam) {
+      sessionStorage.setItem(
+        'sort-params',
+        JSON.stringify('date-updated-desc'),
+      );
+      if (refetchFiles) {
+        refetchFiles();
+      }
+    }
+  }, [searchParams, refetchFiles]);
 
   // Array of sorting options available for notes
   const notesSortlang = [

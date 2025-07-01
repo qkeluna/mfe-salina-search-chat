@@ -15,10 +15,10 @@ import { FiPlus, FiX } from 'react-icons/fi';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import DropdownSort from '../../DropdownSort/DropdownSort';
-import Searchbar from '../../Searchbar/Searchbar';
 import ActiveNoteCard from '../../Notes/ActiveNoteCard';
 import AllNotes from '../../Notes/AllNotes';
 import NoteSortComponent from '../../Notes/NoteSortComponent';
+import Searchbar from '../../Searchbar/Searchbar';
 import { Flex, TooltipWrapper } from '../../Wrappers';
 
 const TranscriptNotes = () => {
@@ -65,7 +65,7 @@ const TranscriptNotes = () => {
   const { refetch } = getInfiniteNotes({
     keyName: 'notes_list',
     payload: {
-      sort: sortTitle || 'date-created-desc',
+      sort: sortTitle || 'date-updated-desc',
     },
     isEnabled: false,
   });
