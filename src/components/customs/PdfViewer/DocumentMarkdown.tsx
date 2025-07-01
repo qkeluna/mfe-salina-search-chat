@@ -2,16 +2,16 @@
 /* eslint-disable consistent-return */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-underscore-dangle */
+import LazyLoader from '@/components/customs/AnimatedLoader/LazyLoader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import getUserTranslateService from '@/dataServices/salina/getTranslate';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { MarkdownText, useMainStore } from '@/zustand/stores/mainStore';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
-import LazyLoader from '@/components/customs/AnimatedLoader/LazyLoader';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import MarkdownBlock from './MarkdownBlock';
 
 interface PDFWindow extends Window {

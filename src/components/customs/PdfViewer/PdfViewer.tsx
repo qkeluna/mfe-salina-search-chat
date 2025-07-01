@@ -7,16 +7,14 @@
 /* eslint-disable react/self-closing-comp */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import { bebotUploadService } from '@/dataServices/bebot/upload';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { useEffect, useRef } from 'react';
 import { FiX } from 'react-icons/fi';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import DocumentMarkdown from './DocumentMarkdown';
 
 interface PdfViewerProps {
@@ -54,45 +52,35 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     'isReferenceClicked',
   ]);
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const isInDocument = pathname.includes('/document');
-  // const isInDocument =
-  //   pathname.includes('/document') && !pathname.includes('makewithai');
-
-  const [searchParams] = useSearchParams();
-  const fileIdFromParams = searchParams.get('fileId');
-  const roomId = searchParams.get('rid');
 
   const isPortrait = useMediaQuery('(orientation: portrait');
   const isDesktopView = useMediaQuery('(min-width: 1024px)');
+  // const handleGetDocumentUrl = async () => {
+  //   try {
+  //     const response = await getURL({ file_id: fileIdFromParams! });
 
-  const { getURL } = bebotUploadService();
+  //     if (response.data.length === 0) {
+  //       setShowPdfViewer(false);
+  //       setShowActivitySidebar(true);
+  //       navigate(`${MAIN_ROUTES.CHAT}?rid=${roomId}`, {
+  //         replace: true,
+  //       });
 
-  const handleGetDocumentUrl = async () => {
-    try {
-      const response = await getURL({ file_id: fileIdFromParams! });
+  //       return;
+  //     }
 
-      if (response.data.length === 0) {
-        setShowPdfViewer(false);
-        setShowActivitySidebar(true);
-        navigate(`${MAIN_ROUTES.CHAT}?rid=${roomId}`, {
-          replace: true,
-        });
+  //     setActivePdfID({ file: response.data[0], page: 1 });
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // };
 
-        return;
-      }
-
-      setActivePdfID({ file: response.data[0], page: 1 });
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  useEffect(() => {
-    if (isInDocument) {
-      handleGetDocumentUrl();
-    }
-  }, [fileIdFromParams]);
+  // useEffect(() => {
+  //   if (isInDocument) {
+  //     handleGetDocumentUrl();
+  //   }
+  // }, [fileIdFromParams]);
 
   // useEffect(() => {
   //   const handlePdfLoading = () => {
