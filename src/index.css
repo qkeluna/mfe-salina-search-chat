@@ -82,13 +82,15 @@
     --color-nav-main: var(--color-background-neutral);
     --color-home-card: var(--color-background-neutral);
     --color-language-dropdown-nav: 231 239 245;
-    --color-single-folder: 247 247 247;
+    --color-single-folder: var(--color-lighter-gray);
     --color-code-block: 43 43 43;
     --color-skeleton-main: 232 232 232;
     --color-note-card: var(--color-neutral-card);
+    --color-tooltip-main: var(--color-neutral-tooltip);
 
     /* icon */
     --color-icon-main: 1 1 11;
+    --color-info-circle: 3 49 89;
 
     /* stroke */
     --color-stroke-main:var(--color-neutral-stroke);
@@ -98,6 +100,7 @@
 
     /* text */
     --color-placeholder-main: var(--color-mid-gray);
+    --color-placeholder-dark: var(--color-dark-gray);
     --color-text-main: 0 0% 0%;
     --color-text-heading: 52 52 52;
     --color-text-paragraph: var(--color-brand-secondary);
@@ -139,9 +142,11 @@
     --color-code-block: 57 57 55;
     --color-skeleton-main: 50 50 48;
     --color-note-card: 57 57 55;
+    --color-tooltip-main: 43 42 39;
 
     /* icon */
     --color-icon-main: var(--color-neutral-white);
+    --color-info-circle: 5 84 153;
 
     /* stroke */
     --color-stroke-main: 108 106 96;
@@ -151,6 +156,7 @@
 
     /* text */
     --color-placeholder-main: 164 163 159;
+    --color-placeholder-dark: var(--color-dark-gray);
     --color-text-main: 314 100% 100%;
     --color-text-heading: 250 250 250;
     --color-text-paragraph: 250 250 250;

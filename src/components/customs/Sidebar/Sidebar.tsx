@@ -44,7 +44,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       onClick: () => {
         window.location.href = MAIN_ROUTES.FILES;
       },
-      icon: <Icon.Folder className="text-icon-main stroke-icon-main" />,
+      icon: <Icon.File className="size-5 text-icon-main stroke-icon-main" />,
       disabled: false,
       route: MAIN_ROUTES.FILES,
     },
@@ -64,7 +64,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         window.location.href = MAIN_ROUTES.NOTES;
       },
       route: MAIN_ROUTES.NOTES,
-      icon: <Icon.Note className="w-5 h-5 text-icon-main" />,
+      icon: <Icon.Note className="size-5 text-icon-main" />,
     },
     // {
     //   key: 'docs',
@@ -95,7 +95,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
           <div
             id={`${item.key}-button-sidebar`}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-hover-icon duration-500 p-2 rounded-md w-[54px] my-1',
+              'flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-hover-icon duration-500 p-2 py-[11px] rounded-md w-[54px] my-1',
               item.disabled && 'pointer-events-none opacity-50',
               pathname.includes(item.route) && 'bg-hover-icon',
               isSidebarOpen && 'w-full flex-row justify-start px-4',
@@ -126,7 +126,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         <div
           id="connect-button-sidebar"
           className={cn(
-            'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
+            'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 py-[11px] rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
             isSidebarOpen && 'w-full flex-row justify-start px-4',
             'hidden',
           )}
@@ -139,7 +139,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         <div
           id="credits-button-sidebar"
           className={cn(
-            'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
+            'flex flex-col items-center justify-center gap-1 cursor-pointer p-2 py-[11px] rounded-md w-[55px] hover:bg-hover-icon duration-500 m-1',
             isSidebarOpen && 'w-full flex-row justify-start px-4',
           )}
           key="credits"

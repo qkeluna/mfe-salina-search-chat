@@ -41,6 +41,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     setShowMakeWithAiContent,
     querySentence,
     isReferenceClicked,
+    showMakeWithAiContent,
   } = useMainStore([
     'showPdfViewer',
     'setShowPdfViewer',
@@ -52,6 +53,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     'setShowMakeWithAiContent',
     'querySentence',
     'isReferenceClicked',
+    'showMakeWithAiContent',
   ]);
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -213,6 +215,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
           'z-10 absolute right-0 h-full bg-background-main',
         isInDocument && 'h-full right-0 bg-background-main rounded-lg',
         !isDesktopView && isInDocument && 'w-[85%]',
+        !showMakeWithAiContent && showPdfViewer && 'w-[98%]',
       )}
       initial={{ x: '100%' }}
       animate={{ x: 0 }}

@@ -76,7 +76,7 @@ const CustomAICard = ({
     <div
       id={`${titleId}-card`}
       className={cn(
-        'p-2 hover:bg-hover-main cursor-pointer flex items-center gap-4 rounded-md duration-300 w-full',
+        'p-3 cursor-pointer flex items-center gap-4 rounded-md duration-300 w-full border border-stroke-card hover:bg-hover-main',
         selectedAgent?.agent_name === title && 'bg-hover-card rounded-md',
       )}
       onClick={onClick}
@@ -87,18 +87,18 @@ const CustomAICard = ({
           alt="avatar"
         />
         <AvatarFallback className="flex items-center justify-center w-full bg-white border border-black/30">
-          <Icon.AgentDefaultIcon className="size-4" />
+          <Icon.AgentDefaultIcon className="size-6" />
         </AvatarFallback>
       </Avatar>
-      <div className="flex flex-col justify-between w-full gap-2">
+      <div className="flex flex-col justify-between w-full gap-1">
         <div className="flex items-center justify-between flex-1">
-          <p className="text-sm font-semibold line-clamp-1 text-start">
+          <p className="text-base font-semibold line-clamp-1 text-start">
             {title || 'Default Title'}
           </p>
           {favorite ? (
             <FaStar
               id={`${titleId}-favorite-icon`}
-              className="w-5 h-5 text-yellow-300 cursor-pointer"
+              className="size-4 text-yellow-300 cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
                 toggleFavorite();
@@ -107,7 +107,7 @@ const CustomAICard = ({
           ) : (
             <FaRegStar
               id={`${titleId}-favorite-icon`}
-              className="w-5 h-5 text-gray-500 cursor-pointer"
+              className="size-4 text-gray-500 cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
                 toggleFavorite();
@@ -117,7 +117,7 @@ const CustomAICard = ({
         </div>
         <HoverCard>
           <HoverCardTrigger asChild>
-            <p className="text-xs line-clamp-3 text-start">
+            <p className="text-xxs line-clamp-3 text-start leading-[1.6]">
               {description ||
                 'Generate concise summaries of text by analyzing key elements, topics, and structure'}
             </p>

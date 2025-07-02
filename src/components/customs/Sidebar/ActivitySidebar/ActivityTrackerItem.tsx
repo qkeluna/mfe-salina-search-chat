@@ -154,7 +154,7 @@ const ActivityTrackerItem = ({
         variant="outline"
       >
         <div className="flex items-center gap-3 w-full">
-          <SearchIcon size={16} className="text-[#7B7B80] flex-shrink-0" />
+          <SearchIcon size={16} className="text-[#B9B9B9] flex-shrink-0" />
 
           {isTruncated ? (
             <HoverCard key={`query-p-${query.index}`}>

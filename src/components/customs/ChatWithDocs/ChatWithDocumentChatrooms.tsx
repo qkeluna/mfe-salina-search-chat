@@ -410,7 +410,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                     height: `${Math.floor(Math.random() * 6) + 5}rem`,
                   }}
                 >
-                  <MyChatsSkeleton />
+                  <MyChatsSkeleton delay={idx * 100} />
                 </div>
               );
             })}
@@ -458,7 +458,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                         height: `${Math.floor(Math.random() * 6) + 5}rem`,
                       }}
                     >
-                      <MyChatsSkeleton />
+                      <MyChatsSkeleton delay={idx * 100} />
                     </div>
                   );
                 })}

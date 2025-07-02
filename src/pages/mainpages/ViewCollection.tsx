@@ -223,9 +223,9 @@ const ViewCollection = () => {
       setFolder({
         ...folder,
         folderName: currentFolderData.folder_name,
-      })
+      });
     }
-  }, [currentFolderData])
+  }, [currentFolderData]);
 
   if (!isCollectionValid || !isFolderExisting) {
     window.location.href = '/home';
@@ -351,7 +351,7 @@ const ViewCollection = () => {
                     height: `${Math.floor(Math.random() * 6) + 5}rem`,
                   }}
                 >
-                  <MyChatsSkeleton />
+                  <MyChatsSkeleton delay={idx * 100} />
                 </div>
               );
             })}
@@ -361,9 +361,9 @@ const ViewCollection = () => {
         <>
           {' '}
           {chatRoomItems.length === 0 && !isChatroomsLoading ? (
-              <div className="flex items-center justify-center p-2 w-full">
-                <EmptyDashboard />
-              </div>
+            <div className="flex items-center justify-center p-2 w-full">
+              <EmptyDashboard />
+            </div>
           ) : (
             <ResponsiveMasonry
               className="w-full"
@@ -407,7 +407,7 @@ const ViewCollection = () => {
                           height: `${Math.floor(Math.random() * 6) + 5}rem`,
                         }}
                       >
-                        <MyChatsSkeleton />
+                        <MyChatsSkeleton delay={idx * 100} />
                       </div>
                     );
                   })}

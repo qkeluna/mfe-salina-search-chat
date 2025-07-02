@@ -118,9 +118,11 @@ module.exports = {
         'code-block': 'rgb(var(--color-code-block) / <alpha-value>)',
         'skeleton-main': 'rgb(var(--color-skeleton-main) / <alpha-value>)',
         'note-card': 'rgb(var(--color-note-card) / <alpha-value>)',
+        'tooltip-main': 'rgb(var(--color-tooltip-main) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',
+        'info-circle': 'rgb(var(--color-info-circle) / <alpha-value>)',
 
         // stroke
         'stroke-main': 'rgb(var(--color-stroke-main) / <alpha-value>)',
@@ -132,6 +134,8 @@ module.exports = {
         // text
         'placeholder-main':
           'rgb(var(--color-placeholder-main) / <alpha-value>)',
+        'placeholder-dark':
+          'rgb(var(--color-placeholder-dark) / <alpha-value>)',
         'text-main': 'hsl(var(--color-text-main))',
         'text-heading': 'rgb(var(--color-text-heading) / <alpha-value>)',
         'text-paragraph': 'rgb(var(--color-text-paragraph) / <alpha-value>)',

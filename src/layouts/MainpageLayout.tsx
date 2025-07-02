@@ -173,7 +173,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                           href={MAIN_ROUTES.HOME}
                           className="flex justify-center items-center cursor-pointer"
                         >
-                          <p className="text-text-paragraph hidden">
+                          <p className="text-text-paragraph sr-only">
                             Salina Logo
                           </p>
                           <Icon.SalinaLogoBeta

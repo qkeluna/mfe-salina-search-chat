@@ -233,7 +233,7 @@ const FilesSidebar = ({
                 className="!pl-10 w-full bg-input-field"
               />
               <div className="absolute top-1/2 left-2 -translate-y-1/2">
-                <SearchIcon className="w-5" color="#7B7B80" />
+                <SearchIcon className="w-5" color="#B9B9B9" />
               </div>
             </div>
 

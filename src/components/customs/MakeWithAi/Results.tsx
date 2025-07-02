@@ -1,35 +1,35 @@
 /* eslint-disable react/jsx-no-useless-fragment */
 /* eslint-disable no-underscore-dangle */
-import { Button } from '@/components/ui';
-import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import { useSearchParams } from 'react-router-dom';
-import { toast } from '@/components/ui/use-toast';
-import { toastLang } from '@/lib/lang/toastLang';
-import { errorLang } from '@/lib/lang/errorLang';
-import { cn } from '@/lib/utils';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { markDownElements } from '@/hooks/useMarkDown';
-import { useScrollToBottom } from '@/hooks/useScrollToBottom';
-import { useEffect, useRef, useState } from 'react';
 import Icon from '@/assets/icons/Icon';
-import { copyText } from '@/lib/helpers/copyText';
+import LazyLoader from '@/components/customs/AnimatedLoader/LazyLoader';
+import { Button } from '@/components/ui';
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
-import { useMutation } from 'react-query';
+import { toast } from '@/components/ui/use-toast';
 import { useContextClearService } from '@/dataServices/bebot/contextClear';
-import { IContextClearRequestPayload } from '@/lib/typings/IBebotContextClear';
-import { displayFootNote } from '@/lib/helpers/stringHelpers';
-import { IChat } from '@/lib/typings/IBebotChatHistory';
 import { useHandleMakeWithAIQuery } from '@/hooks/useHandleMakeWithAIQuery';
-import useInstructBotStore from '@/zustand/stores/instructBotStore';
-import LazyLoader from '@/components/customs/AnimatedLoader/LazyLoader';
-import { useWebSocket } from '@/providers/WebsocketProvider';
+import { markDownElements } from '@/hooks/useMarkDown';
+import { useScrollToBottom } from '@/hooks/useScrollToBottom';
+import { copyText } from '@/lib/helpers/copyText';
+import { displayFootNote } from '@/lib/helpers/stringHelpers';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import { IChat } from '@/lib/typings/IBebotChatHistory';
+import { IContextClearRequestPayload } from '@/lib/typings/IBebotContextClear';
+import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
+import { useWebSocket } from '@/providers/WebsocketProvider';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import useInstructBotStore from '@/zustand/stores/instructBotStore';
+import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
+import { useEffect, useRef, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import { useMutation } from 'react-query';
+import { useSearchParams } from 'react-router-dom';
+import remarkGfm from 'remark-gfm';
 import { Flex } from '../Wrappers';
 import PasteNotesModal from './PasteNotesModal';
 
@@ -147,7 +147,7 @@ const Results = ({
 
   if (botResponse.isFetching) {
     return (
-      <div className=" w-full overflow-auto scrollbar flex flex-col gap-2 px-4 max-w-[600px] mx-auto">
+      <div className="w-full h-[calc(100vh-108px)] overflow-auto scrollbar flex flex-col gap-2 px-4 max-w-[600px] mx-auto">
         <LazyLoader parentClassName="bg-input-and-foreground-main" />
       </div>
     );
@@ -156,7 +156,7 @@ const Results = ({
   return (
     <div
       ref={parentRef}
-      className="h-[calc(100vh-148px)] w-full overflow-auto scrollbar flex flex-col gap-2 px-4"
+      className="h-[calc(100vh-108px)] w-full overflow-auto scrollbar flex flex-col gap-2 px-4"
     >
       <div className={cn('w-full max-w-[600px] mx-auto h-full items-start')}>
         {botResponse.botJoinedTextResponse.length > 0 ||
@@ -164,6 +164,20 @@ const Results = ({
         isChatHistoryRefetching ||
         (botResponse.botJoinedTextResponse !== '' && botResponse.isTyping) ? (
           <div className="flex flex-col justify-start h-full">
+            <Flex className="bg-input-foreground pl-0.5 pb-1 pr-4 rounded-md w-full">
+              <div className="w-full pb-2 text-sm break-words truncate">
+                <ReactMarkdown
+                  children={displayFootNote({
+                    content: botResponse.botJoinedTextResponse || messages,
+                    sources: parsedFootnotes,
+                  })}
+                  remarkPlugins={[remarkGfm]}
+                  components={markDownElements({
+                    id: chat?._id,
+                  })}
+                />
+              </div>
+            </Flex>
             <div className="flex gap-4 mb-6">
               <HoverCard>
                 <HoverCardTrigger asChild>
@@ -250,27 +264,13 @@ const Results = ({
                 </HoverCardContent>
               </HoverCard>
             </div>
-            <Flex className="bg-input-foreground pl-0.5 pb-1 pr-4 rounded-md w-full">
-              <div className="w-full pb-2 text-sm break-words truncate">
-                <ReactMarkdown
-                  children={displayFootNote({
-                    content: botResponse.botJoinedTextResponse || messages,
-                    sources: parsedFootnotes,
-                  })}
-                  remarkPlugins={[remarkGfm]}
-                  components={markDownElements({
-                    id: chat?._id,
-                  })}
-                />
-              </div>
-            </Flex>
           </div>
         ) : (
           <div className="flex flex-col justify-start w-full h-full pt-6 text-start">
-            <p className="font-semibold text-[32px] leading-10">
+            <h1 className="font-semibold text-[40px] leading-[1.2]">
               What do you want to do today?
-            </p>
-            <p className="text-sm">
+            </h1>
+            <p className="text-sm leading-[1.8]">
               Select from the options to start creating.
             </p>
           </div>

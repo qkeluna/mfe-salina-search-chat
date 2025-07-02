@@ -145,10 +145,10 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
   }, [pathname]);
 
   return (
-    <div className="flex h-full gap-4 items-center bg-red-500/0">
+    <div className="flex h-full gap-4 items-center bg-red-500/0 mb-2">
       <Button
         variant="ghost"
-        icon={<Icon.Back className="size-[1.5rem]" />}
+        icon={<Icon.Back className="size-4 mt-1" />}
         id="back-button-chatroom"
         className=""
         size="sm"
@@ -182,7 +182,7 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
                     key={`learn-nav-outlet-${link.label}`}
                     className={({ isActive }) => {
                       const active = isActive
-                        ? 'text-primary-500 after:content-[""] after:w-full after:h-[.1rem] after:bg-primary-500 after:absolute after:-bottom-[18px] after:left-[0] z-[50] after:rounded-full font-normal'
+                        ? 'text-primary-500 after:content-[""] after:w-full after:h-[.1rem] after:bg-primary-500 after:absolute after:-bottom-[12px] after:left-[0] z-[50] after:rounded-full font-normal'
                         : '';
 
                       return `${active} block hover:text-accent-main`; // style for active route

@@ -263,10 +263,10 @@ const ChatDashboard = () => {
                   key={`chats-skeleton-key-${Math.random() + idx} `}
                   className="w-full"
                   style={{
-                    height: `${Math.floor(Math.random() * 6) + 5}rem`,
+                    height: `${Math.floor(Math.random() * 6) + 8}rem`,
                   }}
                 >
-                  <MyChatsSkeleton />
+                  <MyChatsSkeleton delay={idx * 100} />
                 </div>
               );
             })}
@@ -316,7 +316,7 @@ const ChatDashboard = () => {
                         height: `${Math.floor(Math.random() * 6) + 5}rem`,
                       }}
                     >
-                      <MyChatsSkeleton />
+                      <MyChatsSkeleton delay={idx * 100} />
                     </div>
                   );
                 })}

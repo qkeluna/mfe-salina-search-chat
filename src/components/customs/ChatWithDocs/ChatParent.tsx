@@ -99,6 +99,7 @@ const ChatParent = () => {
 
   const { pathname } = useLocation();
   const isInChat = pathname.includes('document/chat');
+  const isInMakeWithAi = pathname.includes('makewithai');
 
   const {
     chatRoomData,
@@ -298,8 +299,9 @@ const ChatParent = () => {
             {/* Spacer */}
             <div
               className={cn(
-                'order-last mx-1',
+                'order-last',
                 showResizeHandle && !chatroomIdFromParams && 'order-1',
+                !showResizeHandle && showPdfViewer && 'mx-1',
               )}
             />
 
@@ -307,8 +309,8 @@ const ChatParent = () => {
               id="chat-panel"
               minSize={50}
               className={cn(
-                'overflow-x-hidden',
-                !isInChat && 'pr-2',
+                'overflow-x-hidden rounded-lg',
+                !isInChat && !isInMakeWithAi && 'pr-2',
                 showDocumentChat && !isInChat && 'pr-0',
               )}
               order={1}
