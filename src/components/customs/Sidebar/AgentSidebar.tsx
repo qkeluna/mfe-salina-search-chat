@@ -6,6 +6,7 @@
 /* eslint-disable import/no-named-as-default */
 /* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
+import Icon from '@/assets/icons/Icon';
 import { Button, Input } from '@/components/ui';
 import {
   DropdownMenu,
@@ -14,32 +15,28 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useFolderService } from '@/dataServices/bebot/folder';
 import { userAgentService } from '@/dataServices/buboy/userAgent';
 import useChatHooks from '@/hooks/useChatHooks';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import { IAgent } from '@/lib/typings/IAgentHomepage';
 import { ISelectAgentRequestPayload } from '@/lib/typings/IBebotChatHistory';
-import '@/styles/scrollbar.css';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import { useChatStore } from '@/zustand/stores/chatStore';
-import { modalConfigInitial, useMainStore } from '@/zustand/stores/mainStore';
-import { PlusIcon, SearchIcon } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { useQueryClient } from 'react-query';
-// import { useNavigate } from 'react-router-dom';
-import { useAgentListStore } from '@/zustand/stores/agentStore';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { Icon as Iconify } from '@iconify/react';
-// import { useSendMessage } from '@/hooks/useSendMessage';
-// import { useLocation, useSearchParams } from 'react-router-dom';
-import Icon from '@/assets/icons/Icon';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useFolderService } from '@/dataServices/bebot/folder';
 import { IFolder } from '@/lib/typings/IBebotFolder';
 import { cn } from '@/lib/utils';
+import '@/styles/scrollbar.css';
+import { useAgentListStore } from '@/zustand/stores/agentStore';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useChatStore } from '@/zustand/stores/chatStore';
+import { modalConfigInitial, useMainStore } from '@/zustand/stores/mainStore';
+import { Icon as Iconify } from '@iconify/react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { PlusIcon, SearchIcon } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { MdKeyboardArrowDown, MdKeyboardArrowUp } from 'react-icons/md';
+import { useQueryClient } from 'react-query';
 import { useLocation } from 'react-router-dom';
 import AgentPill from '../Agents/AgentPill';
 import CreateAgentModalContent from '../Agents/CreateAgentModalContent';
@@ -60,7 +57,6 @@ const AgentSidebar = ({
   parentClassname,
   asideClassname,
 }: Props) => {
-  // const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { getAgents } = userAgentService();
   const { getInfiniteFolders, getFolders } = useFolderService();
@@ -77,11 +73,13 @@ const AgentSidebar = ({
     setShowAgentSidebar,
     setModalConfig,
     setShowActivitySidebar,
+    setActiveIcon,
   } = useMainStore([
     'showAgentSidebar',
     'setShowAgentSidebar',
     'setModalConfig',
     'setShowActivitySidebar',
+    'setActiveIcon',
   ]);
 
   const { chat, setChat, payloads } = useChatStore([
@@ -254,7 +252,7 @@ const AgentSidebar = ({
       {showAgentSidebar && (
         <motion.div
           className={cn(
-            'border-stroke-main border-l right-auto relative text-text-paragraph',
+            'right-auto relative text-text-paragraph',
             width ? `w-[${width}]` : 'w-full',
             parentClassname,
             (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
@@ -279,14 +277,15 @@ const AgentSidebar = ({
               asideClassname,
             )}
           >
-            <div className="flex items-center justify-between w-full px-3 pt-3">
+            <div className="flex items-center justify-between w-full px-6 pt-6">
               <div className="flex items-center justify-between gap-2 w-full">
-                <p className="font-semibold text-sm">Agents</p>
+                <h3 className="font-semibold text-xl">Agents</h3>
                 <FiX
                   className="cursor-pointer"
                   size={24}
                   onClick={() => {
                     setShowAgentSidebar(false);
+                    setActiveIcon('');
 
                     if (isInChat && !isInDocument) {
                       setShowActivitySidebar(true);
@@ -295,7 +294,7 @@ const AgentSidebar = ({
                 />
               </div>
             </div>
-            <div className="flex items-center justify-evenly gap-2 px-3 pb-3 border-b border-stroke-card">
+            <div className="flex items-center justify-evenly gap-2 px-6 pb-3 border-b border-stroke-card">
               {/* Search */}
               <div className="relative w-full">
                 <Input
@@ -303,10 +302,10 @@ const AgentSidebar = ({
                   type="search"
                   placeholder="Search"
                   onChange={(e) => setSearch(e.target.value)}
-                  className="!pl-10 w-full"
+                  className="!pl-10 w-full bg-input-field"
                 />
                 <div className="absolute top-1/2 left-2 -translate-y-1/2">
-                  <SearchIcon className="w-4" color="#7B7B80" />
+                  <SearchIcon className="w-5" color="#B9B9B9" />
                 </div>
               </div>
               <div className="items-center flex">
@@ -397,14 +396,9 @@ const AgentSidebar = ({
                 </TooltipWrapper>
               </div>
             </div>
-            <div className="scrollbar overflow-x-hidden pl-3">
-              <div>
-                <SubHeading
-                  level={6}
-                  className="font-semibold text-[#0E1629] cursor-pointer"
-                >
-                  Folders
-                </SubHeading>
+            <div className="scrollbar overflow-x-hidden px-6">
+              <div className="py-4">
+                <p className="font-medium text-base">Folders</p>
                 <div className="h-full gap-2 mb-4 mt-2 ">
                   {isFoldersLoading ||
                   (isRefetchingFolders && !isFetchingNextPage) ? (
@@ -434,7 +428,7 @@ const AgentSidebar = ({
                                   id="toggle-folder-button-sidebar"
                                   variant="outline"
                                   key={folder._id}
-                                  className="hover:bg-hover-main cursor-pointer m-1 truncate max-w-56 relative rounded-full border border-solid border-stroke-card py-2 px-4 text-xs font-semibold bg-background-main hover:text-text-paragraph"
+                                  className="hover:bg-hover-icon cursor-pointer m-1 truncate max-w-56 relative rounded-full border-none py-2 px-4 text-xs font-medium bg-home-card hover:text-text-paragraph"
                                   onClick={() => {
                                     if (
                                       toggleFolder &&
@@ -532,7 +526,7 @@ const AgentSidebar = ({
                         setShowLess(!showLess);
                       }}
                     >
-                      <span className="flex items-center gap-1">
+                      <span className="flex items-center gap-1 text-text-heading text-xs hover:text-text-heading/80">
                         {showLess ? 'Show less' : 'Show more'}
                         {showLess ? (
                           <MdKeyboardArrowUp size={15} />
@@ -545,12 +539,7 @@ const AgentSidebar = ({
               </div>
 
               <div className="mt-4">
-                <SubHeading
-                  level={6}
-                  className="font-semibold text-[#0E1629] cursor-pointer"
-                >
-                  Chat Agents
-                </SubHeading>
+                <p className="font-medium text-base">Chat Agents</p>
                 <div className="h-full mb-4 mt-2 ">
                   {isAgentsLoading ? (
                     <div className="w-full flex items-center justify-center">
@@ -571,7 +560,6 @@ const AgentSidebar = ({
                                 : undefined
                             }
                             agent={agent}
-                            // setSelectedAgent={setSelectedAgent}
                           />
                         ))
                       ) : (

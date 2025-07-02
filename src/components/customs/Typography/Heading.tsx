@@ -10,20 +10,20 @@ interface Typography extends React.HTMLAttributes<HTMLHeadingElement> {
 const getLevelClasses = (level: number) => {
   switch (level) {
     case 2:
-      return 'text-3xl lg:text-5xl text-text-paragraph';
+      return 'text-3xl lg:text-5xl';
     case 3:
-      return 'text-2xl lg:text-3xl text-text-paragraph';
+      return 'text-2xl lg:text-3xl';
     case 4:
-      return 'text-2xl text-text-paragraph';
+      return 'text-2xl';
     case 5:
-      return 'text-xl text-text-paragraph';
+      return 'text-xl';
     case 6:
-      return 'text-base text-text-paragraph';
+      return 'text-base';
     case 7:
-      return 'text-sm text-text-paragraph';
+      return 'text-sm';
     case 1:
     default:
-      return 'text-5xl lg:text-6xl text-text-paragraph';
+      return 'text-5xl lg:text-6xl';
   }
 };
 
@@ -40,7 +40,7 @@ const Heading = ({
   return createElement(
     headingTag,
     {
-      className: `${classes} ${className} ${font}`,
+      className: `${classes} text-text-paragraph ${className} ${font}`,
       ...props,
     },
     children,

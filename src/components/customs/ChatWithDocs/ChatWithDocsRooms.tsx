@@ -8,7 +8,7 @@ const ChatWithDocsRooms = () => {
   const chatroomIdFromParams = searchParams.get('rid');
 
   return (
-    <div className="w-full">
+    <div className="w-full rounded-lg p-0">
       {isInChat && !chatroomIdFromParams ? (
         <ChatWithDocumentChatrooms />
       ) : (

@@ -229,11 +229,11 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
         {agentsData.map((category) => (
           <Accordion type="single" defaultValue="item-1" collapsible>
             <AccordionItem className="!border-0" value="item-1">
-              <AccordionTrigger className="justify-start gap-2 px-4 pt-0 font-semibold">
+              <AccordionTrigger className="justify-start gap-2 px-0 pt-0 font-semibold">
                 <FaAngleDown />
                 {category?.category_name}
               </AccordionTrigger>
-              <AccordionContent className="flex flex-col pl-4 pr-2.5">
+              <AccordionContent className="flex flex-col pl-4 pr-2.5 gap-[10px]">
                 <AnimatePresence>
                   {category?.agents.filter((agent: IAgent) =>
                     filteredFavoriteAgents.some(
@@ -367,8 +367,8 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
 
   if (getAgentsIsLoading && !isFetchingNextPage) {
     return (
-      <div className="px-4 space-y-3">
-        {Array.from({ length: 5 }).map((_, idx) => {
+      <div className="space-y-3">
+        {Array.from({ length: 4 }).map((_, idx) => {
           return (
             <div
               key={`myAgentFolder-skeleton-key-${Math.random() + idx} `}
@@ -391,12 +391,12 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
           key={category.category_name}
         >
           <AccordionItem className="!border-0" value="item-1">
-            <AccordionTrigger className="justify-start gap-2 px-4 pt-0 font-semibold">
+            <AccordionTrigger className="justify-start gap-2 px-0 pt-0 font-semibold">
               <FaAngleDown />
 
               {category.category_name}
             </AccordionTrigger>
-            <AccordionContent className="flex flex-col pl-4 pr-2.5">
+            <AccordionContent className="flex flex-col pl-4 pr-2.5 gap-[10px]">
               <AnimatePresence>
                 {category?.agents?.length > 0 ? (
                   <>

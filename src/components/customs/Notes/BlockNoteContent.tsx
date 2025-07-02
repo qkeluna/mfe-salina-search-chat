@@ -13,8 +13,9 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable react/no-danger */
-import { useTheme } from '@/providers/ThemeProvider';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
+import '@/styles/CustomBlockNoteStyle.css';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import '@blocknote/core/fonts/inter.css';
 import {
@@ -28,7 +29,6 @@ import {
 import '@blocknote/react/style.css';
 import { debounce } from 'lodash';
 import { useEffect, useRef, useState } from 'react';
-import '@/styles/CustomBlockNoteStyle.css';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 const BlockNoteContent = ({
@@ -150,11 +150,7 @@ const BlockNoteContent = ({
     if (container) {
       const backgroundColor =
         // eslint-disable-next-line no-nested-ternary
-        theme !== 'light'
-          ? pathname.includes('chat') || pathname.includes('document')
-            ? '#202020'
-            : '#2B2A27'
-          : 'white';
+        theme !== 'light' ? '#2B2A27' : 'white';
 
       container.style.setProperty(
         '--bn-colors-editor-background',

@@ -60,7 +60,7 @@ const HistoryChatCard = ({ chat, refetch }: Props) => {
   };
 
   return (
-    <Flex className="border-stroke-card border w-full p-2 flex-col px-4 gap-2 rounded-md">
+    <Flex className="border-stroke-card border w-full p-2 flex-col px-4 rounded-md">
       <HistoryChatCardHeader
         chat={chat}
         onClickEditButton={handleOnClickEditButton}

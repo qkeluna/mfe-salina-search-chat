@@ -3,6 +3,7 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -37,10 +38,12 @@ const TranscriptNotes = () => {
     'activeNoteId',
     'setActiveNoteId',
   ]);
-  const { setShowActivitySidebar, setShowPdfViewer } = useMainStore([
-    'setShowActivitySidebar',
-    'setShowPdfViewer',
-  ]);
+  const { setShowActivitySidebar, setShowPdfViewer, setActiveIcon } =
+    useMainStore([
+      'setShowActivitySidebar',
+      'setShowPdfViewer',
+      'setActiveIcon',
+    ]);
   const { createNote, getInfiniteNotes } = useNotes();
   const { setSelectedNote } = useNotesStore();
   const { setContent } = useMakeWithAiStore();
@@ -106,39 +109,35 @@ const TranscriptNotes = () => {
     <div
       className={cn(
         'h-full mt-4 bg-background-main text-text-paragraph',
-        (isInDocument || isInChat || isInMakeWithAi) && 'mt-0 pt-3',
+        (isInDocument || isInChat || isInMakeWithAi) &&
+          'mt-0 pt-6 rounded-lg relative',
+        isNotesClicked && 'pt-0',
       )}
     >
       {isNotesClicked ? (
-        <div className="pl-4 h-[calc(100vh-100px)]">
-          <div
-            className="mb-4 cursor-pointer w-fit"
+        <div className="relative">
+          <Button
+            variant="ghost"
+            icon={<Icon.Back className="size-[1.5rem] text-icon-main" />}
+            id="back-button-notes"
+            className="hover:bg-hover-main pt-0 sticky top-1 left-1 z-1"
+            size="sm"
             onClick={() => setIsNotesClicked(false)}
-          >
-            <Icon.Back className="size-[1.5rem] text-icon-main" />
+          />
+
+          <div className="h-[calc(100vh-100px)] px-6">
+            <ActiveNoteCard noteid={activeNoteId} />
           </div>
-          <ActiveNoteCard noteid={activeNoteId} />
         </div>
       ) : (
         <div className="h-full">
-          <div
-            className={cn(
-              'space-y-4 mb-4 w-full',
-              (isInDocument || isInChat) && 'space-y-3',
-            )}
-          >
-            <Flex className="pl-4 pr-3 items-center justify-between">
-              <h1
-                className={cn(
-                  'font-semibold',
-                  (isInDocument || isInChat) && 'text-sm',
-                )}
-              >
-                Notes
-              </h1>
+          <div className="space-y-3 mb-4 w-full">
+            <Flex className="items-center justify-between px-6">
+              <h3 className="font-semibold text-xl">Notes</h3>
               <p
                 onClick={() => {
                   setShowNotes(false);
+                  setActiveIcon('');
                   setSearchParams(
                     (prevParams) => {
                       prevParams.delete('sort');
@@ -158,13 +157,12 @@ const TranscriptNotes = () => {
               </p>
             </Flex>
 
-            <div className="flex px-3 items-center justify-between w-full gap-2">
+            <div className="flex px-6 items-center justify-between w-full gap-2">
               <div className="w-full">
                 <Searchbar className="w-full" />
               </div>
               <div className="items-center flex">
                 <DropdownSort
-                  // variant="ghost"
                   buttonClassName="w-fit border-none shadow-none hover:bg-hover-main hover:text-text-main bg-transparent text-icon-main p-2"
                   buttonChildClass="justify-start"
                   iconClassName={cn(
@@ -191,12 +189,7 @@ const TranscriptNotes = () => {
               </div>
             </div>
           </div>
-          <div
-            className={cn(
-              'pl-4 pr-2 h-[calc(100vh-166px)] pb-2 scrollbar border-t border-stroke-card pt-6',
-              (isInDocument || isInChat) && 'pr-4',
-            )}
-          >
+          <div className="h-[calc(100vh-166px)] pb-2 scrollbar border-t border-stroke-card pt-6 px-6">
             <AllNotes />
           </div>
         </div>
