@@ -52,7 +52,7 @@ import { useWebsocketStore } from '@/zustand/stores/webSocketStore';
 import { Share1Icon } from '@radix-ui/react-icons';
 import { motion } from 'framer-motion';
 import { CheckCircle2Icon } from 'lucide-react';
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 // import { shareStore } from '@/zustand/stores/shareStore';
@@ -148,7 +148,7 @@ const MessageBar = ({
     pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
     pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI);
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
   const fileIdFromParams = searchParams.get('fileId');
   const selectedFocus = searchParams.get('source');
@@ -202,7 +202,6 @@ const MessageBar = ({
     setShowFilesSidebar,
     setShowPdfViewer,
     useImageGenerator,
-    setUseImageGenerator,
     selectedSearchSource,
     setSelectedSearchSource,
     generateImage,
@@ -221,7 +220,6 @@ const MessageBar = ({
     'setShowFilesSidebar',
     'setShowPdfViewer',
     'useImageGenerator',
-    'setUseImageGenerator',
     'selectedSearchSource',
     'setSelectedSearchSource',
     'generateImage',
@@ -261,12 +259,15 @@ const MessageBar = ({
   const { mutateAsync: shareChatMutation, isLoading: isShareLoading } =
     useMutation(shareChat);
   const { resetChatWithVideo } = useChatWithVideo();
+
   const [userQuery, setUserQuery] = useState('');
   const [isClearingAgent, setIsClearingAgent] = useState(false);
   const [height, setHeight] = useState(56);
   const containerRef = useRef<HTMLDivElement>(null);
   const [shouldShowSummary, setShouldShowSummary] = useState(false);
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
+  const [dimHeight, setDimHeight] = useState(100);
+  const resizeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const { theme } = useTheme();
   const [gradientStyle, setGradientStyle] = useState({
@@ -312,28 +313,40 @@ const MessageBar = ({
     );
   };
 
-  const autoResizeTextarea = () => {
+  const autoResizeTextarea = useCallback(() => {
     if (textareaRef.current) {
-      // set the initial height of the textarea to 56px
-      const maxHeight = 200; // Maximum height in pixels
-      textareaRef.current.style.height = '56';
-      const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
-      textareaRef.current.style.height = `${newHeight}px`;
-      textareaRef.current.style.overflowY =
-        textareaRef.current.scrollHeight > maxHeight ? 'auto' : 'hidden';
-
-      if (setClientHeight) {
-        if (textareaRef.current.clientHeight > 60 && userQuery !== '') {
-          // pass new height to clientheight to adjust the bottom padding of the chat container
-          setHeight(textareaRef.current.clientHeight);
-          setClientHeight(newHeight - 60); // Call the function to update height
-        } else {
-          setHeight(56);
-          setClientHeight(0);
-        }
+      if (resizeTimeoutRef.current) {
+        clearTimeout(resizeTimeoutRef.current);
       }
+
+      // debounce resize to prevent glitch
+      resizeTimeoutRef.current = setTimeout(() => {
+        if (textareaRef.current) {
+          const maxHeight = 200;
+          textareaRef.current.style.height = '56px';
+          const newHeight = Math.min(
+            textareaRef.current.scrollHeight,
+            maxHeight,
+          );
+          textareaRef.current.style.height = `${newHeight}px`;
+          textareaRef.current.style.overflowY =
+            textareaRef.current.scrollHeight > maxHeight ? 'auto' : 'hidden';
+
+          setDimHeight(newHeight + 100);
+
+          if (setClientHeight) {
+            if (textareaRef.current.clientHeight > 60 && userQuery !== '') {
+              setHeight(textareaRef.current.clientHeight);
+              setClientHeight(newHeight - 60);
+            } else {
+              setHeight(56);
+              setClientHeight(0);
+            }
+          }
+        }
+      }, 10);
     }
-  };
+  }, [setClientHeight, userQuery]);
 
   const handleClearContext = (payload: IContextClearRequestPayload) => {
     clearContextMutation(payload, {
@@ -571,6 +584,18 @@ const MessageBar = ({
     }
   }, [searchParams]);
 
+  // Handle auto-resize of the textarea when user types
+  useEffect(() => {
+    autoResizeTextarea();
+
+    // cleanup timeout on unmount
+    return () => {
+      if (resizeTimeoutRef.current) {
+        clearTimeout(resizeTimeoutRef.current);
+      }
+    };
+  }, [userQuery, autoResizeTextarea]);
+
   return (
     <div className="flex items-center justify-center ml-0 md:ml-8">
       <div
@@ -598,15 +623,19 @@ const MessageBar = ({
           !useImageGenerator && (
             <div
               className={cn(
-                'absolute z-40 w-full h-[100px] bottom-[136px] right-[2px]',
+                'absolute z-40 w-full right-[2px]',
                 (makewithairoute ||
                   isInSentenceRoute ||
                   isInDocumentTranslateAI) &&
                   'absolute bottom-32',
                 showPdfViewer && 'mr-[45px] mx-auto',
-                hasFiles && 'bottom-[186px]',
               )}
-              style={gradientStyle}
+              style={{
+                height: `${dimHeight}px`,
+                bottom: hasFiles ? 'calc(100% - 4px)' : '100%',
+                background: gradientStyle.background,
+                backgroundSize: 'cover',
+              }}
             />
           )}
 
@@ -723,7 +752,6 @@ const MessageBar = ({
               autoCapitalize="off"
               onChange={(e) => {
                 setUserQuery(e.target.value);
-                autoResizeTextarea();
 
                 if (isValidationSuccess) {
                   reset();
@@ -1297,7 +1325,8 @@ const MessageBar = ({
                       className={cn('', isInDocumentTranslateAI && 'mr-3')}
                     >
                       <DropdownMenuGroup>
-                        <DropdownMenuItem
+                        {/*  Generate image toggle button is disabled for now; not in use */}
+                        {/* <DropdownMenuItem
                           data-testid="generate-image-div-chatroom"
                           id="generate-image-div-chatroom"
                           onClick={(e) => e.preventDefault()}
@@ -1336,7 +1365,7 @@ const MessageBar = ({
                               {homeLang.searchBar.generateToggle}
                             </span>
                           </div>
-                        </DropdownMenuItem>
+                        </DropdownMenuItem> */}
 
                         <DropdownMenuItem
                           data-testid="suggested-replies-div-chatroom"
