@@ -30,6 +30,7 @@ import { IoMdAdd, IoMdClose } from 'react-icons/io';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 // import ActiveNoteTags from './ActiveNoteTags';
+import debounce from 'lodash/debounce';
 import ActiveNoteCardSkeleton from '../Skeletons/ActiveNoteCardSkeleton';
 import BlockNoteContent from './BlockNoteContent';
 import ChatwithNotesModal from './ChatWithNotesModal';
@@ -55,6 +56,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   // eslint-disable-next-line no-useless-escape
   const regex = /[^\*]+/g;
   const lastSavedTitleRef = useRef<string>('');
+  const lastMouseMoveRef = useRef<number>(0);
+  const MOUSE_MOVE_DEBOUNCE = 1000; // 1 second debounce
 
   const [NewTitle, setNewTitle] = useState(selectedNote?.title);
   const [, setNewContent] = useState(selectedNote?.content);
@@ -66,6 +69,51 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   const [currentContent, setCurrentContent] = useState(
     selectedNote?.content || '',
   );
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('noteProcessingChange', {
+        detail: { isProcessing },
+      }),
+    );
+  }, [isProcessing]);
+
+  const hasChanges = () => {
+    return (
+      NewTitle !== selectedNote?.title ||
+      currentContent !== selectedNote?.content
+    );
+  };
+
+  // Debounced save function
+  const debouncedSave = debounce((title: string, content: string) => {
+    if (!isProcessing && hasChanges()) {
+      handleSave(title, content);
+    }
+  }, MOUSE_MOVE_DEBOUNCE);
+
+  const handleMouseMove = () => {
+    const now = Date.now();
+    // Only trigger if enough time has passed since last mouse move
+    if (now - lastMouseMoveRef.current >= MOUSE_MOVE_DEBOUNCE) {
+      lastMouseMoveRef.current = now;
+      debouncedSave(NewTitle, currentContent);
+    }
+  };
+
+  // Cleanup debounce on unmount
+  useEffect(() => {
+    return () => {
+      debouncedSave.cancel();
+    };
+  }, []);
+
+  const handleMouseLeave = () => {
+    if (!isProcessing && hasChanges()) {
+      debouncedSave.cancel(); // Cancel any pending debounced saves
+      handleSave(NewTitle, currentContent);
+    }
+  };
 
   const textareaRef = useRef(null);
 
@@ -219,6 +267,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         (makewithairoute || isInDocument) && 'pr-2 py-2 bg-background-main',
         chatroute && 'bg-background-main',
       )}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
     >
       {isNotesLoading && !isSaving ? (
         <ActiveNoteCardSkeleton />

@@ -11,6 +11,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useEffect, useState } from 'react';
 import { FiPlus, FiX } from 'react-icons/fi';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -23,6 +24,7 @@ import { Flex, TooltipWrapper } from '../../Wrappers';
 
 const TranscriptNotes = () => {
   const [, setSearchParams] = useSearchParams();
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const {
     setShowNotes,
@@ -102,6 +104,20 @@ const TranscriptNotes = () => {
     });
   };
 
+  useEffect(() => {
+    const handleProcessingChange = (e: any) => {
+      setIsProcessing(e.detail.isProcessing);
+    };
+
+    window.addEventListener('noteProcessingChange', handleProcessingChange);
+    return () => {
+      window.removeEventListener(
+        'noteProcessingChange',
+        handleProcessingChange,
+      );
+    };
+  }, []);
+
   return (
     <div
       className={cn(
@@ -111,12 +127,20 @@ const TranscriptNotes = () => {
     >
       {isNotesClicked ? (
         <div className="pl-4 h-[calc(100vh-100px)]">
-          <div
-            className="mb-4 cursor-pointer w-fit"
-            onClick={() => setIsNotesClicked(false)}
+          <TooltipWrapper
+            side="right"
+            content={isProcessing ? 'Note is Saving...' : 'Go back'}
           >
-            <Icon.Back className="size-[1.5rem] text-icon-main" />
-          </div>
+            <div
+              className={cn(
+                'mb-4 w-fit',
+                isProcessing ? 'opacity-50' : 'cursor-pointer',
+              )}
+              onClick={() => !isProcessing && setIsNotesClicked(false)}
+            >
+              <Icon.Back className="size-[1.5rem] text-icon-main" />
+            </div>
+          </TooltipWrapper>
           <ActiveNoteCard noteid={activeNoteId} />
         </div>
       ) : (
