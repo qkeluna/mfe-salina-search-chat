@@ -116,8 +116,10 @@ export interface MainStoreState {
   isReferenceClicked: boolean;
   setIsReferenceClicked: (value: boolean) => void;
 
-  activeIcon: string;
-  setActiveIcon: (value: string) => void;
+  activeIcon: string[];
+  setActiveIcon: (value: string[]) => void;
+  addActiveIcon: (value: string) => void;
+  resetActiveIcon: () => void;
 }
 
 const middleWare: StateCreator<MainStoreState> = (set) => ({
@@ -227,8 +229,20 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
   setSelectedModelObject: (value: ChatModel | undefined) =>
     set({ selectedModelObject: value }),
 
-  activeIcon: '',
-  setActiveIcon: (value: string) => set({ activeIcon: value }),
+  activeIcon: [],
+  setActiveIcon: (value) =>
+    set((state) => {
+      const currentActiveIcons = state.activeIcon;
+
+      const filteredValue = value.filter(
+        (icon) => !currentActiveIcons.includes(icon),
+      );
+
+      return { activeIcon: filteredValue };
+    }),
+  addActiveIcon: (value) =>
+    set((state) => ({ activeIcon: [...state.activeIcon, value] })),
+  resetActiveIcon: () => set({ activeIcon: [] }),
 });
 
 export const mainStore = create<MainStoreState>()(

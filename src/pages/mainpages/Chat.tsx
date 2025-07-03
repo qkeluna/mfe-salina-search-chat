@@ -154,7 +154,6 @@ const Chat = () => {
     setActivePdfID,
     setShowAgentSidebar,
     setHasFiles,
-    showActivitySidebar,
     setShowActivitySidebar,
     setShowFilesSidebar,
     showPdfViewer,
@@ -175,7 +174,6 @@ const Chat = () => {
     'setActivePdfID',
     'setShowAgentSidebar',
     'setHasFiles',
-    'showActivitySidebar',
     'setShowActivitySidebar',
     'setShowFilesSidebar',
     'showPdfViewer',
@@ -2667,7 +2665,7 @@ const Chat = () => {
         assistantMessages={pair.assistant}
         index={index}
         isLastPair={index === messagePairs.length - 1}
-        showActivitySidebar={showActivitySidebar}
+        // showActivitySidebar={showActivitySidebar}
         timelineData={timelineData}
         handleDeleteChat={handleDeleteChat}
         handleChatFeedback={handleChatFeedback}
@@ -3581,7 +3579,7 @@ const Chat = () => {
                                   </div>
                                 </div>
 
-                                {showActivitySidebar && (
+                                {activeIcon.includes('activity-tracker') && (
                                   <div className="flex-shrink-0 bg-home-card min-h-[calc(100vh-61px)] w-fit">
                                     <ActivitySidebar
                                       timelineData={timelineData}
@@ -3598,7 +3596,7 @@ const Chat = () => {
                           <div
                             className={cn(
                               'flex items-stretch w-full',
-                              showActivitySidebar &&
+                              activeIcon.includes('activity-tracker') &&
                                 'fixed w-[calc(100%-394px)]',
                             )}
                           >
@@ -3706,7 +3704,7 @@ const Chat = () => {
             </ResizablePanel>
           )}
 
-          {showNotes && !isInDocumentView && (
+          {activeIcon.includes('notes') && !isInDocumentView && (
             <AnimatePresence mode="popLayout">
               {isNotesClicked ? (
                 <ResizablePanel

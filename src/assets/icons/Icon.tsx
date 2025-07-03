@@ -92,8 +92,10 @@ import WorkHistory from './WorkHistory';
 import YouTube from './YouTube';
 import YouTubeCartoon from './YouTubeCartoon';
 import YoutubeNew from './YoutubeNew';
+import ActivityListIcon from './ActivityListIcon';
 
 const Icon = {
+  ActivityListIcon,
   AgentDefaultIcon,
   AiIdea,
   ArrowDownHalfTriangle,

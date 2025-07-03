@@ -51,25 +51,25 @@ const ChatParent = () => {
     showDocumentChat,
     showFilesSidebar,
     showAgentSidebar,
-    showActivitySidebar,
     setShowPdfViewer,
     setActivePdfID,
     setIsReferenceClicked,
     setShowDocumentChat,
     setShowActivitySidebar,
     showMakeWithAiContent,
+    activeIcon,
   } = useMainStore([
     'showPdfViewer',
     'showDocumentChat',
     'showFilesSidebar',
     'showAgentSidebar',
-    'showActivitySidebar',
     'setShowPdfViewer',
     'setActivePdfID',
     'setIsReferenceClicked',
     'setShowDocumentChat',
     'setShowActivitySidebar',
     'showMakeWithAiContent',
+    'activeIcon',
   ]);
   const { showNotes, isNotesClicked } = transcribeStore([
     'showNotes',
@@ -251,18 +251,18 @@ const ChatParent = () => {
     handleShowPdfViewer(fileIdFromParams);
   }, [fileIdFromParams, isUploadingFile, isError]);
 
-  useEffect(() => {
-    if (
-      !showActivitySidebar &&
-      isInChat &&
-      !showPdfViewer &&
-      !showAgentSidebar &&
-      !showFilesSidebar &&
-      !showNotes
-    ) {
-      setShowActivitySidebar(true);
-    }
-  }, [showPdfViewer, showAgentSidebar, showNotes, showFilesSidebar]);
+  // useEffect(() => {
+  //   if (
+  //     !showActivitySidebar &&
+  //     isInChat &&
+  //     !showPdfViewer &&
+  //     !showAgentSidebar &&
+  //     !showFilesSidebar &&
+  //     !showNotes
+  //   ) {
+  //     setShowActivitySidebar(true);
+  //   }
+  // }, [showPdfViewer, showAgentSidebar, showNotes, showFilesSidebar]);
 
   if (isErrorChatHistory || !fileIdFromParams) {
     return <ErrorPage />;
@@ -326,7 +326,7 @@ const ChatParent = () => {
               />
             )}
 
-            {showPdfViewer && (
+            {activeIcon.includes('pdf') && (
               <AnimatePresence mode="popLayout">
                 {!isPortrait ? (
                   panelContent()
@@ -336,7 +336,7 @@ const ChatParent = () => {
               </AnimatePresence>
             )}
 
-            {showNotes && (
+            {activeIcon.includes('notes') && (
               <AnimatePresence mode="popLayout">
                 {isNotesClicked ? (
                   <ResizablePanel
@@ -394,7 +394,7 @@ const ChatParent = () => {
               </AnimatePresence>
             )}
 
-            {!isInChat && showDocumentChat && (
+            {!isInChat && activeIcon.includes('chat') && (
               <AnimatePresence mode="popLayout">
                 {chatroomIdFromParams ? (
                   <ResizablePanel

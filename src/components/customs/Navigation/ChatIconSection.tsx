@@ -25,6 +25,7 @@ interface IContainer {
   isFor: string;
   disabled?: boolean;
   hidden?: boolean;
+  active?: boolean;
 }
 interface ChatIconProps {
   className?: string;
@@ -235,7 +236,7 @@ const ChatIconSection = ({
 
         break;
       default:
-        setActiveIcon('');
+        setActiveIcon([]);
         return null;
     }
   };
@@ -243,10 +244,28 @@ const ChatIconSection = ({
   const VIDEOCONTAINERS: IContainer[] = [
     {
       icon: (
-        <Icon.ChatBubbleIcon
+        <Icon.ActivityListIcon
           className={cn(
             'text-icon-main stroke-icon-main',
-            showDocumentChat && 'text-primary-500 stroke-primary-500',
+            activeIcon.includes('activity-tracker') &&
+              'text-primary-500 stroke-primary-500',
+          )}
+        />
+      ),
+      type: 'activity-tracker',
+      isFor: 'Activity Tracker',
+      disabled: false,
+      hidden: false,
+    },
+    {
+      icon: (
+        <Icon.ChatBubbleIcon
+          className={cn(
+            'text-icon-main stroke-icon-main ',
+            activeIcon.includes('chat') &&
+              'text-primary-500 stroke-primary-500',
+
+            isInDocument && 'text-primary-500 stroke-primary-500',
           )}
         />
       ),
@@ -258,13 +277,14 @@ const ChatIconSection = ({
         isUploadingFile ||
         uploadToApp.UploadedFiles.length !== 0,
       hidden: !isInDocument,
+      active: true,
     },
     {
       icon: (
         <Icon.Astronaut
           className={cn(
             'w-5 h-5 text-icon-main',
-            showAgentSidebar && 'text-primary-500',
+            activeIcon.includes('agents') && 'text-primary-500',
           )}
         />
       ),
@@ -277,7 +297,7 @@ const ChatIconSection = ({
         <Icon.PictureInPicture
           className={cn(
             'w-5 h-5 text-icon-main',
-            showPip && 'text-primary-500',
+            activeIcon.includes('pip') && 'text-primary-500',
           )}
         />
       ),
@@ -291,7 +311,10 @@ const ChatIconSection = ({
         <Icon.File
           width={20}
           height={20}
-          className={cn('text-icon-main', showPdfViewer && 'text-[#E05044]')}
+          className={cn(
+            'text-icon-main',
+            activeIcon.includes('pdf') && 'text-[#E05044]',
+          )}
         />
       ),
       type: 'pdf',
@@ -309,7 +332,7 @@ const ChatIconSection = ({
         <Icon.Note
           className={cn(
             'w-5 h-5 text-icon-main',
-            showNotes && 'text-primary-500',
+            activeIcon.includes('notes') && 'text-primary-500',
           )}
         />
       ),
@@ -327,7 +350,7 @@ const ChatIconSection = ({
         <Icon.Folder2
           className={cn(
             'w-5 h-5 text-icon-main',
-            showFilesSidebar && 'text-primary-500',
+            activeIcon.includes('files') && 'text-primary-500',
           )}
         />
       ),
@@ -364,29 +387,31 @@ const ChatIconSection = ({
                   }`}
                   disabled={container.disabled || disabled}
                   onClick={() => {
-                    handleClick(container.type);
+                    // handleClick(container.type);
 
-                    if (activeIcon === container.type) {
-                      console.log('activeIcon', '0ff');
-                      setActiveIcon('');
-                    } else {
-                      setShowActivitySidebar(false);
-                      setActiveIcon(container.type);
-                    }
+                    setActiveIcon([container.type]);
+
+                    // if (activeIcon.includes(container.type)) {
+                    //   setActiveIcon([container.type]);
+                    // } else {
+                    //   setShowActivitySidebar(false);
+                    //   setActiveIcon([...activeIcon, container.type]);
+                    // }
                   }}
                   icon={container.icon}
                   variant="ghost"
                   childClass="gap-0"
                   className={cn(
                     'p-1 h-7 hover:bg-hover-main',
-                    activeIcon === container.type &&
+                    activeIcon.includes(container.type) &&
                       'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+                    container.active && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
                   )}
                 />
               </div>
             </TooltipTrigger>
             {!container.disabled && (
-              <TooltipContent side={tooltipView}>
+              <TooltipContent className="capitalize" side={tooltipView}>
                 <p>Open {container.isFor}</p>
               </TooltipContent>
             )}

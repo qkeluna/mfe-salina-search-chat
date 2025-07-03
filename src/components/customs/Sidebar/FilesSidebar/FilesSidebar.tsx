@@ -59,6 +59,7 @@ const FilesSidebar = ({
     setShowFilesSidebar,
     setShowActivitySidebar,
     setActiveIcon,
+    activeIcon,
   } = useMainStore([
     'showFilesSidebar',
     'showPdfViewer',
@@ -66,6 +67,7 @@ const FilesSidebar = ({
     'setShowFilesSidebar',
     'setShowActivitySidebar',
     'setActiveIcon',
+    'activeIcon',
   ]);
 
   const { setShowNotes } = transcribeStore(['setShowNotes']);
@@ -188,7 +190,7 @@ const FilesSidebar = ({
 
   return (
     <AnimatePresence mode="popLayout">
-      {showFilesSidebar && (
+      {activeIcon.includes('files') && (
         <motion.div
           className={cn(
             'bg-background-main rounded-lg text-text-paragraph h-[calc(100vh-60px)] w-[392px] min-w-0 flex flex-col gap-2 right-0 relative',
@@ -213,7 +215,7 @@ const FilesSidebar = ({
               size={24}
               onClick={() => {
                 setShowFilesSidebar(false);
-                setActiveIcon('');
+                setActiveIcon([]);
 
                 if (isInChat && !isInDocument) {
                   setShowActivitySidebar(true);

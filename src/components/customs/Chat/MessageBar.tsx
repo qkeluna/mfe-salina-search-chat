@@ -216,6 +216,7 @@ const MessageBar = ({
     setModalConfig,
     closeModal,
     setActiveIcon,
+    activeIcon,
   } = useMainStore([
     'showAgentSidebar',
     'setShowAgentSidebar',
@@ -235,6 +236,7 @@ const MessageBar = ({
     'setModalConfig',
     'closeModal',
     'setActiveIcon',
+    'activeIcon',
   ]);
 
   const { showNotes, setShowNotes } = transcribeStore([
@@ -649,7 +651,7 @@ const MessageBar = ({
                   isInSentenceRoute ||
                   isInDocumentTranslateAI) &&
                   'absolute bottom-32',
-                showPdfViewer && 'mr-[45px] mx-auto',
+                activeIcon.includes('pdf') && 'mr-[45px] mx-auto',
               )}
               style={{
                 height: `${dimHeight}px`,
@@ -671,7 +673,7 @@ const MessageBar = ({
                 onClick={() => {
                   setShowFilesSidebar(true);
                   setShowActivitySidebar(false);
-                  setActiveIcon('files');
+                  setActiveIcon(['files']);
                 }}
               >
                 <p className="flex items-center gap-2 text-xs font-medium text-text-paragraph">
@@ -1248,7 +1250,7 @@ const MessageBar = ({
                       }
                       onClick={() => {
                         setShowAgentSidebar(!showAgentSidebar);
-                        setActiveIcon(showAgentSidebar ? '' : 'agents');
+                        setActiveIcon(['agents']);
                         setShowFilesSidebar(false);
                         setCurrentChatId(id);
 

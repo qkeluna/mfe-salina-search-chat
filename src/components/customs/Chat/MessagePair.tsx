@@ -8,6 +8,7 @@ import {
   MessageType,
 } from '@/lib/typings/IBebotChatHistory';
 import { HandleQueryType } from '@/lib/typings/ISalina';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import UserChat from './UserChat';
 import BotChat from './BotChat';
 import AgentSelected from './AgentSelected';
@@ -19,7 +20,6 @@ interface MessagePairProps {
   assistantMessages: MessageType[];
   index: number;
   isLastPair: boolean;
-  showActivitySidebar: boolean;
   timelineData: ActivityItem[];
   handleDeleteChat: (payload: IDeleteChatRequestPayload) => void;
   handleChatFeedback: (payload: IChatFeedbackRequestPayload) => void;
@@ -56,7 +56,6 @@ const MessagePair = ({
   assistantMessages,
   index,
   isLastPair,
-  showActivitySidebar,
   timelineData,
   handleDeleteChat,
   handleChatFeedback,
@@ -77,6 +76,7 @@ const MessagePair = ({
   isChatHistoryLoading,
   isFetchingChatHistory,
 }: MessagePairProps) => {
+  const { activeIcon } = useMainStore(['activeIcon']);
   const isLastMessage = isLastPair;
 
   return (
@@ -222,7 +222,7 @@ const MessagePair = ({
       </div>
 
       {/* Activity Sidebar */}
-      {showActivitySidebar && (
+      {activeIcon.includes('activity-tracker') && (
         <div
           className={cn(
             'flex-shrink-0 w-fit bg-home-card',
