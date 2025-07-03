@@ -1,111 +1,21 @@
 /* eslint-disable no-nested-ternary */
-import { Progress } from '@/components/ui/progress';
+import Icon from '@/assets/icons/Icon';
 import { convertMimeToExtension } from '@/lib/helpers/convertFileString';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { bytesToMB } from '@/lib/helpers/numberFormat';
-import { FileItem } from '@/lib/typings/IBebotChatHistory';
-import { DateTime } from 'luxon';
-import Icon from '@/assets/icons/Icon';
 import { videoType } from '@/lib/static/videoType';
+import { FileItem } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
-import { useEffect, useRef, useState } from 'react';
-import { useWebSocket } from '@/providers/WebsocketProvider';
-import { useChatStore } from '@/zustand/stores/chatStore';
-import { useQueryClient } from 'react-query';
-import { IUploadProgressResponsePayload } from '@/lib/typings/IBebotUpload';
+import { DateTime } from 'luxon';
+import { useState } from 'react';
+import FileCardProgressbar from './FileCardProgressbar';
 
 interface Props {
   file: FileItem;
 }
 
 const FileCard = ({ file }: Props) => {
-  const { socket } = useWebSocket();
-  const queryClient = useQueryClient();
-
-  // Access cached data using the same query key
-  const fileProgressData =
-    queryClient.getQueryData<IUploadProgressResponsePayload>([
-      'file_progress',
-      file.file_id!,
-    ]);
-
-  const { setIsUploadingFile } = useChatStore(['setIsUploadingFile']);
-
-  const [fileProgressBar, setFileProgressBar] = useState<null | number>(null);
-  const [fileCurrentStatus, setFileCurrentStatus] = useState('');
   const [isProgressVisible, setIsProgressVisible] = useState(false);
-
-  const getProgressBarColor = (progress: number): string => {
-    if (progress === 100) return 'bg-[#32D291]';
-    if (progress <= 40) return 'bg-[#FBCC42]';
-    if (progress > 40 && progress <= 99) return 'bg-[#3090FB]';
-    return 'bg-[#27286D]'; // Default color
-  };
-
-  const disregardWebsocket = useRef<boolean>(false);
-
-  useEffect(() => {
-    if (fileProgressData) {
-      disregardWebsocket.current = true;
-
-      setFileProgressBar((prev) => {
-        if (prev && prev >= fileProgressData.data.progress) return prev;
-        return fileProgressData.data.progress;
-      });
-      setFileCurrentStatus(fileProgressData.data.status);
-
-      if (
-        fileProgressData.data.progress === 100 &&
-        fileProgressData.data.status === 'Done'
-      ) {
-        setIsUploadingFile(false);
-        setTimeout(() => {
-          disregardWebsocket.current = false;
-          setIsProgressVisible(false);
-        }, 1000);
-      } else {
-        setIsProgressVisible(true);
-        setIsUploadingFile(true);
-      }
-    }
-  }, [fileProgressData]);
-
-  useEffect(() => {
-    socket.emit('join_room', file.file_id);
-
-    const statusEvent = `extraction_status_${file.file_id}`;
-    socket.on(statusEvent, (data: any) => {
-      if (disregardWebsocket.current) return;
-
-      const parsedData = JSON.parse(data) as {
-        status: string;
-        progress_bar: number;
-      };
-
-      setFileProgressBar((prev) => {
-        if (prev && prev >= parsedData.progress_bar) return prev;
-        return parsedData.progress_bar;
-      });
-
-      setFileCurrentStatus(parsedData.status);
-
-      if (parsedData.progress_bar === 100 && parsedData.status === 'Done') {
-        setIsUploadingFile(false);
-        setTimeout(() => {
-          setIsProgressVisible(false);
-          setFileProgressBar(0);
-        }, 1000);
-        socket.off(statusEvent);
-      } else {
-        setIsProgressVisible(true);
-        setIsUploadingFile(true);
-      }
-    });
-
-    return () => {
-      socket.off(statusEvent);
-    };
-  }, [file.file_id, socket]);
 
   return (
     <div
@@ -141,31 +51,19 @@ const FileCard = ({ file }: Props) => {
           </span>
         </div>
       </div>
-      <div
-        className={cn(
-          'items-center justify-between text-xs mt-2 hidden',
-          fileProgressBar !== null && isProgressVisible && 'flex',
-        )}
-      >
-        {/* {file && fileProgress !== 100 && ( */}
-        <div className="flex items-end w-full gap-4">
-          <div className="flex flex-col w-full gap-1">
-            <span className="w-full font-bold break-words">
-              {fileCurrentStatus}
-            </span>
-
-            <div className="flex items-center gap-2">
-              <Progress
-                value={fileProgressBar || 0}
-                className="relative w-full h-2"
-                indicatorColor={getProgressBarColor(fileProgressBar || 0)}
-              />
-              <span className="font-bold">{fileProgressBar}%</span>
-            </div>
-          </div>
-        </div>
-        {/* )} */}
-      </div>
+      <FileCardProgressbar
+        fileId={file.file_id!}
+        status={({
+          status,
+          progress,
+          isProgressVisible: isProgressVisibleChild,
+        }) => {
+          console.log('status', status);
+          console.log('progress', progress);
+          console.log('isProgressVisible', isProgressVisibleChild);
+          setIsProgressVisible(isProgressVisibleChild || false);
+        }}
+      />
 
       {/* {fileProgressMessage !== '' && (
         <span className="mt-1 text-xs text-red-500">{fileProgressMessage}</span>

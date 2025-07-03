@@ -26,7 +26,7 @@ const TooltipWrapper = ({
   return (
     <TooltipProvider delayDuration={1}>
       <Tooltip>
-        <TooltipTrigger className={cn('', hidden && 'hidden')} asChild>
+        <TooltipTrigger className={cn('w-full', hidden && 'hidden')} asChild>
           {children}
         </TooltipTrigger>
         <TooltipContent

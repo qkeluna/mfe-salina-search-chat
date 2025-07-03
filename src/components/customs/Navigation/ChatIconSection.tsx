@@ -85,6 +85,7 @@ const ChatIconSection = ({
     'isUploadingFile',
     'isError',
   ]);
+
   const { uploadToApp } = useUploadStore();
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
@@ -103,7 +104,7 @@ const ChatIconSection = ({
       case 'files':
         setShowAgentSidebar(false);
         setShowFilesSidebar(!showFilesSidebar);
-        setActiveIcon(showFilesSidebar ? '' : 'files');
+        // setActiveIcon(showFilesSidebar ? '' : 'files');
         setShowNotes(false);
         setShowActivitySidebar(false);
 
@@ -122,7 +123,7 @@ const ChatIconSection = ({
         break;
       case 'agents':
         setShowAgentSidebar(!showAgentSidebar);
-        setActiveIcon(showAgentSidebar ? '' : 'agents');
+        // setActiveIcon(showAgentSidebar ? '' : 'agents');
         setShowFilesSidebar(false);
         setShowNotes(false);
         setShowActivitySidebar(false);
@@ -161,7 +162,7 @@ const ChatIconSection = ({
             setShowPdfViewer(false);
           } else {
             setShowPdfViewer(!showPdfViewer);
-            setActiveIcon(showPdfViewer ? '' : 'pdf');
+            // setActiveIcon(showPdfViewer ? '' : 'pdf');
             setShowActivitySidebar(false);
 
             if (showPdfViewer && !isInDocument) {
@@ -204,17 +205,17 @@ const ChatIconSection = ({
           setShowPdfViewer(false);
           setShowFilesSidebar(false);
           setShowDocumentChat(!showDocumentChat);
-          setActiveIcon(showDocumentChat ? '' : 'chat');
+          // setActiveIcon(showDocumentChat ? '' : 'chat');
           setShowMakeWithAiContent(true);
         }
-        setActiveIcon(isInTranslateAI && showDocumentChat ? '' : 'chat');
+        // setActiveIcon(isInTranslateAI && showDocumentChat ? '' : 'chat');
         setShowAgentSidebar(false);
         setShowNotes(false);
 
         break;
       case 'notes':
         setShowNotes(!showNotes);
-        setActiveIcon(showNotes ? '' : 'notes');
+        // setActiveIcon(showNotes ? '' : 'notes');
         setShowAgentSidebar(false);
         setShowFilesSidebar(false);
         setShowActivitySidebar(false);
@@ -362,7 +363,17 @@ const ChatIconSection = ({
                     isInDocument ? 'document' : 'chat'
                   }`}
                   disabled={container.disabled || disabled}
-                  onClick={() => handleClick(container.type)}
+                  onClick={() => {
+                    handleClick(container.type);
+
+                    if (activeIcon === container.type) {
+                      console.log('activeIcon', '0ff');
+                      setActiveIcon('');
+                    } else {
+                      setShowActivitySidebar(false);
+                      setActiveIcon(container.type);
+                    }
+                  }}
                   icon={container.icon}
                   variant="ghost"
                   childClass="gap-0"

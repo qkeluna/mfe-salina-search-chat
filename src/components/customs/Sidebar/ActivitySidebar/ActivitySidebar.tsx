@@ -4,7 +4,11 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { TimelineLayout } from '@/components/ui/timeline-layout';
-import { ActivityItem, MessageType } from '@/lib/typings/IBebotChatHistory';
+import {
+  ActivityItem,
+  FileItem,
+  MessageType,
+} from '@/lib/typings/IBebotChatHistory';
 import { DashboardIcon } from '@radix-ui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
@@ -32,6 +36,8 @@ interface Props {
   isPrevious: boolean;
   isLastMessage?: boolean;
   messages?: MessageType[];
+  inChatHistory?: boolean;
+  file?: FileItem[];
 }
 
 // custom data type for question data
@@ -48,6 +54,8 @@ const ActivitySidebar = ({
   isPrevious,
   isLastMessage,
   messages,
+  inChatHistory,
+  file,
 }: Props) => {
   // States
   const [showSources, setShowSources] = useState(false);
@@ -417,14 +425,17 @@ const ActivitySidebar = ({
   return (
     <div
       className={cn(
-        'w-[394px] bg-home-card pl-2 space-y-4 sticky top-0 overflow-y-auto scrollbar',
+        'w-[394px] bg-home-card py-10 px-6 space-y-4 sticky top-0 overflow-y-auto scrollbar scrollbar-hide',
         isLastMessage && 'h-[calc(100vh-61px)]',
+        inChatHistory && 'static w-full p-0 bg-transparent',
       )}
     >
       <ActivityCard
+        file={file}
+        isInChatHistory={inChatHistory}
         // type="tasks"
         headerTitle={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ">
             <Icon.CheckCalendar />
             <span className="font-semibold text-base text-text-paragraph">
               Tasks
@@ -432,7 +443,7 @@ const ActivitySidebar = ({
           </div>
         }
         children={
-          <div className="flex flex-col ">
+          <div className="flex flex-col w-full">
             <TimelineLayout
               items={
                 timelineData.length > 0 && !isPrevious
@@ -442,6 +453,7 @@ const ActivitySidebar = ({
               isTimeline={timelineData.length > 0 && !isPrevious}
               getDisplayTime={getDisplayTime}
               activities={activities}
+              isInChatHistory={inChatHistory}
             />
           </div>
         }
