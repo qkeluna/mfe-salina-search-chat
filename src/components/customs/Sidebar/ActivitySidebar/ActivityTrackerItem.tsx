@@ -154,7 +154,7 @@ const ActivityTrackerItem = ({
         variant="outline"
       >
         <div className="flex items-center gap-3 w-full">
-          <SearchIcon size={16} className="text-[#7B7B80] flex-shrink-0" />
+          <SearchIcon size={16} className="text-[#B9B9B9] flex-shrink-0" />
 
           {isTruncated ? (
             <HoverCard key={`query-p-${query.index}`}>
@@ -191,17 +191,17 @@ const ActivityTrackerItem = ({
         <SourceCard
           children={
             <a
-              className="flex flex-col items-start justify-start gap-1 w-full"
+              className="flex flex-col items-start justify-start gap-2 w-full"
               href={source.links}
               target="_blank"
               rel="noreferrer"
             >
-              <span className="text-sm font-semibold">{source.title}</span>
-              <span className="font-medium text-xs flex items-center gap-1">
+              <span className="text-sm font-medium">{source.title}</span>
+              <span className="font-normal text-xs flex items-center gap-1">
                 {renderAvatar(url, source.website_name || '')}
                 {source.website_name}
               </span>
-              <p className="line-clamp-4 text-xs w-full">{source.content}</p>
+              <p className="line-clamp-4 text-xs w-full font-normal">{source.content}</p>
             </a>
           }
         />

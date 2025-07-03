@@ -174,7 +174,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
   ];
 
   return (
-    <nav className="select-none bg-background-main h-14 px-4 w-full flex items-center justify-between border-b border-stroke-auth-nav">
+    <nav className="select-none bg-nav-main h-14 px-4 w-full flex items-center justify-between">
       <div
         className="min-[850px]:hidden flex cursor-pointer items-center"
         onClick={() => setSidebarOpen(!isSidebarOpen)}

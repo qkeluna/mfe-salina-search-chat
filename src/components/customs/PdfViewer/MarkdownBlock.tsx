@@ -1,20 +1,20 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable react/no-unstable-nested-components */
+import LazyLoader2 from '@/components/customs/AnimatedLoader/LazyLoader2';
 import { toast } from '@/components/ui/use-toast';
-import { useTheme } from '@/providers/ThemeProvider';
-import {
-  useMainStore,
-  MarkdownText,
-  MarkdownTextSplit,
-} from '@/zustand/stores/mainStore';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
+import { useTheme } from '@/providers/ThemeProvider';
+import '@/styles/CustomBlockNoteStyle.css';
+import {
+  MarkdownText,
+  MarkdownTextSplit,
+  useMainStore,
+} from '@/zustand/stores/mainStore';
 import { BlockNoteView, useCreateBlockNote } from '@blocknote/react';
 import { debounce } from 'lodash';
 import { MutableRefObject, useEffect, useRef, useState } from 'react';
-import LazyLoader2 from '@/components/customs/AnimatedLoader/LazyLoader2';
-import '@/styles/CustomBlockNoteStyle.css';
 import { useLocation } from 'react-router-dom';
 import EditorToolbars from './EditorToolbars';
 
@@ -244,11 +244,7 @@ const MarkdownBlock = ({
     if (container) {
       const backgroundColor =
         // eslint-disable-next-line no-nested-ternary
-        theme !== 'light'
-          ? pathname.includes('chat') || pathname.includes('document')
-            ? '#202020'
-            : '#2B2A27'
-          : 'white';
+        theme !== 'light' ? '#2B2A27' : 'white';
 
       container.style.setProperty(
         '--bn-colors-editor-background',

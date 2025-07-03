@@ -8,7 +8,6 @@ import Icon from '@/assets/icons/Icon';
 import { MAX_LANG_PER_COL } from '@/lib/constants';
 import { LanguageProps } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/providers/ThemeProvider';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -41,8 +40,6 @@ const RenderColumn: React.FC<{
     'selectedLanguage',
     'setSelectedLanguage',
   ]);
-
-  const { theme } = useTheme();
 
   const sortedLanguages = languageOptions
     .filter((lang) => lang.value !== '')
@@ -106,7 +103,7 @@ const RenderColumn: React.FC<{
 
   return columnsArray.map((column, columnIndex) => (
     <div key={columnIndex} className="flex w-full">
-      <div className="flex flex-col w-full">
+      <div className="flex flex-col w-full gap-1">
         {column.map((language) => {
           return (
             <div
@@ -137,12 +134,7 @@ const RenderColumn: React.FC<{
               }}
             >
               {language.index === 0 && (
-                <span
-                  className={cn(
-                    'pr-3 text-text-[#A4A39F] items-center font-bold w-[20px]',
-                    theme === 'light' && 'text-[#27286D]',
-                  )}
-                >
+                <span className="pr-3 w-[20px] items-center font-medium text-base text-[#1462EC]">
                   {language.firstLetter}
                 </span>
               )}
@@ -151,7 +143,7 @@ const RenderColumn: React.FC<{
                   {language.firstLetter}
                 </span>
               )}
-              <div className="flex items-center justify-between w-[90px]">
+              <div className="flex items-center justify-between w-[90px] text-base">
                 <span className="truncate">{language.label}</span>
                 {selectedTranslatedOption({ language }) && (
                   <div className="items-end">

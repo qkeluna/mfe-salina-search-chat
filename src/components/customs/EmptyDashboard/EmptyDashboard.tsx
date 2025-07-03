@@ -4,7 +4,8 @@ import Icon from '@/assets/icons/Icon';
 import { emptyDashboardLang } from '@/lib/lang/emptyDashboardLang';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
+import { useLocation, useParams } from 'react-router-dom';
 
 interface Props {
   create?: () => void;
@@ -12,13 +13,19 @@ interface Props {
 }
 
 const EmptyDashboard = ({ create, isLoading }: Props) => {
-  const navigate = useNavigate();
   const location = useLocation();
+  const { setAddToChatroomOpen } = useChatDashboardStore();
   const currentPath = location.pathname;
+  const { collection } = useParams();
+  const collectionId = collection as string;
+  console.log(collectionId);
+
   const getEmptyMessage = () => {
     switch (currentPath) {
-      case '/chats/home':
+      case '/chats':
         return emptyDashboardLang.Page.Chats;
+      case `/chats/${collectionId}`:
+        return emptyDashboardLang.Page.ChatsCollection;
       case '/notes':
         return emptyDashboardLang.Page.Notes;
       case '/files':
@@ -45,8 +52,10 @@ const EmptyDashboard = ({ create, isLoading }: Props) => {
             onClick={() => {
               if (currentPath === '/notes' && typeof create === 'function') {
                 create();
+              } else if (currentPath === `/chats/${collectionId}`) {
+                setAddToChatroomOpen(true);
               } else {
-                navigate(MAIN_ROUTES.HOME);
+                window.location.href = MAIN_ROUTES.HOME;
               }
             }}
             className={cn(

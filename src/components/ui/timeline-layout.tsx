@@ -115,11 +115,11 @@ export const TimelineLayout = ({
                   )}
                 >
                   {isTimeline && getDisplayTime ? (
-                    <span className="text-[#939393] text-xs">
+                    <span className="text-[#858585] text-xxs">
                       {getDisplayTime(index)}s
                     </span>
                   ) : (
-                    <span className="text-[#939393] text-xs">
+                    <span className="text-[#858585] text-xxs">
                       {activities?.[index]?.duration ?? '0.00'}s
                     </span>
                   )}
@@ -133,14 +133,14 @@ export const TimelineLayout = ({
                       ref={(el) => {
                         spanRefs.current[index] = el;
                       }}
-                      className="truncate max-w-[250px] w-full"
+                      className="truncate max-w-[250px] w-full text-xs"
                     >
                       {item.title}
                     </span>
                   </TooltipWrapper>
                 </TimelineTitle>
               </TimelineHeader>
-              <div className={`${isTimeline ? 'ml-8' : 'ml-4'}`}>
+              <div className={`text-xs ${isTimeline ? 'ml-8' : 'ml-4'}`}>
                 {item.description && item.description}
               </div>
             </TimelineItem>

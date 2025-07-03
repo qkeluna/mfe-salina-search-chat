@@ -1866,7 +1866,7 @@ const Chat = () => {
             <div className="flex-1 w-full">
               <div
                 style={{ paddingBottom: `${clientHeight}px` }}
-                className="bg-input-and-foreground-main h-[calc(100vh-60px)] flex flex-col-reverse items-center justify-start relative rounded-t-lg"
+                className="bg-nav-main h-[calc(100vh-60px)] flex flex-col-reverse items-center justify-start relative rounded-lg"
               >
                 <div className="flex flex-col-reverse w-full h-full">
                   <div
@@ -1875,7 +1875,7 @@ const Chat = () => {
                   >
                     <div
                       className={cn(
-                        'w-full flex flex-1 md:pr-0 pt-0 mx-auto',
+                        'w-full flex flex-1 md:pr-0 pt-0 mx-auto bg-nav-main',
                         isInDocumentView && 'w-full max-w-none',
                       )}
                     >
@@ -1892,7 +1892,7 @@ const Chat = () => {
                           />
                         </div>
                       ) : (
-                        <div className="w-full">
+                        <div className="w-full bg-nav-main">
                           <div>
                             {messages.filter((item) => item.id !== '0').length >
                             0 ? (
@@ -2118,7 +2118,7 @@ const Chat = () => {
                 >
                   <motion.div
                     className={cn(
-                      'w-full border-l border-stroke-card h-[calc(100vh-60px)] right-auto relative',
+                      'w-full h-[calc(100vh-60px)] right-auto relative',
                       (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
                       isPortrait && 'w-[80%]',
                     )}
@@ -2140,7 +2140,7 @@ const Chat = () => {
               ) : (
                 <motion.div
                   className={cn(
-                    'w-[350px] border-l border-stroke-card h-[calc(100vh-60px)] right-auto relative',
+                    'w-[392px] h-[calc(100vh-60px)] right-auto relative',
                     (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
                     isPortrait && 'w-[80%]',
                   )}

@@ -83,16 +83,16 @@ const MessagePair = ({
     <div
       key={`pair-${userMessages[0].id}`}
       className={cn(
-        'flex items-stretch relative w-full snap-mandatory border-t border-stroke-card snap-y h-full',
-        index === 0 && !isLastMessage && 'pb-4 border-t-0',
-        index > 0 && !isLastMessage && 'py-4',
-        index === 0 && isLastMessage && 'py-0 border-t-0',
-        index !== 0 && isLastMessage && 'py-0 pt-4',
+        'flex items-stretch relative w-full snap-mandatory snap-y h-full',
+        index === 0 && !isLastMessage && 'pb-1',
+        index > 0 && !isLastMessage && 'py-1',
+        index === 0 && isLastMessage && 'py-0',
+        index !== 0 && isLastMessage && 'py-0 pt-1',
       )}
     >
       <div
         className={cn(
-          'flex-grow w-full',
+          'flex-grow w-full rounded-lg bg-background-main',
           isLastMessage && 'pb-[11rem]',
           chatRoomData &&
             chatRoomData?.data[0].files &&
@@ -102,7 +102,7 @@ const MessagePair = ({
         )}
       >
         <div className="w-full">
-          <div className="flex-col max-w-[600px] mx-auto pt-10 max-[1100px]:px-4">
+          <div className="flex-col max-w-[600px] mx-auto py-5 max-[1100px]:px-4">
             {/* User Messages */}
             {userMessages.map((userMessage, userIndex) => (
               <UserChat

@@ -214,6 +214,7 @@ const MessageBar = ({
     setShowActivitySidebar,
     setModalConfig,
     closeModal,
+    setActiveIcon,
   } = useMainStore([
     'showAgentSidebar',
     'setShowAgentSidebar',
@@ -232,6 +233,7 @@ const MessageBar = ({
     'setShowActivitySidebar',
     'setModalConfig',
     'closeModal',
+    'setActiveIcon',
   ]);
 
   const { showNotes, setShowNotes } = transcribeStore([
@@ -262,7 +264,7 @@ const MessageBar = ({
 
   const [userQuery, setUserQuery] = useState('');
   const [isClearingAgent, setIsClearingAgent] = useState(false);
-  const [height, setHeight] = useState(56);
+  const [height, setHeight] = useState(64);
   const containerRef = useRef<HTMLDivElement>(null);
   const [shouldShowSummary, setShouldShowSummary] = useState(false);
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
@@ -323,7 +325,7 @@ const MessageBar = ({
       resizeTimeoutRef.current = setTimeout(() => {
         if (textareaRef.current) {
           const maxHeight = 200;
-          textareaRef.current.style.height = '56px';
+          textareaRef.current.style.height = '64px';
           const newHeight = Math.min(
             textareaRef.current.scrollHeight,
             maxHeight,
@@ -339,7 +341,7 @@ const MessageBar = ({
               setHeight(textareaRef.current.clientHeight);
               setClientHeight(newHeight - 60);
             } else {
-              setHeight(56);
+              setHeight(64);
               setClientHeight(0);
             }
           }
@@ -528,7 +530,7 @@ const MessageBar = ({
 
   useEffect(() => {
     if (userQuery.trim() === '' || userQuery === '') {
-      setHeight(56);
+      setHeight(64);
       if (setClientHeight) {
         setClientHeight(0);
       }
@@ -600,7 +602,7 @@ const MessageBar = ({
     <div className="flex items-center justify-center ml-0 md:ml-8">
       <div
         className={cn(
-          'fixed p-4 pt-1 rounded-lg w-1/2 bg-nav-main max-w-[725px] bottom-10 mr-[48px]',
+          'fixed p-4 pt-1 rounded-lg w-1/2 bg-card-main max-w-[725px] bottom-10 mr-[48px]',
           isInDocumentChatView &&
             (showPdfViewer ||
               showAgentSidebar ||
@@ -612,7 +614,7 @@ const MessageBar = ({
             (showAgentSidebar || showFilesSidebar || showNotes) &&
             'mr-[28px]',
           (makewithairoute || isInSentenceRoute || isInDocumentTranslateAI) &&
-            '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-nav-main left-0',
+            '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-card-main left-0',
           isPortrait && 'max-[770px]:mr-0',
           hasFiles && 'bg-transparent bottom-7',
         )}
@@ -650,6 +652,7 @@ const MessageBar = ({
                 onClick={() => {
                   setShowFilesSidebar(true);
                   setShowActivitySidebar(false);
+                  setActiveIcon('files');
                 }}
               >
                 <p className="flex items-center gap-2 text-xs font-medium text-text-paragraph">
@@ -681,7 +684,7 @@ const MessageBar = ({
         <div
           className={cn(
             'flex flex-col justify-evenly w-full',
-            hasFiles && 'bg-nav-main px-4 pb-3 pt-1',
+            hasFiles && 'bg-card-main px-4 pb-3 pt-1',
           )}
         >
           <div className="relative flex items-center justify-center w-full gap-1 my-3">
@@ -736,8 +739,8 @@ const MessageBar = ({
               rows={1}
               placeholder={homeLang.placeholders.searchBar}
               className={cn(
-                'bg-input-and-foreground-main text-text-paragraph placeholder-placeholder-main max-h-[300px] p-4 !pr-[6.5rem] scrollbar !pl-12 rounded-md text-start w-full m-0 resize-none placeholder-opacity-30 focus:ring-0 focus-visible:ring-0 text-[16px] md:text-sm',
-                theme === 'light' && 'border border-solid border-stroke-card',
+                'bg-input-custom-textarea text-text-paragraph placeholder-placeholder-main max-h-[300px] p-4 !pr-[6.5rem] scrollbar !pl-12 rounded-md text-start w-full m-0 resize-none placeholder-opacity-30 focus:ring-0 focus-visible:ring-0 text-md md:text-sm',
+                theme === 'light' && 'border border-solid border-stroke-main',
               )}
               style={{
                 overflowY: 'auto',
@@ -837,7 +840,7 @@ const MessageBar = ({
                         if (setClientHeight) {
                           setClientHeight(0);
                         }
-                        setHeight(56);
+                        setHeight(64);
                         setUserQuery('');
 
                         handleQuery({
@@ -868,7 +871,7 @@ const MessageBar = ({
             <MicButton
               loaderClassName="absolute transform top-1/2 -translate-y-1/2 bg-[#F4F4F5] pointer-events-none right-14 md:right-16 border-0 p-1 md:p-2 rounded-full transition duration-300"
               stopClassName="absolute bg-red-500 hover:bg-red-700 right-[3.25rem] md:right-14 border-0 bottom-3 p-1 md:p-2 rounded-full transition duration-200"
-              playClassName="absolute transform top-1/2 -translate-y-1/2 bg-icon-main/20 p-1 rounded-full md:p-2 right-14 md:right-16 border-0 transition-all duration-300 hover:bg-icon-main"
+              playClassName="absolute transform top-1/2 -translate-y-1/2 bg-icon-main/10 p-1 rounded-full md:p-2 right-14 md:right-16 border-0 transition-all duration-300 hover:bg-icon-main"
               height={24}
               width={24}
               stopOnClick={handleStopRecord}
@@ -895,7 +898,7 @@ const MessageBar = ({
               data-testid="send-button-chatroom"
               id="send-button-chatroom"
               className={cn(
-                'absolute transform top-1/2 -translate-y-1/2 bg-icon-main p-1 rounded-full md:p-2 right-5 md:right-[14px] border-0 transition-all duration-300 disabled:opacity-20',
+                'absolute transform top-1/2 -translate-y-1/2 bg-icon-main p-1 rounded-full md:p-2 right-5 md:right-[14px] border-0 transition-all duration-300 disabled:opacity-10',
               )}
               type="button"
               disabled={
@@ -1048,7 +1051,7 @@ const MessageBar = ({
                             : 'Salina Assistant'
                         }
                         variant="outline"
-                        className="text-xs font-medium h-full px-2.5 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:text-text-paragraph rounded-md hover:bg-hover-main"
+                        className="text-xs font-medium h-full px-2.5 flex items-center gap-1 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:text-text-paragraph rounded-md hover:bg-hover-icon"
                         icon={selectedSearchSource && selectedSearchSource.icon}
                         disabled={
                           !activeChatroomId ||
@@ -1119,7 +1122,7 @@ const MessageBar = ({
                           id="attachments-button-chatroom"
                           variant="outline"
                           icon={<FiX className="rotate-45" size={16} />}
-                          className="flex items-center h-full gap-1 px-2 py-1 text-xs font-medium rounded-md bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-main hover:text-icon-main"
+                          className="flex items-center h-full gap-1 px-2 py-1 text-xs font-medium rounded-md bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-icon hover:text-icon-main"
                           disabled={
                             isLoading ||
                             isBotTyping ||
@@ -1202,7 +1205,7 @@ const MessageBar = ({
                       variant="outline"
                       icon={<Icon.Astronaut className="h-full" />}
                       className={cn(
-                        'text-xs font-medium h-full px-2 py-1 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-main hover:text-icon-main',
+                        'text-xs font-medium h-full px-2 py-1 flex items-center gap-1 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-icon hover:text-icon-main',
                         (makewithairoute ||
                           isInSentenceRoute ||
                           isInDocumentTranslateAI) &&
@@ -1226,6 +1229,7 @@ const MessageBar = ({
                       }
                       onClick={() => {
                         setShowAgentSidebar(!showAgentSidebar);
+                        setActiveIcon(showAgentSidebar ? '' : 'agents');
                         setShowFilesSidebar(false);
                         setCurrentChatId(id);
 
@@ -1261,7 +1265,7 @@ const MessageBar = ({
                   <Button
                     id="clear-agents-button-chatroom"
                     variant="outline"
-                    className="h-8 text-xs font-medium rounded-md md:text-sm bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+                    className="h-8 text-xs font-medium rounded-md md:text-sm bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph"
                     size="sm"
                     onClick={() => handleClearAgent()}
                     disabled={
@@ -1297,7 +1301,7 @@ const MessageBar = ({
                               />
                             }
                             size="sm"
-                            className="h-full px-2.5 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-main hover:text-icon-main"
+                            className="h-full px-2.5 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-icon hover:text-icon-main"
                             disabled={
                               isLoading ||
                               isBotTyping ||

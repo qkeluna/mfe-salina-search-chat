@@ -6,11 +6,11 @@ import { extractTimestampStart } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import '@/styles/CustomTable.css';
 
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { toast } from '@/components/ui/use-toast';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { toastLang } from '@/lib/lang/toastLang';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import useMoveTime from './useMoveTime';
 
 interface Props {
@@ -71,7 +71,7 @@ export const markDownElements: any = ({
       return (
         <p
           className={cn(
-            'whitespace-pre-line break-words text-sm leading-[22px] mt-2 mb-2 text-text-paragraph',
+            'whitespace-pre-line break-words text-sm leading-[1.8] my-2 text-text-paragraph',
             customP,
           )}
           {...props}
@@ -149,39 +149,21 @@ export const markDownElements: any = ({
     // },
     h1: ({ children, ...props }: ChildrenProps) => {
       return (
-        <h1
-          className={cn(
-            'mb-6 leading-[1.5rem] mt-4 text-text-paragraph',
-            customH1,
-          )}
-          {...props}
-        >
+        <h1 className={cn('my-1 text-text-paragraph', customH1)} {...props}>
           {children}
         </h1>
       );
     },
     h2: ({ children, ...props }: ChildrenProps) => {
       return (
-        <h2
-          className={cn(
-            'mb-6 leading-[1.5rem] mt-4 text-text-paragraph',
-            customH2,
-          )}
-          {...props}
-        >
+        <h2 className={cn('my-1 text-text-paragraph', customH2)} {...props}>
           {children}
         </h2>
       );
     },
     h3: ({ children, ...props }: ChildrenProps) => {
       return (
-        <h3
-          className={cn(
-            'mb-6 leading-[1.5rem] mt-4 text-text-paragraph',
-            customH3,
-          )}
-          {...props}
-        >
+        <h3 className={cn('my-1 text-text-paragraph', customH3)} {...props}>
           {children}
         </h3>
       );
@@ -204,10 +186,16 @@ export const markDownElements: any = ({
         'setShowPip',
         'showVideo',
       ]);
-      const { setShowPdfViewer, setActivePdfID, activePdfID } = useMainStore([
+      const {
+        setShowPdfViewer,
+        setActivePdfID,
+        activePdfID,
+        setShowMakeWithAiContent,
+      } = useMainStore([
         'setShowPdfViewer',
         'setActivePdfID',
         'activePdfID',
+        'setShowMakeWithAiContent',
       ]);
       const { getURL } = bebotUploadService();
 
@@ -281,6 +269,8 @@ export const markDownElements: any = ({
           }
 
           setShowPdfViewer(true);
+          setShowMakeWithAiContent(false);
+
           try {
             const response = await getURL(params);
             setActivePdfID({ file: response.data[0], page });
@@ -299,7 +289,7 @@ export const markDownElements: any = ({
         return (
           <div className="inline-block" id="footnote-file">
             <div
-              className="text-[#27286D] w-fit ml-1.5  flex items-center justify-center hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
+              className="text-[#1462EC] hover:text-[#1462EC]/60 w-fit ml-1.5  flex items-center justify-center font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full"
               onMouseDown={() => {
                 setIsVideoPlaying(false);
                 // setVideoPlayer({
@@ -321,7 +311,7 @@ export const markDownElements: any = ({
       return (
         <a
           className={cn(
-            'mb-2 text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full',
+            'mb-2 text-[#1462EC] hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full',
             customA,
           )}
           target="_blank"
@@ -333,7 +323,7 @@ export const markDownElements: any = ({
     },
     sup: ({ children, ...props }: ChildrenProps) => (
       <sub
-        className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#e8f1ff] hover:bg-[#27286D] px-1 rounded-full"
+        className="text-[#1462EC] hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full"
         {...props}
       >
         {children}
@@ -341,7 +331,7 @@ export const markDownElements: any = ({
     ),
     sub: ({ children, ...props }: ChildrenProps) => (
       <sub
-        className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#e8f1ff] hover:bg-[#27286D] px-1 rounded-full"
+        className="text-[#1462EC] hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full"
         {...props}
       >
         {children}

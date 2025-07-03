@@ -12,12 +12,12 @@ import {
 } from '@/components/ui/tooltip';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { useChatStore } from '@/zustand/stores/chatStore';
-import { useUploadStore } from '@/zustand/stores/uploadStore';
 
 interface IContainer {
   icon: React.ReactNode;
@@ -51,7 +51,8 @@ const ChatIconSection = ({
     setShowActivitySidebar,
     setShowMakeWithAiContent,
     hasFiles,
-    // showActivitySidebar,
+    activeIcon,
+    setActiveIcon,
   } = useMainStore([
     'showAgentSidebar',
     'showFilesSidebar',
@@ -66,6 +67,8 @@ const ChatIconSection = ({
     'setShowActivitySidebar',
     'setShowMakeWithAiContent',
     'hasFiles',
+    'activeIcon',
+    'setActiveIcon',
   ]);
   const { setShowPip, showPip, setIsVideoPlaying } = videoPlayerStore([
     'setShowPip',
@@ -83,7 +86,6 @@ const ChatIconSection = ({
     'isError',
   ]);
   const { uploadToApp } = useUploadStore();
-  // const { botResponse } = useChatBotResponseStore();
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
   const isInChatRoute = pathname === MAIN_ROUTES.CHAT;
@@ -101,6 +103,7 @@ const ChatIconSection = ({
       case 'files':
         setShowAgentSidebar(false);
         setShowFilesSidebar(!showFilesSidebar);
+        setActiveIcon(showFilesSidebar ? '' : 'files');
         setShowNotes(false);
         setShowActivitySidebar(false);
 
@@ -119,6 +122,7 @@ const ChatIconSection = ({
         break;
       case 'agents':
         setShowAgentSidebar(!showAgentSidebar);
+        setActiveIcon(showAgentSidebar ? '' : 'agents');
         setShowFilesSidebar(false);
         setShowNotes(false);
         setShowActivitySidebar(false);
@@ -157,6 +161,7 @@ const ChatIconSection = ({
             setShowPdfViewer(false);
           } else {
             setShowPdfViewer(!showPdfViewer);
+            setActiveIcon(showPdfViewer ? '' : 'pdf');
             setShowActivitySidebar(false);
 
             if (showPdfViewer && !isInDocument) {
@@ -199,14 +204,17 @@ const ChatIconSection = ({
           setShowPdfViewer(false);
           setShowFilesSidebar(false);
           setShowDocumentChat(!showDocumentChat);
+          setActiveIcon(showDocumentChat ? '' : 'chat');
           setShowMakeWithAiContent(true);
         }
+        setActiveIcon(isInTranslateAI && showDocumentChat ? '' : 'chat');
         setShowAgentSidebar(false);
         setShowNotes(false);
 
         break;
       case 'notes':
         setShowNotes(!showNotes);
+        setActiveIcon(showNotes ? '' : 'notes');
         setShowAgentSidebar(false);
         setShowFilesSidebar(false);
         setShowActivitySidebar(false);
@@ -226,6 +234,7 @@ const ChatIconSection = ({
 
         break;
       default:
+        setActiveIcon('');
         return null;
     }
   };
@@ -357,7 +366,11 @@ const ChatIconSection = ({
                   icon={container.icon}
                   variant="ghost"
                   childClass="gap-0"
-                  className={cn('p-1 h-7 hover:bg-hover-main')}
+                  className={cn(
+                    'p-1 h-7 hover:bg-hover-main',
+                    activeIcon === container.type &&
+                      'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+                  )}
                 />
               </div>
             </TooltipTrigger>

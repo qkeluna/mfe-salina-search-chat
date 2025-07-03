@@ -135,8 +135,8 @@ const ItemCard = ({
   return (
     <div
       className={cn(
-        'hover:shadow-lg duration-500 p-4 shadow-sm border-stroke-card bg-card-main hover:bg-hover-card border transition-all rounded-md cursor-pointer relative overflow-hidden group text-text-paragraph',
-        (isSelectedForBulkDelete || isItemSelected) && 'bg-nav-main',
+        'p-4 bg-card-main transition-all rounded-md cursor-pointer relative overflow-hidden group text-text-paragraph duration-500 shadow-sm outline-transparent hover:bg-input-and-foreground-main hover:outline hover:outline-1 hover:outline-stroke-card hover:shadow-lg',
+        (isSelectedForBulkDelete || isItemSelected) && 'bg-input-and-foreground-main outline outline-1 outline-stroke-card shadow-lg',
       )}
       onClick={() => {
         if (fromModal) {
@@ -150,7 +150,7 @@ const ItemCard = ({
         <div className="mb-2">
           <div>
             <div className="flex items-center justify-between gap-4">
-              <p className="font-semibold bg-red-500/0 w-full text-[1.1rem] truncate">
+              <p className="font-semibold bg-red-500/0 w-full text-base  truncate">
                 {typeof name === 'string' ? name : name.conversation_name}
               </p>
 
@@ -160,7 +160,7 @@ const ItemCard = ({
                   <TooltipWrapper content="View Attachments">
                     <Button
                       id="view-attachments-button-item-card"
-                      className="p-[.1rem] h-min bg-red-500/0 rounded-full"
+                      className="p-[.1rem] h-min bg-red-500/0 rounded-full hover:bg-hover-main"
                       variant="ghost"
                       icon={<Icon.Attachment className="w-[1.5rem]" />}
                       onClick={(e) => {
@@ -193,11 +193,11 @@ const ItemCard = ({
         </div>
 
         <div className="flex items-center justify-between w-full">
-          <span className="flex items-center justify-center gap-1 text-xxs">
+          <span className="flex items-center justify-center gap-1 text-xxs text-[#71717A]">
             <Icon.ClockOutlined
               width={12}
-              height={12}
-              className="text-text-paragraph"
+              height={13}
+              className="text-[#71717A]"
             />
             {relativeCreatedDate}
           </span>
@@ -211,7 +211,7 @@ const ItemCard = ({
                     className="cursor-pointer"
                     id="more-options-button-item-card"
                   >
-                    <MoreVertical className="h-4 font-normal rotate-90 cursor-pointer" />
+                    <MoreVertical className="h-4 font-normal rotate-90 cursor-pointer text-[#71717A]" />
                   </DropdownMenuTrigger>
                 </TooltipWrapper>
 

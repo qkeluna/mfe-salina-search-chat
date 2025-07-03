@@ -11,7 +11,7 @@ export const chatLang = {
 
   translate: {
     heading: 'Start translating your file',
-    subheading: 'Select a language to translate to.',
+    subheading: 'Select a language to translate to:',
   },
 
   upload: `The file is still being processed. Please wait for it to complete.`,
