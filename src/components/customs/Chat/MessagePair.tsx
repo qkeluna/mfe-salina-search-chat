@@ -131,7 +131,9 @@ const MessagePair = ({
 
                   {/* activity tracker */}
                   <ActivitySidebar
+                    isLastMessage={isLastMessage}
                     file={file}
+                    isRequestPending={isRequestPending}
                     inChatHistory
                     timelineData={timelineData}
                     sources={

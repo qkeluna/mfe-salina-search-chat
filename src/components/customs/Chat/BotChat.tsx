@@ -453,7 +453,7 @@ const BotChat = ({
           isInDocumentView && 'px-4',
         )}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex invisible items-center gap-2">
           {isRequestPending && isLastMessage ? (
             <div className="w-8 aspect-square">
               <LottieReact animationData={LogoLoader} />

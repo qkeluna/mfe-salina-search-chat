@@ -89,7 +89,7 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
       setShowFilesSidebar(false);
       setShowNotes(false);
       setDisableAgentSidebar(true);
-      setActiveIcon('');
+      // setActiveIcon(['pdf']);
     }
   }, []);
 

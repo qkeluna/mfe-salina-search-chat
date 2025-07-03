@@ -123,8 +123,8 @@ const UserChat = ({
       )}
       <div
         className={cn(
-          'flex flex-col items-end gap-2 w-[24rem] min-[1190px]:w-[33rem]',
-          isInDocument && 'w-full min-[1190px]:w-[24rem]',
+          'flex flex-col items-end gap-2 w-full',
+          // isInDocument && 'w-full min-[1190px]:w-[24rem]',
         )}
       >
         <div
@@ -143,14 +143,14 @@ const UserChat = ({
             </AvatarFallback>
           </Avatar>
         </div>
-        <div className="flex flex-col items-end gap-1 mb-4">
+        <div className="flex flex-col items-end gap-1 mb-4 w-full">
           <div
             className={cn(
-              'bg-user-chat max-w-[586px] min-w-full text-left px-4 py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph mb-2',
-              file && 'bg-transparent px-0 py-0 mb-0',
-              makewithairoute &&
-                !makewithaidocs &&
-                'min-w-0 w-full relative xl:max-w-[320px] max-w-[260px]',
+              'bg-user-chat min-w-full w-full text-left px-4 py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph mb-2',
+              // file && 'bg-transparent px-0 py-0 mb-0',
+              // makewithairoute &&
+              //   !makewithaidocs &&
+              //   'min-w-0 w-full relative xl:max-w-[320px] max-w-[260px]',
             )}
           >
             <div ref={currentRef}>

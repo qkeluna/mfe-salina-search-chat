@@ -58,6 +58,8 @@ const CollectionCard = ({
     navigate(`${MAIN_ROUTES.CHAT_HOMEPAGE}/${folderId}`);
   };
 
+  console.log(folderName);
+
   return (
     <div
       className={cn(
@@ -67,11 +69,15 @@ const CollectionCard = ({
       onClick={() => handleViewFolder()}
     >
       <div className="flex items-center gap-2 justify-between">
-        <span className="font-medium text-sm bg-red-500/0 truncate w-full">
+        <span className="font-medium text-sm truncate w-full">
           {folderName}
         </span>
         <DropdownMenu>
-          <TooltipWrapper side="top" content="More Options">
+          <TooltipWrapper
+            side="top"
+            content="More Options"
+            tooltipTriggerClassname="w-fit"
+          >
             <DropdownMenuTrigger
               id="open-menu-button-collection"
               asChild
@@ -117,6 +123,7 @@ const CollectionCard = ({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
       <div
         className="flex items-center gap-2"
         onClick={() => handleViewFolder()}

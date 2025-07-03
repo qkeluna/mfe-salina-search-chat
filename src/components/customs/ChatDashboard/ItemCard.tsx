@@ -25,11 +25,11 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
+import { useFolderStore } from '@/zustand/stores/folderStore';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import AttachmentModal from './AttachmentModal';
 import EditCard from './EditCard';
 import MoveToCollectionModal from './MoveToCollectionModal';
-import { useFolderStore } from '@/zustand/stores/folderStore';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -136,7 +136,8 @@ const ItemCard = ({
     <div
       className={cn(
         'p-4 bg-card-main transition-all rounded-md cursor-pointer relative overflow-hidden group text-text-paragraph duration-500 shadow-sm outline-transparent hover:bg-input-and-foreground-main hover:outline hover:outline-1 hover:outline-stroke-card hover:shadow-lg',
-        (isSelectedForBulkDelete || isItemSelected) && 'bg-input-and-foreground-main outline outline-1 outline-stroke-card shadow-lg',
+        (isSelectedForBulkDelete || isItemSelected) &&
+          'bg-input-and-foreground-main outline outline-1 outline-stroke-card shadow-lg',
       )}
       onClick={() => {
         if (fromModal) {
@@ -160,7 +161,7 @@ const ItemCard = ({
                   <TooltipWrapper content="View Attachments">
                     <Button
                       id="view-attachments-button-item-card"
-                      className="p-[.1rem] h-min bg-red-500/0 rounded-full hover:bg-hover-main"
+                      className="p-[.1rem] h-min w-fit bg-red-500/0 rounded-full hover:bg-hover-main"
                       variant="ghost"
                       icon={<Icon.Attachment className="w-[1.5rem]" />}
                       onClick={(e) => {
@@ -231,10 +232,7 @@ const ItemCard = ({
                         setModalConfig({
                           modalOpen: true,
                           modalChildren: (
-                            <EditCard
-                              cardId={id}
-                              cardName={name}
-                            />
+                            <EditCard cardId={id} cardName={name} />
                           ),
                           modalClass: 'w-[min(90%,30rem)] p-0 overflow',
                         });

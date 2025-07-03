@@ -23,6 +23,8 @@ interface Props {
   // type?: 'tasks' | 'sources';
   file?: FileItem[];
   isInChatHistory?: boolean;
+  isRequestPending?: boolean; // check until streaming is done
+  isLastMessage?: boolean; // check if the message is the last message
 }
 
 const ActivityCard = ({
@@ -31,35 +33,44 @@ const ActivityCard = ({
   hasSources,
   file,
   isInChatHistory,
+  isRequestPending,
+  isLastMessage,
 }: Props) => {
-  // const [collapse, setCollapse] = useState<boolean>(false);
-
   return (
     <div className="w-full p-1">
-      {isInChatHistory ? (
-        <div className="w-full border-2 border-stroke-main rounded-md p-2 overflow-hidden">
-          <div className="flex-1 w-full flex gap-2 items-center">
-            {file?.map((fileItem) => (
-              <div key={fileItem.file_id} className="w-full pl-[1rem]">
-                <FileCardProgressbar
-                  fileId={fileItem.file_id!}
-                  isInChatHistory={isInChatHistory}
-                />
+      <div
+        className={cn(
+          'w-full ',
+          isInChatHistory &&
+            'border-2 border-stroke-main rounded-md p-2 overflow-hidden',
+        )}
+      >
+        {isInChatHistory && isRequestPending && isLastMessage ? (
+          <>
+            <div className="flex-1 w-full flex gap-2 items-center">
+              <div className="w-full">
+                {file?.map((fileItem) => (
+                  <div key={fileItem.file_id} className="w-full pl-[1rem]">
+                    <FileCardProgressbar
+                      fileId={fileItem.file_id!}
+                      isInChatHistory={isInChatHistory}
+                    />
+                  </div>
+                ))}
               </div>
-            ))}
-            <div
-              className={cn(
-                'rounded-lg py-[1.5rem] pl-[3.4rem] pr-10 rotate-[var(--rotateVal)] relative',
-                'before:content-[""] before:absolute before:w-[150%] before:h-full  before:top-0 before:left-0 before:rounded-lg before:border-2 before:border-stroke-main before:translate-x-[1%] before:pr-10',
-              )}
-              style={
-                {
-                  '--rotateVal': '5deg',
-                } as React.CSSProperties
-              }
-            >
-              <div className="flex items-center gap-2">
-                {/* {isRequestPending && isLastMessage ? (
+              <div
+                className={cn(
+                  'rounded-lg py-[1.5rem] pl-[3.4rem] pr-10 rotate-[var(--rotateVal)] relative',
+                  'before:content-[""] before:absolute before:w-[150%] before:h-full  before:top-0 before:left-0 before:rounded-lg before:border-2 before:border-stroke-main before:translate-x-[1%] before:pr-10',
+                )}
+                style={
+                  {
+                    '--rotateVal': '5deg',
+                  } as React.CSSProperties
+                }
+              >
+                <div className="flex items-center gap-2">
+                  {/* {isRequestPending && isLastMessage ? (
                   <div className="w-8 aspect-square">
                     <LottieReact animationData={LogoLoader} />
                   </div>
@@ -67,29 +78,30 @@ const ActivityCard = ({
                  
                 )} */}
 
-                {/* <div className="w-[3rem] aspect-square">
+                  {/* <div className="w-[3rem] aspect-square">
                   <LottieReact animationData={LogoLoader} />
                 </div> */}
 
-                <Avatar className="size-[3rem] !border-0 -rotate-[var(--rotateVal)]">
-                  <AvatarImage src={SalinaLogo} />
+                  <Avatar className="size-[3rem] !border-0 -rotate-[var(--rotateVal)]">
+                    <AvatarImage src={SalinaLogo} />
 
-                  <AvatarFallback className="flex items-center justify-center bg-[#E05044] text-white w-full border">
-                    {getInitials('Salina')}
-                  </AvatarFallback>
-                </Avatar>
+                    <AvatarFallback className="flex items-center justify-center bg-[#E05044] text-white w-full border">
+                      {getInitials('Salina')}
+                    </AvatarFallback>
+                  </Avatar>
+                </div>
               </div>
             </div>
-          </div>
-          <div className="w-full text-text-paragraph">{children}</div>
-        </div>
-      ) : (
-        <ActivitySideBarData
-          headerTitle={headerTitle}
-          children={children}
-          hasSources={hasSources}
-        />
-      )}
+            <div className="w-full text-text-paragraph">{children}</div>
+          </>
+        ) : (
+          <ActivitySideBarData
+            headerTitle={headerTitle}
+            children={children}
+            hasSources={hasSources}
+          />
+        )}
+      </div>
     </div>
   );
 };

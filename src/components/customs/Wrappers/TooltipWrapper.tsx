@@ -13,6 +13,7 @@ type Props = {
   side?: 'left' | 'right' | 'top' | 'bottom';
   hidden?: boolean;
   disableTooltip?: boolean;
+  tooltipTriggerClassname?: string;
 } & PropsWithChildren;
 
 const TooltipWrapper = ({
@@ -22,11 +23,15 @@ const TooltipWrapper = ({
   side,
   hidden,
   disableTooltip,
+  tooltipTriggerClassname,
 }: Props) => {
   return (
     <TooltipProvider delayDuration={1}>
       <Tooltip>
-        <TooltipTrigger className={cn('w-full', hidden && 'hidden')} asChild>
+        <TooltipTrigger
+          className={cn('w-full', tooltipTriggerClassname, hidden && 'hidden')}
+          asChild
+        >
           {children}
         </TooltipTrigger>
         <TooltipContent

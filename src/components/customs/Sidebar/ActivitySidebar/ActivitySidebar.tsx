@@ -38,6 +38,7 @@ interface Props {
   messages?: MessageType[];
   inChatHistory?: boolean;
   file?: FileItem[];
+  isRequestPending?: boolean; // check until streaming is done
 }
 
 // custom data type for question data
@@ -56,6 +57,7 @@ const ActivitySidebar = ({
   messages,
   inChatHistory,
   file,
+  isRequestPending,
 }: Props) => {
   // States
   const [showSources, setShowSources] = useState(false);
@@ -427,10 +429,13 @@ const ActivitySidebar = ({
       className={cn(
         'w-[394px] bg-home-card py-10 px-6 space-y-4 sticky top-0 overflow-y-auto scrollbar scrollbar-hide',
         isLastMessage && 'h-[calc(100vh-61px)]',
+        inChatHistory && 'h-fit ',
         inChatHistory && 'static w-full p-0 bg-transparent',
       )}
     >
       <ActivityCard
+        isRequestPending={isRequestPending}
+        isLastMessage={isLastMessage}
         file={file}
         isInChatHistory={inChatHistory}
         // type="tasks"

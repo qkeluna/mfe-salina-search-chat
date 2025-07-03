@@ -713,7 +713,7 @@ const MessageBar = ({
               <Button
                 data-testid="context-clear-button-chatroom"
                 id="context-clear-button-chatroom"
-                className="absolute p-0 transform -translate-y-1/2 bg-transparent hover:bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2"
+                className="absolute p-0 transform -translate-y-1/2 bg-transparent hover:bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2 w-fit"
                 variant="ghost"
                 loading={isClearingContext}
                 onClick={() => {

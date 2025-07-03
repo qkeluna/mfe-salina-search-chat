@@ -265,7 +265,7 @@ const ChatIconSection = ({
             activeIcon.includes('chat') &&
               'text-primary-500 stroke-primary-500',
 
-            isInDocument && 'text-primary-500 stroke-primary-500',
+            !isInTranslateAI && 'text-primary-500 stroke-primary-500',
           )}
         />
       ),
@@ -277,7 +277,7 @@ const ChatIconSection = ({
         isUploadingFile ||
         uploadToApp.UploadedFiles.length !== 0,
       hidden: !isInDocument,
-      active: true,
+      active: !isInTranslateAI,
     },
     {
       icon: (
