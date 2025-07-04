@@ -311,36 +311,22 @@ const MessageBar = ({
 
   const autoResizeTextarea = useCallback(() => {
     if (textareaRef.current) {
-      if (resizeTimeoutRef.current) {
-        clearTimeout(resizeTimeoutRef.current);
-      }
+      const maxHeight = 200;
+      textareaRef.current.style.height = '56px';
+      const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
+      textareaRef.current.style.height = `${newHeight}px`;
+      textareaRef.current.style.overflowY =
+        textareaRef.current.scrollHeight > maxHeight ? 'auto' : 'hidden';
 
-      // debounce resize to prevent glitch
-      resizeTimeoutRef.current = setTimeout(() => {
-        if (textareaRef.current) {
-          const maxHeight = 200;
-          textareaRef.current.style.height = '56px';
-          const newHeight = Math.min(
-            textareaRef.current.scrollHeight,
-            maxHeight,
-          );
-          textareaRef.current.style.height = `${newHeight}px`;
-          textareaRef.current.style.overflowY =
-            textareaRef.current.scrollHeight > maxHeight ? 'auto' : 'hidden';
-
-          // setDimHeight(newHeight + 100);
-
-          if (setClientHeight) {
-            if (textareaRef.current.clientHeight > 60 && userQuery !== '') {
-              setHeight(textareaRef.current.clientHeight);
-              setClientHeight(newHeight - 60);
-            } else {
-              setHeight(56);
-              setClientHeight(0);
-            }
-          }
+      if (setClientHeight) {
+        if (textareaRef.current.clientHeight > 60 && userQuery !== '') {
+          setHeight(textareaRef.current.clientHeight);
+          setClientHeight(newHeight - 60);
+        } else {
+          setHeight(56);
+          setClientHeight(0);
         }
-      }, 10);
+      }
     }
   }, [setClientHeight, userQuery]);
 
@@ -748,6 +734,7 @@ const MessageBar = ({
               autoCapitalize="off"
               onChange={(e) => {
                 setUserQuery(e.target.value);
+                autoResizeTextarea();
 
                 if (isValidationSuccess) {
                   reset();
