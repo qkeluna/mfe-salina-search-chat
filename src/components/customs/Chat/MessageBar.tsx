@@ -52,7 +52,7 @@ import { useWebsocketStore } from '@/zustand/stores/webSocketStore';
 import { Share1Icon } from '@radix-ui/react-icons';
 import { motion } from 'framer-motion';
 import { CheckCircle2Icon } from 'lucide-react';
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 // import { shareStore } from '@/zustand/stores/shareStore';
@@ -313,30 +313,28 @@ const MessageBar = ({
     );
   };
 
-  const autoResizeTextarea = () => {
+  const autoResizeTextarea = useCallback(() => {
     if (textareaRef.current) {
-      // set the initial height of the textarea to 56px
-
-      const maxHeight = 200; // Maximum height in pixels
-      textareaRef.current.style.height = '56';
+      const maxHeight = 200;
+      textareaRef.current.style.height = '56px';
       const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
       textareaRef.current.style.height = `${newHeight}px`;
       textareaRef.current.style.overflowY =
         textareaRef.current.scrollHeight > maxHeight ? 'auto' : 'hidden';
-      // console.log(textareaRef.current.clientHeight);
+
+      setDimHeight(newHeight + 100);
 
       if (setClientHeight) {
         if (textareaRef.current.clientHeight > 60 && userQuery !== '') {
-          // pass new height to clientheight to adjust the bottom padding of the chat container
           setHeight(textareaRef.current.clientHeight);
-          setClientHeight(newHeight - 60); // Call the function to update height
+          setClientHeight(newHeight - 60);
         } else {
           setHeight(56);
           setClientHeight(0);
         }
       }
     }
-  };
+  }, [setClientHeight, userQuery]);
 
   const handleClearContext = (payload: IContextClearRequestPayload) => {
     clearContextMutation(payload, {
@@ -742,6 +740,7 @@ const MessageBar = ({
               autoCapitalize="off"
               onChange={(e) => {
                 setUserQuery(e.target.value);
+                autoResizeTextarea();
 
                 if (isValidationSuccess) {
                   reset();
