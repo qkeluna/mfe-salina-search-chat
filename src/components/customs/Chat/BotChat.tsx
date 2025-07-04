@@ -1018,7 +1018,8 @@ const BotChat = ({
             </div>
           )}
 
-          {isDoneGeneratingActivity &&
+          {isLastMessage &&
+            isDoneGeneratingActivity &&
             isSuggestReply &&
             (isChatHistoryLoading || isFetchingChatHistory) && (
               <SuggestedRepliesSkeleton />
