@@ -2391,6 +2391,23 @@
   resolved "https://registry.npmjs.org/@socket.io/component-emitter/-/component-emitter-3.1.2.tgz"
   integrity sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==
 
+"@stagewise-plugins/react@^0.4.9":
+  version "0.4.9"
+  resolved "https://registry.yarnpkg.com/@stagewise-plugins/react/-/react-0.4.9.tgz#1e62f48c6d8515b674b85be3d5e67997f0cf25b0"
+  integrity sha512-njlmHe92sAAvEGPeeyZS+a+twuVBNNaEmjFuUGs02WWnG20HquoXMHRgdUFH5Ecr0cxHS2SP/AbKq/kYEFwMjA==
+
+"@stagewise/toolbar-react@^0.4.9":
+  version "0.4.9"
+  resolved "https://registry.yarnpkg.com/@stagewise/toolbar-react/-/toolbar-react-0.4.9.tgz#348b263be0418d5f1da95e0d7718e4c9de5f7821"
+  integrity sha512-K27i8GT20EWQJTmY+XQTvgiZh4EDq83W82zSUdSF7Fo8v9ogypn+wZbyFlLg97F2OYysc0uhILwUlS5eVItpyQ==
+  dependencies:
+    "@stagewise/toolbar" "0.4.9"
+
+"@stagewise/toolbar@0.4.9":
+  version "0.4.9"
+  resolved "https://registry.yarnpkg.com/@stagewise/toolbar/-/toolbar-0.4.9.tgz#c1f4d5eaa5551c1236395a7285c0212f58c00d4b"
+  integrity sha512-fBggX+4nLwRDHnevWk32BjpMpc6vjF2k9mdamsPqAUnbsKbJnkTCjm0o8DOKcjRO9M/PGwcED4Ct0AWHQvkR/Q==
+
 "@swc/core-darwin-arm64@1.4.17":
   version "1.4.17"
   resolved "https://registry.yarnpkg.com/@swc/core-darwin-arm64/-/core-darwin-arm64-1.4.17.tgz#e62fa7f247bdd1c0c50a3f99722da4dd098c7c67"

@@ -2384,6 +2384,7 @@ const Chat = () => {
       ) {
         queryClient.invalidateQueries(['chat_history']);
         setIsDoneGeneratingActivity(true);
+        setChatStoreBotTyping(false);
         await chatHistoryRefresh();
 
         if (mode === 'short_summarize') {
@@ -3626,7 +3627,6 @@ const Chat = () => {
                                       isBotTyping={isBotTyping}
                                       showPdfViewer={showPdfViewer}
                                       messages={messages}
-                                      botResponse={botResponse}
                                       setClientHeight={setClientHeight}
                                       disableMessageBar={
                                         (chatRoomData &&

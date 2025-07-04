@@ -36,12 +36,12 @@ import {
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useTheme } from '@/providers/ThemeProvider';
 import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
@@ -212,7 +212,10 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
           </DropdownMenuTrigger>
         </HoverCardTrigger>
         {isButtonDisabled && (
-          <HoverCardContent className="px-2 py-1 w-fit" align="center">
+          <HoverCardContent
+            className="px-2 py-1 w-[180px] translate-x-7"
+            side="bottom"
+          >
             <p>Your note must be greater than 500 characters.</p>
           </HoverCardContent>
         )}

@@ -3,7 +3,6 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import Icon from '@/assets/icons/Icon';
-import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -12,6 +11,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useEffect, useState } from 'react';
 import { FiPlus, FiX } from 'react-icons/fi';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -24,6 +24,7 @@ import { Flex, TooltipWrapper } from '../../Wrappers';
 
 const TranscriptNotes = () => {
   const [, setSearchParams] = useSearchParams();
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const {
     setShowNotes,
@@ -105,6 +106,20 @@ const TranscriptNotes = () => {
     });
   };
 
+  useEffect(() => {
+    const handleProcessingChange = (e: any) => {
+      setIsProcessing(e.detail.isProcessing);
+    };
+
+    window.addEventListener('noteProcessingChange', handleProcessingChange);
+    return () => {
+      window.removeEventListener(
+        'noteProcessingChange',
+        handleProcessingChange,
+      );
+    };
+  }, []);
+
   return (
     <div
       className={cn(
@@ -115,19 +130,22 @@ const TranscriptNotes = () => {
       )}
     >
       {isNotesClicked ? (
-        <div className="relative">
-          <Button
-            variant="ghost"
-            icon={<Icon.Back className="size-[1.5rem] text-icon-main" />}
-            id="back-button-notes"
-            className="hover:bg-hover-main pt-0 sticky top-1 left-1 z-1"
-            size="sm"
-            onClick={() => setIsNotesClicked(false)}
-          />
-
-          <div className="h-[calc(100vh-100px)] px-6">
-            <ActiveNoteCard noteid={activeNoteId} />
-          </div>
+        <div className="pl-4 h-[calc(100vh-100px)]">
+          <TooltipWrapper
+            side="right"
+            content={isProcessing ? 'Note is Saving...' : 'Go back'}
+          >
+            <div
+              className={cn(
+                'mb-4 w-fit',
+                isProcessing ? 'opacity-50' : 'cursor-pointer',
+              )}
+              onClick={() => !isProcessing && setIsNotesClicked(false)}
+            >
+              <Icon.Back className="size-[1.5rem] text-icon-main" />
+            </div>
+          </TooltipWrapper>
+          <ActiveNoteCard noteid={activeNoteId} />
         </div>
       ) : (
         <div className="h-full">

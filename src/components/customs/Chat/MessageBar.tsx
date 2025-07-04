@@ -103,13 +103,11 @@ interface Props {
   isBotTyping?: boolean;
   showPdfViewer?: boolean;
   messages?: MessageType[];
-  botResponse?: string;
   disableMessageBar?: boolean;
   setClientHeight?: (height: number) => void;
   hasFiles?: boolean;
   filesData?: any;
   isTranscriptChat?: boolean;
-  initialTheme?: 'dark' | 'light' | 'system';
   isRequestPending?: boolean;
   // location?: string;
 }
@@ -127,14 +125,12 @@ const MessageBar = ({
   isBotTyping,
   showPdfViewer,
   messages,
-  botResponse,
   setClientHeight,
   disableMessageBar,
   hasFiles,
   filesData,
   isTranscriptChat,
   refetchChatroom,
-  initialTheme,
   isRequestPending,
 }: Props) => {
   const hiddenFileInput = useRef<HTMLInputElement>(null);
@@ -271,17 +267,17 @@ const MessageBar = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [shouldShowSummary, setShouldShowSummary] = useState(false);
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
-  const [dimHeight, setDimHeight] = useState(100);
+  // const [dimHeight, setDimHeight] = useState(100);
   const resizeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const { theme } = useTheme();
-  const [gradientStyle, setGradientStyle] = useState({
-    background:
-      initialTheme === 'light'
-        ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-        : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
-    backgroundSize: 'cover',
-  });
+  // const [gradientStyle, setGradientStyle] = useState({
+  //   background:
+  //     initialTheme === 'light'
+  //       ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
+  //       : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+  //   backgroundSize: 'cover',
+  // });
 
   const isQueryHasLink = hasLink(userQuery);
   const isLinkOnHold = isDLPLinkOnHold(userQuery);
@@ -320,53 +316,21 @@ const MessageBar = ({
 
   const autoResizeTextarea = useCallback(() => {
     if (textareaRef.current) {
-      if (resizeTimeoutRef.current) {
-        clearTimeout(resizeTimeoutRef.current);
-        // set the initial height of the textarea to 56px
-        const maxHeight = 200; // Maximum height in pixels
-        textareaRef.current.style.height = '64';
-        const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
-        textareaRef.current.style.height = `${newHeight}px`;
-        textareaRef.current.style.overflowY =
-          textareaRef.current.scrollHeight > maxHeight ? 'auto' : 'hidden';
+      const maxHeight = 200;
+      textareaRef.current.style.height = '56px';
+      const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
+      textareaRef.current.style.height = `${newHeight}px`;
+      textareaRef.current.style.overflowY =
+        textareaRef.current.scrollHeight > maxHeight ? 'auto' : 'hidden';
 
-        if (setClientHeight) {
-          if (textareaRef.current.clientHeight > 60 && userQuery !== '') {
-            // pass new height to clientheight to adjust the bottom padding of the chat container
-            setHeight(textareaRef.current.clientHeight);
-            setClientHeight(newHeight - 60); // Call the function to update height
-          } else {
-            setHeight(64);
-            setClientHeight(0);
-          }
+      if (setClientHeight) {
+        if (textareaRef.current.clientHeight > 60 && userQuery !== '') {
+          setHeight(textareaRef.current.clientHeight);
+          setClientHeight(newHeight - 60);
+        } else {
+          setHeight(56);
+          setClientHeight(0);
         }
-
-        // debounce resize to prevent glitch
-        resizeTimeoutRef.current = setTimeout(() => {
-          if (textareaRef.current) {
-            const maxHeight = 200;
-            textareaRef.current.style.height = '56px';
-            const newHeight = Math.min(
-              textareaRef.current.scrollHeight,
-              maxHeight,
-            );
-            textareaRef.current.style.height = `${newHeight}px`;
-            textareaRef.current.style.overflowY =
-              textareaRef.current.scrollHeight > maxHeight ? 'auto' : 'hidden';
-
-            setDimHeight(newHeight + 100);
-
-            if (setClientHeight) {
-              if (textareaRef.current.clientHeight > 60 && userQuery !== '') {
-                setHeight(textareaRef.current.clientHeight);
-                setClientHeight(newHeight - 60);
-              } else {
-                setHeight(56);
-                setClientHeight(0);
-              }
-            }
-          }
-        }, 10);
       }
     }
   }, [setClientHeight, userQuery]);
@@ -454,18 +418,18 @@ const MessageBar = ({
     }));
   }, [filesData]);
 
-  useEffect(() => {
-    const currentTheme = initialTheme || theme;
+  // useEffect(() => {
+  //   const currentTheme = initialTheme || theme;
 
-    // blurring effect at the bottom while bot is typing
-    setGradientStyle({
-      background:
-        currentTheme === 'light'
-          ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-          : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
-      backgroundSize: 'cover',
-    });
-  }, [theme, initialTheme]);
+  //   // blurring effect at the bottom while bot is typing
+  //   setGradientStyle({
+  //     background:
+  //       currentTheme === 'light'
+  //         ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
+  //         : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+  //     backgroundSize: 'cover',
+  //   });
+  // }, [theme, initialTheme]);
 
   useEffect(() => {
     setCurrentChatId(id);
@@ -640,7 +604,7 @@ const MessageBar = ({
           hasFiles && 'bg-transparent bottom-7',
         )}
       >
-        {isBotTyping &&
+        {/* {isBotTyping &&
           botResponse !== '' &&
           !generateImage &&
           !useImageGenerator && (
@@ -660,7 +624,7 @@ const MessageBar = ({
                 backgroundSize: 'cover',
               }}
             />
-          )}
+          )} */}
 
         {hasFiles && (
           <div
@@ -776,6 +740,7 @@ const MessageBar = ({
               autoCapitalize="off"
               onChange={(e) => {
                 setUserQuery(e.target.value);
+                autoResizeTextarea();
 
                 if (isValidationSuccess) {
                   reset();
