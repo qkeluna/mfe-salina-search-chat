@@ -467,6 +467,7 @@ const ActivitySidebar = ({
 
       {sources && sources.length > 0 && (
         <ActivityCard
+          isInChatHistory={inChatHistory}
           // type="sources"
           // hasSources
           headerTitle={
