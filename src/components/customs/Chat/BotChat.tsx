@@ -60,6 +60,7 @@ import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { useTheme } from '@/providers/ThemeProvider';
 import LazyLoader from '../AnimatedLoader/LazyLoader';
 import LottieReact from '../AnimatedLoader/LottieReact';
 import CustomCode from '../CustomElements/CustomCode';
@@ -177,6 +178,16 @@ const BotChat = ({
   const chatroomIdFromParams = searchParams.get('rid');
   const selectedMode = searchParams.get('mode');
 
+  const { theme } = useTheme();
+
+  const [gradientStyle, setGradientStyle] = useState({
+    background:
+      theme === 'light'
+        ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
+        : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+    backgroundSize: 'cover',
+  });
+
   const {
     generateImage,
     useImageGenerator,
@@ -237,9 +248,14 @@ const BotChat = ({
       'setIsNotesClicked',
     ]);
   const { videoInfo } = useUploadFile();
-  const { isImageExpired, isDoneGeneratingActivity } = useChatStore([
+  const {
+    isImageExpired,
+    isDoneGeneratingActivity,
+    isBotTyping: isChatStoreBotTyping,
+  } = useChatStore([
     'isImageExpired',
     'isDoneGeneratingActivity',
+    'isBotTyping',
   ]);
 
   const [isImageLoaded, setImageLoaded] = useState(false);
@@ -424,8 +440,21 @@ const BotChat = ({
     }
   }, [isImageLoaded, chatRef]);
 
+  useEffect(() => {
+    const currentTheme = theme;
+
+    // blurring effect at the bottom while bot is typing
+    setGradientStyle({
+      background:
+        currentTheme === 'light'
+          ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
+          : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+      backgroundSize: 'cover',
+    });
+  }, [theme]);
+
   return (
-    <div className="flex items-center justify-center gap-4">
+    <div className="flex items-center justify-center gap-4 relative ">
       {share.isShareMode && (
         <Checkbox
           checked={selectedChatIds.includes(id)}
@@ -1015,6 +1044,18 @@ const BotChat = ({
                     : relativeDateCreated}
                 </span>
               )}
+
+              {isLastMessage &&
+                isChatStoreBotTyping &&
+                !isFetchingChatHistory && (
+                  <div
+                    className="w-full h-[100px] absolute bottom-0"
+                    style={{
+                      background: gradientStyle.background,
+                      backgroundSize: 'cover',
+                    }}
+                  />
+                )}
             </div>
           )}
 
