@@ -380,7 +380,7 @@ const BotChat = ({
           <HoverCardTrigger>{children}</HoverCardTrigger>
           <HoverCardPrimitive.Portal>
             <HoverCardContent className="flex flex-col gap-2 p-4" align="start">
-              <h3 className="text-xs font-semibold leading-5">
+              <h3 className="text-xs truncate font-semibold leading-5">
                 {content.title}
               </h3>
 
