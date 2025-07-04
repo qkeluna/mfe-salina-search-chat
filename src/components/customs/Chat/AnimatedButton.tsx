@@ -9,8 +9,9 @@ interface Props {
   item: string;
   id: string;
   onClick: () => void;
+  disabled?: boolean;
 }
-const AnimatedButton = ({ item, onClick, id }: Props) => {
+const AnimatedButton = ({ item, onClick, id, disabled }: Props) => {
   const { pathname } = useLocation();
   const makewithairoute = pathname.includes('makewithai');
   const isInSentenceRoute = pathname.includes('/sentence');
@@ -18,6 +19,7 @@ const AnimatedButton = ({ item, onClick, id }: Props) => {
 
   return (
     <Button
+      disabled={disabled}
       id={`${id}`}
       variant="outline"
       className={cn(
