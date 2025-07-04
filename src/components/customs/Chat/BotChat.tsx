@@ -1066,71 +1066,73 @@ const BotChat = ({
               <SuggestedRepliesSkeleton />
             )}
 
-          {!isBotTyping &&
-            !isShare &&
-            !share.isShareMode &&
-            suggestedReplies &&
-            suggestedReplies.length > 0 &&
-            isSuggestReply &&
-            uploadToApp.UploadedFiles &&
-            uploadToApp.UploadedFiles.length === 0 &&
-            (!useImageGenerator || !generateImage) && (
-              <motion.div
-                initial={{ x: -100, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                draggable={false}
-                dragTransition={{ power: 0.2 }}
-                className="my-4"
-              >
-                <Heading className="font-semibold mb-4" level={6}>
-                  Related
-                </Heading>
-                <div className="flex flex-col items-start justify-evenly gap-2">
-                  {suggestedReplies.map((item, idx) => (
-                    <AnimatedButton
-                      key={`suggested-reply-main-chat-route-${idx}`}
-                      id={`suggested-reply-main-chat-route-${idx}`}
-                      item={item}
-                      onClick={() => {
-                        if (setMessages && handleQuery) {
-                          setMessages((prev) => [
-                            ...prev,
-                            {
-                              id: prev.length.toString(),
-                              message: item,
-                              type: 'user',
-                              feedback: null,
-                            },
-                          ]);
-
-                          handleQuery({
-                            file_id:
-                              (multipleFileId as string) || fileIdFromParams!,
-                            chat_room_id:
-                              (currentRoomId as string) ||
-                              chatroomIdFromParams!,
-                            isGenerateImage: generateImage as boolean,
-                            mode: item.includes(
-                              'Can you give me a comprehensive overview of the',
-                            )
-                              ? 'summarize'
-                              : item ===
-                                  'Could you provide a high-level outline with brief summaries?'
-                                ? 'outline'
-                                : item.includes('Can I ask for the premise')
-                                  ? 'premise'
-                                  : undefined,
+          {suggestedReplies && suggestedReplies.length > 0 && (
+            <motion.div
+              initial={{ x: -100, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              draggable={false}
+              dragTransition={{ power: 0.2 }}
+              className="my-4"
+            >
+              <Heading className="font-semibold mb-4" level={6}>
+                Related
+              </Heading>
+              <div className="flex flex-col items-start justify-evenly gap-2">
+                {suggestedReplies.map((item, idx) => (
+                  <AnimatedButton
+                    disabled={
+                      !(
+                        !isBotTyping &&
+                        !isShare &&
+                        !share.isShareMode &&
+                        isSuggestReply &&
+                        uploadToApp.UploadedFiles &&
+                        uploadToApp.UploadedFiles.length === 0 &&
+                        (!useImageGenerator || !generateImage)
+                      )
+                    }
+                    key={`suggested-reply-main-chat-route-${idx}`}
+                    id={`suggested-reply-main-chat-route-${idx}`}
+                    item={item}
+                    onClick={() => {
+                      if (setMessages && handleQuery) {
+                        setMessages((prev) => [
+                          ...prev,
+                          {
+                            id: prev.length.toString(),
                             message: item,
-                            agent_name: selectedAgent,
-                            is_suggest_reply: isSuggestReply,
-                          });
-                        }
-                      }}
-                    />
-                  ))}
-                </div>
-              </motion.div>
-            )}
+                            type: 'user',
+                            feedback: null,
+                          },
+                        ]);
+
+                        handleQuery({
+                          file_id:
+                            (multipleFileId as string) || fileIdFromParams!,
+                          chat_room_id:
+                            (currentRoomId as string) || chatroomIdFromParams!,
+                          isGenerateImage: generateImage as boolean,
+                          mode: item.includes(
+                            'Can you give me a comprehensive overview of the',
+                          )
+                            ? 'summarize'
+                            : item ===
+                                'Could you provide a high-level outline with brief summaries?'
+                              ? 'outline'
+                              : item.includes('Can I ask for the premise')
+                                ? 'premise'
+                                : undefined,
+                          message: item,
+                          agent_name: selectedAgent,
+                          is_suggest_reply: isSuggestReply,
+                        });
+                      }
+                    }}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          )}
 
           {platform === 'salina' &&
             !isBotTyping &&
