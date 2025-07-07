@@ -523,7 +523,8 @@ const BotChat = ({
                 id="lazy-loader-text-chatroom"
                 data-testid="lazy-loader"
               >
-                <LazyLoader parentClassName="bg-transparent" />
+                {/* <LazyLoader parentClassName="bg-transparent" /> */}{' '}
+                {/** comment this out for now since the activity tracker indicates loading state */}
               </div>
             )
           ) : imageUrl === '' && imageErrorMsg ? (
