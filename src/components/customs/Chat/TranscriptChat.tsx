@@ -1278,7 +1278,6 @@ const TranscriptChat = () => {
               chatHistoryLength={getChatHistoryData.length > 2}
               isBotTyping={isBotTyping}
               messages={messages}
-              botResponse={botResponse}
               setClientHeight={setClientHeight}
               disableMessageBar={
                 (chatRoomData &&

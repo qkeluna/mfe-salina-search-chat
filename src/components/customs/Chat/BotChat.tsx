@@ -53,6 +53,7 @@ import { toastLang } from '@/lib/lang/toastLang';
 import { assistantActions } from '@/lib/static/AssistantActions/assistantActions';
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn, formatTimeAgoCompact } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -177,6 +178,16 @@ const BotChat = ({
   const chatroomIdFromParams = searchParams.get('rid');
   const selectedMode = searchParams.get('mode');
 
+  const { theme } = useTheme();
+
+  const [gradientStyle, setGradientStyle] = useState({
+    background:
+      theme === 'light'
+        ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
+        : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+    backgroundSize: 'cover',
+  });
+
   const {
     generateImage,
     useImageGenerator,
@@ -237,9 +248,14 @@ const BotChat = ({
       'setIsNotesClicked',
     ]);
   const { videoInfo } = useUploadFile();
-  const { isImageExpired, isDoneGeneratingActivity } = useChatStore([
+  const {
+    isImageExpired,
+    isDoneGeneratingActivity,
+    isBotTyping: isChatStoreBotTyping,
+  } = useChatStore([
     'isImageExpired',
     'isDoneGeneratingActivity',
+    'isBotTyping',
   ]);
 
   const [isImageLoaded, setImageLoaded] = useState(false);
@@ -380,7 +396,9 @@ const BotChat = ({
           <HoverCardTrigger>{children}</HoverCardTrigger>
           <HoverCardPrimitive.Portal>
             <HoverCardContent className="flex flex-col gap-2 p-4" align="start">
-              <h3 className="text-xs font-medium leading-5">{content.title}</h3>
+              <h3 className="text-xs truncate font-medium leading-5">
+                {content.title}
+              </h3>
 
               {content.websiteName && (
                 <div className="flex items-center gap-1">
@@ -422,8 +440,21 @@ const BotChat = ({
     }
   }, [isImageLoaded, chatRef]);
 
+  useEffect(() => {
+    const currentTheme = theme;
+
+    // blurring effect at the bottom while bot is typing
+    setGradientStyle({
+      background:
+        currentTheme === 'light'
+          ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
+          : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+      backgroundSize: 'cover',
+    });
+  }, [theme]);
+
   return (
-    <div className="flex items-center justify-center gap-4">
+    <div className="flex items-center justify-center gap-4 relative ">
       {share.isShareMode && (
         <Checkbox
           checked={selectedChatIds.includes(id)}
@@ -1028,80 +1059,95 @@ const BotChat = ({
                     : relativeDateCreated}
                 </span>
               )}
+
+              {isLastMessage &&
+                isChatStoreBotTyping &&
+                !isFetchingChatHistory && (
+                  <div
+                    className="w-full h-[100px] absolute bottom-0"
+                    style={{
+                      background: gradientStyle.background,
+                      backgroundSize: 'cover',
+                    }}
+                  />
+                )}
             </div>
           )}
 
-          {isDoneGeneratingActivity &&
+          {isLastMessage &&
+            isDoneGeneratingActivity &&
             isSuggestReply &&
             (isChatHistoryLoading || isFetchingChatHistory) && (
               <SuggestedRepliesSkeleton />
             )}
 
-          {!isBotTyping &&
-            !isShare &&
-            !share.isShareMode &&
-            suggestedReplies &&
-            suggestedReplies.length > 0 &&
-            isSuggestReply &&
-            uploadToApp.UploadedFiles &&
-            uploadToApp.UploadedFiles.length === 0 &&
-            (!useImageGenerator || !generateImage) && (
-              <motion.div
-                initial={{ x: -100, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                draggable={false}
-                dragTransition={{ power: 0.2 }}
-                className="my-4"
-              >
-                <Heading className="font-semibold mb-4" level={6}>
-                  Related
-                </Heading>
-                <div className="flex flex-col items-start justify-evenly gap-2">
-                  {suggestedReplies.map((item, idx) => (
-                    <AnimatedButton
-                      key={`suggested-reply-main-chat-route-${idx}`}
-                      id={`suggested-reply-main-chat-route-${idx}`}
-                      item={item}
-                      onClick={() => {
-                        if (setMessages && handleQuery) {
-                          setMessages((prev) => [
-                            ...prev,
-                            {
-                              id: prev.length.toString(),
-                              message: item,
-                              type: 'user',
-                              feedback: null,
-                            },
-                          ]);
-
-                          handleQuery({
-                            file_id:
-                              (multipleFileId as string) || fileIdFromParams!,
-                            chat_room_id:
-                              (currentRoomId as string) ||
-                              chatroomIdFromParams!,
-                            isGenerateImage: generateImage as boolean,
-                            mode: item.includes(
-                              'Can you give me a comprehensive overview of the',
-                            )
-                              ? 'summarize'
-                              : item ===
-                                  'Could you provide a high-level outline with brief summaries?'
-                                ? 'outline'
-                                : item.includes('Can I ask for the premise')
-                                  ? 'premise'
-                                  : undefined,
+          {suggestedReplies && suggestedReplies.length > 0 && (
+            <motion.div
+              initial={{ x: -100, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              draggable={false}
+              dragTransition={{ power: 0.2 }}
+              className="my-4"
+            >
+              <Heading className="font-semibold mb-4" level={6}>
+                Related
+              </Heading>
+              <div className="flex flex-col items-start justify-evenly gap-2">
+                {suggestedReplies.map((item, idx) => (
+                  <AnimatedButton
+                    disabled={
+                      !(
+                        !isBotTyping &&
+                        !isShare &&
+                        !share.isShareMode &&
+                        isSuggestReply &&
+                        uploadToApp.UploadedFiles &&
+                        uploadToApp.UploadedFiles.length === 0 &&
+                        (!useImageGenerator || !generateImage)
+                      )
+                    }
+                    key={`suggested-reply-main-chat-route-${idx}`}
+                    id={`suggested-reply-main-chat-route-${idx}`}
+                    item={item}
+                    onClick={() => {
+                      if (setMessages && handleQuery) {
+                        setMessages((prev) => [
+                          ...prev,
+                          {
+                            id: prev.length.toString(),
                             message: item,
-                            agent_name: selectedAgent,
-                            is_suggest_reply: isSuggestReply,
-                          });
-                        }
-                      }}
-                    />
-                  ))}
-                </div>
-              </motion.div>
-            )}
+                            type: 'user',
+                            feedback: null,
+                          },
+                        ]);
+
+                        handleQuery({
+                          file_id:
+                            (multipleFileId as string) || fileIdFromParams!,
+                          chat_room_id:
+                            (currentRoomId as string) || chatroomIdFromParams!,
+                          isGenerateImage: generateImage as boolean,
+                          mode: item.includes(
+                            'Can you give me a comprehensive overview of the',
+                          )
+                            ? 'summarize'
+                            : item ===
+                                'Could you provide a high-level outline with brief summaries?'
+                              ? 'outline'
+                              : item.includes('Can I ask for the premise')
+                                ? 'premise'
+                                : undefined,
+                          message: item,
+                          agent_name: selectedAgent,
+                          is_suggest_reply: isSuggestReply,
+                        });
+                      }
+                    }}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          )}
 
           {platform === 'salina' &&
             !isBotTyping &&
