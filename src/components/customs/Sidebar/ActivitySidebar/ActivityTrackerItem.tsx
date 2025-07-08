@@ -15,8 +15,12 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { SearchIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
+import { useSearchParams } from 'react-router-dom';
+import {
+  getFileExtension,
+  getFileTypeIconForAttachment,
+} from '@/lib/helpers/getFileTypeIcon';
 import { SourceCard } from './SourceCard';
 
 interface ItemProps {
@@ -35,6 +39,12 @@ interface ItemProps {
   isMiniQuery?: boolean;
   isModalOpen?: boolean;
   isSourceCard?: boolean;
+
+  file?: {
+    file_name: string;
+    file_type: string;
+    file_id: string;
+  };
 }
 
 const ActivityTrackerItem = ({
@@ -43,6 +53,7 @@ const ActivityTrackerItem = ({
   isMiniQuery,
   isModalOpen,
   isSourceCard,
+  file,
 }: ItemProps) => {
   const [isTruncated, setIsTruncated] = useState(false);
   const textRef = useRef<HTMLParagraphElement>(null);
@@ -142,6 +153,17 @@ const ActivityTrackerItem = ({
       setIsTruncated(scrollHeight > clientHeight);
     }
   }, [query?.queryText, isModalOpen]);
+
+  if (file) {
+    return (
+      <div className="flex w-full gap-2 p-2 items-center">
+        <p className="w-[1.3rem] flex-shrink-0">
+          {getFileTypeIconForAttachment(`${getFileExtension(file.file_name)}`)}
+        </p>
+        <p className="w-full truncate">{file.file_name} </p>
+      </div>
+    );
+  }
 
   if (query) {
     return (

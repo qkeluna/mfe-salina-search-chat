@@ -301,6 +301,7 @@ export const processGeneratingKeywords = [
   'Creating',
   'Crafting',
   'Associating',
+  'generate',
 ];
 
 export const processGeneratingResponseKeywords = [
