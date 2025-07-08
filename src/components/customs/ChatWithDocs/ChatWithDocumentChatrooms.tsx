@@ -221,7 +221,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
               onClick={() => {
                 setShowDocumentChat(false);
                 setShowChatroom(false);
-                setActiveIcon('');
+                setActiveIcon([]);
 
                 if (!isInChat) {
                   window.dispatchEvent(new Event('closeChatDrawer'));

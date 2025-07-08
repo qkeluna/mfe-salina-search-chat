@@ -35,7 +35,6 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
     setShowActivitySidebar,
     setDisableAgentSidebar,
     setModalConfig,
-    setActiveIcon,
   } = useMainStore([
     'setShowDocumentChat',
     'setShowPdfViewer',

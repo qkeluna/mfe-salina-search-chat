@@ -74,7 +74,7 @@ const FileAttachmentsCard = ({
   const handleShowPdfViewer = (id: string) => {
     if (showPdfViewer) {
       setShowPdfViewer(false);
-      setActiveIcon('');
+      setActiveIcon([]);
       setShowActivitySidebar(true);
       return;
     }
@@ -89,7 +89,7 @@ const FileAttachmentsCard = ({
       onSuccess: (res: any) => {
         setActivePdfID({ file: res.data[0], page: 1 });
         setShowPdfViewer(true);
-        setActiveIcon('pdf');
+        setActiveIcon(['pdf']);
         setShowNotes(false);
         setShowActivitySidebar(false);
         setDisableClickFile(false);

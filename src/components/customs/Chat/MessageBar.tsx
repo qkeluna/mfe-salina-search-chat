@@ -212,7 +212,6 @@ const MessageBar = ({
     setModalConfig,
     closeModal,
     setActiveIcon,
-    activeIcon,
   } = useMainStore([
     'showAgentSidebar',
     'setShowAgentSidebar',

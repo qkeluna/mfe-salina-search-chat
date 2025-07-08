@@ -20,7 +20,6 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { DateTime } from 'luxon';
 import { useMemo, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { useLocation } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import CustomCode from '../CustomElements/CustomCode';
 import FileCard from './FileCard';
@@ -69,10 +68,10 @@ const UserChat = ({
   const currentRef = useRef<HTMLDivElement>(null);
   const { share } = useMainStore(['share']);
   const { setSelectedChatIds, selectedChatIds } = useChatroomStore();
-  const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
-  const makewithaidocs = pathname.includes('document');
-  const isInDocument = pathname.includes('document/chat');
+  // const { pathname } = useLocation();
+  // const makewithairoute = pathname.includes('makewithai');
+  // const makewithaidocs = pathname.includes('document');
+  // const isInDocument = pathname.includes('document/chat');
 
   const imageUrl = useMemo(() => {
     return getUserAvatar(user.profile_image, salinaToken.access_token);

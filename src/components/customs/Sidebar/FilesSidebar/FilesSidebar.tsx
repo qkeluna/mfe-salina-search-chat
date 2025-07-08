@@ -53,7 +53,6 @@ const FilesSidebar = ({
   const [searchParams] = useSearchParams();
 
   const {
-    showFilesSidebar,
     showPdfViewer,
     showAgentSidebar,
     setShowFilesSidebar,

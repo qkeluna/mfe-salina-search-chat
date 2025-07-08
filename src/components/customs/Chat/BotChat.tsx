@@ -61,7 +61,6 @@ import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import LazyLoader from '../AnimatedLoader/LazyLoader';
 import LottieReact from '../AnimatedLoader/LottieReact';
 import CustomCode from '../CustomElements/CustomCode';
 import SuggestedRepliesSkeleton from '../Skeletons/SuggestedRepliesSkeleton';

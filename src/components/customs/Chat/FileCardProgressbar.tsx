@@ -120,7 +120,7 @@ const FileCardProgressbar = ({ fileId, status, isInChatHistory }: Props) => {
   return (
     <div
       className={cn(
-        'items-center justify-between mt-2 flex w-full',
+        'items-center justify-between mt-2 hidden w-full',
         fileProgressBar !== null && isProgressVisible && 'flex',
       )}
     >

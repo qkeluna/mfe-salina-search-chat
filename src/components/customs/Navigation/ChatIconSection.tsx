@@ -10,13 +10,11 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import useMediaQuery from '@/hooks/useMediaQuery';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useLocation, useSearchParams } from 'react-router-dom';
 
 interface IContainer {
@@ -39,18 +37,18 @@ const ChatIconSection = ({
   tooltipView,
 }: ChatIconProps) => {
   const {
-    showAgentSidebar,
-    showFilesSidebar,
-    showDocumentChat,
-    showPdfViewer,
-    showMakeWithAiContent,
+    // showAgentSidebar,
+    // showFilesSidebar,
+    // showDocumentChat,
+    // showPdfViewer,
+    // showMakeWithAiContent,
     disableAgentSidebar,
-    setShowAgentSidebar,
-    setShowFilesSidebar,
-    setShowDocumentChat,
-    setShowPdfViewer,
-    setShowActivitySidebar,
-    setShowMakeWithAiContent,
+    // setShowAgentSidebar,
+    // setShowFilesSidebar,
+    // setShowDocumentChat,
+    // setShowPdfViewer,
+    // setShowActivitySidebar,
+    // setShowMakeWithAiContent,
     hasFiles,
     activeIcon,
     setActiveIcon,
@@ -71,12 +69,12 @@ const ChatIconSection = ({
     'activeIcon',
     'setActiveIcon',
   ]);
-  const { setShowPip, showPip, setIsVideoPlaying } = videoPlayerStore([
-    'setShowPip',
-    'showPip',
-    'setIsVideoPlaying',
-  ]);
-  const { videoLink, showNotes, setShowNotes } = transcribeStore([
+  // const { setShowPip, showPip, setIsVideoPlaying } = videoPlayerStore([
+  //   'setShowPip',
+  //   'showPip',
+  //   'setIsVideoPlaying',
+  // ]);
+  const { videoLink } = transcribeStore([
     'videoLink',
     'showNotes',
     'setShowNotes',
@@ -95,151 +93,151 @@ const ChatIconSection = ({
     pathname.includes('document/makewithai') ||
     pathname.includes('document/translate');
 
-  const isPortrait = useMediaQuery('(orientation: portrait)');
+  // const isPortrait = useMediaQuery('(orientation: portrait)');
 
   const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
 
-  const handleClick = (type: string) => {
-    switch (type) {
-      case 'files':
-        setShowAgentSidebar(false);
-        setShowFilesSidebar(!showFilesSidebar);
-        // setActiveIcon(showFilesSidebar ? '' : 'files');
-        setShowNotes(false);
-        setShowActivitySidebar(false);
+  // const handleClick = (type: string) => {
+  //   switch (type) {
+  //     case 'files':
+  //       setShowAgentSidebar(false);
+  //       setShowFilesSidebar(!showFilesSidebar);
+  //       // setActiveIcon(showFilesSidebar ? '' : 'files');
+  //       setShowNotes(false);
+  //       setShowActivitySidebar(false);
 
-        if (showFilesSidebar && !isInDocument) {
-          setShowActivitySidebar(true);
-        }
+  //       if (showFilesSidebar && !isInDocument) {
+  //         setShowActivitySidebar(true);
+  //       }
 
-        if (isInTranslateAI) {
-          setShowPdfViewer(false);
-          setShowDocumentChat(false);
-          setShowMakeWithAiContent(true);
-        }
-        if (isInChatRoute || (isInDocument && isPortrait)) {
-          setShowPdfViewer(false);
-        }
-        break;
-      case 'agents':
-        setShowAgentSidebar(!showAgentSidebar);
-        // setActiveIcon(showAgentSidebar ? '' : 'agents');
-        setShowFilesSidebar(false);
-        setShowNotes(false);
-        setShowActivitySidebar(false);
+  //       if (isInTranslateAI) {
+  //         setShowPdfViewer(false);
+  //         setShowDocumentChat(false);
+  //         setShowMakeWithAiContent(true);
+  //       }
+  //       if (isInChatRoute || (isInDocument && isPortrait)) {
+  //         setShowPdfViewer(false);
+  //       }
+  //       break;
+  //     case 'agents':
+  //       setShowAgentSidebar(!showAgentSidebar);
+  //       // setActiveIcon(showAgentSidebar ? '' : 'agents');
+  //       setShowFilesSidebar(false);
+  //       setShowNotes(false);
+  //       setShowActivitySidebar(false);
 
-        if (showAgentSidebar && !isInDocument) {
-          setShowActivitySidebar(true);
-        }
+  //       if (showAgentSidebar && !isInDocument) {
+  //         setShowActivitySidebar(true);
+  //       }
 
-        if (isInTranslateAI) {
-          setShowDocumentChat(false);
-          setShowPdfViewer(false);
-          setShowMakeWithAiContent(true);
-        }
+  //       if (isInTranslateAI) {
+  //         setShowDocumentChat(false);
+  //         setShowPdfViewer(false);
+  //         setShowMakeWithAiContent(true);
+  //       }
 
-        if (isInChatRoute || (isInDocument && isPortrait)) {
-          setShowPdfViewer(false);
-        }
+  //       if (isInChatRoute || (isInDocument && isPortrait)) {
+  //         setShowPdfViewer(false);
+  //       }
 
-        break;
-      case 'pip':
-        setShowPip(!showPip);
-        setIsVideoPlaying(false);
-        // setVideoPlayer({
-        //   ...videoPlayer,
-        //   videoIsPlaying: false,
-        // });
-        break;
-      case 'pdf':
-        if (isInTranslateAI) {
-          if (!showMakeWithAiContent && showPdfViewer) {
-            setShowMakeWithAiContent(true);
-            setShowPdfViewer(false);
-          }
+  //       break;
+  //     case 'pip':
+  //       setShowPip(!showPip);
+  //       setIsVideoPlaying(false);
+  //       // setVideoPlayer({
+  //       //   ...videoPlayer,
+  //       //   videoIsPlaying: false,
+  //       // });
+  //       break;
+  //     case 'pdf':
+  //       if (isInTranslateAI) {
+  //         if (!showMakeWithAiContent && showPdfViewer) {
+  //           setShowMakeWithAiContent(true);
+  //           setShowPdfViewer(false);
+  //         }
 
-          if (showDocumentChat && showPdfViewer) {
-            setShowPdfViewer(false);
-          } else {
-            setShowPdfViewer(!showPdfViewer);
-            // setActiveIcon(showPdfViewer ? '' : 'pdf');
-            setShowActivitySidebar(false);
+  //         if (showDocumentChat && showPdfViewer) {
+  //           setShowPdfViewer(false);
+  //         } else {
+  //           setShowPdfViewer(!showPdfViewer);
+  //           // setActiveIcon(showPdfViewer ? '' : 'pdf');
+  //           setShowActivitySidebar(false);
 
-            if (showPdfViewer && !isInDocument) {
-              setShowActivitySidebar(true);
-            }
+  //           if (showPdfViewer && !isInDocument) {
+  //             setShowActivitySidebar(true);
+  //           }
 
-            if (isInTranslateAI) {
-              setShowAgentSidebar(false);
-              setShowNotes(false);
-              setShowDocumentChat(false);
-              setShowFilesSidebar(false);
-            }
+  //           if (isInTranslateAI) {
+  //             setShowAgentSidebar(false);
+  //             setShowNotes(false);
+  //             setShowDocumentChat(false);
+  //             setShowFilesSidebar(false);
+  //           }
 
-            if (isInDocument && isPortrait) {
-              setShowAgentSidebar(false);
-              setShowNotes(false);
-              setShowFilesSidebar(false);
-            }
-          }
-        } else {
-          setShowPdfViewer(!showPdfViewer);
-          setShowActivitySidebar(false);
+  //           if (isInDocument && isPortrait) {
+  //             setShowAgentSidebar(false);
+  //             setShowNotes(false);
+  //             setShowFilesSidebar(false);
+  //           }
+  //         }
+  //       } else {
+  //         setShowPdfViewer(!showPdfViewer);
+  //         setShowActivitySidebar(false);
 
-          if (showPdfViewer && !isInDocument) {
-            setShowActivitySidebar(true);
-          }
+  //         if (showPdfViewer && !isInDocument) {
+  //           setShowActivitySidebar(true);
+  //         }
 
-          if (isInDocument && isPortrait) {
-            setShowAgentSidebar(false);
-            setShowNotes(false);
-            setShowFilesSidebar(false);
-          }
-        }
+  //         if (isInDocument && isPortrait) {
+  //           setShowAgentSidebar(false);
+  //           setShowNotes(false);
+  //           setShowFilesSidebar(false);
+  //         }
+  //       }
 
-        break;
-      case 'chat':
-        setShowDocumentChat(true);
+  //       break;
+  //     case 'chat':
+  //       setShowDocumentChat(true);
 
-        if (isInTranslateAI) {
-          setShowPdfViewer(false);
-          setShowFilesSidebar(false);
-          setShowDocumentChat(!showDocumentChat);
-          // setActiveIcon(showDocumentChat ? '' : 'chat');
-          setShowMakeWithAiContent(true);
-        }
-        // setActiveIcon(isInTranslateAI && showDocumentChat ? '' : 'chat');
-        setShowAgentSidebar(false);
-        setShowNotes(false);
+  //       if (isInTranslateAI) {
+  //         setShowPdfViewer(false);
+  //         setShowFilesSidebar(false);
+  //         setShowDocumentChat(!showDocumentChat);
+  //         // setActiveIcon(showDocumentChat ? '' : 'chat');
+  //         setShowMakeWithAiContent(true);
+  //       }
+  //       // setActiveIcon(isInTranslateAI && showDocumentChat ? '' : 'chat');
+  //       setShowAgentSidebar(false);
+  //       setShowNotes(false);
 
-        break;
-      case 'notes':
-        setShowNotes(!showNotes);
-        // setActiveIcon(showNotes ? '' : 'notes');
-        setShowAgentSidebar(false);
-        setShowFilesSidebar(false);
-        setShowActivitySidebar(false);
+  //       break;
+  //     case 'notes':
+  //       setShowNotes(!showNotes);
+  //       // setActiveIcon(showNotes ? '' : 'notes');
+  //       setShowAgentSidebar(false);
+  //       setShowFilesSidebar(false);
+  //       setShowActivitySidebar(false);
 
-        if (showNotes && !isInDocument) {
-          setShowActivitySidebar(true);
-        }
+  //       if (showNotes && !isInDocument) {
+  //         setShowActivitySidebar(true);
+  //       }
 
-        if (isInTranslateAI) {
-          setShowPdfViewer(false);
-          setShowDocumentChat(false);
-          setShowMakeWithAiContent(true);
-        }
-        if (isInChatRoute || (isInDocument && isPortrait)) {
-          setShowPdfViewer(false);
-        }
+  //       if (isInTranslateAI) {
+  //         setShowPdfViewer(false);
+  //         setShowDocumentChat(false);
+  //         setShowMakeWithAiContent(true);
+  //       }
+  //       if (isInChatRoute || (isInDocument && isPortrait)) {
+  //         setShowPdfViewer(false);
+  //       }
 
-        break;
-      default:
-        setActiveIcon([]);
-        return null;
-    }
-  };
+  //       break;
+  //     default:
+  //       setActiveIcon([]);
+  //       return null;
+  //   }
+  // };
 
   const VIDEOCONTAINERS: IContainer[] = [
     {
