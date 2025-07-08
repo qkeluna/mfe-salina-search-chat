@@ -12,8 +12,8 @@ export interface ProjectStoreState {
   projects: IProject[];
   setProjects: (projects: IProject[]) => void;
 
-  selectedProjectId: string;
-  setSelectedProjectId: (value: string) => void;
+  selectedProject: IProject | null;
+  setSelectedProject: (value: IProject | null) => void;
 
   getProjectById: (id: string) => IProject | undefined;
 }
@@ -31,8 +31,9 @@ const projectStore = create<ProjectStoreState>()((set, get) => {
     projects: [],
     setProjects: (projects: IProject[]) => set({ projects }),
 
-    selectedProjectId: '',
-    setSelectedProjectId: (value: string) => set({ selectedProjectId: value }),
+    selectedProject: null,
+    setSelectedProject: (value: IProject | null) =>
+      set({ selectedProject: value }),
 
     getProjectById: (id: string) => {
       const { projects } = get();

@@ -11,7 +11,8 @@ import { projectHistoryService } from '@/dataServices/bebot/project';
 import { SortProjects } from '@/lib/constants';
 import { IProject } from '@/lib/typings/IProject';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 
 const ProjectsDashboard = () => {
@@ -21,9 +22,19 @@ const ProjectsDashboard = () => {
   ]);
   const { getProjects } = projectHistoryService();
 
+  const { ref: bottomRef, inView: bottomInView } = useInView({
+    threshold: 0,
+  });
+
   const [sort, setSort] = useState('date-created-desc');
 
-  const { isLoading, isRefetching, isFetchingNextPage } = getProjects({
+  const {
+    isLoading,
+    isRefetching,
+    isFetchingNextPage,
+    fetchNextPage,
+    hasNextPage,
+  } = getProjects({
     payload: {
       page: 1,
       per_page: 10,
@@ -65,6 +76,12 @@ const ProjectsDashboard = () => {
   const sortedProjects = useMemo(() => {
     return sortProjects(projects, sort);
   }, [projects, sort]);
+
+  useEffect(() => {
+    if (bottomInView && hasNextPage) {
+      fetchNextPage();
+    }
+  }, [bottomInView]);
 
   return (
     <>
@@ -138,12 +155,7 @@ const ProjectsDashboard = () => {
                   key={`project-card-key-${item.id}`}
                   style={{ verticalAlign: 'bottom' }}
                 >
-                  <ProjectCard
-                    id={item.id}
-                    title={item.name}
-                    description={item.description}
-                    date_updated={item.updated_at}
-                  />
+                  <ProjectCard project={item} />
                 </div>
               ))}
 
@@ -177,6 +189,8 @@ const ProjectsDashboard = () => {
           <EmptyDashboard />
         </div>
       )}
+
+      {!isRefetching && <div ref={bottomRef} className="h-5" />}
     </>
   );
 };

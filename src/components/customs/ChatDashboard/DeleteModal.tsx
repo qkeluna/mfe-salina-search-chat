@@ -39,13 +39,13 @@ const DeleteModal = () => {
   const {
     isDeleteProjectModalOpen,
     setIsDeleteProjectModalOpen,
-    selectedProjectId,
-    setSelectedProjectId,
+    selectedProject,
+    setSelectedProject,
   } = useProjectStore([
     'isDeleteProjectModalOpen',
     'setIsDeleteProjectModalOpen',
-    'selectedProjectId',
-    'setSelectedProjectId',
+    'selectedProject',
+    'setSelectedProject',
   ]);
   const { folder, setFolder } = useFolderStore();
 
@@ -142,17 +142,20 @@ const DeleteModal = () => {
   };
 
   const handleDeleteProject = () => {
+    if (!selectedProject) return;
+
     deleteProjectMutation(
-      { project_id: selectedProjectId },
+      { project_id: selectedProject.id },
       {
         onSuccess: () => {
           queryClient.invalidateQueries('infinite_projects');
           setIsDeleteProjectModalOpen(false);
-          setSelectedProjectId('');
+          setSelectedProject(null);
           toast({
             variant: 'success',
             title: toastLang.success,
             description: 'Project has been deleted',
+            duration: 3000,
           });
         },
         onError: (error: any) => {
@@ -160,6 +163,7 @@ const DeleteModal = () => {
             variant: 'destructive',
             title: toastLang.error,
             description: error.response?.data.message || errorLang.tryAgain,
+            duration: 3000,
           });
         },
       },
@@ -242,7 +246,7 @@ const DeleteModal = () => {
 
               if (isDeleteProjectModalOpen) {
                 setIsDeleteProjectModalOpen(false);
-                setSelectedProjectId('');
+                setSelectedProject(null);
                 return;
               }
 
@@ -286,7 +290,7 @@ const DeleteModal = () => {
                 handleDeleteChatRoom();
               }
 
-              if (selectedProjectId && isDeleteProjectModalOpen) {
+              if (selectedProject && isDeleteProjectModalOpen) {
                 handleDeleteProject();
               }
             }}

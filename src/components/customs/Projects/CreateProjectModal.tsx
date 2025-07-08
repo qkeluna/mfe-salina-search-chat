@@ -12,25 +12,57 @@ import { projectHistoryService } from '@/dataServices/bebot/project';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 
 const CreateProjectModal = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { createProject } = projectHistoryService();
+  const { createProject, updateProject } = projectHistoryService();
 
-  const { isCreateProjectModalOpen, setIsCreateProjectModalOpen } =
-    useProjectStore([
-      'isCreateProjectModalOpen',
-      'setIsCreateProjectModalOpen',
-    ]);
+  const {
+    isCreateProjectModalOpen,
+    setIsCreateProjectModalOpen,
+    selectedProject,
+    setSelectedProject,
+  } = useProjectStore([
+    'isCreateProjectModalOpen',
+    'setIsCreateProjectModalOpen',
+    'selectedProject',
+    'setSelectedProject',
+  ]);
 
   const { mutate: createProjectMutation, isLoading: isCreatingProject } =
     useMutation(createProject);
 
+  const {
+    mutateAsync: updateProjectMutation,
+    isLoading: isUpdateProjectLoading,
+  } = useMutation(updateProject);
+
   const [projectName, setProjectName] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
+
+  const handleDisplayText = () => {
+    if (selectedProject) {
+      return {
+        title: 'Edit Project',
+        buttonText: 'Save',
+      };
+    }
+
+    return {
+      title: 'Create a project',
+      buttonText: 'Create Project',
+    };
+  };
+
+  const resetState = () => {
+    setProjectName('');
+    setProjectDescription('');
+    setSelectedProject(null);
+    setIsCreateProjectModalOpen(false);
+  };
 
   const handleCreateProject = async () => {
     const params = {
@@ -42,8 +74,8 @@ const CreateProjectModal = () => {
 
     createProjectMutation(params, {
       onSuccess: () => {
-        setIsCreateProjectModalOpen(false);
         queryClient.invalidateQueries('infinite_projects');
+        resetState();
       },
       onError: (error: any) => {
         console.log(error);
@@ -51,9 +83,44 @@ const CreateProjectModal = () => {
           variant: 'destructive',
           title: toastLang.error,
           description: error.response?.data.message || errorLang.tryAgain,
+          duration: 3000,
         });
       },
     });
+  };
+
+  const handleEditProject = () => {
+    if (!selectedProject) return;
+
+    updateProjectMutation(
+      {
+        id: selectedProject.id,
+        name: projectName,
+        description: projectDescription,
+      },
+      {
+        onSuccess: async () => {
+          queryClient.invalidateQueries('infinite_projects');
+          resetState();
+
+          toast({
+            variant: 'success',
+            title: toastLang.success,
+            description: 'Project has been updated',
+            duration: 3000,
+          });
+        },
+        onError: (error: any) => {
+          console.error(error);
+          toast({
+            variant: 'destructive',
+            title: toastLang.error,
+            description: error.response?.data.message || errorLang.tryAgain,
+            duration: 3000,
+          });
+        },
+      },
+    );
   };
 
   const handleNameChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -64,15 +131,24 @@ const CreateProjectModal = () => {
     setProjectDescription(e.target.value);
   };
 
+  useEffect(() => {
+    if (isCreateProjectModalOpen && selectedProject) {
+      setProjectName(selectedProject.name);
+      setProjectDescription(selectedProject.description);
+    }
+  }, [selectedProject]);
+
   return (
     <Dialog
       open={isCreateProjectModalOpen}
-      onOpenChange={setIsCreateProjectModalOpen}
+      onOpenChange={() => {
+        resetState();
+      }}
     >
       <DialogContent className="border-stroke-card w-[60rem] p-6 max-w-[40rem]">
         <DialogHeader>
           <DialogTitle className="text-2xl font-semibold text-text-paragraph">
-            Create a project
+            {handleDisplayText().title}
           </DialogTitle>
         </DialogHeader>
 
@@ -109,7 +185,7 @@ const CreateProjectModal = () => {
               value={projectDescription}
               onChange={handleDescriptionChange}
               disabled={isCreatingProject}
-              className="min-h-[100px] bg-input-and-foreground-main focus:border-[#EBEAE9] focus-visible:ring-0 focus-visible:border-2 resize-none"
+              className="min-h-[100px] bg-input-and-foreground-main focus:border-[#EBEAE9] focus-visible:ring-0 focus-visible:border-2 resize-none scrollbar"
             />
           </div>
         </div>
@@ -118,19 +194,33 @@ const CreateProjectModal = () => {
           <Button
             type="button"
             variant="outline"
-            onClick={() => setIsCreateProjectModalOpen(false)}
+            onClick={() => {
+              resetState();
+            }}
             className="bg-input-and-foreground-main border-stroke-main hover:bg-hover-main"
           >
             Cancel
           </Button>
           <Button
             type="submit"
-            onClick={handleCreateProject}
-            loading={isCreatingProject}
-            disabled={!projectName.trim() || isCreatingProject}
+            onClick={() => {
+              if (selectedProject) {
+                handleEditProject();
+              } else {
+                handleCreateProject();
+              }
+            }}
+            loading={isCreatingProject || isUpdateProjectLoading}
+            disabled={
+              !projectName.trim() ||
+              isCreatingProject ||
+              isUpdateProjectLoading ||
+              (projectName.trim() === selectedProject?.name.trim() &&
+                projectDescription.trim() === selectedProject?.description)
+            }
             className="bg-[#E53535] text-white hover:bg-[#E53535]/90 disabled:bg-[#E53535]/50"
           >
-            Create Project
+            {handleDisplayText().buttonText}
           </Button>
         </div>
       </DialogContent>

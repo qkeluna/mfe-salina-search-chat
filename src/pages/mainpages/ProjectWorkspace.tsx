@@ -102,7 +102,7 @@ const ProjectWorkspace = () => {
               Chatroom Title Here
             </p>
 
-            <div className="flex items-center justify-between gap-1">
+            <div className="flex items-center justify-between gap-1 min-h-4">
               <span className="flex items-center justify-center gap-1 font-medium text-xxs text-placeholder-dark">
                 <Icon.ClockOutlined
                   width={12}

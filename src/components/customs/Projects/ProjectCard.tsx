@@ -11,51 +11,45 @@ import {
 import { markDownElements } from '@/hooks/useMarkDown';
 import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { useMainStore } from '@/zustand/stores/mainStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { MoreVertical } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { useNavigate } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
+import { IProject } from '@/lib/typings/IProject';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
-import EditProjectCard from './EditProjectCard';
 
-interface ProjectCardProps {
-  id: string;
-  title: string;
-  description: string;
-  date_updated: string;
-}
-
-const ProjectCard = ({
-  id,
-  title,
-  description,
-  date_updated,
-}: ProjectCardProps) => {
+const ProjectCard = ({ project }: { project: IProject }) => {
   const navigate = useNavigate();
 
-  const { setModalConfig } = useMainStore(['setModalConfig']);
-  const { setIsDeleteProjectModalOpen, setSelectedProjectId } = useProjectStore(
-    ['setIsDeleteProjectModalOpen', 'setSelectedProjectId'],
-  );
+  const {
+    setIsDeleteProjectModalOpen,
+    setSelectedProject,
+    setIsCreateProjectModalOpen,
+  } = useProjectStore([
+    'setIsDeleteProjectModalOpen',
+    'setSelectedProject',
+    'setIsCreateProjectModalOpen',
+  ]);
 
-  const relativeCreatedDate = formatTimeAgoCompact(date_updated);
+  const relativeCreatedDate = formatTimeAgoCompact(project.updated_at);
 
   return (
     <div
-      key={id}
+      key={project.id}
       className={cn(
         'p-4 bg-card-main transition-all rounded-md cursor-pointer relative overflow-hidden group text-text-paragraph duration-500 shadow-sm border border-stroke-main hover:bg-single-folder',
       )}
-      onClick={() => navigate(`${MAIN_ROUTES.PROJECTS.DASHBOARD}/${id}`)}
+      onClick={() =>
+        navigate(`${MAIN_ROUTES.PROJECTS.DASHBOARD}/${project.id}`)
+      }
     >
       <div className="space-y-1">
         <div className="mb-2">
           <div>
             <div className="flex items-center justify-between gap-4">
               <p className="font-medium bg-red-500/0 w-full text-sm truncate">
-                {title}
+                {project.name}
               </p>
 
               <div className="flex items-center justify-end">
@@ -82,17 +76,19 @@ const ProjectCard = ({
                         className="flex items-center gap-1 cursor-pointer"
                         onClick={(e) => {
                           e.stopPropagation();
+                          setSelectedProject(project);
+                          setIsCreateProjectModalOpen(true);
 
-                          setModalConfig({
-                            modalOpen: true,
-                            modalChildren: (
-                              <EditProjectCard
-                                projectId={id}
-                                projectTitle={title}
-                              />
-                            ),
-                            modalClass: 'w-[min(90%,30rem)] p-0 overflow',
-                          });
+                          // setModalConfig({
+                          //   modalOpen: true,
+                          //   modalChildren: (
+                          //     <EditProjectCard
+                          //       projectId={id}
+                          //       projectTitle={title}
+                          //     />
+                          //   ),
+                          //   modalClass: 'w-[min(90%,30rem)] p-0 overflow',
+                          // });
                         }}
                       >
                         Edit
@@ -105,7 +101,7 @@ const ProjectCard = ({
                         className="flex items-center gap-1 cursor-pointer"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedProjectId(id);
+                          setSelectedProject(project);
                           setIsDeleteProjectModalOpen(true);
                         }}
                       >
@@ -116,10 +112,10 @@ const ProjectCard = ({
                 </DropdownMenu>
               </div>
             </div>
-            {description && (
+            {project.description && (
               <ReactMarkdown
                 className="line-clamp-4 text-text-paragraph"
-                children={description}
+                children={project.description}
                 remarkPlugins={[remarkGfm]}
                 components={markDownElements({
                   customP: 'text-xs leading-[1.8]',

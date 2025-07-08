@@ -15,6 +15,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -24,11 +29,14 @@ import { useToast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { useContextClearService } from '@/dataServices/bebot/contextClear';
+import useAudioRecorder from '@/hooks/useAudioRecorder';
 import useMediaQuery from '@/hooks/useMediaQuery';
+import useMoveTime from '@/hooks/useMoveTime';
 import { useUrlValidator } from '@/hooks/useUrlValidator';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { hasLink, isDLPLinkOnHold } from '@/lib/helpers/hasLink';
 import { errorLang } from '@/lib/lang/errorLang';
+import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { homeLang } from '@/lib/lang/homeLang';
 import { modalLang } from '@/lib/lang/modalLang';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -41,34 +49,25 @@ import { IContextClearRequestPayload } from '@/lib/typings/IBebotContextClear';
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { UploadedFileProps } from '@/lib/typings/IUpload';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import useMyFilesStore from '@/zustand/stores/myFilesStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useWebsocketStore } from '@/zustand/stores/webSocketStore';
 import { Share1Icon } from '@radix-ui/react-icons';
 import { motion } from 'framer-motion';
 import { CheckCircle2Icon } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation } from 'react-query';
-import { useLocation, useSearchParams } from 'react-router-dom';
-// import { shareStore } from '@/zustand/stores/shareStore';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
-import useAudioRecorder from '@/hooks/useAudioRecorder';
-import useMoveTime from '@/hooks/useMoveTime';
-import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
-import { useTheme } from '@/providers/ThemeProvider';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import useMyFilesStore from '@/zustand/stores/myFilesStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { FiX } from 'react-icons/fi';
+import { useMutation, useQueryClient } from 'react-query';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import MicButton from '../Mic/MicButton';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
@@ -133,6 +132,8 @@ const MessageBar = ({
   isRequestPending,
   isProjectWorkspace,
 }: Props) => {
+  const queryClient = useQueryClient();
+
   const hiddenFileInput = useRef<HTMLInputElement>(null);
   const hiddenVideoInput = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -144,6 +145,7 @@ const MessageBar = ({
   const isInDocumentTranslateAI =
     pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
     pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI);
+  const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
 
   const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
@@ -152,8 +154,6 @@ const MessageBar = ({
 
   const { toast } = useToast();
   const { setUploadToApp, uploadToApp } = useUploadStore();
-  const { clearContext } = useContextClearService();
-  const { selectAgent } = chatHistoryService();
   const { currentFileId, multipleFileId } = useFileStore();
   const { setStop } = useWebsocketStore();
   const { fileList, setFileList } = useFileStore();
@@ -165,6 +165,7 @@ const MessageBar = ({
     setCurrentChatId,
     isSuggestReply,
     setIsSuggestReply,
+    setQuery,
   } = useChatroomStore();
   const {
     isLoading,
@@ -249,14 +250,21 @@ const MessageBar = ({
 
   const { handleVideoControls } = useMoveTime();
 
-  const { updateChatRoom } = bebotChatroomService();
+  const { updateChatRoom, createChatRoom } = bebotChatroomService();
+  const { shareChat } = chatHistoryService();
+  const { clearContext } = useContextClearService();
+  const { selectAgent } = chatHistoryService();
+
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
   const { mutateAsync: clearContextMutation, isLoading: isClearingContext } =
     useMutation(clearContext);
   const { mutateAsync: selectAgentMutation } = useMutation(selectAgent);
-  const { shareChat } = chatHistoryService();
+
   const { mutateAsync: shareChatMutation, isLoading: isShareLoading } =
     useMutation(shareChat);
+  const { mutateAsync: createChatroomMutation, isLoading: isCreatingChatroom } =
+    useMutation(createChatRoom);
+
   const { resetChatWithVideo } = useChatWithVideo();
 
   const [userQuery, setUserQuery] = useState('');
@@ -265,17 +273,9 @@ const MessageBar = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [shouldShowSummary, setShouldShowSummary] = useState(false);
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
-  // const [dimHeight, setDimHeight] = useState(100);
   const resizeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const { theme } = useTheme();
-  // const [gradientStyle, setGradientStyle] = useState({
-  //   background:
-  //     initialTheme === 'light'
-  //       ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-  //       : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
-  //   backgroundSize: 'cover',
-  // });
 
   const isQueryHasLink = hasLink(userQuery);
   const isLinkOnHold = isDLPLinkOnHold(userQuery);
@@ -397,6 +397,29 @@ const MessageBar = ({
     });
   };
 
+  const handleCreateChatroom = async () => {
+    try {
+      const response = await createChatroomMutation({ is_ai_search: true });
+
+      if (response.data) {
+        const baseUrl = `${MAIN_ROUTES.CHAT}?search=true&rid=${response.data}`;
+        queryClient.invalidateQueries('infinite_chatrooms');
+
+        window.location.href = `${
+          window.location.origin
+        }${baseUrl}${selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''}`;
+      }
+    } catch (error: any) {
+      console.log(error);
+      toast({
+        variant: 'destructive',
+        title: toastLang.error,
+        description: error.response?.data.message || errorLang.tryAgain,
+        duration: 3000,
+      });
+    }
+  };
+
   const getFilesData = useMemo(() => {
     if (
       !filesData ||
@@ -415,19 +438,6 @@ const MessageBar = ({
       date_created: file.date_created,
     }));
   }, [filesData]);
-
-  // useEffect(() => {
-  //   const currentTheme = initialTheme || theme;
-
-  //   // blurring effect at the bottom while bot is typing
-  //   setGradientStyle({
-  //     background:
-  //       currentTheme === 'light'
-  //         ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-  //         : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
-  //     backgroundSize: 'cover',
-  //   });
-  // }, [theme, initialTheme]);
 
   useEffect(() => {
     setCurrentChatId(id);
@@ -812,6 +822,12 @@ const MessageBar = ({
                         setHeight(64);
                         setUserQuery('');
 
+                        if (isInProjectRoute) {
+                          setQuery(userQuery);
+                          handleCreateChatroom();
+                          return;
+                        }
+
                         handleQuery({
                           file_id:
                             multipleFileId && multipleFileId !== '[]'
@@ -885,7 +901,8 @@ const MessageBar = ({
                 disableMessageBar ||
                 isLoadingLinkMetaData ||
                 (isSuccess && isValidationSuccess && !result?.is_live) ||
-                isDoneGeneratingActivity
+                isDoneGeneratingActivity ||
+                isCreatingChatroom
               }
               onClick={() => {
                 if (
@@ -920,6 +937,12 @@ const MessageBar = ({
                       },
                     ]);
                     setUserQuery('');
+
+                    if (isInProjectRoute) {
+                      setQuery(userQuery);
+                      handleCreateChatroom();
+                      return;
+                    }
 
                     handleQuery({
                       file_id: (multipleFileId as string) || fileIdFromParams!,

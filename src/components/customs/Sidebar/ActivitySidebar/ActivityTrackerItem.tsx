@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-unstable-nested-components */
+import CustomCode from '@/components/customs/CustomElements/CustomCode';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -10,13 +11,12 @@ import {
 import { getFqdn, getImageUrl } from '@/lib/helpers/getFqdn';
 import { getInitials } from '@/lib/helpers/getInitials';
 import { cn } from '@/lib/utils';
-import { SearchIcon } from 'lucide-react';
-import remarkGfm from 'remark-gfm';
-import ReactMarkdown from 'react-markdown';
-import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import CustomCode from '@/components/customs/CustomElements/CustomCode';
 import { useAuthStore } from '@/zustand/stores/authStore';
+import { SearchIcon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import { useSearchParams } from 'react-router-dom';
+import remarkGfm from 'remark-gfm';
 import { SourceCard } from './SourceCard';
 
 interface ItemProps {
@@ -55,13 +55,13 @@ const ActivityTrackerItem = ({
     if (text.includes('"function_name"')) {
       const parts = text.split('```');
       const textArea = parts[0];
-      
+
       // Check if parts[1] exists
       if (parts.length > 1 && parts[1]) {
         const codeBlock = parts[1].replace('json', '').trim();
         return `${textArea}\n\`\`\`json\n${codeBlock.trim()}\n\`\`\``;
       }
-      
+
       try {
         JSON.parse(text);
         return `\`\`\`json\n${text}\n\`\`\``;
@@ -79,7 +79,7 @@ const ActivityTrackerItem = ({
         remarkPlugins={[remarkGfm]}
         components={{
           p: ({ children, ...props }) => (
-            <p className="text-xs font-normal" {...props}>
+            <p className="text-xs font-normal text-placeholder-dark" {...props}>
               {children}
             </p>
           ),
@@ -148,13 +148,16 @@ const ActivityTrackerItem = ({
       <Badge
         key={`query-${query.index}`}
         className={cn(
-          'mt-1 rounded-md hover:bg-hover-main border-stroke-card w-full',
+          'mt-1 rounded-md hover:bg-input-and-foreground-main/60 border-stroke-main w-full',
           isMiniQuery ? 'max-w-full' : 'max-w-[225px]',
         )}
         variant="outline"
       >
         <div className="flex items-center gap-3 w-full">
-          <SearchIcon size={16} className="text-[#B9B9B9] flex-shrink-0" />
+          <SearchIcon
+            size={16}
+            className="text-placeholder-dark flex-shrink-0"
+          />
 
           {isTruncated ? (
             <HoverCard key={`query-p-${query.index}`}>
@@ -162,7 +165,7 @@ const ActivityTrackerItem = ({
                 <p
                   ref={textRef}
                   className={cn(
-                    'text-xs font-normal',
+                    'text-xs font-normal text-placeholder-dark',
                     !isModalOpen && 'line-clamp-3',
                   )}
                 >
@@ -201,7 +204,9 @@ const ActivityTrackerItem = ({
                 {renderAvatar(url, source.website_name || '')}
                 {source.website_name}
               </span>
-              <p className="line-clamp-4 text-xs w-full font-normal">{source.content}</p>
+              <p className="line-clamp-4 text-xs w-full font-normal">
+                {source.content}
+              </p>
             </a>
           }
         />
