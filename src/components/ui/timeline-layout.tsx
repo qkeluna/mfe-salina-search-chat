@@ -43,8 +43,6 @@ export const TimelineLayout = ({
   const spanRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [truncatedItems, setTruncatedItems] = useState<boolean[]>([]);
 
-  console.log({ items });
-
   useEffect(() => {
     // Initialize the refs array with the correct length
     spanRefs.current = spanRefs.current.slice(0, items.length);

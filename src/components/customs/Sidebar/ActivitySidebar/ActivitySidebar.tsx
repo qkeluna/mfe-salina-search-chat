@@ -164,8 +164,6 @@ const ActivitySidebar = ({
   const activitiesData: ActivityItem[] = activities
     ? activities
         .map((activity, index) => {
-          console.log({ steps: activity.steps });
-
           // get queries array
           const getQueries = activity.steps
             .filter((step) => 'queries' in step && Array.isArray(step.queries))
@@ -199,8 +197,6 @@ const ActivitySidebar = ({
           const getData = activity.steps
             .filter((step) => 'data' in step && step.data)
             .map((step) => (step as unknown as { data: string }).data);
-
-          console.log({ getData, activity });
 
           return {
             id: index,
@@ -333,8 +329,6 @@ const ActivitySidebar = ({
             index === self.findIndex((t) => t.title === item.title),
         )
     : [];
-
-  console.log({ activitiesData });
 
   const getDisplayTime = (index: number) => {
     if (

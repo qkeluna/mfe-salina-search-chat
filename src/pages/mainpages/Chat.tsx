@@ -1091,8 +1091,6 @@ const Chat = () => {
     ));
   };
 
-  console.log({ timelineData });
-
   // Listens for activity tracker events and updates the timeline data
   useEffect(() => {
     socket.emit('join_room', rid || '');
@@ -1120,8 +1118,6 @@ const Chat = () => {
         files?: string;
         [key: string]: any; // for other possible key value pairs
       };
-
-      console.log({ parseActivity });
 
       setTimelineData((prev) => {
         let newEntry: {
@@ -1225,15 +1221,11 @@ const Chat = () => {
               ) : undefined,
             };
           } else if (parseActivity.files) {
-            console.log('ENTER HERE');
-
             const files = parseActivity.files as unknown as Array<{
               file_id: string;
               file_name: string;
               file_type: string;
             }>;
-
-            console.log({ files, activityText });
 
             newEntry = {
               id: prev.length > 0 ? prev[prev.length - 1].id + 1 : 1,
