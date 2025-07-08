@@ -1115,8 +1115,11 @@ const Chat = () => {
         main_question?: string;
         related_terms?: string;
         sub_questions?: string;
+        files?: string;
         [key: string]: any; // for other possible key value pairs
       };
+
+      console.log({ parseActivity });
 
       setTimelineData((prev) => {
         let newEntry: {
@@ -1219,7 +1222,21 @@ const Chat = () => {
                 </>
               ) : undefined,
             };
-          } else if (!parseActivity.queries && !parseActivity.sources) {
+          } else if (parseActivity.files) {
+            console.log('ENTER HERE');
+
+            const files = parseActivity.files as unknown as Array<{
+              file_id: string;
+              file_name: string;
+              file_type: string;
+            }>;
+
+            console.log(files);
+          } else if (
+            !parseActivity.queries &&
+            !parseActivity.sources &&
+            !parseActivity.files
+          ) {
             const activityGroups = {
               email: ['recipient_email', 'subject', 'message_body', 'timezone'],
               scheduling: [
