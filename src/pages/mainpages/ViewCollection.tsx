@@ -222,9 +222,9 @@ const ViewCollection = () => {
       setFolder({
         ...folder,
         folderName: currentFolderData.folder_name,
-      })
+      });
     }
-  }, [currentFolderData])
+  }, [currentFolderData]);
 
   if (!isCollectionValid || !isFolderExisting) {
     window.location.href = '/home';

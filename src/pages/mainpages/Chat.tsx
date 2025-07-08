@@ -1091,6 +1091,8 @@ const Chat = () => {
     ));
   };
 
+  console.log({ timelineData });
+
   // Listens for activity tracker events and updates the timeline data
   useEffect(() => {
     socket.emit('join_room', rid || '');
@@ -1231,7 +1233,27 @@ const Chat = () => {
               file_type: string;
             }>;
 
-            console.log(files);
+            console.log({ files, activityText });
+
+            newEntry = {
+              id: prev.length > 0 ? prev[prev.length - 1].id + 1 : 1,
+              title: activityText,
+              icon: getActivityIcon(activityText, prev),
+              description: files ? (
+                <div className="flex-wrap gap-1 flex max-w-[218px]">
+                  {files.map((file) => (
+                    <ActivityTrackerItem
+                      key={`data-${file.file_id}`}
+                      file={{
+                        file_name: file.file_name,
+                        file_type: file.file_type,
+                        file_id: file.file_id,
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : undefined,
+            };
           } else if (
             !parseActivity.queries &&
             !parseActivity.sources &&

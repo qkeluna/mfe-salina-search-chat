@@ -33,7 +33,7 @@ const ActivityCard = ({ headerTitle, children, hasSources }: Props) => {
       >
         <AccordionTrigger
           className={cn(
-            'flex items-center justify-between cursor-pointer'
+            'flex items-center justify-between cursor-pointer',
             // !hasSources &&'pointer-events-none',
           )}
           hasChevron
