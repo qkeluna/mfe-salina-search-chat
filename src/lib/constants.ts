@@ -287,6 +287,15 @@ export const processGeneratingKeywords = [
   'Creating',
   'Crafting',
   'Associating',
+  'Generate',
+  'formulate',
+  'compose',
+  'appropriate',
+  'working',
+  'together',
+  'thoughts',
+  'thinking',
+  'through',
 ];
 
 export const processGeneratingResponseKeywords = [

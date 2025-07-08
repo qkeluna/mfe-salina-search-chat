@@ -17,6 +17,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import CustomCode from '@/components/customs/CustomElements/CustomCode';
 import { useAuthStore } from '@/zustand/stores/authStore';
+import {
+  getFileExtension,
+  getFileTypeIconForAttachment,
+} from '@/lib/helpers/getFileTypeIcon';
 import { SourceCard } from './SourceCard';
 
 interface ItemProps {
@@ -35,6 +39,12 @@ interface ItemProps {
   isMiniQuery?: boolean;
   isModalOpen?: boolean;
   isSourceCard?: boolean;
+
+  file?: {
+    file_name: string;
+    file_type: string;
+    file_id: string;
+  };
 }
 
 const ActivityTrackerItem = ({
@@ -43,6 +53,7 @@ const ActivityTrackerItem = ({
   isMiniQuery,
   isModalOpen,
   isSourceCard,
+  file,
 }: ItemProps) => {
   const [isTruncated, setIsTruncated] = useState(false);
   const textRef = useRef<HTMLParagraphElement>(null);
@@ -55,13 +66,13 @@ const ActivityTrackerItem = ({
     if (text.includes('"function_name"')) {
       const parts = text.split('```');
       const textArea = parts[0];
-      
+
       // Check if parts[1] exists
       if (parts.length > 1 && parts[1]) {
         const codeBlock = parts[1].replace('json', '').trim();
         return `${textArea}\n\`\`\`json\n${codeBlock.trim()}\n\`\`\``;
       }
-      
+
       try {
         JSON.parse(text);
         return `\`\`\`json\n${text}\n\`\`\``;
@@ -142,6 +153,17 @@ const ActivityTrackerItem = ({
       setIsTruncated(scrollHeight > clientHeight);
     }
   }, [query?.queryText, isModalOpen]);
+
+  if (file) {
+    return (
+      <div className="flex w-full gap-2 p-2 items-center">
+        <p className="w-[1.3rem] flex-shrink-0">
+          {getFileTypeIconForAttachment(`${getFileExtension(file.file_name)}`)}
+        </p>
+        <p className="w-full truncate">{file.file_name} </p>
+      </div>
+    );
+  }
 
   if (query) {
     return (

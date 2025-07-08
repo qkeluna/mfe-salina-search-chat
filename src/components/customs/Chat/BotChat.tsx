@@ -53,6 +53,7 @@ import { toastLang } from '@/lib/lang/toastLang';
 import { assistantActions } from '@/lib/static/AssistantActions/assistantActions';
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn, formatTimeAgoCompact } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -60,7 +61,6 @@ import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { useTheme } from '@/providers/ThemeProvider';
 import LazyLoader from '../AnimatedLoader/LazyLoader';
 import LottieReact from '../AnimatedLoader/LottieReact';
 import CustomCode from '../CustomElements/CustomCode';
@@ -333,13 +333,15 @@ const BotChat = ({
     return {
       title: footnoteContent.title,
       content: (
-        <p className="text-xs leading-5">
-          {footnoteContent.cleaned_sentence[0]
-            .replace(MARKDOWN_CLEANUP_REGEX, '')
-            .replace(/  +/g, ' ')
-            .trim()
-            .slice(0, 190)}
-          ...
+        <p className="text-xs leading-5 flex flex-col gap-1">
+          {footnoteContent.cleaned_sentence.map((sentence: string) => (
+            <span className="text-xs leading-5">
+              {sentence
+                .replace(MARKDOWN_CLEANUP_REGEX, '')
+                .replace(/  +/g, ' ')
+                .trim()}
+            </span>
+          ))}
         </p>
       ),
     };
@@ -392,11 +394,11 @@ const BotChat = ({
 
     return (
       <div className="inline-block">
-        <HoverCard openDelay={1} closeDelay={1}>
+        <HoverCard openDelay={1}>
           <HoverCardTrigger>{children}</HoverCardTrigger>
           <HoverCardPrimitive.Portal>
             <HoverCardContent className="flex flex-col gap-2 p-4" align="start">
-              <h3 className="text-xs truncate font-semibold leading-5">
+              <h3 className="text-xs truncate font-medium leading-5">
                 {content.title}
               </h3>
 
@@ -413,7 +415,7 @@ const BotChat = ({
                 </div>
               )}
 
-              <p className="flex flex-col max-h-[250px] overflow-y-auto scrollbar">
+              <p className="flex flex-col max-h-[200px] overflow-y-auto scrollbar">
                 {content.content}
               </p>
             </HoverCardContent>

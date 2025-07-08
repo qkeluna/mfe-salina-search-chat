@@ -122,7 +122,10 @@ const ActivitySideBarData = ({
         value="item-1"
       >
         <AccordionTrigger
-          className={cn('flex items-center justify-between cursor-pointer')}
+          className={cn(
+            'flex items-center justify-between cursor-pointer',
+            // !hasSources &&'pointer-events-none',
+          )}
           hasChevron
         >
           {headerTitle}

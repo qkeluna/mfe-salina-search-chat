@@ -1,25 +1,26 @@
+/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-array-index-key */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { TimelineLayout } from '@/components/ui/timeline-layout';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
+import { processDoneKeywords } from '@/lib/constants';
+import { getActivityIcon, renderValue } from '@/lib/helpers/activityHelper';
+import { containsKeywords } from '@/lib/helpers/boolHelpers';
 import {
   ActivityItem,
   FileItem,
   MessageType,
 } from '@/lib/typings/IBebotChatHistory';
+import { cn } from '@/lib/utils';
+import { activityMetadataSchema } from '@/schema/bebot';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useChatStore } from '@/zustand/stores/chatStore';
 import { DashboardIcon } from '@radix-ui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
-import { activityMetadataSchema } from '@/schema/bebot';
-import { cn } from '@/lib/utils';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { getActivityIcon, renderValue } from '@/lib/helpers/activityHelper';
-import { containsKeywords } from '@/lib/helpers/boolHelpers';
-import { processDoneKeywords } from '@/lib/constants';
-import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
-import { useChatStore } from '@/zustand/stores/chatStore';
 import ActivityCard from './ActivityCard';
 import ActivityTrackerItem from './ActivityTrackerItem';
 
@@ -110,6 +111,21 @@ const ActivitySidebar = ({
   const processElements = (data: any, dataIndex: number) => {
     const elements: JSX.Element[] = [];
 
+    if (typeof data === 'object' && 'files' in data) {
+      return data.files.map((file: FileItem) => {
+        return (
+          <ActivityTrackerItem
+            key={`data-${file.file_id}`}
+            file={{
+              file_name: file.file_name,
+              file_type: file.file_type,
+              file_id: file.file_id!,
+            }}
+          />
+        );
+      });
+    }
+
     Object.entries(data as unknown as QuestionData).forEach(([key, value]) => {
       if (
         key === 'main_question' &&
@@ -197,7 +213,7 @@ const ActivitySidebar = ({
             id: index,
             title: activity.activity,
             description: (
-              <div className="flex flex-col gap-1.5 ml-4 mt-1">
+              <div className="flex flex-col gap-1.5 ml-4 mt-1 ">
                 {getSources && getSources.length > 0 && (
                   <>
                     <div className="flex-wrap gap-1 flex">
@@ -270,14 +286,14 @@ const ActivitySidebar = ({
                 )}
 
                 {getData && getData.length > 0 && (
-                  <div className="flex-wrap gap-1 flex">
+                  <div className="flex-wrap gap-1 flex w-full">
                     {getData.map((data, dataIndex) => {
                       const elements = processElements(data, dataIndex);
 
                       return (
                         <div
                           key={`data-${dataIndex}`}
-                          className="text-xs font-normal"
+                          className="text-xs font-normal w-full"
                         >
                           {isRelatedTermsData(data)
                             ? elements.slice(0, 2)
@@ -292,7 +308,8 @@ const ActivitySidebar = ({
                               onClick={() => {
                                 setShowMiniQueries(true);
                                 const allQueries = elements.map(
-                                  (element) => element.props.query.queryText,
+                                  (element: any) =>
+                                    element.props.query.queryText,
                                 );
                                 const { items } = filterQueries(
                                   data,

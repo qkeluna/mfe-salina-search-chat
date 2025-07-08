@@ -2714,6 +2714,7 @@ const Chat = () => {
         main_question?: string;
         related_terms?: string;
         sub_questions?: string;
+        files?: string;
         [key: string]: any; // for other possible key value pairs
       };
 
@@ -2818,7 +2819,37 @@ const Chat = () => {
                 </>
               ) : undefined,
             };
-          } else if (!parseActivity.queries && !parseActivity.sources) {
+          } else if (parseActivity.files) {
+            const files = parseActivity.files as unknown as Array<{
+              file_id: string;
+              file_name: string;
+              file_type: string;
+            }>;
+
+            newEntry = {
+              id: prev.length > 0 ? prev[prev.length - 1].id + 1 : 1,
+              title: activityText,
+              icon: getActivityIcon(activityText, prev),
+              description: files ? (
+                <div className="flex-wrap gap-1 flex max-w-[218px]">
+                  {files.map((file) => (
+                    <ActivityTrackerItem
+                      key={`data-${file.file_id}`}
+                      file={{
+                        file_name: file.file_name,
+                        file_type: file.file_type,
+                        file_id: file.file_id,
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : undefined,
+            };
+          } else if (
+            !parseActivity.queries &&
+            !parseActivity.sources &&
+            !parseActivity.files
+          ) {
             const activityGroups = {
               email: ['recipient_email', 'subject', 'message_body', 'timezone'],
               scheduling: [
