@@ -108,7 +108,7 @@ interface Props {
   filesData?: any;
   isTranscriptChat?: boolean;
   isRequestPending?: boolean;
-  // location?: string;
+  isProjectWorkspace?: boolean;
 }
 
 const MessageBar = ({
@@ -131,6 +131,7 @@ const MessageBar = ({
   isTranscriptChat,
   refetchChatroom,
   isRequestPending,
+  isProjectWorkspace,
 }: Props) => {
   const hiddenFileInput = useRef<HTMLInputElement>(null);
   const hiddenVideoInput = useRef<HTMLInputElement>(null);
@@ -581,7 +582,12 @@ const MessageBar = ({
   }, [userQuery, autoResizeTextarea]);
 
   return (
-    <div className="flex items-center justify-center ml-0 md:ml-8">
+    <div
+      className={cn(
+        'flex items-center justify-center ml-0 md:ml-8',
+        isProjectWorkspace && 'md:ml-0',
+      )}
+    >
       <div
         className={cn(
           'fixed p-4 pt-1 rounded-lg w-1/2 bg-card-main max-w-[725px] bottom-10 mr-[48px]',
@@ -599,30 +605,10 @@ const MessageBar = ({
             '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-card-main left-0',
           isPortrait && 'max-[770px]:mr-0',
           hasFiles && 'bg-transparent bottom-7',
+          isProjectWorkspace &&
+            'static bottom-auto left-auto w-full max-w-none mr-0',
         )}
       >
-        {/* {isBotTyping &&
-          botResponse !== '' &&
-          !generateImage &&
-          !useImageGenerator && (
-            <div
-              className={cn(
-                'absolute z-40 w-full right-[2px]',
-                (makewithairoute ||
-                  isInSentenceRoute ||
-                  isInDocumentTranslateAI) &&
-                  'absolute bottom-32',
-                showPdfViewer && 'mr-[45px] mx-auto',
-              )}
-              style={{
-                height: `${dimHeight}px`,
-                bottom: hasFiles ? 'calc(100% - 4px)' : '100%',
-                background: gradientStyle.background,
-                backgroundSize: 'cover',
-              }}
-            />
-          )} */}
-
         {hasFiles && (
           <div
             ref={containerRef}
@@ -1191,7 +1177,8 @@ const MessageBar = ({
                         'text-xs font-medium h-full px-2 py-1 flex items-center gap-1 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-icon hover:text-icon-main',
                         (makewithairoute ||
                           isInSentenceRoute ||
-                          isInDocumentTranslateAI) &&
+                          isInDocumentTranslateAI ||
+                          isProjectWorkspace) &&
                           'hidden',
                       )}
                       disabled={

@@ -20,19 +20,6 @@ export const buttonVariants = cva(
         ghost: 'hover:bg-gray-200 hover:text-slate-900',
         link: 'text-slate-900 underline-offset-4 hover:underline',
       },
-      // variant: {
-      //   default:
-      //     'bg-primary-500 text-slate-50 shadow hover:bg-primary-500/80 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-50/90',
-      //   destructive:
-      //     'bg-red-500 text-slate-50 shadow-sm hover:bg-red-500/90 dark:bg-red-900 dark:text-slate-50 dark:hover:bg-red-900/90',
-      //   outline:
-      //     'border border-gray-500 bg-transparent shadow-sm hover:bg-gray-200 hover:text-slate-900 dark:border-slate-800 dark:hover:bg-slate-800 dark:hover:text-slate-50',
-      //   secondary:
-      //     'bg-[#01010B] text-white shadow-sm hover:bg-[#01010B]/80 dark:bg-slate-800 dark:text-slate-50 dark:hover:bg-slate-800/80 disabled:bg-[#EBEAE9] disabled:text-[#717171]/60',
-      //   ghost:
-      //     'hover:bg-gray-200 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-50',
-      //   link: 'text-slate-900 underline-offset-4 hover:underline dark:text-slate-50',
-      // },
       size: {
         default: 'h-9 px-4 py-0',
         sm: 'h-8 rounded-md px-3 text-xs',

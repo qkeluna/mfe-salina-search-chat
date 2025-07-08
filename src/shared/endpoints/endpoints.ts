@@ -158,6 +158,12 @@ export const BEBOT = {
     CHAT_BOT_CHAT: `${CONFIG.BEBOT_LLM_API_URL_V1}/agents/chatbot/chat`,
     CHAT_MODELS: `${CONFIG.BEBOT_API_URL_V2}/llm/models`,
   },
+  PROJECTS: {
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/project/create`,
+    GET: `${CONFIG.BEBOT_API_URL_V2}/project/`,
+    PUT: `${CONFIG.BEBOT_API_URL_V2}/project/update`,
+    DELETE: `${CONFIG.BEBOT_API_URL_V2}/project/delete`,
+  },
   SUMMARIZER: {
     CREATE: '/summarizer/create',
     SEARCH: '/summarizer',

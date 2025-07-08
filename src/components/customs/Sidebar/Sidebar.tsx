@@ -49,6 +49,18 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       route: MAIN_ROUTES.FILES,
     },
     {
+      key: 'projects',
+      label: 'Projects',
+      onClick: () => {
+        navigate(MAIN_ROUTES.PROJECTS.DASHBOARD);
+      },
+      icon: (
+        <Icon.FolderLibrary className="size-5 text-icon-main stroke-icon-main" />
+      ),
+      disabled: false,
+      route: MAIN_ROUTES.PROJECTS.DASHBOARD,
+    },
+    {
       key: 'agents',
       label: 'Agents',
       onClick: () => {
@@ -97,7 +109,12 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
             className={cn(
               'flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-hover-icon duration-500 p-2 py-[11px] rounded-md w-[54px] my-1',
               item.disabled && 'pointer-events-none opacity-50',
-              pathname.includes(item.route) && 'bg-hover-icon',
+              pathname.includes(item.route) &&
+                !(
+                  item.route === MAIN_ROUTES.CHAT_HOMEPAGE &&
+                  pathname.startsWith('/chats/projects')
+                ) &&
+                'bg-hover-icon',
               isSidebarOpen && 'w-full flex-row justify-start px-4',
             )}
             key={item.key}

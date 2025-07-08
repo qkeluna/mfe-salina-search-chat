@@ -1894,7 +1894,7 @@ const Chat = () => {
                         </div>
                       ) : (
                         <div className="w-full bg-nav-main">
-                          <div>
+                          <div className="w-full h-full">
                             {messages.filter((item) => item.id !== '0').length >
                             0 ? (
                               renderMessages()

@@ -15,6 +15,7 @@ import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { MoreVertical } from 'lucide-react'; // Bookmark
 import ReactMarkdown from 'react-markdown';
@@ -29,7 +30,6 @@ import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import AttachmentModal from './AttachmentModal';
 import EditCard from './EditCard';
 import MoveToCollectionModal from './MoveToCollectionModal';
-import { useFolderStore } from '@/zustand/stores/folderStore';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -136,7 +136,8 @@ const ItemCard = ({
     <div
       className={cn(
         'p-4 bg-card-main transition-all rounded-md cursor-pointer relative overflow-hidden group text-text-paragraph duration-500 shadow-sm outline-transparent hover:bg-input-and-foreground-main hover:outline hover:outline-1 hover:outline-stroke-card hover:shadow-lg',
-        (isSelectedForBulkDelete || isItemSelected) && 'bg-input-and-foreground-main outline outline-1 outline-stroke-card shadow-lg',
+        (isSelectedForBulkDelete || isItemSelected) &&
+          'bg-input-and-foreground-main outline outline-1 outline-stroke-card shadow-lg',
       )}
       onClick={() => {
         if (fromModal) {
@@ -150,7 +151,7 @@ const ItemCard = ({
         <div className="mb-2">
           <div>
             <div className="flex items-center justify-between gap-4">
-              <p className="font-semibold bg-red-500/0 w-full text-base  truncate">
+              <p className="font-semibold bg-red-500/0 w-full text-base truncate">
                 {typeof name === 'string' ? name : name.conversation_name}
               </p>
 
@@ -183,9 +184,8 @@ const ItemCard = ({
                 children={description}
                 remarkPlugins={[remarkGfm]}
                 components={markDownElements({
-                  customP: 'text-[.75rem]',
-                  customA:
-                    'mb-6 text-[.9rem] leading-[1.5rem] underline break-words',
+                  customP: 'text-xs leading-[1.8]',
+                  customA: 'mb-6 text-xs leading-[1.8] underline break-words',
                 })}
               />
             )}
@@ -231,10 +231,7 @@ const ItemCard = ({
                         setModalConfig({
                           modalOpen: true,
                           modalChildren: (
-                            <EditCard
-                              cardId={id}
-                              cardName={name}
-                            />
+                            <EditCard cardId={id} cardName={name} />
                           ),
                           modalClass: 'w-[min(90%,30rem)] p-0 overflow',
                         });

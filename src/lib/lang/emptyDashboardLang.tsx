@@ -33,5 +33,13 @@ export const emptyDashboardLang = {
       cta: 'uploading a file.',
       link: '',
     },
+    Projects: {
+      icon: (
+        <Icon.FolderLibrary className="size-6 text-[#050505] stroke-[#050505]" />
+      ),
+      heading: 'No projects created',
+      label: 'You don’t have any projects yet, start',
+      cta: 'creating a project.',
+    },
   },
 };

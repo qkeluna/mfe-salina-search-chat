@@ -230,6 +230,20 @@ export const SortChatroom = [
 
   ...sortByDate,
 ];
+
+export const SortProjects = [
+  {
+    value: 'project-name-asc',
+    label: 'A - Z',
+  },
+  {
+    value: 'project-name-desc',
+    label: 'Z - A',
+  },
+
+  ...sortByDate,
+];
+
 export const SortFolder = [
   {
     value: 'folder-name-asc',

@@ -56,14 +56,22 @@ export const formatTimeAgoCompact = (baseDate: string | Date): string => {
   if (!baseDate || baseDate === '') return '';
 
   const now = new Date();
-
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-  const isoUTC = new Date(`${baseDate}Z`).toISOString();
+  // safely parse backend date assuming UTC
+  const date = new Date(
+    typeof baseDate === 'string' && !baseDate.endsWith('Z')
+      ? `${baseDate}Z`
+      : baseDate,
+  );
 
-  const zonedDate = toZonedTime(isoUTC, timeZone);
+  const zonedDate = toZonedTime(date, timeZone);
 
   const seconds = differenceInSeconds(now, zonedDate);
+
+  if (seconds < 0) {
+    return 'Just now';
+  }
 
   if (seconds < 60) {
     return `${seconds} ${seconds === 1 ? 'second' : 'seconds'} ago`;

@@ -61,7 +61,7 @@ const CollectionCard = ({
   return (
     <div
       className={cn(
-        'flex flex-col gap-2 w-full bg-background-home-agents rounded-md px-5 py-3 cursor-pointer text-text-paragraph hover:shadow-lg hover:bg-placeholder-main duration-500',
+        'flex flex-col w-full bg-background-home-agents rounded-md p-4 cursor-pointer text-text-paragraph hover:shadow-lg hover:bg-placeholder-main duration-500',
         theme !== 'light' && 'hover:bg-background-home-agents',
       )}
       onClick={() => handleViewFolder()}
@@ -70,6 +70,27 @@ const CollectionCard = ({
         <span className="font-medium text-sm bg-red-500/0 truncate w-full">
           {folderName}
         </span>
+      </div>
+      <div
+        className="flex items-center gap-2"
+        onClick={() => handleViewFolder()}
+      >
+        <Icon.Stack className="h-3 w-3 text-text-paragraph" />{' '}
+        <span className="text-xs">
+          {folderItemCount} {folderItemCount > 1 ? 'Chats' : 'Chat'} available
+        </span>
+      </div>
+      <div
+        className="flex items-center justify-between text-xxs mt-[10px]"
+        onClick={() => handleViewFolder()}
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 text-[#71717A]">
+            <Clock className="h-[10px] w-[10px]" /> {relativeDateCreated}
+          </div>
+          <span className="hidden">Updated {relativeDateUpdated}</span>
+        </div>
+
         <DropdownMenu>
           <TooltipWrapper side="top" content="More Options">
             <DropdownMenuTrigger
@@ -116,24 +137,6 @@ const CollectionCard = ({
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
-      </div>
-      <div
-        className="flex items-center gap-2"
-        onClick={() => handleViewFolder()}
-      >
-        <Icon.Stack className="h-3 w-3 text-text-paragraph" />{' '}
-        <span className="text-xs">
-          {folderItemCount} {folderItemCount > 1 ? 'Chats' : 'Chat'} available
-        </span>
-      </div>
-      <div
-        className="flex items-center justify-between text-xxs gap-3"
-        onClick={() => handleViewFolder()}
-      >
-        <div className="flex items-center gap-1 text-[#71717A]">
-          <Clock className="h-[10px] w-[10px]" /> {relativeDateCreated}
-        </div>
-        <span className="hidden">Updated {relativeDateUpdated}</span>
       </div>
       <Button
         id="view-button-collection"
