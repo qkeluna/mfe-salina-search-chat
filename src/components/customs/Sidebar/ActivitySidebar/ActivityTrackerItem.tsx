@@ -8,6 +8,10 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
+import {
+  getFileExtension,
+  getFileTypeIconForAttachment,
+} from '@/lib/helpers/getFileTypeIcon';
 import { getFqdn, getImageUrl } from '@/lib/helpers/getFqdn';
 import { getInitials } from '@/lib/helpers/getInitials';
 import { cn } from '@/lib/utils';
@@ -15,12 +19,8 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { SearchIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import { useSearchParams } from 'react-router-dom';
-import {
-  getFileExtension,
-  getFileTypeIconForAttachment,
-} from '@/lib/helpers/getFileTypeIcon';
+import remarkGfm from 'remark-gfm';
 import { SourceCard } from './SourceCard';
 
 interface ItemProps {
@@ -170,7 +170,7 @@ const ActivityTrackerItem = ({
       <Badge
         key={`query-${query.index}`}
         className={cn(
-          'mt-1 rounded-md hover:bg-input-and-foreground-main/60 border-stroke-main w-full',
+          'mt-1 rounded-md hover:bg-hover-main/60 border-stroke-main w-full',
           isMiniQuery ? 'max-w-full' : 'max-w-[225px]',
         )}
         variant="outline"
@@ -226,7 +226,7 @@ const ActivityTrackerItem = ({
                 {renderAvatar(url, source.website_name || '')}
                 {source.website_name}
               </span>
-              <p className="line-clamp-4 text-xs w-full font-normal">
+              <p className="line-clamp-4 text-xs leading-[1.6] w-full font-normal">
                 {source.content}
               </p>
             </a>
@@ -239,7 +239,7 @@ const ActivityTrackerItem = ({
       <HoverCard key={`scrape-links-${url}`}>
         <HoverCardTrigger>
           <Badge
-            className="rounded-full cursor-pointer hover:bg-hover-main border-stroke-card"
+            className="rounded-full cursor-pointer hover:bg-hover-main/60 border-stroke-main"
             variant="outline"
             onClick={() => window.open(url, '_blank')}
           >

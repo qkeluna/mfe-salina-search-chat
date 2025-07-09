@@ -116,8 +116,6 @@ const FileAttachmentsCard = ({
     }
   };
 
-  console.log(fileType)
-
   return (
     <div
       onClick={() => {

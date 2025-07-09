@@ -197,7 +197,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     <motion.div
       ref={ViewerRef}
       className={cn(
-        'relative right-auto h-auto bg-transparent text-text-paragraph',
+        'relative right-auto h-auto bg-background-main rounded-lg text-text-paragraph',
         result,
         (isPortrait || !isDesktopView) &&
           'z-10 absolute right-0 h-full bg-background-main',
