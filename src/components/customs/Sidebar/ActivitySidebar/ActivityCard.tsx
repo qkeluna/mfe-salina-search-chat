@@ -12,6 +12,7 @@ import { FileItem } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
 import LogoLoader from '@/assets/lottie-files/animation-logo-30x30.json';
 import { Progress } from '@/components/ui/progress';
+import { motion } from 'framer-motion';
 import FileCardProgressbar from '../../Chat/FileCardProgressbar';
 import LottieReact from '../../AnimatedLoader/LottieReact';
 // import LottieReact from '../../AnimatedLoader/LottieReact';
@@ -37,7 +38,18 @@ const ActivityCard = ({
   isLastMessage,
 }: Props) => {
   return (
-    <div className="w-full p-1">
+    <motion.div
+      className="w-full p-1"
+      initial={{ opacity: 0, x: '100%' }}
+      animate={{ opacity: 1, x: '0%' }}
+      exit={{ opacity: 0, x: '100%' }}
+      transition={{
+        duration: 0.45,
+        type: 'spring',
+        ease: 'easeOut',
+        delay: 0,
+      }}
+    >
       <div
         className={cn(
           'w-full ',
@@ -109,7 +121,7 @@ const ActivityCard = ({
           />
         )}
       </div>
-    </div>
+    </motion.div>
   );
 };
 

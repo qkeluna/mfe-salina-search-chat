@@ -1,6 +1,7 @@
 import { shareInitialValues } from '@/lib/static/defaultValues';
 // import { AiFillAlipaySquare } from 'react-icons/ai';
 import { ChatModel } from '@/lib/typings/IBebotChatroom';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { create, StateCreator } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
@@ -34,37 +35,49 @@ interface Share {
   shareLink: string;
 }
 
-export interface MarkdownTextSplit {
-  position_id: number;
-  sentences: string;
-}
-
-export interface MarkdownText {
-  position_id: number;
-  splits: MarkdownTextSplit[];
-  token_count: number;
-}
-
 export interface MainStoreState {
+  // Modal States
+  modalConfig: ModalConfig;
+  setModalConfig: (modalConfig: ModalConfig) => void;
+  closeModal: (modalConfig?: ModalConfig, stayInModal?: boolean) => void;
   openSourceModal: boolean;
   setOpenSourceModal: (openSourceModal: boolean) => void;
+  openUploadVideoModal: boolean;
+  setOpenUploadVideoModal: (value: boolean) => void;
   isInactiveModalOpen: boolean;
   setIsInactiveModalOpen: (value: boolean) => void;
+
+  // Message bar and Chat states
+  share: Share;
+  setShare: (share: Share) => void;
   selectedSearchSource?: ContentItem;
   setSelectedSearchSource: (value?: ContentItem) => void;
   searchPopoverOpen: boolean;
   setSearchPopoverOpen: (value: boolean) => void;
-
   selectedModel: string;
   setSelectedModel: (value: string) => void;
-
-  selectedModelObject: ChatModel | undefined;
-  setSelectedModelObject: (value: ChatModel | undefined) => void;
-
   generateImage?: boolean;
   setGenerateImage: (value: boolean) => void;
   query: string;
   setQuery: (value: string) => void;
+  useImageGenerator: boolean; // for bebot image generation
+  setUseImageGenerator: (value: boolean) => void;
+  selectedPlatform: 'bebot' | 'salina' | 'kurii';
+  setSelectedPlatform: (value: 'bebot' | 'salina' | 'kurii') => void;
+  selectedModelObject: ChatModel | undefined;
+  setSelectedModelObject: (value: ChatModel | undefined) => void;
+  activePdfID: any | undefined;
+  setActivePdfID: (value: any | undefined) => void;
+  isFileUploadLoading: boolean;
+  setIsFileUploadLoading: (value: boolean) => void;
+  hasFiles: boolean;
+  setHasFiles: (value: boolean) => void;
+  querySentence: string[];
+  setQuerySentence: (value: string[]) => void;
+  isReferenceClicked: boolean;
+  setIsReferenceClicked: (value: boolean) => void;
+
+  // Sidebar states
   showAgentSidebar: boolean;
   setShowAgentSidebar: (value: boolean) => void;
   disableAgentSidebar: boolean;
@@ -73,68 +86,37 @@ export interface MainStoreState {
   setShowFilesSidebar: (value: boolean) => void;
   showDocumentChat: boolean;
   setShowDocumentChat: (value: boolean) => void;
-  useImageGenerator: boolean; // for bebot image generation
-  setUseImageGenerator: (value: boolean) => void;
-  // will Move if needed
   showPdfViewer: boolean;
   setShowPdfViewer: (value: boolean) => void;
   showMakeWithAiContent: boolean;
   setShowMakeWithAiContent: (value: boolean) => void;
-  activePdfID: any | undefined;
-  setActivePdfID: (value: any | undefined) => void;
-  modalConfig: ModalConfig;
-  setModalConfig: (modalConfig: ModalConfig) => void;
-  closeModal: (modalConfig?: ModalConfig, stayInModal?: boolean) => void;
-
-  share: Share;
-  setShare: (share: Share) => void;
-  resetMainStore: () => void;
-  selectedPlatform: 'bebot' | 'salina' | 'kurii';
-  setSelectedPlatform: (value: 'bebot' | 'salina' | 'kurii') => void;
-  openUploadVideoModal: boolean;
-  setOpenUploadVideoModal: (value: boolean) => void;
-  isFileUploadLoading: boolean;
-  setIsFileUploadLoading: (value: boolean) => void;
-
-  isCopyInProgress: boolean;
-  setIsCopyInProgress: (value: boolean) => void;
-
-  hasFiles: boolean;
-  setHasFiles: (value: boolean) => void;
   showActivitySidebar: boolean;
   setShowActivitySidebar: (value: boolean) => void;
-
-  querySentence: string[];
-  setQuerySentence: (value: string[]) => void;
-
-  activePdfTab: 'pdf' | 'document';
-  setActivePdfTab: (value: 'pdf' | 'document') => void;
-
-  highlightedBlockId: number | null;
-  setHighlightedBlockId: (id: number | null) => void;
-
-  isReferenceClicked: boolean;
-  setIsReferenceClicked: (value: boolean) => void;
-
   activeIcon: string[];
   setActiveIcon: (value: string[]) => void;
   addActiveIcon: (value: string) => void;
+  removeActiveIcon: (value: string) => void;
+  toggleActiveIcon: ({
+    value,
+    pathname,
+  }: {
+    value: string;
+    pathname: string;
+  }) => void;
   resetActiveIcon: () => void;
+
+  resetMainStore: () => void;
 }
 
-const middleWare: StateCreator<MainStoreState> = (set) => ({
-  openSourceModal: false,
-  setOpenSourceModal: (openSourceModal: boolean) => set({ openSourceModal }),
+const middleWare: StateCreator<MainStoreState> = (set, get) => ({
+  // Modal States
 
+  // Main modal store to handle display of different modals
   modalConfig: modalConfigInitial,
   setModalConfig: (modalConfig: ModalConfig) => set({ modalConfig }),
 
-  share: shareInitialValues,
-  setShare: (share: Share) => set({ share }),
-
   closeModal: (modalConfig?: ModalConfig, stayInModal?: boolean) => {
     if (modalConfig?.onClose) {
-      // console.log('retres');
       modalConfig.onClose();
     }
 
@@ -145,12 +127,26 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
     }
   },
 
+  openSourceModal: false,
+  setOpenSourceModal: (openSourceModal: boolean) => set({ openSourceModal }),
+
+  openUploadVideoModal: false,
+  setOpenUploadVideoModal: (value: boolean) =>
+    set({ openUploadVideoModal: value }),
+
   isInactiveModalOpen: false,
   setIsInactiveModalOpen: (value: boolean) =>
     set({ isInactiveModalOpen: value }),
+
+  // Message bar and Chat states
+
+  share: shareInitialValues,
+  setShare: (share: Share) => set({ share }),
+
   selectedSearchSource: undefined,
   setSelectedSearchSource: (value?: ContentItem) =>
     set({ selectedSearchSource: value }),
+
   searchPopoverOpen: false,
   setSearchPopoverOpen: (value: boolean) => set({ searchPopoverOpen: value }),
 
@@ -159,26 +155,196 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
 
   generateImage: false,
   setGenerateImage: (value: boolean) => set({ generateImage: value }),
+
   query: '',
   setQuery: (value: string) => set({ query: value }),
+
+  useImageGenerator: false,
+  setUseImageGenerator: (value: boolean) => set({ useImageGenerator: value }),
+
+  selectedPlatform: 'bebot',
+  setSelectedPlatform: (value: 'bebot' | 'salina' | 'kurii') =>
+    set({ selectedPlatform: value }),
+
+  selectedModelObject: undefined,
+  setSelectedModelObject: (value: ChatModel | undefined) =>
+    set({ selectedModelObject: value }),
+
+  activePdfID: '',
+  setActivePdfID: (value: any | undefined) => set({ activePdfID: value }),
+
+  isFileUploadLoading: false,
+  setIsFileUploadLoading: (value: boolean) =>
+    set({ isFileUploadLoading: value }),
+
+  hasFiles: false,
+  setHasFiles: (value: boolean) => set({ hasFiles: value }),
+
+  querySentence: [],
+  setQuerySentence: (value: string[]) => set({ querySentence: value }),
+
+  isReferenceClicked: false,
+  setIsReferenceClicked: (value: boolean) => set({ isReferenceClicked: value }),
+
+  // Sidebar states
+
   showAgentSidebar: false,
   setShowAgentSidebar: (value: boolean) => set({ showAgentSidebar: value }),
+
   disableAgentSidebar: false,
   setDisableAgentSidebar: (value: boolean) =>
     set({ disableAgentSidebar: value }),
+
   showFilesSidebar: false,
   setShowFilesSidebar: (value: boolean) => set({ showFilesSidebar: value }),
+
   showDocumentChat: false,
   setShowDocumentChat: (value: boolean) => set({ showDocumentChat: value }),
+
   showPdfViewer: false,
   setShowPdfViewer: (value: boolean) => set({ showPdfViewer: value }),
+
   showMakeWithAiContent: true,
   setShowMakeWithAiContent: (value: boolean) =>
     set({ showMakeWithAiContent: value }),
-  activePdfID: '',
-  setActivePdfID: (value: any | undefined) => set({ activePdfID: value }),
-  useImageGenerator: false,
-  setUseImageGenerator: (value: boolean) => set({ useImageGenerator: value }),
+
+  showActivitySidebar: true,
+  setShowActivitySidebar: (value: boolean) =>
+    set({ showActivitySidebar: value }),
+
+  activeIcon: [],
+  setActiveIcon: (value: string[]) => set({ activeIcon: value }),
+
+  addActiveIcon: (value: string) =>
+    set((state) => {
+      const currentActiveIcons = [...state.activeIcon];
+      const sidebarIcons = ['activity-tracker', 'files', 'agents', 'notes'];
+
+      // if sidebar icon, filter out any existing sidebar icon and add the new one
+      if (sidebarIcons.includes(value)) {
+        const filteredIcons = currentActiveIcons.filter(
+          (icon) => !sidebarIcons.includes(icon),
+        );
+        return { activeIcon: [...filteredIcons, value] };
+      }
+
+      // for other icons like chat and pdf, add if not already present
+      if (!currentActiveIcons.includes(value)) {
+        return { activeIcon: [...currentActiveIcons, value] };
+      }
+
+      return { activeIcon: currentActiveIcons };
+    }),
+
+  removeActiveIcon: (value: string) =>
+    set((state) => ({
+      activeIcon: state.activeIcon.filter((icon) => icon !== value),
+    })),
+
+  toggleActiveIcon: ({
+    value,
+    pathname,
+  }: {
+    value: string;
+    pathname: string;
+  }) =>
+    set((state) => {
+      const currentActiveIcons = [...state.activeIcon];
+      const sidebarIcons = ['activity-tracker', 'files', 'agents', 'notes'];
+
+      // when in TranslateAI, only 1 icon can be active
+      if (
+        pathname.includes('document/makewithai') ||
+        pathname.includes('document/translate')
+      ) {
+        if (currentActiveIcons.includes(value)) {
+          return {
+            activeIcon: currentActiveIcons.filter((icon) => icon !== value),
+          };
+        }
+        return { activeIcon: [value] };
+      }
+
+      // normal document mode logic chat is always active
+      if (value === 'chat') {
+        return { activeIcon: currentActiveIcons };
+      }
+
+      // if pdf, remove activity-tracker and add pdf
+      if (value === 'pdf') {
+        if (currentActiveIcons.includes('pdf')) {
+          set({ showPdfViewer: false });
+          return {
+            activeIcon: currentActiveIcons.filter((icon) => icon !== 'pdf'),
+          };
+        }
+
+        set({ showPdfViewer: true });
+        return {
+          activeIcon: [
+            ...currentActiveIcons.filter((icon) => icon !== 'activity-tracker'),
+            'pdf',
+          ],
+        };
+      }
+
+      // handle sidebar icons
+      if (sidebarIcons.includes(value)) {
+        if (currentActiveIcons.includes(value)) {
+          // special case if files is selected and in chat, remove pdf together with files
+          if (
+            value === 'files' &&
+            pathname.includes(MAIN_ROUTES.CHAT) &&
+            get().showPdfViewer
+          ) {
+            const filteredIcons = currentActiveIcons.filter(
+              (icon) =>
+                !sidebarIcons.includes(icon) &&
+                icon !== 'pdf' &&
+                icon !== value,
+            );
+
+            set({ showPdfViewer: false });
+
+            return { activeIcon: [...filteredIcons] };
+          }
+
+          return {
+            activeIcon: currentActiveIcons.filter((icon) => icon !== value),
+          };
+        }
+
+        // special case if activity-tracker is selected, remove PDF
+        if (value === 'activity-tracker') {
+          const filteredIcons = currentActiveIcons.filter(
+            (icon) => !sidebarIcons.includes(icon) && icon !== 'pdf',
+          );
+
+          if (get().showPdfViewer) {
+            set({ showPdfViewer: false });
+          }
+
+          return { activeIcon: [...filteredIcons, value] };
+        }
+
+        // for other sidebar icons, remove any existing sidebar icon and add the new one
+        const filteredIcons = currentActiveIcons.filter(
+          (icon) => !sidebarIcons.includes(icon),
+        );
+        return { activeIcon: [...filteredIcons, value] };
+      }
+
+      // toggle normally for other icons like pip
+      if (currentActiveIcons.includes(value)) {
+        return {
+          activeIcon: currentActiveIcons.filter((icon) => icon !== value),
+        };
+      }
+      return { activeIcon: [...currentActiveIcons, value] };
+    }),
+
+  resetActiveIcon: () => set({ activeIcon: [] }),
+
   resetMainStore: () => {
     set({
       showAgentSidebar: false,
@@ -187,6 +353,7 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
       selectedSearchSource: undefined,
       selectedModel: 'gpt-4o',
       generateImage: false,
+      activeIcon: [],
       useImageGenerator: false,
       share: {
         shareModalOpen: false,
@@ -195,54 +362,6 @@ const middleWare: StateCreator<MainStoreState> = (set) => ({
       },
     });
   },
-  selectedPlatform: 'bebot',
-  setSelectedPlatform: (value: 'bebot' | 'salina' | 'kurii') =>
-    set({ selectedPlatform: value }),
-  openUploadVideoModal: false,
-  setOpenUploadVideoModal: (value: boolean) =>
-    set({ openUploadVideoModal: value }),
-  isFileUploadLoading: false,
-  setIsFileUploadLoading: (value: boolean) =>
-    set({ isFileUploadLoading: value }),
-
-  isCopyInProgress: false,
-  setIsCopyInProgress: (value: boolean) => set({ isCopyInProgress: value }),
-
-  hasFiles: false,
-  setHasFiles: (value: boolean) => set({ hasFiles: value }),
-  showActivitySidebar: true,
-  setShowActivitySidebar: (value: boolean) =>
-    set({ showActivitySidebar: value }),
-  querySentence: [],
-  setQuerySentence: (value: string[]) => set({ querySentence: value }),
-
-  activePdfTab: 'pdf',
-  setActivePdfTab: (value: 'pdf' | 'document') => set({ activePdfTab: value }),
-
-  highlightedBlockId: null,
-  setHighlightedBlockId: (id: number | null) => set({ highlightedBlockId: id }),
-
-  isReferenceClicked: false,
-  setIsReferenceClicked: (value: boolean) => set({ isReferenceClicked: value }),
-
-  selectedModelObject: undefined,
-  setSelectedModelObject: (value: ChatModel | undefined) =>
-    set({ selectedModelObject: value }),
-
-  activeIcon: [],
-  setActiveIcon: (value) =>
-    set((state) => {
-      const currentActiveIcons = state.activeIcon;
-
-      const filteredValue = value.filter(
-        (icon) => !currentActiveIcons.includes(icon),
-      );
-
-      return { activeIcon: filteredValue };
-    }),
-  addActiveIcon: (value) =>
-    set((state) => ({ activeIcon: [...state.activeIcon, value] })),
-  resetActiveIcon: () => set({ activeIcon: [] }),
 });
 
 export const mainStore = create<MainStoreState>()(

@@ -56,6 +56,7 @@ import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
+import { useDocumentMarkdownStore } from '@/zustand/stores/documentMarkdownStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
@@ -202,7 +203,6 @@ const BotChat = ({
     setShowMakeWithAiContent,
     setQuerySentence,
     setIsReferenceClicked,
-    activePdfTab,
   } = useMainStore([
     'generateImage',
     'useImageGenerator',
@@ -218,8 +218,8 @@ const BotChat = ({
     'setShowMakeWithAiContent',
     'setQuerySentence',
     'setIsReferenceClicked',
-    'activePdfTab',
   ]);
+  const { activePdfTab } = useDocumentMarkdownStore();
 
   const { uploadToApp } = useUploadStore();
   const { salinaToken } = useAuthStore();

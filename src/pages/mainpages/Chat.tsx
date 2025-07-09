@@ -2125,8 +2125,6 @@ const Chat = () => {
             />
           )}
 
-          {isInChat && <AgentSidebar width="350px" />}
-
           {isInChat && showPdfViewer && (
             <ResizablePanel
               defaultSize={45}
@@ -2137,6 +2135,8 @@ const Chat = () => {
               <PdfViewer width={isPortrait ? 'w-[85%]' : 'w-full'} />
             </ResizablePanel>
           )}
+
+          {isInChat && <AgentSidebar width="392px" />}
 
           {activeIcon.includes('notes') && !isInDocumentView && (
             <AnimatePresence mode="popLayout">

@@ -10,8 +10,9 @@ import '@/styles/CustomBlockNoteStyle.css';
 import {
   MarkdownText,
   MarkdownTextSplit,
-  useMainStore,
-} from '@/zustand/stores/mainStore';
+  useDocumentMarkdownStore,
+} from '@/zustand/stores/documentMarkdownStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { BlockNoteView, useCreateBlockNote } from '@blocknote/react';
 import { debounce } from 'lodash';
 import { MutableRefObject, useEffect, useRef, useState } from 'react';
@@ -41,12 +42,11 @@ const MarkdownBlock = ({
   isLoading: isMarkdownLoading,
   activePdfTab,
 }: Props) => {
-  const { querySentence, setHighlightedBlockId, isReferenceClicked } =
-    useMainStore([
-      'querySentence',
-      'setHighlightedBlockId',
-      'isReferenceClicked',
-    ]);
+  const { querySentence, isReferenceClicked } = useMainStore([
+    'querySentence',
+    'isReferenceClicked',
+  ]);
+  const { setHighlightedBlockId } = useDocumentMarkdownStore();
   const { pathname } = useLocation();
   const [isLoading, setIsLoading] = useState<boolean>(false);
 

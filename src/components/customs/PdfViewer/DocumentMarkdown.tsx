@@ -9,7 +9,11 @@ import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
-import { MarkdownText, useMainStore } from '@/zustand/stores/mainStore';
+import {
+  MarkdownText,
+  useDocumentMarkdownStore,
+} from '@/zustand/stores/documentMarkdownStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import MarkdownBlock from './MarkdownBlock';
@@ -23,24 +27,16 @@ interface Props {
 }
 
 const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
-  const {
-    activePdfID,
-    querySentence,
-    highlightedBlockId,
-    isReferenceClicked,
-    activePdfTab,
-    setActivePdfTab,
-  } = useMainStore([
+  const { activePdfID, querySentence, isReferenceClicked } = useMainStore([
     'activePdfID',
     'querySentence',
-    'highlightedBlockId',
     'isReferenceClicked',
-    'activePdfTab',
-    'setActivePdfTab',
   ]);
   const { user } = useAuthStore();
   const { isUploadingFile } = useChatStore(['isUploadingFile']);
   const { isSlowProcessDone } = useChatroomStore();
+  const { activePdfTab, setActivePdfTab, highlightedBlockId } =
+    useDocumentMarkdownStore();
 
   const { getPDFMarkdown, updatePDFMarkdown } = getUserTranslateService();
 

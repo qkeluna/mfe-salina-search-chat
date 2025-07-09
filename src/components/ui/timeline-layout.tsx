@@ -9,7 +9,6 @@ import {
 import {
   processDoneKeywords,
   processGeneratingKeywords,
-  processGeneratingResponseKeywords,
 } from '@/lib/constants';
 import { containsKeywords } from '@/lib/helpers/boolHelpers';
 import { z } from 'zod';
@@ -76,7 +75,7 @@ export const TimelineLayout = ({
 
           const isGeneratingReply =
             isSecondLastItem &&
-            containsKeywords(item.title, processGeneratingResponseKeywords);
+            containsKeywords(item.title, processGeneratingKeywords);
 
           return (
             <TimelineItem

@@ -15,6 +15,7 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
+import { useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 
 interface IContainer {
@@ -37,43 +38,21 @@ const ChatIconSection = ({
   tooltipView,
 }: ChatIconProps) => {
   const {
-    // showAgentSidebar,
-    // showFilesSidebar,
-    // showDocumentChat,
-    // showPdfViewer,
-    // showMakeWithAiContent,
     disableAgentSidebar,
-    // setShowAgentSidebar,
-    // setShowFilesSidebar,
-    // setShowDocumentChat,
-    // setShowPdfViewer,
-    // setShowActivitySidebar,
-    // setShowMakeWithAiContent,
     hasFiles,
     activeIcon,
     setActiveIcon,
+    toggleActiveIcon,
   } = useMainStore([
-    'showAgentSidebar',
-    'showFilesSidebar',
-    'showDocumentChat',
-    'showPdfViewer',
-    'showMakeWithAiContent',
     'disableAgentSidebar',
-    'setShowAgentSidebar',
-    'setShowFilesSidebar',
-    'setShowDocumentChat',
-    'setShowPdfViewer',
-    'setShowActivitySidebar',
-    'setShowMakeWithAiContent',
     'hasFiles',
     'activeIcon',
     'setActiveIcon',
+    'toggleActiveIcon',
   ]);
-  // const { setShowPip, showPip, setIsVideoPlaying } = videoPlayerStore([
-  //   'setShowPip',
-  //   'showPip',
-  //   'setIsVideoPlaying',
-  // ]);
+
+  const { setShowNotes } = transcribeStore(['setShowNotes']);
+
   const { videoLink } = transcribeStore([
     'videoLink',
     'showNotes',
@@ -93,151 +72,8 @@ const ChatIconSection = ({
     pathname.includes('document/makewithai') ||
     pathname.includes('document/translate');
 
-  // const isPortrait = useMediaQuery('(orientation: portrait)');
-
   const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
-
-  // const handleClick = (type: string) => {
-  //   switch (type) {
-  //     case 'files':
-  //       setShowAgentSidebar(false);
-  //       setShowFilesSidebar(!showFilesSidebar);
-  //       // setActiveIcon(showFilesSidebar ? '' : 'files');
-  //       setShowNotes(false);
-  //       setShowActivitySidebar(false);
-
-  //       if (showFilesSidebar && !isInDocument) {
-  //         setShowActivitySidebar(true);
-  //       }
-
-  //       if (isInTranslateAI) {
-  //         setShowPdfViewer(false);
-  //         setShowDocumentChat(false);
-  //         setShowMakeWithAiContent(true);
-  //       }
-  //       if (isInChatRoute || (isInDocument && isPortrait)) {
-  //         setShowPdfViewer(false);
-  //       }
-  //       break;
-  //     case 'agents':
-  //       setShowAgentSidebar(!showAgentSidebar);
-  //       // setActiveIcon(showAgentSidebar ? '' : 'agents');
-  //       setShowFilesSidebar(false);
-  //       setShowNotes(false);
-  //       setShowActivitySidebar(false);
-
-  //       if (showAgentSidebar && !isInDocument) {
-  //         setShowActivitySidebar(true);
-  //       }
-
-  //       if (isInTranslateAI) {
-  //         setShowDocumentChat(false);
-  //         setShowPdfViewer(false);
-  //         setShowMakeWithAiContent(true);
-  //       }
-
-  //       if (isInChatRoute || (isInDocument && isPortrait)) {
-  //         setShowPdfViewer(false);
-  //       }
-
-  //       break;
-  //     case 'pip':
-  //       setShowPip(!showPip);
-  //       setIsVideoPlaying(false);
-  //       // setVideoPlayer({
-  //       //   ...videoPlayer,
-  //       //   videoIsPlaying: false,
-  //       // });
-  //       break;
-  //     case 'pdf':
-  //       if (isInTranslateAI) {
-  //         if (!showMakeWithAiContent && showPdfViewer) {
-  //           setShowMakeWithAiContent(true);
-  //           setShowPdfViewer(false);
-  //         }
-
-  //         if (showDocumentChat && showPdfViewer) {
-  //           setShowPdfViewer(false);
-  //         } else {
-  //           setShowPdfViewer(!showPdfViewer);
-  //           // setActiveIcon(showPdfViewer ? '' : 'pdf');
-  //           setShowActivitySidebar(false);
-
-  //           if (showPdfViewer && !isInDocument) {
-  //             setShowActivitySidebar(true);
-  //           }
-
-  //           if (isInTranslateAI) {
-  //             setShowAgentSidebar(false);
-  //             setShowNotes(false);
-  //             setShowDocumentChat(false);
-  //             setShowFilesSidebar(false);
-  //           }
-
-  //           if (isInDocument && isPortrait) {
-  //             setShowAgentSidebar(false);
-  //             setShowNotes(false);
-  //             setShowFilesSidebar(false);
-  //           }
-  //         }
-  //       } else {
-  //         setShowPdfViewer(!showPdfViewer);
-  //         setShowActivitySidebar(false);
-
-  //         if (showPdfViewer && !isInDocument) {
-  //           setShowActivitySidebar(true);
-  //         }
-
-  //         if (isInDocument && isPortrait) {
-  //           setShowAgentSidebar(false);
-  //           setShowNotes(false);
-  //           setShowFilesSidebar(false);
-  //         }
-  //       }
-
-  //       break;
-  //     case 'chat':
-  //       setShowDocumentChat(true);
-
-  //       if (isInTranslateAI) {
-  //         setShowPdfViewer(false);
-  //         setShowFilesSidebar(false);
-  //         setShowDocumentChat(!showDocumentChat);
-  //         // setActiveIcon(showDocumentChat ? '' : 'chat');
-  //         setShowMakeWithAiContent(true);
-  //       }
-  //       // setActiveIcon(isInTranslateAI && showDocumentChat ? '' : 'chat');
-  //       setShowAgentSidebar(false);
-  //       setShowNotes(false);
-
-  //       break;
-  //     case 'notes':
-  //       setShowNotes(!showNotes);
-  //       // setActiveIcon(showNotes ? '' : 'notes');
-  //       setShowAgentSidebar(false);
-  //       setShowFilesSidebar(false);
-  //       setShowActivitySidebar(false);
-
-  //       if (showNotes && !isInDocument) {
-  //         setShowActivitySidebar(true);
-  //       }
-
-  //       if (isInTranslateAI) {
-  //         setShowPdfViewer(false);
-  //         setShowDocumentChat(false);
-  //         setShowMakeWithAiContent(true);
-  //       }
-  //       if (isInChatRoute || (isInDocument && isPortrait)) {
-  //         setShowPdfViewer(false);
-  //       }
-
-  //       break;
-  //     default:
-  //       setActiveIcon([]);
-  //       return null;
-  //   }
-  // };
 
   const VIDEOCONTAINERS: IContainer[] = [
     {
@@ -253,7 +89,7 @@ const ChatIconSection = ({
       type: 'activity-tracker',
       isFor: 'Activity Tracker',
       disabled: false,
-      hidden: false,
+      hidden: isInTranslateAI,
     },
     {
       icon: (
@@ -336,7 +172,6 @@ const ChatIconSection = ({
       ),
       type: 'notes',
       isFor: 'Notes',
-      // disabled: !isInDocument && !isInChatRoute,
       disabled:
         (isInTranslateAI && isBotTyping) ||
         isUploadingFile ||
@@ -363,6 +198,17 @@ const ChatIconSection = ({
     },
   ];
 
+  // Initialize active icons on document load
+  useEffect(() => {
+    if (isInDocument && !isInTranslateAI) {
+      setActiveIcon(['chat', 'pdf']);
+    } else if (isInDocument && isInTranslateAI) {
+      setActiveIcon(['pdf']);
+    } else {
+      setActiveIcon(['chat']);
+    }
+  }, [isInDocument, isInTranslateAI, setActiveIcon]);
+
   return (
     <div
       className={cn('', className, !isInChatRoute && !isInDocument && 'hidden')}
@@ -379,22 +225,21 @@ const ChatIconSection = ({
             >
               <div className="mx-[.5rem]">
                 <Button
-                  // hidden={container.hidden}
                   id={`${container.type}-button-${
                     isInDocument ? 'document' : 'chat'
                   }`}
                   disabled={container.disabled || disabled}
                   onClick={() => {
-                    // handleClick(container.type);
+                    // Handle notes separately since it uses transcribeStore
+                    if (container.type === 'notes') {
+                      const isNotesActive = activeIcon.includes('notes');
+                      setShowNotes(!isNotesActive);
+                    }
 
-                    setActiveIcon([container.type]);
-
-                    // if (activeIcon.includes(container.type)) {
-                    //   setActiveIcon([container.type]);
-                    // } else {
-                    //   setShowActivitySidebar(false);
-                    //   setActiveIcon([...activeIcon, container.type]);
-                    // }
+                    toggleActiveIcon({
+                      value: container.type,
+                      pathname,
+                    });
                   }}
                   icon={container.icon}
                   variant="ghost"
