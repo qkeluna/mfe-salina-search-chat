@@ -154,12 +154,12 @@ const Chat = () => {
     setActivePdfID,
     setShowAgentSidebar,
     setHasFiles,
-    showActivitySidebar,
     setShowActivitySidebar,
     setShowFilesSidebar,
     showPdfViewer,
     setShowPdfViewer,
     setSelectedModelObject,
+    activeIcon,
   } = useMainStore([
     'showAgentSidebar',
     'showFilesSidebar',
@@ -174,13 +174,13 @@ const Chat = () => {
     'setActivePdfID',
     'setShowAgentSidebar',
     'setHasFiles',
-    'showActivitySidebar',
     'setShowActivitySidebar',
     'setShowFilesSidebar',
     'showPdfViewer',
     'setShowPdfViewer',
     'selectedModelObject',
     'setSelectedModelObject',
+    'activeIcon',
   ]);
 
   const {
@@ -200,6 +200,8 @@ const Chat = () => {
     setIsError,
     setFileUploadError,
     setOpenRedirectModal,
+    setActivityHeader,
+    setActivityProgress,
   } = useChatStore([
     'setChat',
     'chat',
@@ -217,6 +219,8 @@ const Chat = () => {
     'setIsError',
     'setFileUploadError',
     'setOpenRedirectModal',
+    'setActivityHeader',
+    'setActivityProgress',
   ]);
 
   const { setShowPip, setResetPlayerState } = videoPlayerStore([
@@ -290,7 +294,9 @@ const Chat = () => {
   const [errorMsg, setErrorMsg] = useState<string | undefined>(undefined);
 
   const [clientHeight, setClientHeight] = useState(0);
-  const [timelineData, setTimelineData] = useState<ActivityItem[]>([]);
+  const [timelineData, setTimelineData] = useState<ActivityItem[]>([
+    // ...activitySidebarSampleData,
+  ]);
   const [parentX, setParentX] = useState(0);
 
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
@@ -788,6 +794,9 @@ const Chat = () => {
         setChatStoreBotTyping(false);
         await chatHistoryRefresh();
 
+        setActivityHeader('');
+        setActivityProgress(0);
+
         if (mode === 'short_summarize') {
           handleUpdateChatroom(currentRoomId as string, true, selectedModel);
           window.history.replaceState({}, '');
@@ -1067,7 +1076,7 @@ const Chat = () => {
         assistantMessages={pair.assistant}
         index={index}
         isLastPair={index === messagePairs.length - 1}
-        showActivitySidebar={showActivitySidebar}
+        // showActivitySidebar={showActivitySidebar}
         timelineData={timelineData}
         handleDeleteChat={handleDeleteChat}
         handleChatFeedback={handleChatFeedback}
@@ -1118,6 +1127,14 @@ const Chat = () => {
         files?: string;
         [key: string]: any; // for other possible key value pairs
       };
+
+      if (parseActivity.activity_header) {
+        setActivityHeader(parseActivity.activity_header);
+      }
+
+      if (parseActivity.progress !== undefined) {
+        setActivityProgress(parseActivity.progress);
+      }
 
       setTimelineData((prev) => {
         let newEntry: {
@@ -2017,7 +2034,7 @@ const Chat = () => {
                                   </div>
                                 </div>
 
-                                {showActivitySidebar && (
+                                {activeIcon.includes('activity-tracker') && (
                                   <div className="flex-shrink-0 bg-home-card min-h-[calc(100vh-61px)] w-fit">
                                     <ActivitySidebar
                                       timelineData={timelineData}
@@ -2034,7 +2051,7 @@ const Chat = () => {
                           <div
                             className={cn(
                               'flex items-stretch w-full',
-                              showActivitySidebar &&
+                              activeIcon.includes('activity-tracker') &&
                                 'fixed w-[calc(100%-394px)]',
                             )}
                           >
@@ -2128,8 +2145,6 @@ const Chat = () => {
             />
           )}
 
-          {isInChat && <AgentSidebar width="350px" />}
-
           {isInChat && showPdfViewer && (
             <ResizablePanel
               defaultSize={45}
@@ -2141,7 +2156,9 @@ const Chat = () => {
             </ResizablePanel>
           )}
 
-          {showNotes && !isInDocumentView && (
+          {isInChat && <AgentSidebar width="392px" />}
+
+          {activeIcon.includes('notes') && !isInDocumentView && (
             <AnimatePresence mode="popLayout">
               {isNotesClicked ? (
                 <ResizablePanel

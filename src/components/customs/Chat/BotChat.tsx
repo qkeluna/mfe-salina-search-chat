@@ -56,12 +56,12 @@ import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
+import { useDocumentMarkdownStore } from '@/zustand/stores/documentMarkdownStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import LazyLoader from '../AnimatedLoader/LazyLoader';
 import LottieReact from '../AnimatedLoader/LottieReact';
 import CustomCode from '../CustomElements/CustomCode';
 import SuggestedRepliesSkeleton from '../Skeletons/SuggestedRepliesSkeleton';
@@ -203,7 +203,6 @@ const BotChat = ({
     setShowMakeWithAiContent,
     setQuerySentence,
     setIsReferenceClicked,
-    activePdfTab,
   } = useMainStore([
     'generateImage',
     'useImageGenerator',
@@ -219,8 +218,8 @@ const BotChat = ({
     'setShowMakeWithAiContent',
     'setQuerySentence',
     'setIsReferenceClicked',
-    'activePdfTab',
   ]);
+  const { activePdfTab } = useDocumentMarkdownStore();
 
   const { uploadToApp } = useUploadStore();
   const { salinaToken } = useAuthStore();
@@ -486,7 +485,7 @@ const BotChat = ({
           isInDocumentView && 'px-4',
         )}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex invisible items-center gap-2">
           {isRequestPending && isLastMessage ? (
             <div className="w-8 aspect-square">
               <LottieReact animationData={LogoLoader} />
@@ -527,7 +526,8 @@ const BotChat = ({
                 id="lazy-loader-text-chatroom"
                 data-testid="lazy-loader"
               >
-                <LazyLoader parentClassName="bg-transparent" />
+                {/* <LazyLoader parentClassName="bg-transparent" /> */}{' '}
+                {/** comment this out for now since the activity tracker indicates loading state */}
               </div>
             )
           ) : imageUrl === '' && imageErrorMsg ? (

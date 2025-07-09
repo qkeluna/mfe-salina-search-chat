@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-unstable-nested-components */
+import Icon from '@/assets/icons/Icon';
 import CustomCode from '@/components/customs/CustomElements/CustomCode';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -8,12 +9,9 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
-import {
-  getFileExtension,
-  getFileTypeIconForAttachment,
-} from '@/lib/helpers/getFileTypeIcon';
 import { getFqdn, getImageUrl } from '@/lib/helpers/getFqdn';
 import { getInitials } from '@/lib/helpers/getInitials';
+import { videoType } from '@/lib/static/videoType';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { SearchIcon } from 'lucide-react';
@@ -157,9 +155,18 @@ const ActivityTrackerItem = ({
   if (file) {
     return (
       <div className="flex w-full gap-2 p-2 items-center">
-        <p className="w-[1.3rem] flex-shrink-0">
-          {getFileTypeIconForAttachment(`${getFileExtension(file.file_name)}`)}
-        </p>
+        <div
+          className={cn(
+            'w-[1.3rem] h-4 flex items-center mt-0',
+            file.file_type === 'audio' && 'w-[1rem]',
+          )}
+        >
+          <div className="[&>*]:!mt-0">
+            {videoType[file.file_type || 'video'] || (
+              <Icon.File className="text-[#3090FB]" />
+            )}
+          </div>
+        </div>
         <p className="w-full truncate">{file.file_name} </p>
       </div>
     );

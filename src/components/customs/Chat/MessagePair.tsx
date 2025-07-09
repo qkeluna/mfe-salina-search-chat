@@ -8,6 +8,7 @@ import {
   MessageType,
 } from '@/lib/typings/IBebotChatHistory';
 import { HandleQueryType } from '@/lib/typings/ISalina';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import UserChat from './UserChat';
 import BotChat from './BotChat';
 import AgentSelected from './AgentSelected';
@@ -19,7 +20,6 @@ interface MessagePairProps {
   assistantMessages: MessageType[];
   index: number;
   isLastPair: boolean;
-  showActivitySidebar: boolean;
   timelineData: ActivityItem[];
   handleDeleteChat: (payload: IDeleteChatRequestPayload) => void;
   handleChatFeedback: (payload: IChatFeedbackRequestPayload) => void;
@@ -56,7 +56,6 @@ const MessagePair = ({
   assistantMessages,
   index,
   isLastPair,
-  showActivitySidebar,
   timelineData,
   handleDeleteChat,
   handleChatFeedback,
@@ -77,6 +76,7 @@ const MessagePair = ({
   isChatHistoryLoading,
   isFetchingChatHistory,
 }: MessagePairProps) => {
+  const { activeIcon } = useMainStore(['activeIcon']);
   const isLastMessage = isLastPair;
 
   return (
@@ -104,27 +104,51 @@ const MessagePair = ({
         <div className="w-full">
           <div className="flex-col max-w-[600px] mx-auto py-5 max-[1100px]:px-4">
             {/* User Messages */}
-            {userMessages.map((userMessage, userIndex) => (
-              <UserChat
-                message={userMessage.message}
-                key={`${userMessage.id}-${userIndex}`}
-                // file={userMessage.file}
-                file={userMessage.file?.map((fileItem, fileIndex) => ({
-                  ...fileItem,
-                  file_id: userMessage.file_id?.[fileIndex], // assuming the arrays have the same length
-                }))}
-                id={userMessage.id}
-                handleDeleteChat={handleDeleteChat}
-                feedback={userMessage.feedback}
-                handleChatFeedback={handleChatFeedback}
-                createdDate={userMessage.createdDate}
-                isLoading={isBotTyping}
-                pairIndex={index + 1}
-                isBotTyping={isBotTyping}
-                isDeleting={isDeleting}
-                messagePair={messagePair}
-              />
-            ))}
+            {userMessages.map((userMessage, userIndex) => {
+              const file = userMessage.file?.map((fileItem, fileIndex) => ({
+                ...fileItem,
+                file_id: userMessage.file_id?.[fileIndex], // assuming the arrays have the same length
+              }));
+
+              return (
+                <>
+                  <UserChat
+                    message={userMessage.message}
+                    key={`${userMessage.id}-${userIndex}`}
+                    // file={userMessage.file}
+                    file={file}
+                    id={userMessage.id}
+                    handleDeleteChat={handleDeleteChat}
+                    feedback={userMessage.feedback}
+                    handleChatFeedback={handleChatFeedback}
+                    createdDate={userMessage.createdDate}
+                    isLoading={isBotTyping}
+                    pairIndex={index + 1}
+                    isBotTyping={isBotTyping}
+                    isDeleting={isDeleting}
+                    messagePair={messagePair}
+                  />
+
+                  {/* activity tracker */}
+                  <ActivitySidebar
+                    isLastMessage={isLastMessage}
+                    file={file}
+                    isRequestPending={isRequestPending}
+                    inChatHistory
+                    timelineData={timelineData}
+                    sources={
+                      assistantMessages[0]?.scrapedLinks &&
+                      assistantMessages[0]?.scrapedLinks.length > 0
+                        ? assistantMessages[0].scrapedLinks
+                        : undefined
+                    }
+                    activities={assistantMessages[0]?.metadata?.activities}
+                    isPrevious={!isLastMessage}
+                    messages={messages}
+                  />
+                </>
+              );
+            })}
 
             {query && fileParams && (
               <UserChat
@@ -200,7 +224,7 @@ const MessagePair = ({
       </div>
 
       {/* Activity Sidebar */}
-      {showActivitySidebar && (
+      {activeIcon.includes('activity-tracker') && (
         <div
           className={cn(
             'flex-shrink-0 w-fit bg-home-card',

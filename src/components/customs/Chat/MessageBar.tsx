@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable radix */
@@ -232,6 +233,7 @@ const MessageBar = ({
     'setModalConfig',
     'closeModal',
     'setActiveIcon',
+    'activeIcon',
   ]);
 
   const { showNotes, setShowNotes } = transcribeStore([
@@ -326,6 +328,7 @@ const MessageBar = ({
           setHeight(textareaRef.current.clientHeight);
           setClientHeight(newHeight - 60);
         } else {
+          setHeight(56);
           setHeight(56);
           setClientHeight(0);
         }
@@ -630,7 +633,7 @@ const MessageBar = ({
                 onClick={() => {
                   setShowFilesSidebar(true);
                   setShowActivitySidebar(false);
-                  setActiveIcon('files');
+                  setActiveIcon(['files']);
                 }}
               >
                 <p className="flex items-center gap-2 text-xs font-medium text-text-paragraph">
@@ -670,7 +673,7 @@ const MessageBar = ({
               <Button
                 data-testid="context-clear-button-chatroom"
                 id="context-clear-button-chatroom"
-                className="absolute p-0 transform -translate-y-1/2 bg-transparent hover:bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2"
+                className="absolute p-0 transform -translate-y-1/2 bg-transparent hover:bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2 w-fit"
                 variant="ghost"
                 loading={isClearingContext}
                 onClick={() => {
@@ -1222,7 +1225,7 @@ const MessageBar = ({
                       }
                       onClick={() => {
                         setShowAgentSidebar(!showAgentSidebar);
-                        setActiveIcon(showAgentSidebar ? '' : 'agents');
+                        setActiveIcon(['agents']);
                         setShowFilesSidebar(false);
                         setCurrentChatId(id);
 

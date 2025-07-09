@@ -65,7 +65,7 @@ const ModelSelection = () => {
         <SelectTrigger
           hasChevron={false} // remove pointer events when selection is needed
           id="select-model-home"
-          className="text-xs font-medium h-full px-2.5 flex items-center gap-1 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:text-text-paragraph rounded-md hover:bg-hover-icon pointer-events-none" // remove pointer events when selection is needed
+          className="text-xs font-medium w-fit h-8 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-icon pointer-events-none"
           disabled={!!generateImage}
         >
           <SelectValue />

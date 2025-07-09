@@ -10,13 +10,12 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import useMediaQuery from '@/hooks/useMediaQuery';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 
 interface IContainer {
@@ -25,6 +24,7 @@ interface IContainer {
   isFor: string;
   disabled?: boolean;
   hidden?: boolean;
+  active?: boolean;
 }
 interface ChatIconProps {
   className?: string;
@@ -38,44 +38,22 @@ const ChatIconSection = ({
   tooltipView,
 }: ChatIconProps) => {
   const {
-    showAgentSidebar,
-    showFilesSidebar,
-    showDocumentChat,
-    showPdfViewer,
-    showMakeWithAiContent,
     disableAgentSidebar,
-    setShowAgentSidebar,
-    setShowFilesSidebar,
-    setShowDocumentChat,
-    setShowPdfViewer,
-    setShowActivitySidebar,
-    setShowMakeWithAiContent,
     hasFiles,
     activeIcon,
     setActiveIcon,
+    toggleActiveIcon,
   } = useMainStore([
-    'showAgentSidebar',
-    'showFilesSidebar',
-    'showDocumentChat',
-    'showPdfViewer',
-    'showMakeWithAiContent',
     'disableAgentSidebar',
-    'setShowAgentSidebar',
-    'setShowFilesSidebar',
-    'setShowDocumentChat',
-    'setShowPdfViewer',
-    'setShowActivitySidebar',
-    'setShowMakeWithAiContent',
     'hasFiles',
     'activeIcon',
     'setActiveIcon',
+    'toggleActiveIcon',
   ]);
-  const { setShowPip, showPip, setIsVideoPlaying } = videoPlayerStore([
-    'setShowPip',
-    'showPip',
-    'setIsVideoPlaying',
-  ]);
-  const { videoLink, showNotes, setShowNotes } = transcribeStore([
+
+  const { setShowNotes } = transcribeStore(['setShowNotes']);
+
+  const { videoLink } = transcribeStore([
     'videoLink',
     'showNotes',
     'setShowNotes',
@@ -85,6 +63,7 @@ const ChatIconSection = ({
     'isUploadingFile',
     'isError',
   ]);
+
   const { uploadToApp } = useUploadStore();
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
@@ -93,159 +72,34 @@ const ChatIconSection = ({
     pathname.includes('document/makewithai') ||
     pathname.includes('document/translate');
 
-  const isPortrait = useMediaQuery('(orientation: portrait)');
-
   const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
-
-  const handleClick = (type: string) => {
-    switch (type) {
-      case 'files':
-        setShowAgentSidebar(false);
-        setShowFilesSidebar(!showFilesSidebar);
-        setActiveIcon(showFilesSidebar ? '' : 'files');
-        setShowNotes(false);
-        setShowActivitySidebar(false);
-
-        if (showFilesSidebar && !isInDocument) {
-          setShowActivitySidebar(true);
-        }
-
-        if (isInTranslateAI) {
-          setShowPdfViewer(false);
-          setShowDocumentChat(false);
-          setShowMakeWithAiContent(true);
-        }
-        if (isInChatRoute || (isInDocument && isPortrait)) {
-          setShowPdfViewer(false);
-        }
-        break;
-      case 'agents':
-        setShowAgentSidebar(!showAgentSidebar);
-        setActiveIcon(showAgentSidebar ? '' : 'agents');
-        setShowFilesSidebar(false);
-        setShowNotes(false);
-        setShowActivitySidebar(false);
-
-        if (showAgentSidebar && !isInDocument) {
-          setShowActivitySidebar(true);
-        }
-
-        if (isInTranslateAI) {
-          setShowDocumentChat(false);
-          setShowPdfViewer(false);
-          setShowMakeWithAiContent(true);
-        }
-
-        if (isInChatRoute || (isInDocument && isPortrait)) {
-          setShowPdfViewer(false);
-        }
-
-        break;
-      case 'pip':
-        setShowPip(!showPip);
-        setIsVideoPlaying(false);
-        // setVideoPlayer({
-        //   ...videoPlayer,
-        //   videoIsPlaying: false,
-        // });
-        break;
-      case 'pdf':
-        if (isInTranslateAI) {
-          if (!showMakeWithAiContent && showPdfViewer) {
-            setShowMakeWithAiContent(true);
-            setShowPdfViewer(false);
-          }
-
-          if (showDocumentChat && showPdfViewer) {
-            setShowPdfViewer(false);
-          } else {
-            setShowPdfViewer(!showPdfViewer);
-            setActiveIcon(showPdfViewer ? '' : 'pdf');
-            setShowActivitySidebar(false);
-
-            if (showPdfViewer && !isInDocument) {
-              setShowActivitySidebar(true);
-            }
-
-            if (isInTranslateAI) {
-              setShowAgentSidebar(false);
-              setShowNotes(false);
-              setShowDocumentChat(false);
-              setShowFilesSidebar(false);
-            }
-
-            if (isInDocument && isPortrait) {
-              setShowAgentSidebar(false);
-              setShowNotes(false);
-              setShowFilesSidebar(false);
-            }
-          }
-        } else {
-          setShowPdfViewer(!showPdfViewer);
-          setShowActivitySidebar(false);
-
-          if (showPdfViewer && !isInDocument) {
-            setShowActivitySidebar(true);
-          }
-
-          if (isInDocument && isPortrait) {
-            setShowAgentSidebar(false);
-            setShowNotes(false);
-            setShowFilesSidebar(false);
-          }
-        }
-
-        break;
-      case 'chat':
-        setShowDocumentChat(true);
-
-        if (isInTranslateAI) {
-          setShowPdfViewer(false);
-          setShowFilesSidebar(false);
-          setShowDocumentChat(!showDocumentChat);
-          setActiveIcon(showDocumentChat ? '' : 'chat');
-          setShowMakeWithAiContent(true);
-        }
-        setActiveIcon(isInTranslateAI && showDocumentChat ? '' : 'chat');
-        setShowAgentSidebar(false);
-        setShowNotes(false);
-
-        break;
-      case 'notes':
-        setShowNotes(!showNotes);
-        setActiveIcon(showNotes ? '' : 'notes');
-        setShowAgentSidebar(false);
-        setShowFilesSidebar(false);
-        setShowActivitySidebar(false);
-
-        if (showNotes && !isInDocument) {
-          setShowActivitySidebar(true);
-        }
-
-        if (isInTranslateAI) {
-          setShowPdfViewer(false);
-          setShowDocumentChat(false);
-          setShowMakeWithAiContent(true);
-        }
-        if (isInChatRoute || (isInDocument && isPortrait)) {
-          setShowPdfViewer(false);
-        }
-
-        break;
-      default:
-        setActiveIcon('');
-        return null;
-    }
-  };
 
   const VIDEOCONTAINERS: IContainer[] = [
     {
       icon: (
-        <Icon.ChatBubbleIcon
+        <Icon.ActivityListIcon
           className={cn(
             'text-icon-main stroke-icon-main',
-            showDocumentChat && 'text-primary-500 stroke-primary-500',
+            activeIcon.includes('activity-tracker') &&
+              'text-primary-500 stroke-primary-500',
+          )}
+        />
+      ),
+      type: 'activity-tracker',
+      isFor: 'Activity Tracker',
+      disabled: false,
+      hidden: isInTranslateAI,
+    },
+    {
+      icon: (
+        <Icon.ChatBubbleIcon
+          className={cn(
+            'text-icon-main stroke-icon-main ',
+            activeIcon.includes('chat') &&
+              'text-primary-500 stroke-primary-500',
+
+            !isInTranslateAI && 'text-primary-500 stroke-primary-500',
           )}
         />
       ),
@@ -257,13 +111,14 @@ const ChatIconSection = ({
         isUploadingFile ||
         uploadToApp.UploadedFiles.length !== 0,
       hidden: !isInDocument,
+      active: !isInTranslateAI,
     },
     {
       icon: (
         <Icon.Astronaut
           className={cn(
             'w-5 h-5 text-icon-main',
-            showAgentSidebar && 'text-primary-500',
+            activeIcon.includes('agents') && 'text-primary-500',
           )}
         />
       ),
@@ -276,7 +131,7 @@ const ChatIconSection = ({
         <Icon.PictureInPicture
           className={cn(
             'w-5 h-5 text-icon-main',
-            showPip && 'text-primary-500',
+            activeIcon.includes('pip') && 'text-primary-500',
           )}
         />
       ),
@@ -290,7 +145,10 @@ const ChatIconSection = ({
         <Icon.File
           width={20}
           height={20}
-          className={cn('text-icon-main', showPdfViewer && 'text-[#E05044]')}
+          className={cn(
+            'text-icon-main',
+            activeIcon.includes('pdf') && 'text-[#E05044]',
+          )}
         />
       ),
       type: 'pdf',
@@ -308,13 +166,12 @@ const ChatIconSection = ({
         <Icon.Note
           className={cn(
             'w-5 h-5 text-icon-main',
-            showNotes && 'text-primary-500',
+            activeIcon.includes('notes') && 'text-primary-500',
           )}
         />
       ),
       type: 'notes',
       isFor: 'Notes',
-      // disabled: !isInDocument && !isInChatRoute,
       disabled:
         (isInTranslateAI && isBotTyping) ||
         isUploadingFile ||
@@ -326,7 +183,7 @@ const ChatIconSection = ({
         <Icon.Folder2
           className={cn(
             'w-5 h-5 text-icon-main',
-            showFilesSidebar && 'text-primary-500',
+            activeIcon.includes('files') && 'text-primary-500',
           )}
         />
       ),
@@ -340,6 +197,17 @@ const ChatIconSection = ({
       hidden: isInDocument && !chatroomIdFromParams,
     },
   ];
+
+  // Initialize active icons on document load
+  useEffect(() => {
+    if (isInDocument && !isInTranslateAI) {
+      setActiveIcon(['chat', 'pdf']);
+    } else if (isInDocument && isInTranslateAI) {
+      setActiveIcon(['pdf']);
+    } else {
+      setActiveIcon(['chat']);
+    }
+  }, [isInDocument, isInTranslateAI, setActiveIcon]);
 
   return (
     <div
@@ -357,25 +225,36 @@ const ChatIconSection = ({
             >
               <div className="mx-[.5rem]">
                 <Button
-                  // hidden={container.hidden}
                   id={`${container.type}-button-${
                     isInDocument ? 'document' : 'chat'
                   }`}
                   disabled={container.disabled || disabled}
-                  onClick={() => handleClick(container.type)}
+                  onClick={() => {
+                    // Handle notes separately since it uses transcribeStore
+                    if (container.type === 'notes') {
+                      const isNotesActive = activeIcon.includes('notes');
+                      setShowNotes(!isNotesActive);
+                    }
+
+                    toggleActiveIcon({
+                      value: container.type,
+                      pathname,
+                    });
+                  }}
                   icon={container.icon}
                   variant="ghost"
                   childClass="gap-0"
                   className={cn(
                     'p-1 h-7 hover:bg-hover-main',
-                    activeIcon === container.type &&
+                    activeIcon.includes(container.type) &&
                       'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+                    container.active && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
                   )}
                 />
               </div>
             </TooltipTrigger>
             {!container.disabled && (
-              <TooltipContent side={tooltipView}>
+              <TooltipContent className="capitalize" side={tooltipView}>
                 <p>Open {container.isFor}</p>
               </TooltipContent>
             )}
