@@ -34,7 +34,7 @@ const FileCard = ({ file }: Props) => {
         </div>
         <div className="flex flex-col items-start justify-start ml-2 text-text-paragraph">
           <span className="w-full text-base font-medium">
-            {ellipseText(file.file_name || file.title || '', 40)}
+            {ellipseText(file.file_name || file.title || '', 50)}
           </span>
 
           <span className="text-xs text-placeholder-main">
@@ -54,13 +54,10 @@ const FileCard = ({ file }: Props) => {
       <FileCardProgressbar
         fileId={file.file_id!}
         status={({
-          status,
-          progress,
+          // status,
+          // progress,
           isProgressVisible: isProgressVisibleChild,
         }) => {
-          console.log('status', status);
-          console.log('progress', progress);
-          console.log('isProgressVisible', isProgressVisibleChild);
           setIsProgressVisible(isProgressVisibleChild || false);
         }}
       />

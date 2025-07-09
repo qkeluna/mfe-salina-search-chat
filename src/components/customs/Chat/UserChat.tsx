@@ -146,7 +146,7 @@ const UserChat = ({
           <div
             className={cn(
               'bg-user-chat min-w-full w-full text-left px-4 py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph mb-2',
-              // file && 'bg-transparent px-0 py-0 mb-0',
+              file && 'bg-transparent px-0 py-0 mb-0',
               // makewithairoute &&
               //   !makewithaidocs &&
               //   'min-w-0 w-full relative xl:max-w-[320px] max-w-[260px]',

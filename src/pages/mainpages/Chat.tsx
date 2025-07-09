@@ -200,6 +200,8 @@ const Chat = () => {
     setIsError,
     setFileUploadError,
     setOpenRedirectModal,
+    setActivityHeader,
+    setActivityProgress,
   } = useChatStore([
     'setChat',
     'chat',
@@ -217,6 +219,8 @@ const Chat = () => {
     'setIsError',
     'setFileUploadError',
     'setOpenRedirectModal',
+    'setActivityHeader',
+    'setActivityProgress',
   ]);
 
   const { setShowPip, setResetPlayerState } = videoPlayerStore([
@@ -790,6 +794,9 @@ const Chat = () => {
         setChatStoreBotTyping(false);
         await chatHistoryRefresh();
 
+        setActivityHeader('');
+        setActivityProgress(0);
+
         if (mode === 'short_summarize') {
           handleUpdateChatroom(currentRoomId as string, true, selectedModel);
           window.history.replaceState({}, '');
@@ -1120,6 +1127,14 @@ const Chat = () => {
         files?: string;
         [key: string]: any; // for other possible key value pairs
       };
+
+      if (parseActivity.activity_header) {
+        setActivityHeader(parseActivity.activity_header);
+      }
+
+      if (parseActivity.progress !== undefined) {
+        setActivityProgress(parseActivity.progress);
+      }
 
       setTimelineData((prev) => {
         let newEntry: {

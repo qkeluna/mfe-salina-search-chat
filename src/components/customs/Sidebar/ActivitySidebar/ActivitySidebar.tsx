@@ -83,12 +83,17 @@ const ActivitySidebar = ({
 
   // Stores
   const { timers, setTimers, updateTimer } = useChatroomStore();
-  const { isDoneGeneratingActivity, setIsDoneGeneratingActivity, chat } =
-    useChatStore([
-      'isDoneGeneratingActivity',
-      'setIsDoneGeneratingActivity',
-      'chat',
-    ]);
+  const {
+    isDoneGeneratingActivity,
+    setIsDoneGeneratingActivity,
+    chat,
+    setActivityDuration,
+  } = useChatStore([
+    'isDoneGeneratingActivity',
+    'setIsDoneGeneratingActivity',
+    'chat',
+    'setActivityDuration',
+  ]);
 
   // Services
   const { updateActivityMetadata } = chatHistoryService();
@@ -421,6 +426,8 @@ const ActivitySidebar = ({
         }
       });
 
+      setActivityDuration(newTotalDuration.toFixed(2));
+
       if (
         timelineData.length > 0 &&
         containsKeywords(
@@ -455,7 +462,7 @@ const ActivitySidebar = ({
         isLastMessage={isLastMessage}
         file={file}
         isInChatHistory={inChatHistory}
-        // type="tasks"
+        type="tasks"
         headerTitle={
           <div className="flex items-center gap-2 ">
             <Icon.CheckCalendar />
@@ -479,14 +486,12 @@ const ActivitySidebar = ({
             />
           </div>
         }
-        hasSources={!!(sources && sources.length > 0)}
       />
 
       {sources && sources.length > 0 && (
         <ActivityCard
           isInChatHistory={inChatHistory}
-          // type="sources"
-          // hasSources
+          type="sources"
           headerTitle={
             <div className="flex items-center gap-2">
               <DashboardIcon height={22} width={22} />

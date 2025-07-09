@@ -2,28 +2,27 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import fileGif from '@/assets/gif/file.gif';
+import Icon from '@/assets/icons/Icon';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { Progress } from '@/components/ui/progress';
 import { FileItem } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
-import LogoLoader from '@/assets/lottie-files/animation-logo-30x30.json';
-import { Progress } from '@/components/ui/progress';
+import { useChatStore } from '@/zustand/stores/chatStore';
 import { motion } from 'framer-motion';
-import FileCardProgressbar from '../../Chat/FileCardProgressbar';
-import LottieReact from '../../AnimatedLoader/LottieReact';
+import ActivityLoader from '../../AnimatedLoader/ActivityLoader';
 // import LottieReact from '../../AnimatedLoader/LottieReact';
 
 interface Props {
   headerTitle: React.ReactNode;
   children?: React.ReactNode;
-  hasSources?: boolean;
-  // type?: 'tasks' | 'sources';
+  type?: 'tasks' | 'sources';
   file?: FileItem[];
-  isInChatHistory?: boolean;
+  isInChatHistory?: boolean; // check if the activity card is part of the chat
   isRequestPending?: boolean; // check until streaming is done
   isLastMessage?: boolean; // check if the message is the last message
 }
@@ -31,12 +30,19 @@ interface Props {
 const ActivityCard = ({
   headerTitle,
   children,
-  hasSources,
   file,
   isInChatHistory,
   isRequestPending,
   isLastMessage,
+  type,
 }: Props) => {
+  const { activityHeaderTitle, activityProgress, activityDuration } =
+    useChatStore([
+      'activityHeaderTitle',
+      'activityProgress',
+      'activityDuration',
+    ]);
+
   return (
     <motion.div
       className="w-full p-1"
@@ -52,17 +58,22 @@ const ActivityCard = ({
     >
       <div
         className={cn(
-          'w-full ',
+          'w-full',
           isInChatHistory &&
-            'border-2 border-stroke-main rounded-md p-2 overflow-hidden',
+            'border-2 border-stroke-main rounded-md overflow-hidden',
         )}
       >
         {/* isInChatHistory && isRequestPending && isLastMessage */}
         {isInChatHistory && isRequestPending && isLastMessage ? (
           <>
-            <div className="flex-1 w-full flex gap-2 items-center">
+            <div
+              className={cn(
+                'flex-1 w-full flex gap-6 items-center pt-4',
+                file && file.length > 0 && 'pr-4',
+              )}
+            >
               <div className="w-full">
-                {file ? (
+                {/* {file ? (
                   file.map((fileItem) => (
                     <div key={fileItem.file_id} className="w-full pl-[1rem]">
                       <FileCardProgressbar
@@ -71,17 +82,34 @@ const ActivityCard = ({
                       />
                     </div>
                   ))
-                ) : (
-                  <div className="w-full pl-4 pr-2">
-                    <p className="font-bold text-text-paragraph">
-                      Uploading...
+                ) : ( */}
+                <div className="w-full pl-4 pr-2 flex flex-col gap-3">
+                  <p className="font-semibold text-sm text-text-paragraph">
+                    {activityHeaderTitle ||
+                      'Analyzing Query Intent and Context...'}
+                  </p>
+                  <Progress
+                    indicatorColor="bg-primary-main"
+                    value={activityProgress}
+                  />
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center justify-center gap-1 text-xxs text-[#71717A]">
+                      <Icon.ClockOutlined
+                        width={12}
+                        height={13}
+                        className="text-[#71717A]"
+                      />
+                      {activityDuration}s
+                    </span>
+                    <p className="text-placeholder-dark text-xs text-right">
+                      {activityProgress} %
                     </p>
-                    <Progress indicatorColor="bg-primary-main" value={50} />
-                    <p className="text-text-paragraph text-right"> %</p>
                   </div>
-                )}
+                </div>
+                {/* )} */}
               </div>
 
+              {/* file && file.length > 0 */}
               {file && file.length > 0 ? (
                 <div className="bg-home-card h-[5rem] w-[5.5rem] overflow-hidden px-[1.2rem] py-[1.2rem] rounded-md">
                   <div className="overflow-hidden h-full w-full">
@@ -93,22 +121,7 @@ const ActivityCard = ({
                   </div>
                 </div>
               ) : (
-                // better to make this a seperate component to have its own state
-                <div
-                  className={cn(
-                    'rounded-lg py-[1.5rem] pl-[3.4rem] pr-10 rotate-[var(--rotateVal)] relative',
-                    'before:content-[""] before:absolute before:w-[150%] before:h-full  before:top-0 before:left-0 before:rounded-lg before:border-2 before:border-stroke-main before:translate-x-[1%] before:pr-10',
-                  )}
-                  style={
-                    {
-                      '--rotateVal': '5deg',
-                    } as React.CSSProperties
-                  }
-                >
-                  <div className="flex items-center gap-2 w-[2rem]">
-                    <LottieReact animationData={LogoLoader} />
-                  </div>
-                </div>
+                <ActivityLoader />
               )}
             </div>
             <div className="w-full text-text-paragraph">{children}</div>
@@ -117,7 +130,8 @@ const ActivityCard = ({
           <ActivitySideBarData
             headerTitle={headerTitle}
             children={children}
-            hasSources={hasSources}
+            isInChatHistory={isInChatHistory}
+            type={type}
           />
         )}
       </div>
@@ -130,40 +144,44 @@ export default ActivityCard;
 interface ActivitySideBarDataProps {
   headerTitle: React.ReactNode;
   children?: React.ReactNode;
-  hasSources?: boolean;
+  isInChatHistory?: boolean; // check if the activity card is part of the chat
+  type?: 'tasks' | 'sources';
 }
 
 const ActivitySideBarData = ({
   headerTitle,
   children,
-  hasSources,
+  isInChatHistory,
+  type,
 }: ActivitySideBarDataProps) => {
   return (
     <Accordion
       type="single"
       collapsible
       className="w-full"
-      defaultValue={hasSources ? '' : 'item-1'}
+      defaultValue={isInChatHistory ? '' : 'item-1'}
     >
       <AccordionItem
-        className="w-full h-fit  bg-background-main rounded-md px-4 text-text-paragraph"
+        className="w-full h-fit bg-background-main rounded-md px-4 text-text-paragraph"
         value="item-1"
       >
         <AccordionTrigger
-          className={cn(
-            'flex items-center justify-between cursor-pointer',
-            // !hasSources &&'pointer-events-none',
-          )}
+          className="flex items-center justify-between cursor-pointer"
           hasChevron
         >
-          {headerTitle}
+          {isInChatHistory && type === 'tasks' ? (
+            <span className="flex items-center gap-2">
+              <Icon.CheckCircle className="text-accent-main size-6" fillColor />
+              <p className="text-icon-main font-semibold text-sm">
+                Analysis Complete
+              </p>
+            </span>
+          ) : (
+            headerTitle
+          )}
         </AccordionTrigger>
-        <AccordionContent className="w-full">
+        <AccordionContent className="w-full" isInChatHistory={isInChatHistory}>
           {children}
-          {/* {type === 'tasks' && !hasSources && !collapse && children} */}
-          {/* {type === 'tasks' && hasSources && collapse && children} */}
-
-          {/* {type === 'sources' && !collapse && children} */}
         </AccordionContent>
       </AccordionItem>
     </Accordion>
