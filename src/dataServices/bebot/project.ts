@@ -7,7 +7,7 @@ import {
   IUpdateProjectRequestPayload,
 } from '@/lib/typings/IProject';
 import { BEBOT } from '@/shared/endpoints/endpoints';
-import { useInfiniteQuery } from 'react-query';
+import { useInfiniteQuery, useQuery } from 'react-query';
 
 const { GET, POST, DELETE, PUT } = useAxios();
 
@@ -27,6 +27,27 @@ export const projectHistoryService = () => {
       params: payload,
     });
     return response.data;
+  };
+
+  const getProject = ({
+    payload,
+    enabled,
+    queryKeyName,
+    staleTime = Infinity,
+  }: {
+    payload: IGetProjectRequestPayload;
+    enabled?: boolean;
+    queryKeyName?: string;
+    staleTime?: number;
+  }) => {
+    return useQuery<IGetProjectResponsePayload, Error>(
+      [queryKeyName || 'project', payload],
+      () => getProjectsDao(payload),
+      {
+        enabled: enabled && !!payload,
+        staleTime,
+      },
+    );
   };
 
   const getProjects = ({
@@ -82,6 +103,7 @@ export const projectHistoryService = () => {
 
   return {
     createProject,
+    getProject,
     getProjects,
     updateProject,
     deleteProject,

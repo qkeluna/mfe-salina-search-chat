@@ -91,6 +91,8 @@
     /* icon */
     --color-icon-main: 1 1 11;
     --color-info-circle: 3 49 89;
+    --color-icon-library: 44 132 219;
+    --color-icon-project: 230 243 255;
 
     /* stroke */
     --color-stroke-main:var(--color-neutral-stroke);
@@ -147,6 +149,8 @@
     /* icon */
     --color-icon-main: var(--color-neutral-white);
     --color-info-circle: 5 84 153;
+    --color-icon-library: 44 132 219;
+    --color-icon-project: 230 243 255;
 
     /* stroke */
     --color-stroke-main: 108 106 96;

@@ -25,12 +25,15 @@ import { useLocation, useNavigate } from 'react-router-dom';
 // import { useUploadVideoFile } from '@/dataServices/salina';
 // import useUploadFile from '@/hooks/useUploadFile';
 // import { MessageType } from '@/lib/typings/IBebotChatHistory';
+import BodyText from '@/components/customs/Typography/BodyText';
+import Flex from '@/components/customs/Wrappers/Flex';
 import { CONFIG } from '@/config/config';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { fileTypeChecker } from '@/lib/helpers/stringHelpers';
 import { ICreateChatRoomResponsePayload } from '@/lib/typings/IBebotChatroom';
 import { UploadedFileProps } from '@/lib/typings/IUpload';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -38,9 +41,6 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import sign from 'jwt-encode';
-import BodyText from '@/components/customs/Typography/BodyText';
-import Flex from '@/components/customs/Wrappers/Flex';
-import { useWebSocket } from '@/providers/WebsocketProvider';
 
 interface Props {
   setActiveMode: (mode: 'none' | 'upload' | 'link') => void;
@@ -50,6 +50,7 @@ interface Props {
   canUploadVideos?: boolean;
   multipleFiles?: boolean;
   uploadFrom?: '/chat';
+  projectId?: string;
 }
 
 const FromComputer = ({
@@ -135,6 +136,7 @@ const FromComputer = ({
       const response = await uploadMutation({
         file_upload: file,
         platform: 'unified',
+        project_id: files[0]?.project_id,
         logs_parameter: geoInfo
           ? {
               ip: geoInfo.ip,

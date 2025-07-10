@@ -3,7 +3,9 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-underscore-dangle */
+import Icon from '@/assets/icons/Icon';
 import { toast } from '@/components/ui/use-toast';
+import { useFileServices } from '@/dataServices/bebot/getFiles';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { uploadProgressService } from '@/dataServices/bebot/uploadProgress';
 import {
@@ -18,34 +20,32 @@ import {
   persistVideoBase64IDB,
   persistVideoDataIDB,
 } from '@/lib/helpers/localforagehelper';
-import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
-import { videoType } from '@/lib/static/videoType';
 import {
   formatBytes,
   getFileTypeForTranscript,
   getTotalPercentage,
   uploadFileTypeChecker,
 } from '@/lib/helpers/stringHelpers';
+import { chatLang } from '@/lib/lang/chatLang';
 import { chatWithVideo } from '@/lib/lang/chatWithVideoLang';
+import { transcriptionProcessLang } from '@/lib/lang/transcriptionProcessLang';
+import { videoType } from '@/lib/static/videoType';
 import { IUploadRequestPayload } from '@/lib/typings/IBebotUpload';
 import { ITranscribeSchema } from '@/lib/typings/ISalina';
 import { IPart, LinkProps, UploadedFileProps } from '@/lib/typings/IUpload';
 import { cn, getFileExtension } from '@/lib/utils';
-import { useMainStore } from '@/zustand/stores/mainStore';
+import { useTheme } from '@/providers/ThemeProvider';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { fetchFile, toBlobURL } from '@ffmpeg/util';
+import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import { useFileServices } from '@/dataServices/bebot/getFiles';
-import { useWebSocket } from '@/providers/WebsocketProvider';
-import { useTheme } from '@/providers/ThemeProvider';
-import Icon from '@/assets/icons/Icon';
-import { chatLang } from '@/lib/lang/chatLang';
-import { transcriptionProcessLang } from '@/lib/lang/transcriptionProcessLang';
 import Avatar from '../Chat/Avatar';
 import ProgressBar from '../ProgressBar/ProgressBar';
 import BodyText from '../Typography/BodyText';
@@ -514,6 +514,10 @@ const UploadCard = ({
 
     if (currentChatRoomId) {
       commonPayload.chat_room_id = currentChatRoomId!;
+    }
+
+    if (upload.project_id) {
+      commonPayload.project_id = upload.project_id;
     }
 
     try {

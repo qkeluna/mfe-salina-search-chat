@@ -10,6 +10,7 @@ export type UploadedFileProps = {
   fileId?: string;
   chatroomId?: string;
   currentStatus?: string;
+  project_id?: string;
 } & (
   | { type: 'file'; file: File }
   | { type: 'link'; link: string }

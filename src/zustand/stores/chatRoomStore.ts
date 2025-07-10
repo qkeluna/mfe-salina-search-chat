@@ -5,8 +5,8 @@ import {
   IQueryParams,
   IReferenceClickPayload,
 } from '@/lib/typings/IBebotChatroom';
-import { persist, createJSONStorage } from 'zustand/middleware';
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 const defaultReferenceClick: IReferenceClickPayload = {
   chat_room_id: '',
