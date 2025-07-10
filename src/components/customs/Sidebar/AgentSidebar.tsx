@@ -69,17 +69,18 @@ const AgentSidebar = ({
   ]);
   const { user } = useAuthStore();
   const {
-    showAgentSidebar,
     setShowAgentSidebar,
     setModalConfig,
     setShowActivitySidebar,
     setActiveIcon,
+    activeIcon,
   } = useMainStore([
     'showAgentSidebar',
     'setShowAgentSidebar',
     'setModalConfig',
     'setShowActivitySidebar',
     'setActiveIcon',
+    'activeIcon',
   ]);
 
   const { chat, setChat, payloads } = useChatStore([
@@ -249,7 +250,7 @@ const AgentSidebar = ({
 
   return (
     <AnimatePresence mode="popLayout">
-      {showAgentSidebar && (
+      {activeIcon.includes('agents') && (
         <motion.div
           className={cn(
             'right-auto relative text-text-paragraph',
@@ -285,7 +286,7 @@ const AgentSidebar = ({
                   size={24}
                   onClick={() => {
                     setShowAgentSidebar(false);
-                    setActiveIcon('');
+                    setActiveIcon([]);
 
                     if (isInChat && !isInDocument) {
                       setShowActivitySidebar(true);

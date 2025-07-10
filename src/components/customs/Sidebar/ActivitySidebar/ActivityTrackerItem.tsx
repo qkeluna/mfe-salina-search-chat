@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-unstable-nested-components */
+import Icon from '@/assets/icons/Icon';
 import CustomCode from '@/components/customs/CustomElements/CustomCode';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -10,17 +11,14 @@ import {
 } from '@/components/ui/hover-card';
 import { getFqdn, getImageUrl } from '@/lib/helpers/getFqdn';
 import { getInitials } from '@/lib/helpers/getInitials';
+import { videoType } from '@/lib/static/videoType';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { SearchIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import { useSearchParams } from 'react-router-dom';
-import {
-  getFileExtension,
-  getFileTypeIconForAttachment,
-} from '@/lib/helpers/getFileTypeIcon';
+import remarkGfm from 'remark-gfm';
 import { SourceCard } from './SourceCard';
 
 interface ItemProps {
@@ -157,9 +155,18 @@ const ActivityTrackerItem = ({
   if (file) {
     return (
       <div className="flex w-full gap-2 p-2 items-center">
-        <p className="w-[1.3rem] flex-shrink-0">
-          {getFileTypeIconForAttachment(`${getFileExtension(file.file_name)}`)}
-        </p>
+        <div
+          className={cn(
+            'w-[1.3rem] h-4 flex items-center mt-0',
+            file.file_type === 'audio' && 'w-[1rem]',
+          )}
+        >
+          <div className="[&>*]:!mt-0">
+            {videoType[file.file_type || 'video'] || (
+              <Icon.File className="text-[#3090FB]" />
+            )}
+          </div>
+        </div>
         <p className="w-full truncate">{file.file_name} </p>
       </div>
     );
@@ -170,7 +177,7 @@ const ActivityTrackerItem = ({
       <Badge
         key={`query-${query.index}`}
         className={cn(
-          'mt-1 rounded-md hover:bg-input-and-foreground-main/60 border-stroke-main w-full',
+          'mt-1 rounded-md hover:bg-hover-main/60 border-stroke-main w-full',
           isMiniQuery ? 'max-w-full' : 'max-w-[225px]',
         )}
         variant="outline"
@@ -226,7 +233,7 @@ const ActivityTrackerItem = ({
                 {renderAvatar(url, source.website_name || '')}
                 {source.website_name}
               </span>
-              <p className="line-clamp-4 text-xs w-full font-normal">
+              <p className="line-clamp-4 text-xs leading-[1.6] w-full font-normal">
                 {source.content}
               </p>
             </a>
@@ -239,7 +246,7 @@ const ActivityTrackerItem = ({
       <HoverCard key={`scrape-links-${url}`}>
         <HoverCardTrigger>
           <Badge
-            className="rounded-full cursor-pointer hover:bg-hover-main border-stroke-card"
+            className="rounded-full cursor-pointer hover:bg-hover-main/60 border-stroke-main"
             variant="outline"
             onClick={() => window.open(url, '_blank')}
           >

@@ -14,6 +14,7 @@ import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
+import { useSearchParams } from 'react-router-dom';
 
 const ProjectsDashboard = () => {
   const { setIsCreateProjectModalOpen, projects } = useProjectStore([
@@ -21,6 +22,9 @@ const ProjectsDashboard = () => {
     'projects',
   ]);
   const { getProjects } = projectHistoryService();
+
+  const [searchParams] = useSearchParams();
+  const queryValue = searchParams.get('query');
 
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
@@ -73,9 +77,22 @@ const ProjectsDashboard = () => {
     }
   };
 
+  // temporary filter projects by name and description from query params
+  const filterProjects = (projectsData: IProject[], query: string) => {
+    if (!query) return projectsData;
+
+    const lowerQuery = query.toLowerCase();
+    return projectsData.filter(
+      (project) =>
+        project.name.toLowerCase().includes(lowerQuery) ||
+        project.description.toLowerCase().includes(lowerQuery),
+    );
+  };
+
   const sortedProjects = useMemo(() => {
-    return sortProjects(projects, sort);
-  }, [projects, sort]);
+    const filtered = filterProjects(projects, queryValue || '');
+    return sortProjects(filtered, sort);
+  }, [projects, sort, queryValue]);
 
   useEffect(() => {
     if (bottomInView && hasNextPage) {

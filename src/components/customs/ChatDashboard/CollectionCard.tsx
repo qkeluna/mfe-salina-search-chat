@@ -67,7 +67,7 @@ const CollectionCard = ({
       onClick={() => handleViewFolder()}
     >
       <div className="flex items-center gap-2 justify-between">
-        <span className="font-medium text-sm bg-red-500/0 truncate w-full">
+        <span className="font-medium text-sm truncate w-full">
           {folderName}
         </span>
       </div>
@@ -92,7 +92,11 @@ const CollectionCard = ({
         </div>
 
         <DropdownMenu>
-          <TooltipWrapper side="top" content="More Options">
+          <TooltipWrapper
+            side="top"
+            content="More Options"
+            tooltipTriggerClassname="w-fit"
+          >
             <DropdownMenuTrigger
               id="open-menu-button-collection"
               asChild

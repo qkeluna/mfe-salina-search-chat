@@ -37,7 +37,6 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useTimelineStore } from '@/zustand/stores/timelineStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -53,7 +52,6 @@ const TranscriptChat = () => {
   const queryClient = useQueryClient();
   const chatRef = useRef<HTMLDivElement>(null);
   const { socket } = useWebSocket();
-  const isInSentenceRoute = pathname.includes('/sentence');
   const isInDocumentTranslateAI =
     pathname.includes('document/translate') ||
     pathname.includes('document/makewithai');
@@ -82,8 +80,6 @@ const TranscriptChat = () => {
   const [botResponse, setBotResponse] = useState('');
   const [clientHeight, setClientHeight] = useState(0);
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
-
-  const { showTimeline } = useTimelineStore(['showTimeline']);
 
   const { ref: topRef, inView: topInview } = useInView({
     threshold: 0,
@@ -1055,11 +1051,7 @@ const TranscriptChat = () => {
       ) : (
         <div className="relative flex flex-col w-full">
           <div
-            className={cn(
-              'bg-background-main h-[calc(100vh-50px)] flex flex-col items-center justify-start relative rounded-t-lg',
-              isInSentenceRoute && 'h-[calc(100vh-75px)]',
-              showTimeline && isInSentenceRoute && 'h-[calc(100vh-210px)]',
-            )}
+            className="bg-background-main h-[calc(100vh-50px)] flex flex-col items-center justify-start relative rounded-t-lg"
             style={{ paddingBottom: `${clientHeight}px` }}
           >
             <div className="sticky top-0 w-full -ml-6 z-[1]">
@@ -1094,8 +1086,6 @@ const TranscriptChat = () => {
             <div
               className={cn(
                 'w-full flex flex-col py-4 px-8 mb-[130px] h-full overflow-x-hidden scrollbar overflow-y-auto relative',
-                isInSentenceRoute && 'h-[81%] pb-[3.5rem]',
-                showTimeline && 'h-[75%] ',
                 share.isShareMode && 'xl:pb-20 pb-32',
               )}
               ref={chatRef}

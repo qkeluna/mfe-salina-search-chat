@@ -155,7 +155,7 @@ const TranscriptNotes = () => {
               <p
                 onClick={() => {
                   setShowNotes(false);
-                  setActiveIcon('');
+                  setActiveIcon([]);
                   setSearchParams(
                     (prevParams) => {
                       prevParams.delete('sort');

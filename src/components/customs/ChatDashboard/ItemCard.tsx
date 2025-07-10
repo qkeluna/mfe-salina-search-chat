@@ -161,7 +161,7 @@ const ItemCard = ({
                   <TooltipWrapper content="View Attachments">
                     <Button
                       id="view-attachments-button-item-card"
-                      className="p-[.1rem] h-min bg-red-500/0 rounded-full hover:bg-hover-main"
+                      className="p-[.1rem] h-min w-fit bg-red-500/0 rounded-full hover:bg-hover-main"
                       variant="ghost"
                       icon={<Icon.Attachment className="w-[1.5rem]" />}
                       onClick={(e) => {

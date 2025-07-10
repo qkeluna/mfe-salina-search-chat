@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-array-index-key */
 import Icon from '@/assets/icons/Icon';
@@ -8,7 +9,11 @@ import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { processDoneKeywords } from '@/lib/constants';
 import { getActivityIcon, renderValue } from '@/lib/helpers/activityHelper';
 import { containsKeywords } from '@/lib/helpers/boolHelpers';
-import { ActivityItem, MessageType } from '@/lib/typings/IBebotChatHistory';
+import {
+  ActivityItem,
+  FileItem,
+  MessageType,
+} from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
 import { activityMetadataSchema } from '@/schema/bebot';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -32,6 +37,9 @@ interface Props {
   isPrevious: boolean;
   isLastMessage?: boolean;
   messages?: MessageType[];
+  inChatHistory?: boolean;
+  file?: FileItem[];
+  isRequestPending?: boolean; // check until streaming is done
 }
 
 // custom data type for question data
@@ -48,6 +56,9 @@ const ActivitySidebar = ({
   isPrevious,
   isLastMessage,
   messages,
+  inChatHistory,
+  file,
+  isRequestPending,
 }: Props) => {
   // States
   const [showSources, setShowSources] = useState(false);
@@ -72,12 +83,17 @@ const ActivitySidebar = ({
 
   // Stores
   const { timers, setTimers, updateTimer } = useChatroomStore();
-  const { isDoneGeneratingActivity, setIsDoneGeneratingActivity, chat } =
-    useChatStore([
-      'isDoneGeneratingActivity',
-      'setIsDoneGeneratingActivity',
-      'chat',
-    ]);
+  const {
+    isDoneGeneratingActivity,
+    setIsDoneGeneratingActivity,
+    chat,
+    setActivityDuration,
+  } = useChatStore([
+    'isDoneGeneratingActivity',
+    'setIsDoneGeneratingActivity',
+    'chat',
+    'setActivityDuration',
+  ]);
 
   // Services
   const { updateActivityMetadata } = chatHistoryService();
@@ -101,14 +117,14 @@ const ActivitySidebar = ({
     const elements: JSX.Element[] = [];
 
     if (typeof data === 'object' && 'files' in data) {
-      return data.files.map((file: any) => {
+      return data.files.map((file: FileItem) => {
         return (
           <ActivityTrackerItem
             key={`data-${file.file_id}`}
             file={{
               file_name: file.file_name,
               file_type: file.file_type,
-              file_id: file.file_id,
+              file_id: file.file_id!,
             }}
           />
         );
@@ -410,6 +426,8 @@ const ActivitySidebar = ({
         }
       });
 
+      setActivityDuration(newTotalDuration.toFixed(2));
+
       if (
         timelineData.length > 0 &&
         containsKeywords(
@@ -433,14 +451,20 @@ const ActivitySidebar = ({
   return (
     <div
       className={cn(
-        'w-[394px] bg-home-card pl-2 space-y-4 sticky top-0 overflow-y-auto scrollbar',
+        'w-[394px] bg-home-card py-10 px-6 space-y-4 sticky top-0 overflow-y-auto scrollbar scrollbar-hide',
         isLastMessage && 'h-[calc(100vh-61px)]',
+        inChatHistory && 'h-fit ',
+        inChatHistory && 'static w-full p-0 bg-transparent',
       )}
     >
       <ActivityCard
-        // type="tasks"
+        isRequestPending={isRequestPending}
+        isLastMessage={isLastMessage}
+        file={file}
+        isInChatHistory={inChatHistory}
+        type="tasks"
         headerTitle={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ">
             <Icon.CheckCalendar />
             <span className="font-semibold text-base text-text-paragraph">
               Tasks
@@ -448,7 +472,7 @@ const ActivitySidebar = ({
           </div>
         }
         children={
-          <div className="flex flex-col ">
+          <div className="flex flex-col w-full">
             <TimelineLayout
               items={
                 timelineData.length > 0 && !isPrevious
@@ -458,16 +482,16 @@ const ActivitySidebar = ({
               isTimeline={timelineData.length > 0 && !isPrevious}
               getDisplayTime={getDisplayTime}
               activities={activities}
+              isInChatHistory={inChatHistory}
             />
           </div>
         }
-        hasSources={!!(sources && sources.length > 0)}
       />
 
       {sources && sources.length > 0 && (
         <ActivityCard
-          // type="sources"
-          // hasSources
+          isInChatHistory={inChatHistory}
+          type="sources"
           headerTitle={
             <div className="flex items-center gap-2">
               <DashboardIcon height={22} width={22} />

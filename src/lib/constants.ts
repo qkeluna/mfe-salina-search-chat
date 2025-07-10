@@ -285,6 +285,9 @@ export const AUDIO_FILES = [
   'WAV',
 ];
 
+/**
+ * Keywords to check if the chat response process in activity sidebar is done
+ */
 export const processDoneKeywords = [
   'ready',
   'done',
@@ -293,6 +296,9 @@ export const processDoneKeywords = [
   'generated successfully',
 ];
 
+/**
+ * Keywords to check if the chat response process in activity sidebar is generating a response
+ */
 export const processGeneratingKeywords = [
   'Generating',
   'Formulating',
@@ -301,11 +307,14 @@ export const processGeneratingKeywords = [
   'Creating',
   'Crafting',
   'Associating',
-  'generate',
-];
-
-export const processGeneratingResponseKeywords = [
-  'reply',
-  'response',
-  'answer',
+  'Generate',
+  'formulate',
+  'compose',
+  'appropriate',
+  'working',
+  'together',
+  'thoughts',
+  'thinking',
+  'through',
+  'crafting',
 ];
