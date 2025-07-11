@@ -1,13 +1,8 @@
 import { useState } from 'react';
 import Heading from '../Typography/Heading';
-// import FileInput from './FileInput';
 import FromComputer from '../UploadVideo/FromComputer';
 
-// interface Props {
-//   refetch: () => void;
-// }
-
-const UploadFile = () => {
+const UploadFile = ({ projectId }: { projectId: string }) => {
   const [activeMode, setActiveMode] = useState<'none' | 'upload' | 'link'>(
     'none',
   );
@@ -22,17 +17,12 @@ const UploadFile = () => {
         <br />
       </div>
 
-      {/* UPLOAD FROM COMPUTER */}
-      {/* <FileInput refetch={refetch} /> */}
-
       {activeMode !== 'link' && (
         <FromComputer
           canUploadDocuments
           setActiveMode={setActiveMode}
           uploadFrom="/chat"
-          // isInHomeCard={isInHomeCard}
-          // setMessages={setMessages}
-          // multipleFiles={multipleFiles}
+          projectId={projectId}
         />
       )}
     </div>

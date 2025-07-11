@@ -60,6 +60,7 @@ const FromComputer = ({
   canUploadVideos,
   multipleFiles,
   uploadFrom,
+  // projectId,
 }: Props) => {
   const {
     closeModal,
@@ -310,91 +311,6 @@ const FromComputer = ({
     setFiles((prev) => [...prev, newFile]);
   };
 
-  // const handleVideoFileUpload = (file: any) => {
-  //   // if (!videoFileTypeChecker(file.name)) {
-  //   //   setError(modalLang.uploadVideo.err.upload.fileType);
-  //   //   return;
-  //   // }
-
-  //   // const isAlreadyUploaded = files.filter(
-  //   //   (uploaded: IVid) => uploaded.title === file.name,
-  //   // ).length;
-
-  //   // if (isAlreadyUploaded)
-  //   //   return setError(modalLang.uploadVideo.err.upload.exist);
-
-  //   if (
-  //     file.name.includes('.flv') ||
-  //     file.name.includes('.avi') ||
-  //     file.name.includes('.wmv')
-  //   ) {
-  //     const newVid: UploadedFileProps = {
-  //       title: file.name,
-  //       id: Math.random() * 999,
-  //       blobLink: '',
-  //       duration: '',
-  //       type: 'video',
-  //       file,
-  //     };
-
-  //     if (isInMyFiles || isInHomeCard) {
-  //       newVid.to_be_summarized = true;
-  //     }
-
-  //     // setFiles([newVid]);
-  //     // * uncomment the bottom line and comment the top line if you want to
-  //     // * make multiple upload.
-  //     setFiles((prev) => [...prev, newVid]);
-  //     return;
-  //   }
-
-  //   const videoUrl = URL.createObjectURL(file);
-
-  //   const video = document.createElement('video');
-  //   video.src = videoUrl;
-
-  //   video.onloadedmetadata = () => {
-  //     const duration = video.duration;
-
-  //     if (video.duration < MINIMUM_DURATION) {
-  //       return setError(modalLang.uploadVideo.err.upload.duration);
-  //     }
-
-  //     const newVid: UploadedFileProps = {
-  //       title: file.name,
-  //       id: Math.random() * 999,
-  //       blobLink: videoUrl,
-  //       duration: secondsToDuration(duration),
-  //       file,
-  //       type: 'video',
-  //     };
-
-  //     if (isInMyFiles || isInHomeCard) {
-  //       newVid.to_be_summarized = true;
-  //     }
-
-  //     // setFiles([newVid]);
-  //     // * uncomment the bottom line and comment the top line if you want to
-  //     // * make multiple upload.
-  //     setFiles((prev) => [...prev, newVid]);
-  //   };
-  // };
-
-  // const dropHandler = (e: any) => {
-  //   e.preventDefault();
-  //   const filesFromDrop = Array.from(e.dataTransfer.files);
-  //   // filesFromDrop.map((file: any) => handleVideoFileUpload(file));
-
-  //   filesFromDrop
-  //     .slice(0, multipleFiles ? MAXIMUM_UPLOADS : 1)
-  //     .map((file: any) => uploadChecker(file));
-  // };
-
-  // const dragOver = (e: DragEvent<HTMLDivElement>, isOver: boolean) => {
-  //   e.preventDefault();
-  //   setDragging(isOver);
-  // };
-
   const changeEvent = (e: ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
 
@@ -423,15 +339,10 @@ const FromComputer = ({
     resetChatWithVideo();
     resetState();
     resetZustandBotResponseValue();
-    // setDownloadInProgress(true);
     setShowPip(false);
 
     setSelectedSearchSource(undefined);
     setIsVideoPlaying(false);
-    // setVideoPlayer({
-    //   ...videoPlayer,
-    //   videoIsPlaying: false,
-    // });
 
     if (isInHome && !isInHomeCard) {
       setBotResponse({ isDone: false });
@@ -444,23 +355,13 @@ const FromComputer = ({
     if (isInHomeCard) {
       if (files[0].type === 'link') return;
 
-      // uploadVideoFile(files[0].file);
       setUploadToApp({ UploadedFiles: files, uploadedTo: 'chat' });
       closeModal();
       setOpenUploadVideoModal(true);
       setIsUploadingFile(true);
     }
 
-    // * asd go to fileUpload tsx
-    // console.log(files);
-
     if (isInMyFiles) {
-      // setFilesFromComputer(files);
-      // navigate('/files', {
-      //   state: { file: files, selectedModel },
-      //   replace: true,
-      // });
-
       setUploadToApp({ UploadedFiles: files, uploadedTo: 'files' });
       closeModal();
     }
@@ -483,9 +384,7 @@ const FromComputer = ({
     if (uploadVideoModalOpen) {
       if (files[0].type === 'file') return;
 
-      // console.log(files);
       setSelectedPlatform('salina');
-      // uploadVideoFile(files[0].file);
       setUploadToApp({
         UploadedFiles: files,
         uploadedTo: 'chat',

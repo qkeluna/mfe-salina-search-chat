@@ -1542,7 +1542,7 @@ const MessageBar = ({
         onOpenChange={(open) => setUploadFileModalOpen(open)}
       >
         <DialogContent className="border-stroke-card">
-          <UploadFile />
+          <UploadFile projectId={projectIdToFetch || ''} />
         </DialogContent>
       </Dialog>
 

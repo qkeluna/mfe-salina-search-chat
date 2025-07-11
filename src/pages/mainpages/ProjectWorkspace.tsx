@@ -75,14 +75,9 @@ const ProjectWorkspace = () => {
 
     setSelectedChatroomId(chatroomId);
 
-    console.log('chatroomId', chatroomId);
-
     const chatrooms = selectedProject.chat_room_ids.filter(
       (chatroom) => chatroom !== chatroomId,
     );
-    console.log('selectedProject.chat_rooms', selectedProject.chat_rooms);
-
-    console.log('chatrooms', chatrooms);
 
     updateProjectMutation(
       {

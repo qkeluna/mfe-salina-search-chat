@@ -97,7 +97,7 @@ const ProgressBar = ({
         <div
           data-progress={progress}
           className={cn(
-            `flex-auto w-full h-2 border border-progressbar-bg rounded-lg bg-progressbar-bg`,
+            `flex-auto w-full h-2 border border-[#32D291] rounded-lg bg-gray-500`,
             className,
           )}
         >

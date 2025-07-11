@@ -89,7 +89,7 @@ const ActivityCard = ({
                       'Analyzing Query Intent and Context...'}
                   </p>
                   <Progress
-                    indicatorColor="bg-primary-main"
+                    indicatorColor="bg-icon-main"
                     value={activityProgress}
                   />
                   <div className="flex items-center justify-between">

@@ -502,6 +502,11 @@ const Chat = () => {
     file_id: string,
     agent_name: string | undefined,
   ) => {
+    // Always use chat with file endpoint if project id is present
+    if (chatRoomData?.data?.[0]?.project_id) {
+      return BEBOT.LLM.CHAT_WITH_FILE;
+    }
+
     if (isGenerateImage || useImageGenerator) {
       return BEBOT.LLM.GENERATE_IMAGE;
     }
@@ -602,6 +607,10 @@ const Chat = () => {
     formData.append('model', selectedModel);
     formData.append('access_token', user.token);
     formData.append('is_suggest_reply', `${is_suggest_reply}`);
+
+    if (chatRoomData?.data?.[0]?.project_id) {
+      formData.append('project_id', chatRoomData?.data?.[0]?.project_id);
+    }
 
     if (fileList.length > 0 && !mode) {
       formData.append('files', fileList[0]);
@@ -838,6 +847,7 @@ const Chat = () => {
         setBotResponse(joinText);
       }
     };
+
     xhr.send(formData);
   };
 

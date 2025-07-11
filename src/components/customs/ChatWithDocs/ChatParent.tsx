@@ -58,6 +58,7 @@ const ChatParent = () => {
     setShowActivitySidebar,
     showMakeWithAiContent,
     activeIcon,
+    setActiveIcon,
   } = useMainStore([
     'showPdfViewer',
     'showDocumentChat',
@@ -70,6 +71,7 @@ const ChatParent = () => {
     'setShowActivitySidebar',
     'showMakeWithAiContent',
     'activeIcon',
+    'setActiveIcon',
   ]);
   const { showNotes, isNotesClicked } = transcribeStore([
     'showNotes',
@@ -159,6 +161,7 @@ const ChatParent = () => {
 
         if (isInChat && !isBotTyping) {
           setShowPdfViewer(true);
+          setActiveIcon(['pdf', 'files']);
           setShowActivitySidebar(false);
         }
       },

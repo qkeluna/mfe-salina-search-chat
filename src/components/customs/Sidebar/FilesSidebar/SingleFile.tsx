@@ -111,11 +111,13 @@ const SingleFile = ({
     setActivePdfID,
     setShowFilesSidebar,
     setShowActivitySidebar,
+    setActiveIcon,
   } = useMainStore([
     'setShowPdfViewer',
     'setActivePdfID',
     'setShowFilesSidebar',
     'setShowActivitySidebar',
+    'setActiveIcon',
   ]);
 
   const [disableClickFile, setDisableClickFile] = useState(false);
@@ -137,6 +139,7 @@ const SingleFile = ({
         setDisableClickFile(false);
         setShowActivitySidebar(false);
         setShowPdfViewer(true);
+        setActiveIcon(['pdf', 'files']);
 
         if (
           pathname.includes('document/translate') ||
