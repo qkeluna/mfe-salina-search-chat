@@ -70,7 +70,7 @@ import { CheckCircle2Icon } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useMutation, useQueryClient } from 'react-query';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import MicButton from '../Mic/MicButton';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
@@ -111,6 +111,7 @@ interface Props {
   isTranscriptChat?: boolean;
   isRequestPending?: boolean;
   isProjectWorkspace?: boolean;
+  chatroomData?: any;
 }
 
 const MessageBar = ({
@@ -134,8 +135,10 @@ const MessageBar = ({
   refetchChatroom,
   isRequestPending,
   isProjectWorkspace,
+  chatroomData,
 }: Props) => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const hiddenFileInput = useRef<HTMLInputElement>(null);
   const hiddenVideoInput = useRef<HTMLInputElement>(null);
@@ -254,8 +257,7 @@ const MessageBar = ({
 
   const { handleVideoControls } = useMoveTime();
 
-  const { updateChatRoom, createChatRoom, getChatRoom } =
-    bebotChatroomService();
+  const { updateChatRoom, createChatRoom } = bebotChatroomService();
   const { shareChat } = chatHistoryService();
   const { clearContext } = useContextClearService();
   const { selectAgent } = chatHistoryService();
@@ -265,17 +267,6 @@ const MessageBar = ({
     'setProjects',
     'projects',
   ]);
-
-  // Get current chatroom ID (from URL params or store)
-  const currentChatroomId = currentRoomId || chatroomIdFromParams;
-
-  // Fetch current chatroom data to check for project_id
-  const { data: chatroomData } = getChatRoom({
-    payload: {
-      chat_room_id: currentChatroomId || undefined,
-    },
-    enabled: !!currentChatroomId,
-  });
 
   // Extract project_id from chatroom or workspace
   const projectIdToFetch = useMemo(() => {
@@ -295,7 +286,10 @@ const MessageBar = ({
     payload: {
       project_id: projectIdToFetch || undefined,
     },
-    enabled: !!projectIdToFetch,
+    enabled:
+      !!projectIdToFetch &&
+      !isInProjectRoute &&
+      !getProjectById(projectIdToFetch),
     queryKeyName: `project_${projectIdToFetch || 'none'}`,
   });
 
@@ -483,12 +477,14 @@ const MessageBar = ({
       const response = await createChatroomMutation(payload);
 
       if (response.data) {
-        const baseUrl = `${MAIN_ROUTES.CHAT}?search=true&rid=${response.data}`;
-        queryClient.invalidateQueries('infinite_chatrooms');
+        queryClient.invalidateQueries('infinite_projects');
 
-        window.location.href = `${
-          window.location.origin
-        }${baseUrl}${selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''}`;
+        navigate(
+          `${MAIN_ROUTES.CHAT}?search=true&rid=${response.data}${selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''}`,
+          {
+            replace: true,
+          },
+        );
       }
     } catch (error: any) {
       console.log(error);

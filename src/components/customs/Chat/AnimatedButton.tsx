@@ -1,10 +1,12 @@
 // import { ellipseText } from '@/lib/helpers/ellipseText';
 import { Button } from '@/components/ui';
+import { markDownElements } from '@/hooks/useMarkDown';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { Icon } from '@iconify/react';
 import ReactMarkdown from 'react-markdown';
 import { useLocation } from 'react-router-dom';
+import remarkGfm from 'remark-gfm';
 
 interface Props {
   item: string;
@@ -35,7 +37,13 @@ const AnimatedButton = ({ item, onClick, id, disabled }: Props) => {
           theme === 'light' && 'text-[#333333] hover:text-text-paragraph',
         )}
       >
-        <ReactMarkdown children={item} />
+        <ReactMarkdown
+          children={item}
+          remarkPlugins={[remarkGfm]}
+          components={markDownElements({
+            customP: 'my-0 break-words text-xs text-text-paragraph',
+          })}
+        />
 
         <Icon
           icon="fluent:send-24-filled"

@@ -1,6 +1,10 @@
+/* eslint-disable no-underscore-dangle */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/no-array-index-key */
 import Icon from '@/assets/icons/Icon';
 import MessageBar from '@/components/customs/Chat/MessageBar';
+import EmptyDashboard from '@/components/customs/EmptyDashboard/EmptyDashboard';
 import { TooltipWrapper } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
 import {
@@ -10,22 +14,115 @@ import {
   BreadcrumbList,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumbs';
+import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/use-toast';
+import { projectHistoryService } from '@/dataServices/bebot/project';
 import { markDownElements } from '@/hooks/useMarkDown';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { SlashIcon } from '@radix-ui/react-icons';
 import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
+import { useMutation, useQueryClient } from 'react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 
 const ProjectWorkspace = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
   const { id } = useParams();
 
-  const { getProjectById } = useProjectStore(['getProjectById']);
+  const {
+    setSelectedProject,
+    selectedProject,
+    refetchSingleProject,
+    setRefetchSingleProject,
+  } = useProjectStore([
+    'setSelectedProject',
+    'selectedProject',
+    'refetchSingleProject',
+    'setRefetchSingleProject',
+  ]);
 
-  const project = id ? getProjectById(id) : undefined;
+  const { getProjects, updateProject } = projectHistoryService();
+
+  const [selectedChatroomId, setSelectedChatroomId] = useState<string | null>(
+    null,
+  );
+
+  const { data: project } = getProjects({
+    payload: {
+      project_id: id || '',
+    },
+    enabled: !!id || refetchSingleProject,
+  });
+
+  const {
+    mutateAsync: updateProjectMutation,
+    isLoading: isUpdateProjectLoading,
+  } = useMutation(updateProject);
+
+  // Remove selected file and update the project
+  const handleRemoveChatroom = async (chatroomId: string | undefined) => {
+    if (!chatroomId) return;
+
+    if (!selectedProject) return;
+
+    setSelectedChatroomId(chatroomId);
+
+    console.log('chatroomId', chatroomId);
+
+    const chatrooms = selectedProject.chat_room_ids.filter(
+      (chatroom) => chatroom !== chatroomId,
+    );
+    console.log('selectedProject.chat_rooms', selectedProject.chat_rooms);
+
+    console.log('chatrooms', chatrooms);
+
+    updateProjectMutation(
+      {
+        id: selectedProject.id!,
+        chat_room_ids: chatrooms,
+      },
+      {
+        onSuccess: async () => {
+          setRefetchSingleProject(true);
+          queryClient.invalidateQueries('infinite_projects');
+
+          toast({
+            variant: 'success',
+            title: toastLang.success,
+            description: 'File has been removed from the project',
+            duration: 3000,
+          });
+        },
+        onError: (error: any) => {
+          console.error(error);
+          toast({
+            variant: 'destructive',
+            title: toastLang.error,
+            description: error.response?.data.message || errorLang.tryAgain,
+            duration: 3000,
+          });
+        },
+        onSettled: () => {
+          setRefetchSingleProject(false);
+          setSelectedChatroomId(null);
+        },
+      },
+    );
+  };
+
+  useEffect(() => {
+    if (project) {
+      setSelectedProject(project.pages[0].data[0] || null);
+    }
+  }, [project, setSelectedProject]);
 
   return (
     <motion.div
@@ -49,24 +146,32 @@ const ProjectWorkspace = () => {
               <SlashIcon className="text-[#5D5D5D]" />
             </BreadcrumbSeparator>
             <BreadcrumbItem>
-              <BreadcrumbLink className="truncate max-w-[20rem] text-base font-semibold cursor-default text-text-paragraph">
-                {project?.name}
-              </BreadcrumbLink>
+              {selectedProject ? (
+                <BreadcrumbLink className="truncate max-w-[20rem] text-base font-semibold cursor-default text-text-paragraph">
+                  {selectedProject?.name}
+                </BreadcrumbLink>
+              ) : (
+                <Skeleton className="w-10 h-4 rounded-md" />
+              )}
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
       </div>
 
-      {project?.description && (
+      {selectedProject?.description ? (
         <ReactMarkdown
           className="line-clamp-4 text-text-paragraph"
-          children={project?.description}
+          children={selectedProject?.description}
           remarkPlugins={[remarkGfm]}
           components={markDownElements({
             customP: 'text-xs leading-[1.8] my-0',
             customA: 'mb-6 text-xs leading-[1.8] underline break-words',
           })}
         />
+      ) : (
+        <div className="w-full">
+          <Skeleton className="w-full h-4 rounded-md" />
+        </div>
       )}
 
       {/* Message bar here */}
@@ -91,41 +196,64 @@ const ProjectWorkspace = () => {
         isProjectWorkspace
       />
 
-      {/* TODO: add chatrooms here */}
-      <div className="grid grid-cols-2 gap-4">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <div
-            key={index}
-            className="flex flex-col justify-between h-[120px] gap-4 p-4 cursor-pointer bg-card-main rounded-lg border border-stroke-main transition-all duration-300 hover:bg-hover-dropdown hover:shadow-lg group"
-          >
-            <p className="text-text-paragraph text-xs font-medium">
-              Chatroom Title Here
-            </p>
+      {/* Chatrooms */}
+      {selectedProject && selectedProject.chat_rooms?.length > 0 ? (
+        <div className="grid grid-cols-2 gap-4">
+          {selectedProject.chat_rooms.map((chatroom, index) => (
+            <div
+              key={index}
+              className={cn(
+                'w-full flex flex-col justify-between h-[120px] gap-4 p-4 cursor-pointer bg-card-main rounded-lg border border-stroke-main transition-all duration-300 hover:bg-hover-dropdown hover:shadow-lg group',
+                selectedChatroomId === chatroom._id && 'bg-hover-dropdown',
+              )}
+              onClick={() => {
+                navigate(`${MAIN_ROUTES.CHAT}?search=true&rid=${chatroom._id}`);
+              }}
+            >
+              <p className="text-text-paragraph text-xs break-words">
+                {chatroom.title}
+              </p>
 
-            <div className="flex items-center justify-between gap-1 min-h-4">
-              <span className="flex items-center justify-center gap-1 font-medium text-xxs text-placeholder-dark">
-                <Icon.ClockOutlined
-                  width={12}
-                  height={13}
-                  className="text-placeholder-dark"
-                />
-                Last message 1 hr ago
-              </span>
+              <div className="flex items-center justify-between gap-1 min-h-4">
+                <span className="flex items-center justify-center gap-1 font-medium text-xxs text-placeholder-dark">
+                  <Icon.ClockOutlined
+                    width={12}
+                    height={13}
+                    className="text-placeholder-dark"
+                  />
+                  Last message {formatTimeAgoCompact(chatroom.date_updated)}
+                </span>
 
-              <TooltipWrapper side="bottom" content="Delete">
-                <Button
-                  id="trash-project-button"
-                  variant="ghost"
-                  className="size-4 p-0 items-center justify-center hover:bg-input-and-foreground-main hidden group-hover:flex"
-                  onClick={() => {}}
-                >
-                  <Icon.Trash className="text-placeholder-dark hover:text-icon-main text-base size-full" />
-                </Button>
-              </TooltipWrapper>
+                <TooltipWrapper side="bottom" content="Delete">
+                  <Button
+                    id="trash-project-button"
+                    variant="ghost"
+                    className="size-4 p-0 items-center justify-center hover:bg-input-and-foreground-main hidden group-hover:flex"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveChatroom(chatroom._id);
+                    }}
+                    disabled={
+                      isUpdateProjectLoading &&
+                      selectedChatroomId === chatroom._id
+                    }
+                    loading={
+                      isUpdateProjectLoading &&
+                      selectedChatroomId === chatroom._id
+                    }
+                  >
+                    <Icon.Trash className="text-placeholder-dark hover:text-icon-main text-base size-full" />
+                  </Button>
+                </TooltipWrapper>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex items-center justify-center w-full">
+          <EmptyDashboard type="chat" />
+        </div>
+      )}
     </motion.div>
   );
 };

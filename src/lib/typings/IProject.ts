@@ -1,13 +1,26 @@
-// Project
+import { IChatroomSchema, IFolderFile } from './IBebotFolder';
 
+export type ProjectSort =
+  | 'date-created-asc'
+  | 'date-created-desc'
+  | 'date-updated-asc'
+  | 'date-updated-desc'
+  | 'project-name-asc'
+  | 'project-name-desc';
+
+// Project
 export interface IProject {
   id: string;
   name: string;
   files: string[];
+  file_objects: IFolderFile[];
   chat_room_ids: string[];
+  chat_rooms: IChatroomSchema[];
   description: string;
   created_at: string;
   updated_at: string;
+  total_file_size: number;
+  project_instructions: string;
 }
 
 // Create Project
@@ -32,6 +45,7 @@ export interface IGetProjectRequestPayload {
   project_name?: string;
   page?: number;
   per_page?: number;
+  sort?: ProjectSort;
 }
 
 export interface IGetProjectResponsePayload {
@@ -55,4 +69,5 @@ export interface IUpdateProjectRequestPayload {
   description?: string;
   files?: string[];
   chat_room_ids?: string[];
+  project_instructions?: string;
 }

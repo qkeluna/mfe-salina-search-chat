@@ -3,6 +3,7 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -130,22 +131,25 @@ const TranscriptNotes = () => {
       )}
     >
       {isNotesClicked ? (
-        <div className="pl-4 h-[calc(100vh-100px)]">
+        <div className="h-[calc(100vh-100px)]">
           <TooltipWrapper
             side="right"
-            content={isProcessing ? 'Note is Saving...' : 'Go back'}
+            content={isProcessing ? 'Note is Saving...' : 'Back'}
           >
-            <div
+            <Button
+              variant="ghost"
               className={cn(
-                'mb-4 w-fit',
+                'w-fit m-1 hover:bg-hover-main',
                 isProcessing ? 'opacity-50' : 'cursor-pointer',
               )}
               onClick={() => !isProcessing && setIsNotesClicked(false)}
             >
-              <Icon.Back className="size-[1.5rem] text-icon-main" />
-            </div>
+              <Icon.Back className="size-4 text-icon-main" />
+            </Button>
           </TooltipWrapper>
-          <ActiveNoteCard noteid={activeNoteId} />
+          <div className="pl-4 h-full">
+            <ActiveNoteCard noteid={activeNoteId} />
+          </div>
         </div>
       ) : (
         <div className="h-full">

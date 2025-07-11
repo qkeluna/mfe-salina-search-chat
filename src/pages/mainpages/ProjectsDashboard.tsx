@@ -9,90 +9,40 @@ import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
 import Button from '@/components/ui/button';
 import { projectHistoryService } from '@/dataServices/bebot/project';
 import { SortProjects } from '@/lib/constants';
-import { IProject } from '@/lib/typings/IProject';
+import { ProjectSort } from '@/lib/typings/IProject';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useSearchParams } from 'react-router-dom';
 
 const ProjectsDashboard = () => {
-  const { setIsCreateProjectModalOpen, projects } = useProjectStore([
+  const { setIsCreateProjectModalOpen } = useProjectStore([
     'setIsCreateProjectModalOpen',
-    'projects',
   ]);
   const { getProjects } = projectHistoryService();
 
   const [searchParams] = useSearchParams();
-  const queryValue = searchParams.get('query');
+  const projectName = searchParams.get('query');
+
+  const [sort, setSort] = useState<ProjectSort>('date-updated-desc');
 
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
   });
 
-  const [sort, setSort] = useState('date-created-desc');
-
   const {
+    data: projectsData,
     isLoading,
     isRefetching,
     isFetchingNextPage,
     fetchNextPage,
     hasNextPage,
   } = getProjects({
-    payload: {
-      page: 1,
-      per_page: 10,
-    },
-    queryKeyName: 'infinite_projects',
+    payload: { sort, per_page: 12, page: 1, project_name: projectName! },
   });
 
-  // TODO: remove if BE will return sorted projects
-  const sortProjects = (projectsData: IProject[], sortBy: string) => {
-    const sortedArray = [...projectsData];
-
-    switch (sortBy) {
-      case 'project-name-asc':
-        return sortedArray.sort((a, b) => a.name.localeCompare(b.name));
-
-      case 'project-name-desc':
-        return sortedArray.sort((a, b) => b.name.localeCompare(a.name));
-
-      case 'date-created-desc':
-        return sortedArray.sort(
-          (a, b) =>
-            new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
-        );
-
-      case 'date-created-asc':
-        return sortedArray.sort(
-          (a, b) =>
-            new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
-        );
-
-      default:
-        return sortedArray.sort(
-          (a, b) =>
-            new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
-        );
-    }
-  };
-
-  // temporary filter projects by name and description from query params
-  const filterProjects = (projectsData: IProject[], query: string) => {
-    if (!query) return projectsData;
-
-    const lowerQuery = query.toLowerCase();
-    return projectsData.filter(
-      (project) =>
-        project.name.toLowerCase().includes(lowerQuery) ||
-        project.description.toLowerCase().includes(lowerQuery),
-    );
-  };
-
-  const sortedProjects = useMemo(() => {
-    const filtered = filterProjects(projects, queryValue || '');
-    return sortProjects(filtered, sort);
-  }, [projects, sort, queryValue]);
+  const projects = projectsData?.pages.flatMap((page) => page.data) || [];
 
   useEffect(() => {
     if (bottomInView && hasNextPage) {
@@ -165,8 +115,8 @@ const ProjectsDashboard = () => {
           }}
         >
           <Masonry gutter="1rem" className="mt-6">
-            {sortedProjects.length > 0 &&
-              sortedProjects.map((item) => (
+            {projects.length > 0 &&
+              projects.map((item) => (
                 <div
                   className="w-full"
                   key={`project-card-key-${item.id}`}
@@ -201,11 +151,14 @@ const ProjectsDashboard = () => {
       <CreateProjectModal />
       <DeleteModal />
 
-      {!isLoading && projects.length === 0 && (
-        <div className="flex items-center justify-center p-2 w-full">
-          <EmptyDashboard />
-        </div>
-      )}
+      {!isLoading &&
+        !isRefetching &&
+        !isFetchingNextPage &&
+        projects.length === 0 && (
+          <div className="flex items-center justify-center p-2 w-full">
+            <EmptyDashboard />
+          </div>
+        )}
 
       {!isRefetching && <div ref={bottomRef} className="h-5" />}
     </>

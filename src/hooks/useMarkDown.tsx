@@ -34,7 +34,7 @@ interface Props {
 
 export type ChildrenProps = {
   children?: React.ReactNode;
-  // node?: React.ReactNode;
+  node?: any;
   href?: string | undefined;
 };
 
@@ -121,32 +121,6 @@ export const markDownElements: any = ({
         {children}
       </ol>
     ),
-    // ul: ({ children, ...props }: ChildrenProps) => {
-    //   return (
-    //     <ul
-    //       className={cn(
-    //         'mb-2 list-inside list-disc text-[14px] [&_p]:inline',
-    //         customUl,
-    //       )}
-    //       {...props}
-    //     >
-    //       {children}
-    //     </ul>
-    //   );
-    // },
-    // ol: ({ children, ...props }: ChildrenProps) => {
-    //   return (
-    //     <ol
-    //       className={cn(
-    //         'mb-2 ml-4 list-decimal text-[14px] break-words whitespace-pre-line [&_p]:inline',
-    //         customeOl,
-    //       )}
-    //       {...props}
-    //     >
-    //       {children}
-    //     </ol>
-    //   );
-    // },
     h1: ({ children, ...props }: ChildrenProps) => {
       return (
         <h1 className={cn('my-1 text-text-paragraph', customH1)} {...props}>
@@ -337,18 +311,26 @@ export const markDownElements: any = ({
         {children}
       </sub>
     ),
-    code: ({ children, ...props }: ChildrenProps) => (
-      <CustomCode
-        chatId={id}
-        inline={false}
-        className={`${
-          customCode || 'scrollbar border-none bg-[#e7ebef] custom-code'
-        }`}
-        {...props}
-      >
-        {children}
-      </CustomCode>
-    ),
+    code: ({ node, children, ...props }: ChildrenProps) => {
+      const isInline =
+        node &&
+        node.position &&
+        node.position.start.line === node.position.end.line;
+
+      return (
+        <CustomCode
+          inline={isInline}
+          chatId={id}
+          className={cn(
+            'scrollbar border-none bg-[#e7ebef] custom-code',
+            customCode,
+          )}
+          {...props}
+        >
+          {children}
+        </CustomCode>
+      );
+    },
     blockquote: ({ children, ...props }: ChildrenProps) => (
       <blockquote className="pl-6 mt-6 italic border-l-2 " {...props}>
         {children}
@@ -375,208 +357,3 @@ export const markDownElements: any = ({
     ),
   };
 };
-
-// const useCustomMarkdownComponents = ({ id }: { id: string }) => {
-//   const [isClickDisabled, setClickDisabled] = useState(false);
-//   const { getURL } = bebotUploadService();
-//   const { mutateAsync: getUrlMutation } = useMutation(getURL);
-
-//   const markDownComponents = {
-//     h1: ({ children, ...props }: ChildrenProps) => (
-//       <h1
-//         className="text-4xl font-extrabold tracking-tight lg:text-5xl"
-//         {...props}
-//       >
-//         {children}
-//       </h1>
-//     ),
-//     h2: ({ children, ...props }: ChildrenProps) => (
-//       <h2
-//         className="pb-2 text-[1.25rem] font-semibold tracking-tight first:mt-0"
-//         {...props}
-//       >
-//         {children}
-//       </h2>
-//     ),
-//     h3: ({ children, ...props }: ChildrenProps) => (
-//       <h3 className="text-2xl font-semibold tracking-tight" {...props}>
-//         {children}
-//       </h3>
-//     ),
-//     h4: ({ children, ...props }: ChildrenProps) => (
-//       <h4 className="text-xl font-semibold tracking-tight" {...props}>
-//         {children}
-//       </h4>
-//     ),
-//     ul: ({ children, ...props }: ChildrenProps) => (
-//       <ul className="mt-1 mb-2 ml-5 list-disc" {...props}>
-//         {children}
-//       </ul>
-//     ),
-//     ol: ({ children, ...props }: ChildrenProps) => (
-//       <ol className="mt-1 mb-2 ml-5 list-decimal" {...props}>
-//         {children}
-//       </ol>
-//     ),
-//     blockquote: ({ children, ...props }: ChildrenProps) => (
-//       <blockquote className="pl-6 mt-6 italic border-l-2" {...props}>
-//         {children}
-//       </blockquote>
-//     ),
-//     p: ({ children, ...props }: ChildrenProps) => (
-//       <p
-//         className="mb-4 whitespace-pre-line break-words text-[0.968rem] leading-7"
-//         {...props}
-//       >
-//         {children}
-//       </p>
-//     ),
-//     a: ({ children, ...props }: ChildrenProps) => {
-//       // const href = props?.node?.properties.href?.toString() || '';
-//       const { href } = props;
-//       const { handleMoveTime } = useMoveTime();
-
-//       if (href?.includes('bebot')) {
-//         let page: any;
-//         let documentId;
-//         // let ChildPage: any;
-
-//         const handleReferenceClick = async (url: any) => {
-//           setClickDisabled(true);
-
-//           // setTimeout(() => {}, 500);
-//           const decodedUrl = decodeURIComponent(url);
-//           const hrefRegex = /href="#(.*?)"/;
-
-//           page = decodedUrl?.match(hrefRegex)?.[1];
-
-//           const docIdRegex = /document_id="(.*?)"/;
-
-//           documentId = decodedUrl?.match(docIdRegex)?.[1];
-
-//           const params = {
-//             file_id: [documentId],
-//           };
-
-//           // try {
-//           //   await getUrlMutation(params);
-//           // } catch {
-//           //   console.log('error');
-//           // }
-//           await getUrlMutation(params, {
-//             onSuccess: (res: any) => {
-//               setActivePdfID({ file: res.data[0], page });
-//               setClickDisabled(false);
-//               setShowAgentSidebar(false);
-//             },
-//             onError: () => {
-//               // console.log(
-//               //   'Users need to be logged in to view PDF Reference',
-//               // );
-//               toast({
-//                 variant: 'destructive',
-//                 title: toastLang.error,
-//                 description: 'Users need to be logged in to view PDF Reference',
-//               });
-//             },
-//           });
-
-//           await setShowPdfViewer(true);
-//         };
-
-//         return (
-//           <div className="inline-block">
-//             <div
-//               className="text-[#27286D] w-fit  flex items-center justify-center hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
-//               onClick={() => handleReferenceClick(href)}
-//               // @ts-ignore
-//               disabled={isClickDisabled}
-//               {...props}
-//             >
-//               {children}
-//             </div>
-//           </div>
-//         );
-//       }
-
-//       if (href?.includes('salina')) {
-//         const a = extractTimestampStart([href]);
-//         return (
-//           <div
-//             className={cn(
-//               'mb-2 text-[#27286D] w-fit hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full inline-block',
-//             )}
-//             onClick={() => {
-//               console.log();
-//               handleMoveTime(Number(a[0]));
-//             }}
-//             // target="_blank"
-//             {...props}
-//           >
-//             {/* {Number(a[0])} */}
-//             {/* {convertSecondsToMinsAndHrs(Number(a[0]))} */}
-//             {children}
-//           </div>
-//         );
-//       }
-
-//       return (
-//         <div className="inline-block">
-//           <a
-//             className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
-//             target="_blank"
-//             {...props}
-//           >
-//             {children}
-//           </a>
-//         </div>
-//       );
-//     },
-
-//     sub: ({ children, ...props }: ChildrenProps) => (
-//       <sub
-//         className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#27286D] px-1 rounded-full"
-//         {...props}
-//       >
-//         {children}
-//       </sub>
-//     ),
-//     sup: ({ children, ...props }: ChildrenProps) => (
-//       <sub
-//         className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#27286D] px-1 rounded-full"
-//         {...props}
-//       >
-//         {children}
-//       </sub>
-//     ),
-//     table: ({ node, ...props }: ChildrenProps) => (
-//       <table className="overflow-auto custom-table" {...props} />
-//     ),
-//     th: ({ node, ...props }: ChildrenProps) => (
-//       <th className="custom-table min-w-[100px] th" {...props} />
-//     ),
-//     td: ({ node, ...props }: ChildrenProps) => (
-//       <td className="custom-table td min-w-[100px]" {...props} />
-//     ),
-//     code: ({ children, ...props }: ChildrenProps) => (
-//       <CustomCode
-//         chatId={id}
-//         className="scrollbar border-none bg-[#e7ebef] custom-code"
-//         {...props}
-//       >
-//         {children}
-//       </CustomCode>
-//     ),
-//     pre: ({ children, ...props }: ChildrenProps) => (
-//       <pre className="scrollbar" {...props}>
-//         {children}
-//       </pre>
-//     ),
-//   };
-
-//   return {
-//     markDownComponents,
-//   };
-// };
-
-// export default useCustomMarkdownComponents;

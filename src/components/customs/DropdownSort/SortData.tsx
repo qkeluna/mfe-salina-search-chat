@@ -15,7 +15,7 @@ type SortItems = {
 };
 
 interface Props {
-  setSort: React.Dispatch<React.SetStateAction<string>>;
+  setSort: React.Dispatch<React.SetStateAction<any>>;
   sortItems: SortItems[];
   selectTriggerClassName?: string;
   isNotAvailable?: boolean;
@@ -26,8 +26,7 @@ const SortData = ({
   sortItems,
   selectTriggerClassName,
   isNotAvailable,
-}:
-Props) => {
+}: Props) => {
   const [, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
   return (

@@ -266,15 +266,23 @@ const UserChat = ({
                   td: ({ node, ...props }) => (
                     <td className="custom-table td min-w-[100px]" {...props} />
                   ),
-                  code: ({ children, ...props }) => (
-                    <CustomCode
-                      chatId={id}
-                      className="scrollbar border-none bg-[#e7ebef] custom-code"
-                      {...props}
-                    >
-                      {children}
-                    </CustomCode>
-                  ),
+                  code: ({ node, children, ...props }) => {
+                    const isInline =
+                      node &&
+                      node.position &&
+                      node.position.start.line === node.position.end.line;
+
+                    return (
+                      <CustomCode
+                        inline={isInline}
+                        chatId={id}
+                        className="scrollbar border-none bg-[#e7ebef] custom-code"
+                        {...props}
+                      >
+                        {children}
+                      </CustomCode>
+                    );
+                  },
                 }}
               />
             </div>

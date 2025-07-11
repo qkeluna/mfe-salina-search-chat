@@ -1,39 +1,13 @@
 import ProjectKnowledge from '@/components/customs/Projects/ProjectKnowledge';
 import Heading from '@/components/customs/Typography/Heading';
-
-import { projectHistoryService } from '@/dataServices/bebot/project';
 import { cn } from '@/lib/utils';
-import { useProjectStore } from '@/zustand/stores/projectsStore';
-
-import { useEffect } from 'react';
 import { Outlet, useLocation, useParams } from 'react-router-dom';
 
-const ProjectsLayout = () => {
+const ProjectsHomepage = () => {
   const location = useLocation();
   const { id } = useParams();
 
-  const { setProjects } = useProjectStore(['setProjects']);
-
-  const { getProjects } = projectHistoryService();
-
-  const { data: projectsData } = getProjects({
-    payload: {
-      page: 1,
-      per_page: 10,
-    },
-    enabled: true,
-  });
-
   const isWorkspace = location.pathname.includes('/chats/projects/') && id;
-
-  useEffect(() => {
-    if (projectsData) {
-      const allProjects = projectsData.pages.flatMap(
-        (queryPage) => queryPage.data,
-      );
-      setProjects(allProjects);
-    }
-  }, [projectsData, setProjects]);
 
   return (
     <div
@@ -59,4 +33,4 @@ const ProjectsLayout = () => {
   );
 };
 
-export default ProjectsLayout;
+export default ProjectsHomepage;

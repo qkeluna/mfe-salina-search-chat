@@ -16,6 +16,9 @@ export interface ProjectStoreState {
   setSelectedProject: (value: IProject | null) => void;
 
   getProjectById: (id: string) => IProject | undefined;
+
+  refetchSingleProject: boolean;
+  setRefetchSingleProject: (value: boolean) => void;
 }
 
 const projectStore = create<ProjectStoreState>()((set, get) => {
@@ -39,6 +42,10 @@ const projectStore = create<ProjectStoreState>()((set, get) => {
       const { projects } = get();
       return projects.find((project) => project.id === id);
     },
+
+    refetchSingleProject: false,
+    setRefetchSingleProject: (value: boolean) =>
+      set({ refetchSingleProject: value }),
   };
 });
 

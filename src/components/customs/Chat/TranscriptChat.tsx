@@ -45,6 +45,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ErrorPage from '../Errors/ErrorPage';
 import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
+import { TooltipWrapper } from '../Wrappers';
 
 const TranscriptChat = () => {
   const xhr = new XMLHttpRequest();
@@ -1056,30 +1057,30 @@ const TranscriptChat = () => {
           >
             <div className="sticky top-0 w-full -ml-6 z-[1]">
               {(isInDocumentTranslateAI || isInMakeWithAIVideo) && (
-                <div className="py-1 pl-4">
-                  <Button
-                    variant="ghost"
-                    icon={
-                      <Icon.Back className="size-[1.5rem] text-icon-main" />
-                    }
-                    id="back-button-chatroom"
-                    className="hover:bg-hover-main"
-                    size="sm"
-                    disabled={isBotTyping}
-                    onClick={() => {
-                      if (isInDocumentTranslateAI && showPdfViewer) {
-                        setShowPdfViewer(false);
-                        setShowMakeWithAiContent(true);
-                      }
-                      setSearchParams(
-                        (prev) => {
-                          prev.delete('rid');
-                          return prev;
-                        },
-                        { replace: true },
-                      );
-                    }}
-                  />
+                <div className="pl-4">
+                  <TooltipWrapper content="Back" side="bottom">
+                    <Button
+                      variant="ghost"
+                      icon={<Icon.Back className="size-4 text-icon-main" />}
+                      id="back-button-chatroom"
+                      className="my-1 w-fit hover:bg-hover-main"
+                      size="sm"
+                      disabled={isBotTyping}
+                      onClick={() => {
+                        if (isInDocumentTranslateAI && showPdfViewer) {
+                          setShowPdfViewer(false);
+                          setShowMakeWithAiContent(true);
+                        }
+                        setSearchParams(
+                          (prev) => {
+                            prev.delete('rid');
+                            return prev;
+                          },
+                          { replace: true },
+                        );
+                      }}
+                    />
+                  </TooltipWrapper>
                 </div>
               )}
             </div>
@@ -1282,6 +1283,7 @@ const TranscriptChat = () => {
                 chatroomIsLoading
               }
               isTranscriptChat
+              chatroomData={chatRoomData}
             />
           )}
         </div>

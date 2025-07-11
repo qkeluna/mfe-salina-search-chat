@@ -11,16 +11,18 @@ import { useLocation, useParams } from 'react-router-dom';
 interface Props {
   create?: () => void;
   isLoading?: boolean;
+  type?: 'chat' | 'files';
 }
 
-const EmptyDashboard = ({ create, isLoading }: Props) => {
+const EmptyDashboard = ({ create, isLoading, type }: Props) => {
   const location = useLocation();
   const { setAddToChatroomOpen } = useChatDashboardStore();
   const { setIsCreateProjectModalOpen } = useProjectStore([
     'setIsCreateProjectModalOpen',
   ]);
   const currentPath = location.pathname;
-  const { collection } = useParams();
+
+  const { collection, id } = useParams();
   const collectionId = collection as string;
 
   const getEmptyMessage = () => {
@@ -35,6 +37,10 @@ const EmptyDashboard = ({ create, isLoading }: Props) => {
         return emptyDashboardLang.Page.Files;
       case '/chats/projects':
         return emptyDashboardLang.Page.Projects;
+      case `/chats/projects/${id}`:
+        return type === 'chat'
+          ? emptyDashboardLang.Page.Chats
+          : emptyDashboardLang.Page.Files;
       default:
         return {
           heading: 'No items found',
@@ -46,12 +52,25 @@ const EmptyDashboard = ({ create, isLoading }: Props) => {
   };
 
   const emptyMessage = getEmptyMessage();
+
   return (
     <div className="flex items-center justify-center flex-col gap-4 w-full h-full mt-16 text-text-paragraph">
       <div className="p-7 rounded-full bg-[#ECECEC]">{emptyMessage.icon}</div>
       <div className="flex flex-col gap-2 items-center">
-        <p className="font-semibold">{emptyMessage.heading}</p>
-        <p className="text-center">
+        <p
+          className={cn(
+            'font-semibold',
+            currentPath === `/chats/projects/${id}` && 'text-sm',
+          )}
+        >
+          {emptyMessage.heading}
+        </p>
+        <p
+          className={cn(
+            'text-center',
+            currentPath === `/chats/projects/${id}` && 'text-xs',
+          )}
+        >
           {emptyMessage.label}{' '}
           <span
             onClick={() => {
@@ -68,6 +87,8 @@ const EmptyDashboard = ({ create, isLoading }: Props) => {
             className={cn(
               'text-primary-500 font-semibold underline cursor-pointer text-center',
               isLoading && 'pointer-events-none opacity-50',
+              (type === 'chat' || type === 'files') &&
+                'cursor-default pointer-events-none no-underline',
             )}
           >
             {emptyMessage.cta}
