@@ -1283,7 +1283,7 @@ const TranscriptChat = () => {
                 chatroomIsLoading
               }
               isTranscriptChat
-              chatroomData={chatRoomData}
+              // chatroomData={chatRoomData}
             />
           )}
         </div>

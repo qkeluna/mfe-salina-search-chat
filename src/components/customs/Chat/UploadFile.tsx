@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Heading from '../Typography/Heading';
 import FromComputer from '../UploadVideo/FromComputer';
 
-const UploadFile = ({ projectId }: { projectId: string }) => {
+const UploadFile = () => {
   const [activeMode, setActiveMode] = useState<'none' | 'upload' | 'link'>(
     'none',
   );
@@ -22,7 +22,6 @@ const UploadFile = ({ projectId }: { projectId: string }) => {
           canUploadDocuments
           setActiveMode={setActiveMode}
           uploadFrom="/chat"
-          projectId={projectId}
         />
       )}
     </div>

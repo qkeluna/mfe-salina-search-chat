@@ -30,7 +30,6 @@ import { useToast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { useContextClearService } from '@/dataServices/bebot/contextClear';
-import { projectHistoryService } from '@/dataServices/bebot/project';
 import useAudioRecorder from '@/hooks/useAudioRecorder';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -60,7 +59,6 @@ import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
-import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useWebsocketStore } from '@/zustand/stores/webSocketStore';
@@ -111,7 +109,7 @@ interface Props {
   isTranscriptChat?: boolean;
   isRequestPending?: boolean;
   isProjectWorkspace?: boolean;
-  chatroomData?: any;
+  // chatroomData?: any;
 }
 
 const MessageBar = ({
@@ -135,7 +133,7 @@ const MessageBar = ({
   refetchChatroom,
   isRequestPending,
   isProjectWorkspace,
-  chatroomData,
+  // chatroomData,
 }: Props) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -261,37 +259,6 @@ const MessageBar = ({
   const { shareChat } = chatHistoryService();
   const { clearContext } = useContextClearService();
   const { selectAgent } = chatHistoryService();
-  const { getProject } = projectHistoryService();
-  const { getProjectById, setProjects, projects } = useProjectStore([
-    'getProjectById',
-    'setProjects',
-    'projects',
-  ]);
-
-  // Extract project_id from chatroom or workspace
-  const projectIdToFetch = useMemo(() => {
-    // Priority 1: If in project workspace, use the workspace ID
-    if (isProjectWorkspace && id) {
-      return id;
-    }
-    // Priority 2: If chatroom has project_id, use that
-    if (chatroomData?.data?.[0]?.project_id) {
-      return chatroomData.data[0].project_id;
-    }
-    return null;
-  }, [isProjectWorkspace, id, chatroomData]);
-
-  // Fetch project data when we have a project ID to fetch
-  const { data: projectData } = getProject({
-    payload: {
-      project_id: projectIdToFetch || undefined,
-    },
-    enabled:
-      !!projectIdToFetch &&
-      !isInProjectRoute &&
-      !getProjectById(projectIdToFetch),
-    queryKeyName: `project_${projectIdToFetch || 'none'}`,
-  });
 
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
   const { mutateAsync: clearContextMutation, isLoading: isClearingContext } =
@@ -314,37 +281,6 @@ const MessageBar = ({
   const resizeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const { theme } = useTheme();
-
-  // Get current project when in project workspace OR when chatroom has project_id
-  const currentProject = useMemo(() => {
-    if (!projectIdToFetch) return null;
-
-    // First try to get from store
-    const projectFromStore = getProjectById(projectIdToFetch);
-    if (projectFromStore) return projectFromStore;
-
-    // If not in store, try to get from query result
-    if (projectData?.data && projectData.data.length > 0) {
-      return projectData.data[0];
-    }
-
-    return null;
-  }, [projectIdToFetch, getProjectById, projectData]);
-
-  // console.log('currentProject', currentProject?.name);
-
-  // Store the fetched project in the store when available
-  useEffect(() => {
-    if (projectData?.data && projectData.data.length > 0) {
-      const fetchedProject = projectData.data[0];
-      const existingProject = getProjectById(fetchedProject.id);
-
-      if (!existingProject) {
-        // Add the fetched project to the store
-        setProjects([...projects, fetchedProject]);
-      }
-    }
-  }, [projectData, getProjectById, setProjects, projects]);
 
   const isQueryHasLink = hasLink(userQuery);
   const isLinkOnHold = isDLPLinkOnHold(userQuery);
@@ -469,12 +405,7 @@ const MessageBar = ({
 
   const handleCreateChatroom = async () => {
     try {
-      const payload = {
-        is_ai_search: true,
-        ...(projectIdToFetch && { project_id: projectIdToFetch }),
-      };
-
-      const response = await createChatroomMutation(payload);
+      const response = await createChatroomMutation({ is_ai_search: true });
 
       if (response.data) {
         queryClient.invalidateQueries('infinite_projects');
@@ -1331,15 +1262,6 @@ const MessageBar = ({
               </div>
 
               <div className="flex items-center justify-end h-full gap-2 pl-2 ">
-                {/* add  the name of project here */}
-                {(currentProject || hasFiles) && (
-                  <div className="flex items-center gap-2 px-3 py-1 bg-icon-project border-2 border-icon-library rounded-lg">
-                    <Icon.FolderLibrary className="h-4 w-4 text-icon-library" />
-                    <span className="text-sm text-icon-library">
-                      {currentProject?.name}
-                    </span>
-                  </div>
-                )}
                 {selectedAgent && (
                   <Button
                     id="clear-agents-button-chatroom"
@@ -1542,7 +1464,7 @@ const MessageBar = ({
         onOpenChange={(open) => setUploadFileModalOpen(open)}
       >
         <DialogContent className="border-stroke-card">
-          <UploadFile projectId={projectIdToFetch || ''} />
+          <UploadFile />
         </DialogContent>
       </Dialog>
 

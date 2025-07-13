@@ -2113,7 +2113,7 @@ const Chat = () => {
                                       }
                                       filesData={chatRoomData}
                                       isRequestPending={isRequestPending}
-                                      chatroomData={chatRoomData}
+                                      // chatroomData={chatRoomData}
                                     />
                                   )}
                                 </div>

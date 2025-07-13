@@ -4,7 +4,6 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-import { projectHistoryService } from '@/dataServices/bebot/project';
 import { chatThreadService } from '@/dataServices/buboy/chatThread';
 import { getActiveSortName } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
@@ -12,19 +11,17 @@ import { myFilesLang } from '@/lib/lang/myFilesLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IUpdateChatThreadFileRequestPayload } from '@/lib/typings/IAgentChatThread';
 import { IUpdateChatRoomRequestPayload } from '@/lib/typings/IBebotChatroom';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatBotResponseStore } from '@/zustand/stores/chatBotResponse';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
-import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { CaretDownIcon } from '@radix-ui/react-icons';
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import DropdownSort from '../DropdownSort/DropdownSort';
 import Searchbar from '../Searchbar/Searchbar';
 import FileTypeSort from './FileTypeSort';
@@ -49,9 +46,6 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
   const chatRoomId = searchParams.get('rid');
   const folderId = searchParams.get('fid');
 
-  const { pathname } = useLocation();
-  const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
-
   const queryClient = useQueryClient();
 
   const [activeTab, setActiveTab] = useState('files');
@@ -70,19 +64,9 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
   const { singleFile } = useFileStore();
   const { folder } = useFolderStore();
   const { chatBotFile } = useChatBotResponseStore();
-  const { selectedProject, setRefetchSingleProject } = useProjectStore([
-    'selectedProject',
-    'setRefetchSingleProject',
-  ]);
 
   const { updateChatRoom } = bebotChatroomService();
   const { updateChatThreadFile } = chatThreadService();
-  const { updateProject } = projectHistoryService();
-
-  const {
-    mutateAsync: updateProjectMutation,
-    isLoading: isUpdateProjectLoading,
-  } = useMutation(updateProject);
 
   const { mutateAsync: updateChatroomMutation, isLoading: isLoadingChatroom } =
     useMutation(updateChatRoom);
@@ -112,45 +96,6 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
         });
       },
     });
-  };
-
-  // Insert selected files and update the project
-  const handleInsertFilesInProject = async () => {
-    if (!selectedProject) return;
-
-    updateProjectMutation(
-      {
-        id: selectedProject.id!,
-        files: selectedFiles,
-      },
-      {
-        onSuccess: async () => {
-          setRefetchSingleProject(true);
-          queryClient.invalidateQueries('infinite_projects');
-
-          toast({
-            variant: 'success',
-            title: toastLang.success,
-            description: 'Files have been added to the project',
-            duration: 3000,
-          });
-        },
-        onError: (error: any) => {
-          console.error(error);
-          toast({
-            variant: 'destructive',
-            title: toastLang.error,
-            description: error.response?.data.message || errorLang.tryAgain,
-            duration: 3000,
-          });
-        },
-        onSettled: () => {
-          setRefetchSingleProject(false);
-          setSelectedFiles([]);
-          setAddMyFilesModalOpen(false);
-        },
-      },
-    );
   };
 
   // Insert selected files and update the chat thread
@@ -323,11 +268,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
             </Button>
             <Button
               size="sm"
-              disabled={
-                isLoadingChatroom ||
-                isLoadingChatThreadFile ||
-                isUpdateProjectLoading
-              }
+              disabled={isLoadingChatroom || isLoadingChatThreadFile}
               onClick={() => {
                 // This code handles inserting selected files into either a chat thread or a chat room
                 if (isInAgents) {
@@ -336,9 +277,6 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
                     chat_thread_id: chatBotFile.chatThreadId!, // The ID of the current chat thread
                     file_id: selectedFiles, // Array of selected file IDs
                   });
-                } else if (isInProjectRoute) {
-                  // If we're in a project route, insert files into the project workspace
-                  handleInsertFilesInProject();
                 } else {
                   // Otherwise, insert files into the regular chat room
                   handleInsertFiles({
