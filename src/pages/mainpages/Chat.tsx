@@ -160,6 +160,7 @@ const Chat = () => {
     setShowPdfViewer,
     setSelectedModelObject,
     activeIcon,
+    setActiveIcon,
   } = useMainStore([
     'showAgentSidebar',
     'showFilesSidebar',
@@ -181,6 +182,7 @@ const Chat = () => {
     'selectedModelObject',
     'setSelectedModelObject',
     'activeIcon',
+    'setActiveIcon',
   ]);
 
   const {
@@ -482,6 +484,7 @@ const Chat = () => {
 
           if (!isInDocumentView) {
             setShowPdfViewer(true);
+            setActiveIcon(['pdf']);
             setShowActivitySidebar(false);
             setIsBotTyping(false);
           }

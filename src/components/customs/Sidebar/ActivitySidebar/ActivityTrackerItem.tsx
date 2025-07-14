@@ -163,7 +163,7 @@ const ActivityTrackerItem = ({
         >
           <div className="[&>*]:!mt-0">
             {videoType[file.file_type || 'video'] || (
-              <Icon.File className="text-[#3090FB]" />
+              <Icon.File className="text-[#3090FB] size-4" />
             )}
           </div>
         </div>

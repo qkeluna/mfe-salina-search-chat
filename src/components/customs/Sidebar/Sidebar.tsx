@@ -48,18 +48,18 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       disabled: false,
       route: MAIN_ROUTES.FILES,
     },
-    {
-      key: 'projects',
-      label: 'Projects',
-      onClick: () => {
-        navigate(MAIN_ROUTES.PROJECTS.DASHBOARD);
-      },
-      icon: (
-        <Icon.FolderLibrary className="size-5 text-icon-main stroke-icon-main" />
-      ),
-      disabled: false,
-      route: MAIN_ROUTES.PROJECTS.DASHBOARD,
-    },
+    // {
+    //   key: 'projects',
+    //   label: 'Projects',
+    //   onClick: () => {
+    //     navigate(MAIN_ROUTES.PROJECTS.DASHBOARD);
+    //   },
+    //   icon: (
+    //     <Icon.FolderLibrary className="size-5 text-icon-main stroke-icon-main" />
+    //   ),
+    //   disabled: false,
+    //   route: MAIN_ROUTES.PROJECTS.DASHBOARD,
+    // },
     {
       key: 'agents',
       label: 'Agents',

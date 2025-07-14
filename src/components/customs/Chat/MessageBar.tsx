@@ -418,7 +418,6 @@ const MessageBar = ({
         );
       }
     } catch (error: any) {
-      console.log(error);
       toast({
         variant: 'destructive',
         title: toastLang.error,

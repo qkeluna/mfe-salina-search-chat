@@ -252,15 +252,20 @@ const middleWare: StateCreator<MainStoreState> = (set, get) => ({
       const currentActiveIcons = [...state.activeIcon];
       const sidebarIcons = ['activity-tracker', 'files', 'agents', 'notes'];
 
-      // when in TranslateAI, only 1 icon can be active
+      // when in TranslateAI or normal chatroom, only 1 icon can be active
       if (
         pathname.includes('document/makewithai') ||
-        pathname.includes('document/translate')
+        pathname.includes('document/translate') ||
+        pathname === MAIN_ROUTES.CHAT
       ) {
         if (currentActiveIcons.includes(value)) {
           return {
             activeIcon: currentActiveIcons.filter((icon) => icon !== value),
           };
+        }
+
+        if (get().showPdfViewer && pathname === MAIN_ROUTES.CHAT) {
+          set({ showPdfViewer: false });
         }
         return { activeIcon: [value] };
       }
