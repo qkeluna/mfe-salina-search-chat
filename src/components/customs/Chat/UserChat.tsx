@@ -18,7 +18,7 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { DateTime } from 'luxon';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import CustomCode from '../CustomElements/CustomCode';
@@ -68,6 +68,12 @@ const UserChat = ({
   const currentRef = useRef<HTMLDivElement>(null);
   const { share } = useMainStore(['share']);
   const { setSelectedChatIds, selectedChatIds } = useChatroomStore();
+  const [isProgressVisible, setIsProgressVisible] = useState<null | boolean>(
+    null,
+  );
+
+  // const visible = useRef<null | boolean>(null);
+
   // const { pathname } = useLocation();
   // const makewithairoute = pathname.includes('makewithai');
   // const makewithaidocs = pathname.includes('document');
@@ -93,9 +99,10 @@ const UserChat = ({
 
   return (
     <div
-      className={`flex items-center mb-4 gap-10 ${
-        share.isShareMode ? 'justify-between' : 'justify-end'
-      }`}
+      className={cn(
+        'flex items-center mb-4 gap-10',
+        share.isShareMode ? 'justify-between' : 'justify-end',
+      )}
     >
       {share.isShareMode && (
         <Checkbox
@@ -142,11 +149,13 @@ const UserChat = ({
             </AvatarFallback>
           </Avatar>
         </div>
-        <div className="flex flex-col items-end gap-1 mb-4 w-full">
+        <div className={cn('flex flex-col items-end gap-1 mb-4 w-full')}>
           <div
             className={cn(
-              'bg-user-chat min-w-full w-full text-left px-4 py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph mb-2',
-              file && 'bg-transparent px-0 py-0 mb-0',
+              'bg-single-folder min-w-full w-full text-left px-4 hidden py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph mb-2',
+              isProgressVisible === false && 'block',
+              // (!isProgressVisible || isProgressVisible === null) && 'hidden',
+              // file && 'bg-transparent px-0 py-0 mb-0',
               // makewithairoute &&
               //   !makewithaidocs &&
               //   'min-w-0 w-full relative xl:max-w-[320px] max-w-[260px]',
@@ -314,7 +323,32 @@ const UserChat = ({
                 ))}
               </div>
             ) : (
-              file && <FileCard file={file[0]} />
+              file && (
+                <FileCard
+                  file={file[0]}
+                  activityCard
+                  // callback function to get the progress from children to parent
+                  fileStatus={({
+                    isProgressVisible: isProgressVisibleChild,
+                  }) => {
+                    console.log(
+                      'isProgressVisibleChild file card',
+                      isProgressVisibleChild,
+                    );
+                    setIsProgressVisible(isProgressVisibleChild ?? null);
+                  }}
+                />
+              )
+            )}
+
+            {!isLoading && (
+              <span className="mr-2 text-right text-xxs text-placeholder-dark">
+                {duration > 7
+                  ? DateTime.fromISO(createdDate || '')
+                      .plus({ hour: 8 })
+                      .toLocaleString()
+                  : relativeDateCreated}
+              </span>
             )}
 
             {handleChatFeedback && handleDeleteChat && !isShare && !file && (
@@ -333,15 +367,6 @@ const UserChat = ({
               />
             )}
           </div>
-          {!isLoading && (
-            <span className="mr-2 text-right text-xxs opacity-40 text-text-paragraph">
-              {duration > 7
-                ? DateTime.fromISO(createdDate || '')
-                    .plus({ hour: 8 })
-                    .toLocaleString()
-                : relativeDateCreated}
-            </span>
-          )}
         </div>
       </div>
     </div>

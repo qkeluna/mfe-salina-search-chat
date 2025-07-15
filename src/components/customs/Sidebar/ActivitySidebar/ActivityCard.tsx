@@ -14,7 +14,9 @@ import { FileItem } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { motion } from 'framer-motion';
+import { useState } from 'react';
 import ActivityLoader from '../../AnimatedLoader/ActivityLoader';
+import FileCardProgressbar from '../../Chat/FileCardProgressbar';
 // import LottieReact from '../../AnimatedLoader/LottieReact';
 
 interface Props {
@@ -42,6 +44,11 @@ const ActivityCard = ({
       'activityProgress',
       'activityDuration',
     ]);
+
+  const [progressBar, setProgressBar] = useState<number>(0);
+  const [isFileProgressBarVisible, setIsFileProgressBarVisible] = useState<
+    null | boolean
+  >(true);
 
   return (
     <motion.div
@@ -111,15 +118,7 @@ const ActivityCard = ({
 
               {/* file && file.length > 0 */}
               {file && file.length > 0 ? (
-                <div className="bg-home-card h-[5rem] w-[5.5rem] overflow-hidden px-[1.2rem] py-[1.2rem] rounded-md">
-                  <div className="overflow-hidden h-full w-full">
-                    <img
-                      src={fileGif}
-                      alt="Salina"
-                      className="size-full scale-[1.3]"
-                    />
-                  </div>
-                </div>
+                <ActivityFileCardLoadingLogo />
               ) : (
                 <ActivityLoader />
               )}
@@ -127,12 +126,55 @@ const ActivityCard = ({
             <div className="w-full text-text-paragraph">{children}</div>
           </>
         ) : (
-          <ActivitySideBarData
-            headerTitle={headerTitle}
-            children={children}
-            isInChatHistory={isInChatHistory}
-            type={type}
-          />
+          <>
+            <div
+              className={cn(
+                'w-full flex gap-2',
+                isFileProgressBarVisible !== null &&
+                  isFileProgressBarVisible &&
+                  'p-2 pr-4 pl-4',
+              )}
+            >
+              {progressBar === 100 &&
+                isFileProgressBarVisible !== null &&
+                isFileProgressBarVisible && (
+                  <div className="flex items-center gap-2 m-2">
+                    <Icon.CheckCircle
+                      className="text-accent-main size-6"
+                      fillColor
+                    />
+                    <p className="text-icon-main font-semibold text-sm">
+                      Document is ready for analysis
+                    </p>
+                  </div>
+                )}
+
+              <FileCardProgressbar
+                isInChatHistory
+                fileId={file![0].file_id!}
+                status={({
+                  isProgressVisible: isProgressVisibleChild,
+                  progress,
+                }) => {
+                  setIsFileProgressBarVisible(isProgressVisibleChild || false);
+                  setProgressBar(progress || 0);
+                }}
+              />
+
+              {isFileProgressBarVisible !== null &&
+                isFileProgressBarVisible &&
+                progressBar !== 100 && <ActivityFileCardLoadingLogo />}
+            </div>
+
+            {isFileProgressBarVisible !== null && !isFileProgressBarVisible && (
+              <ActivitySideBarData
+                headerTitle={headerTitle}
+                children={children}
+                isInChatHistory={isInChatHistory}
+                type={type}
+              />
+            )}
+          </>
         )}
       </div>
     </motion.div>
@@ -185,5 +227,15 @@ const ActivitySideBarData = ({
         </AccordionContent>
       </AccordionItem>
     </Accordion>
+  );
+};
+
+const ActivityFileCardLoadingLogo = () => {
+  return (
+    <div className="bg-home-card h-[5rem] w-[5.5rem] overflow-hidden px-[1.2rem] py-[1.2rem] rounded-md">
+      <div className="overflow-hidden h-full w-full">
+        <img src={fileGif} alt="Salina" className="size-full scale-[1.3]" />
+      </div>
+    </div>
   );
 };
