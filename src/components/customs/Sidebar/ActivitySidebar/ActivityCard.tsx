@@ -48,7 +48,7 @@ const ActivityCard = ({
   const [progressBar, setProgressBar] = useState<number>(0);
   const [isFileProgressBarVisible, setIsFileProgressBarVisible] = useState<
     null | boolean
-  >(true);
+  >(file ? true : null);
 
   return (
     <motion.div
@@ -149,24 +149,32 @@ const ActivityCard = ({
                   </div>
                 )}
 
-              <FileCardProgressbar
-                isInChatHistory
-                fileId={file![0].file_id!}
-                status={({
-                  isProgressVisible: isProgressVisibleChild,
-                  progress,
-                }) => {
-                  setIsFileProgressBarVisible(isProgressVisibleChild || false);
-                  setProgressBar(progress || 0);
-                }}
-              />
+              {file && file.length > 0 && (
+                <FileCardProgressbar
+                  isInChatHistory
+                  fileId={file![0].file_id!}
+                  status={({
+                    isProgressVisible: isProgressVisibleChild,
+                    progress,
+                  }) => {
+                    setIsFileProgressBarVisible(
+                      isProgressVisibleChild || false,
+                    );
+                    setProgressBar(progress || 0);
+                  }}
+                />
+              )}
 
               {isFileProgressBarVisible !== null &&
                 isFileProgressBarVisible &&
-                progressBar !== 100 && <ActivityFileCardLoadingLogo />}
+                progressBar !== 100 &&
+                file &&
+                file.length > 0 && <ActivityFileCardLoadingLogo />}
             </div>
 
-            {isFileProgressBarVisible !== null && !isFileProgressBarVisible && (
+            {((isFileProgressBarVisible !== null &&
+              !isFileProgressBarVisible) ||
+              !file) && (
               <ActivitySideBarData
                 headerTitle={headerTitle}
                 children={children}
