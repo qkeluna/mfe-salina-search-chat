@@ -18,7 +18,6 @@ import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import { InfoIcon, PlusIcon } from 'lucide-react';
-import { useQueryClient } from 'react-query';
 import UploadCard from '../MyFiles/UploadCard';
 import UploadCardUI from '../MyFiles/UploadCardUI';
 import Heading from '../Typography/Heading';
@@ -28,7 +27,6 @@ import ProjectFiles from './ProjectFiles';
 import ProjectInstructionsModal from './ProjectInstructionsModal';
 
 const ProjectKnowledge = () => {
-  const queryClient = useQueryClient();
   const { setModalConfig } = useMainStore(['setModalConfig']);
   const { selectedProject } = useProjectStore(['selectedProject']);
   const { setAddMyFilesModalOpen } = useMyFilesStore();
@@ -36,7 +34,7 @@ const ProjectKnowledge = () => {
   const { user } = useAuthStore();
 
   const filteredUploadFiles = uploadFiles.filter(
-    (file) => file.user_id === user._id,
+    (file) => file.user_id === user._id && file.status !== 'COMPLETED',
   );
 
   const getPercentage = (fileSize: number) => {
@@ -117,7 +115,9 @@ const ProjectKnowledge = () => {
                   id="add-file-button-chatroom"
                   onClick={() => {
                     setModalConfig({
-                      modalChildren: <UploadVideo canUploadDocuments />,
+                      modalChildren: (
+                        <UploadVideo canUploadDocuments uploadFrom="myFiles" />
+                      ),
                       modalOpen: true,
                       modalClass: 'w-full max-w-[570px]',
                     });
@@ -190,7 +190,7 @@ const ProjectKnowledge = () => {
         {/* <UploadFileList /> */}
 
         {(uploadToApp.UploadedFiles.length !== 0 &&
-          uploadToApp.uploadedTo === 'files') ||
+          uploadToApp.uploadedTo === 'myFiles') ||
         filteredUploadFiles.length > 0 ? (
           <div className="grid grid-cols-2 gap-4">
             {/* Render uploaded documents */}
@@ -203,7 +203,6 @@ const ProjectKnowledge = () => {
                   selectedProject={selectedProject || undefined}
                   callBackFunc={({ clearUpload }) => {
                     setTimeout(async () => {
-                      await queryClient.invalidateQueries('infinite_projects');
                       clearUpload();
                     }, 1000);
                   }}

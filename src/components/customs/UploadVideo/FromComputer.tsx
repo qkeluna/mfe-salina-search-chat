@@ -22,6 +22,7 @@ import { IVid } from '@/lib/typings/ILinkUpload';
 import { UploadCardProps, UploadedFileProps } from '@/lib/typings/IUpload';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { CaretRightIcon } from '@radix-ui/react-icons';
@@ -34,8 +35,7 @@ interface Props {
   canUploadDocuments?: boolean;
   canUploadVideos?: boolean;
   maxFilesCanUpload?: number;
-  uploadFrom?: '/chat';
-  // projectId?: string;
+  uploadFrom?: 'chat' | 'project' | 'myFiles';
 }
 
 // * just add multipleFiles in props of this component to accept multiple files
@@ -45,7 +45,6 @@ const FromComputer = ({
   canUploadDocuments,
   canUploadVideos,
   uploadFrom,
-  // projectId,
 }: Props) => {
   const { createProcessIdMutation } = useUploadVideo();
 
@@ -56,6 +55,7 @@ const FromComputer = ({
   const { user } = useAuthStore();
 
   const { closeModal } = useMainStore(['closeModal']);
+  const { setUploadFileModalOpen } = useChatStore(['setUploadFileModalOpen']);
 
   const {
     resetState,
@@ -233,19 +233,20 @@ const FromComputer = ({
   const submitHandler = async (e: any) => {
     e.preventDefault();
 
-    console.log({ files });
-
     if (files[0].type === 'file') {
       if (uploadToApp.UploadedFiles.length > 0) {
-        console.log({ files });
         files.forEach((file) => {
           addUploadedFile(file);
         });
       } else {
         setUploadToApp({
           UploadedFiles: files,
-          uploadedTo: 'files',
+          uploadedTo: uploadFrom || 'chat',
         });
+
+        if (uploadFrom === 'project') {
+          setUploadFileModalOpen(false);
+        }
       }
 
       closeModal();
@@ -332,7 +333,7 @@ const FromComputer = ({
           className={cn(
             'w-full mb-2 cursor-pointer rounded-lg border p-4 transition-colors hover:border-primary-500 border-stroke-card group',
             dragging && 'border-primary-500',
-            uploadFrom === '/chat' && 'p-1',
+            uploadFrom === 'chat' && 'p-1',
           )}
           onDragOver={(e) => dragOver(e, true)}
           onDragLeave={(e) => dragOver(e, false)}
@@ -342,12 +343,12 @@ const FromComputer = ({
             <Upload
               className={cn(
                 'w-[5rem] [&>path]:fill-icon-main',
-                uploadFrom === '/chat' && '[&>path]:fill-primary-500',
+                uploadFrom === 'chat' && '[&>path]:fill-primary-500',
               )} // [&>path]:fill-primary-500
             />
             <div>
               <p className="text-base font-semibold text-text-paragraph">
-                {uploadFrom === '/chat'
+                {uploadFrom === 'chat'
                   ? 'Supported Files'
                   : 'From your local device'}
               </p>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Heading from '../Typography/Heading';
 import FromComputer from '../UploadVideo/FromComputer';
 
-const UploadFile = () => {
+const UploadFile = ({ isInProjectRoute }: { isInProjectRoute: boolean }) => {
   const [activeMode, setActiveMode] = useState<'none' | 'upload' | 'link'>(
     'none',
   );
@@ -24,7 +24,7 @@ const UploadFile = () => {
         <FromComputer
           canUploadDocuments
           setActiveMode={setActiveMode}
-          uploadFrom="/chat"
+          uploadFrom={isInProjectRoute ? 'project' : 'chat'}
         />
       )}
     </div>

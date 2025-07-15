@@ -10,12 +10,14 @@ interface Props {
   canUploadDocuments?: boolean;
   canUploadVideos?: boolean;
   maxFilesCanUpload?: number;
+  uploadFrom?: 'chat' | 'project' | 'myFiles';
 }
 
 const UploadVideo = ({
   canUploadDocuments,
   canUploadVideos,
   maxFilesCanUpload,
+  uploadFrom,
 }: Props) => {
   const { resetState: resetUploadStore } = useUploadStore();
   const [activeMode, setActiveMode] = useState<'none' | 'upload' | 'link'>(
@@ -47,6 +49,7 @@ const UploadVideo = ({
           canUploadDocuments={canUploadDocuments}
           canUploadVideos={canUploadVideos}
           setActiveMode={setActiveMode}
+          uploadFrom={uploadFrom}
         />
       )}
     </div>

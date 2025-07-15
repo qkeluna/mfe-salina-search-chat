@@ -37,6 +37,7 @@ import useMoveTime from '@/hooks/useMoveTime';
 import { useUrlValidator } from '@/hooks/useUrlValidator';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { hasLink, isDLPLinkOnHold } from '@/lib/helpers/hasLink';
+import { formatBytes } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { homeLang } from '@/lib/lang/homeLang';
@@ -69,7 +70,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle2Icon } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import MicButton from '../Mic/MicButton';
@@ -137,7 +138,6 @@ const MessageBar = ({
   isProjectWorkspace,
   chatroomData,
 }: Props) => {
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const hiddenFileInput = useRef<HTMLInputElement>(null);
@@ -262,34 +262,7 @@ const MessageBar = ({
   const { clearContext } = useContextClearService();
   const { selectAgent } = chatHistoryService();
   const { getSingleProject } = projectHistoryService();
-  const { getProjectById } = useProjectStore(['getProjectById']);
-
-  // Extract project_id from chatroom or workspace
-  const projectIdToFetch = useMemo(() => {
-    // Priority 1: If in project workspace, use the workspace ID
-    if (isProjectWorkspace && id) {
-      return id;
-    }
-    // Priority 2: If chatroom has project_id, use that
-    if (chatroomData?.data?.[0]?.project_id) {
-      return chatroomData.data[0].project_id;
-    }
-    return null;
-  }, [isProjectWorkspace, id, chatroomData]);
-
-  // Check if project already exists in store
-  const projectFromStore = projectIdToFetch
-    ? getProjectById(projectIdToFetch)
-    : null;
-
-  // Only fetch project data if it's not already in the store
-  const { data: projectData } = useQuery(
-    ['project', projectIdToFetch],
-    () => getSingleProject(projectIdToFetch!),
-    {
-      enabled: !!projectIdToFetch && !projectFromStore && !isInProjectRoute,
-    },
-  );
+  const { selectedProject } = useProjectStore(['selectedProject']);
 
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
   const { mutateAsync: clearContextMutation, isLoading: isClearingContext } =
@@ -312,12 +285,6 @@ const MessageBar = ({
   const resizeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const { theme } = useTheme();
-
-  // Get current project when in project workspace OR when chatroom has project_id
-  const currentProject = useMemo(() => {
-    if (!projectIdToFetch) return null;
-    return projectFromStore || projectData?.data?.[0] || null;
-  }, [projectIdToFetch, projectFromStore, projectData]);
 
   const isQueryHasLink = hasLink(userQuery);
   const isLinkOnHold = isDLPLinkOnHold(userQuery);
@@ -440,6 +407,34 @@ const MessageBar = ({
     });
   };
 
+  // Extract project_id from chatroom or workspace
+  const projectIdToFetch = useMemo(() => {
+    if (selectedProject) {
+      return selectedProject.id;
+    }
+
+    if (chatroomData?.data?.[0]?.project_id) {
+      return chatroomData.data[0].project_id;
+    }
+    return null;
+  }, [selectedProject, chatroomData]);
+
+  // Check if store has the project data we need
+  const hasMatchingProject = useMemo(() => {
+    return selectedProject?.id === projectIdToFetch;
+  }, [selectedProject, projectIdToFetch]);
+
+  // Only fetch project data if store doesn't have the matching project
+  const { data: projectData } = useQuery(
+    ['project', projectIdToFetch],
+    () => getSingleProject(projectIdToFetch!),
+    {
+      enabled: !!projectIdToFetch && !hasMatchingProject && !isInProjectRoute,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  );
+
   const handleCreateChatroom = async () => {
     try {
       const payload = {
@@ -450,7 +445,17 @@ const MessageBar = ({
       const response = await createChatroomMutation(payload);
 
       if (response.data) {
-        queryClient.invalidateQueries('infinite_projects');
+        if (
+          uploadToApp.UploadedFiles &&
+          uploadToApp.UploadedFiles.length > 0 &&
+          uploadToApp.uploadedTo === 'project'
+        ) {
+          setUploadToApp({
+            ...uploadToApp,
+            uploadedTo: 'chat',
+            currentChatRoomId: response.data,
+          });
+        }
 
         navigate(
           `${MAIN_ROUTES.CHAT}?search=true&rid=${response.data}${selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''}`,
@@ -487,6 +492,19 @@ const MessageBar = ({
       date_created: file.date_created,
     }));
   }, [filesData]);
+
+  // Get current project when in project workspace OR when chatroom has project_id
+  const currentProject = useMemo(() => {
+    if (!projectIdToFetch) return null;
+
+    // If store has the project data we need, use it
+    if (hasMatchingProject) {
+      return selectedProject;
+    }
+
+    // Otherwise, use the fetched project data from the API
+    return projectData?.data?.[0] || null;
+  }, [projectIdToFetch, hasMatchingProject, selectedProject, projectData]);
 
   useEffect(() => {
     setCurrentChatId(id);
@@ -800,15 +818,23 @@ const MessageBar = ({
                       isBotTyping ||
                       isRequestPending ||
                       progressLoading ||
-                      (userQuery === '' && !isBotTyping) ||
-                      uploadToApp.UploadedFiles.length !== 0 ||
+                      (userQuery === '' &&
+                        !isBotTyping &&
+                        !(
+                          isInProjectRoute &&
+                          uploadToApp.UploadedFiles.length > 0
+                        )) ||
                       disableMessageBar ||
-                      isDoneGeneratingActivity
+                      isDoneGeneratingActivity ||
+                      (!isInProjectRoute &&
+                        uploadToApp.UploadedFiles.length !== 0) // only disable if not in project route and there are uploaded files
                     )
                       return;
 
                     if (
-                      userQuery.trim() !== '' &&
+                      (userQuery.trim() !== '' ||
+                        (isInProjectRoute &&
+                          uploadToApp.UploadedFiles.length > 0)) &&
                       !progressLoading &&
                       !isBotTyping &&
                       !isVideoAttaching
@@ -922,7 +948,7 @@ const MessageBar = ({
                   fileProgress <= 100 &&
                   fileStatus === 'Processing'
                 ) ||
-                uploadToApp.UploadedFiles.length !== 0 ||
+                (!isInProjectRoute && uploadToApp.UploadedFiles.length !== 0) ||
                 disableMessageBar ||
                 isLoadingLinkMetaData ||
                 (isSuccess && isValidationSuccess && !result?.is_live)
@@ -940,13 +966,18 @@ const MessageBar = ({
                 isBotTyping ||
                 isRequestPending ||
                 progressLoading ||
-                (userQuery === '' && !isBotTyping && transcription === '') ||
+                (userQuery === '' &&
+                  !isBotTyping &&
+                  transcription === '' &&
+                  !(
+                    isInProjectRoute && uploadToApp.UploadedFiles.length > 0
+                  )) ||
                 !!(
                   fileProgress &&
                   fileProgress <= 100 &&
                   fileStatus === 'Processing'
                 ) ||
-                uploadToApp.UploadedFiles.length !== 0 ||
+                (!isInProjectRoute && uploadToApp.UploadedFiles.length !== 0) ||
                 disableMessageBar ||
                 isLoadingLinkMetaData ||
                 (isSuccess && isValidationSuccess && !result?.is_live) ||
@@ -955,7 +986,9 @@ const MessageBar = ({
               }
               onClick={() => {
                 if (
-                  userQuery.trim() !== '' &&
+                  (userQuery.trim() !== '' ||
+                    (isInProjectRoute &&
+                      uploadToApp.UploadedFiles.length > 0)) &&
                   !progressLoading &&
                   !isBotTyping
                 ) {
@@ -1106,7 +1139,8 @@ const MessageBar = ({
                             fileProgress <= 100 &&
                             fileStatus === 'Processing'
                           ) ||
-                          uploadToApp.UploadedFiles.length !== 0 ||
+                          (!isInProjectRoute &&
+                            uploadToApp.UploadedFiles.length !== 0) ||
                           disableMessageBar
                         }
                         childClass={!isTranscriptChat ? 'gap-1' : 'gap-0'}
@@ -1174,7 +1208,8 @@ const MessageBar = ({
                               fileProgress <= 100 &&
                               fileStatus === 'Processing'
                             ) ||
-                            uploadToApp.UploadedFiles.length !== 0 ||
+                            (!isInProjectRoute &&
+                              uploadToApp.UploadedFiles.length !== 0) ||
                             disableMessageBar
                           }
                         />
@@ -1266,7 +1301,8 @@ const MessageBar = ({
                           fileProgress <= 100 &&
                           fileStatus === 'Processing'
                         ) ||
-                        uploadToApp.UploadedFiles.length !== 0 ||
+                        (!isInProjectRoute &&
+                          uploadToApp.UploadedFiles.length !== 0) ||
                         disableMessageBar
                       }
                       onClick={() => {
@@ -1330,7 +1366,8 @@ const MessageBar = ({
                         fileProgress <= 100 &&
                         fileStatus === 'Processing'
                       ) ||
-                      uploadToApp.UploadedFiles.length !== 0
+                      (!isInProjectRoute &&
+                        uploadToApp.UploadedFiles.length !== 0)
                     }
                   >
                     Clear Agent
@@ -1362,7 +1399,8 @@ const MessageBar = ({
                                 fileProgress <= 100 &&
                                 fileStatus === 'Processing'
                               ) ||
-                              uploadToApp.UploadedFiles.length !== 0 ||
+                              (!isInProjectRoute &&
+                                uploadToApp.UploadedFiles.length !== 0) ||
                               disableMessageBar
                             }
                           />
@@ -1447,7 +1485,8 @@ const MessageBar = ({
                                 isLoading ||
                                 isBotTyping ||
                                 progressLoading ||
-                                uploadToApp.UploadedFiles.length !== 0 ||
+                                (!isInProjectRoute &&
+                                  uploadToApp.UploadedFiles.length !== 0) ||
                                 generateImage ||
                                 useImageGenerator
                               }
@@ -1461,7 +1500,8 @@ const MessageBar = ({
                         <DropdownMenuItem
                           data-testid="share-conversation-toggle-chatroom"
                           disabled={
-                            uploadToApp.UploadedFiles.length !== 0 ||
+                            (!isInProjectRoute &&
+                              uploadToApp.UploadedFiles.length !== 0) ||
                             isBotTyping ||
                             isShareLoading
                           }
@@ -1492,6 +1532,40 @@ const MessageBar = ({
                 </div>
               </div>
             </div>
+
+            {isInProjectRoute &&
+              uploadToApp.UploadedFiles.length > 0 &&
+              uploadToApp.uploadedTo === 'project' &&
+              uploadToApp.UploadedFiles.map((file) => (
+                <div className="bg-background-main w-fit mt-3 flex items-center gap-2 p-2 rounded-lg relative">
+                  <Icon.File
+                    className="text-[#3090FB]"
+                    width={26}
+                    height={26}
+                  />
+                  <div className="flex flex-col text-xxs">
+                    <p className="font-semibold">{file.title}</p>
+                    <p>
+                      {file.type === 'file'
+                        ? `${formatBytes(file.file.size)}`
+                        : 'Uploading'}
+                    </p>
+                  </div>
+
+                  <div
+                    className="absolute -top-2 -right-2 p-1 rounded-full bg-placeholder-dark cursor-pointer hover:bg-placeholder-dark/80"
+                    onClick={() => {
+                      setUploadToApp({
+                        UploadedFiles: [],
+                        currentChatRoomId: '',
+                        uploadedTo: '',
+                      });
+                    }}
+                  >
+                    <Icon.Close className="text-white size-3" />
+                  </div>
+                </div>
+              ))}
           </div>
         </div>
       </div>
@@ -1514,7 +1588,7 @@ const MessageBar = ({
         onOpenChange={(open) => setUploadFileModalOpen(open)}
       >
         <DialogContent className="border-stroke-card">
-          <UploadFile />
+          <UploadFile isInProjectRoute={isInProjectRoute} />
         </DialogContent>
       </Dialog>
 
