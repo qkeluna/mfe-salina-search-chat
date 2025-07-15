@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Heading from '../Typography/Heading';
 import FromComputer from '../UploadVideo/FromComputer';
 
-const UploadFile = ({ projectId }: { projectId: string }) => {
+const UploadFile = () => {
   const [activeMode, setActiveMode] = useState<'none' | 'upload' | 'link'>(
     'none',
   );
@@ -10,7 +10,10 @@ const UploadFile = ({ projectId }: { projectId: string }) => {
     <div className="w-full py-4 px-4 pb-6 sm:px-6 xs:px-10 min-w-0">
       {/* HEADINGS */}
       <div className="text-center">
-        <Heading level={3} className="text-center font-bold mb-2">
+        <Heading
+          level={3}
+          className="text-center !text-2xl !lg:text-2xl leading-[1.4] font-semibold mb-2"
+        >
           Attach File
         </Heading>
 
@@ -22,7 +25,6 @@ const UploadFile = ({ projectId }: { projectId: string }) => {
           canUploadDocuments
           setActiveMode={setActiveMode}
           uploadFrom="/chat"
-          projectId={projectId}
         />
       )}
     </div>

@@ -52,6 +52,17 @@ export const getFileExtension = (fileName: string): string => {
   return fileName.split('.').pop() || '';
 };
 
+export const maxChunkSize = 10 * 1024 * 1024; // 10MB
+export const divisor = 10; // Adjust this divisor as needed
+export const minChunkSize = 1 * 1024 * 1024;
+
+export const calculateChunkSize = (size: number): number => {
+  return Math.min(
+    maxChunkSize,
+    Math.max(minChunkSize, Math.ceil(size / divisor)),
+  );
+};
+
 export const formatTimeAgoCompact = (baseDate: string | Date): string => {
   if (!baseDate || baseDate === '') return '';
 

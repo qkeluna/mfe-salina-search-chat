@@ -30,6 +30,7 @@ export interface ICreateProjectRequestPayload {
   description: string;
   files: string[];
   chat_room_ids: string[];
+  project_instructions?: string;
 }
 
 export interface ICreateProjectResponsePayload {
@@ -70,4 +71,16 @@ export interface IUpdateProjectRequestPayload {
   files?: string[];
   chat_room_ids?: string[];
   project_instructions?: string;
+}
+
+export interface IUpdateProjectFilesRequestPayload {
+  id: string;
+  add_files?: string[];
+  remove_files?: string[];
+}
+
+export interface IUpdateProjectRoomsRequestPayload {
+  id: string;
+  add_chat_rooms?: string[];
+  remove_chat_rooms?: string[];
 }

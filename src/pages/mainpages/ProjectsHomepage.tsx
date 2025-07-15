@@ -16,7 +16,12 @@ const ProjectsHomepage = () => {
         isWorkspace && 'min-[965px]:grid-cols-[3.5fr_2fr]',
       )}
     >
-      <div className="w-full bg-background-main rounded-lg space-y-[1rem] py-4 px-6">
+      <div
+        className={cn(
+          'w-full bg-background-main rounded-lg space-y-[1rem] py-4 px-6',
+          isWorkspace && 'py-6 px-16',
+        )}
+      >
         {!isWorkspace && (
           <div className="flex items-center h-[2.5rem]">
             <Heading className="font-semibold text-text-heading" level={4}>

@@ -69,7 +69,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle2Icon } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import MicButton from '../Mic/MicButton';
@@ -261,12 +261,8 @@ const MessageBar = ({
   const { shareChat } = chatHistoryService();
   const { clearContext } = useContextClearService();
   const { selectAgent } = chatHistoryService();
-  const { getProject } = projectHistoryService();
-  const { getProjectById, setProjects, projects } = useProjectStore([
-    'getProjectById',
-    'setProjects',
-    'projects',
-  ]);
+  const { getSingleProject } = projectHistoryService();
+  const { getProjectById } = useProjectStore(['getProjectById']);
 
   // Extract project_id from chatroom or workspace
   const projectIdToFetch = useMemo(() => {
@@ -281,17 +277,19 @@ const MessageBar = ({
     return null;
   }, [isProjectWorkspace, id, chatroomData]);
 
-  // Fetch project data when we have a project ID to fetch
-  const { data: projectData } = getProject({
-    payload: {
-      project_id: projectIdToFetch || undefined,
+  // Check if project already exists in store
+  const projectFromStore = projectIdToFetch
+    ? getProjectById(projectIdToFetch)
+    : null;
+
+  // Only fetch project data if it's not already in the store
+  const { data: projectData } = useQuery(
+    ['project', projectIdToFetch],
+    () => getSingleProject(projectIdToFetch!),
+    {
+      enabled: !!projectIdToFetch && !projectFromStore && !isInProjectRoute,
     },
-    enabled:
-      !!projectIdToFetch &&
-      !isInProjectRoute &&
-      !getProjectById(projectIdToFetch),
-    queryKeyName: `project_${projectIdToFetch || 'none'}`,
-  });
+  );
 
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
   const { mutateAsync: clearContextMutation, isLoading: isClearingContext } =
@@ -318,33 +316,8 @@ const MessageBar = ({
   // Get current project when in project workspace OR when chatroom has project_id
   const currentProject = useMemo(() => {
     if (!projectIdToFetch) return null;
-
-    // First try to get from store
-    const projectFromStore = getProjectById(projectIdToFetch);
-    if (projectFromStore) return projectFromStore;
-
-    // If not in store, try to get from query result
-    if (projectData?.data && projectData.data.length > 0) {
-      return projectData.data[0];
-    }
-
-    return null;
-  }, [projectIdToFetch, getProjectById, projectData]);
-
-  // console.log('currentProject', currentProject?.name);
-
-  // Store the fetched project in the store when available
-  useEffect(() => {
-    if (projectData?.data && projectData.data.length > 0) {
-      const fetchedProject = projectData.data[0];
-      const existingProject = getProjectById(fetchedProject.id);
-
-      if (!existingProject) {
-        // Add the fetched project to the store
-        setProjects([...projects, fetchedProject]);
-      }
-    }
-  }, [projectData, getProjectById, setProjects, projects]);
+    return projectFromStore || projectData?.data?.[0] || null;
+  }, [projectIdToFetch, projectFromStore, projectData]);
 
   const isQueryHasLink = hasLink(userQuery);
   const isLinkOnHold = isDLPLinkOnHold(userQuery);
@@ -487,7 +460,6 @@ const MessageBar = ({
         );
       }
     } catch (error: any) {
-      console.log(error);
       toast({
         variant: 'destructive',
         title: toastLang.error,
@@ -824,7 +796,7 @@ const MessageBar = ({
                     setUserQuery((prevMessage) => `${prevMessage}\n`);
                   } else {
                     if (
-                      !activeChatroomId ||
+                      (!activeChatroomId && !isInProjectRoute) ||
                       isBotTyping ||
                       isRequestPending ||
                       progressLoading ||
@@ -941,7 +913,7 @@ const MessageBar = ({
               isRecording={isAudioRecording}
               isLoading={isSTTLoading}
               isDisabled={
-                !activeChatroomId ||
+                (!activeChatroomId && !isInProjectRoute) ||
                 isBotTyping ||
                 isRequestPending ||
                 progressLoading ||
@@ -964,7 +936,7 @@ const MessageBar = ({
               )}
               type="button"
               disabled={
-                !activeChatroomId ||
+                (!activeChatroomId && !isInProjectRoute) ||
                 isBotTyping ||
                 isRequestPending ||
                 progressLoading ||
@@ -1542,7 +1514,7 @@ const MessageBar = ({
         onOpenChange={(open) => setUploadFileModalOpen(open)}
       >
         <DialogContent className="border-stroke-card">
-          <UploadFile projectId={projectIdToFetch || ''} />
+          <UploadFile />
         </DialogContent>
       </Dialog>
 

@@ -15,8 +15,8 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { PrivateRoutes, PublicRoutes } from '@/routes';
 
 // Uncomment this if you want to use stagewise toolbar
-// import { ReactPlugin } from '@stagewise-plugins/react';
-// import { StagewiseToolbar } from '@stagewise/toolbar-react';
+import { ReactPlugin } from '@stagewise-plugins/react';
+import { StagewiseToolbar } from '@stagewise/toolbar-react';
 
 import axios from 'axios';
 import { useCallback, useEffect } from 'react';
@@ -117,11 +117,11 @@ const App = () => {
   return (
     <Provider>
       {/* Uncomment this if you want to use stagewise toolbar */}
-      {/* <StagewiseToolbar
+      <StagewiseToolbar
         config={{
           plugins: [ReactPlugin],
         }}
-      /> */}
+      />
 
       <BrowserRouter>
         <Routes>

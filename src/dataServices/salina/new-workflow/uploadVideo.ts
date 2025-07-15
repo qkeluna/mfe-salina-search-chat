@@ -1,7 +1,6 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-plusplus */
 import { useAxios } from '@/hooks/useAxios';
-import { transformPayload } from '@/lib/transformPayload';
 import {
   ICreateProcessIdRequestPayload,
   ICreateProcessIdResponsePayload,
@@ -34,10 +33,23 @@ export type IAbortUploadRequestPayload = {
 type PushJobPayload = {
   process_id: string;
   url: string;
-  file_id: string;
+  file_id?: string;
   chat_room_id?: string;
+  file_size?: number;
   type?: string;
 };
+
+type PushJobReprocessPayload = {
+  process_id: string;
+  url: string;
+  diarized: boolean;
+  file_id: string;
+  chat_room_id?: string;
+};
+
+type UploadThumbnailPayload = {
+  thumbnail?: string;
+} & ICreateUploadLinksRequestPayload;
 
 type UploadVideoFilePayload = {
   transcription_id: string;
@@ -58,10 +70,6 @@ type UploadVideoFileResponse = {
   success: boolean;
 };
 
-type UploadThumbnailPayload = {
-  thumbnail?: string;
-} & ICreateUploadLinksRequestPayload;
-
 const { GET, POST, DELETE } = useAxios();
 
 export const useUploadVideo = () => {
@@ -71,6 +79,12 @@ export const useUploadVideo = () => {
       data: payload,
     });
     return response.data;
+  };
+
+  const createProcessIdMutation = () => {
+    return useMutation({
+      mutationFn: createProcessId,
+    });
   };
 
   const getUploadLinks = async (payload: ICreateUploadLinksRequestPayload) => {
@@ -155,7 +169,6 @@ export const useUploadVideo = () => {
       ...payload,
       transcriber: 'assemblyai',
       diarized: true,
-      // chat_room_id: payload.chat_room_id,
     };
 
     const response = await POST<{
@@ -178,6 +191,19 @@ export const useUploadVideo = () => {
     return response.data;
   };
 
+  const reprocessSievePush = async (payload: PushJobReprocessPayload) => {
+    const updatedPayload = {
+      ...payload,
+      transcriber: 'assemblyai',
+    };
+
+    const response = await POST<any>({
+      url: NEW_WORKFLOW.PUSH_REPROCESS,
+      data: updatedPayload,
+    });
+    return response.data;
+  };
+
   const CompleteUploadRequest = async (
     payload: ICompeteUploadRequestPayload,
   ) => {
@@ -189,12 +215,9 @@ export const useUploadVideo = () => {
   };
 
   const abortUpload = async (payload: IAbortUploadRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
     const response = await DELETE({
-      url: NEW_WORKFLOW.ABORT_UPLOAD,
-      params: {
-        token: transformedPayload,
-      },
+      url: SALINA.NEW_WORKFLOW.ABORT_UPLOAD,
+      params: payload,
     });
     return response.data;
   };
@@ -265,6 +288,8 @@ export const useUploadVideo = () => {
   };
 
   return {
+    reprocessSievePush,
+    createProcessIdMutation,
     getVideoLinksDao,
     createProcessId,
     getUploadLinks,

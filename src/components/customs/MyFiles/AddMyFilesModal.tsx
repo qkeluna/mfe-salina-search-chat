@@ -77,12 +77,12 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
 
   const { updateChatRoom } = bebotChatroomService();
   const { updateChatThreadFile } = chatThreadService();
-  const { updateProject } = projectHistoryService();
+  const { updateProjectFiles } = projectHistoryService();
 
   const {
     mutateAsync: updateProjectMutation,
     isLoading: isUpdateProjectLoading,
-  } = useMutation(updateProject);
+  } = useMutation(updateProjectFiles);
 
   const { mutateAsync: updateChatroomMutation, isLoading: isLoadingChatroom } =
     useMutation(updateChatRoom);
@@ -121,7 +121,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
     updateProjectMutation(
       {
         id: selectedProject.id!,
-        files: selectedFiles,
+        add_files: selectedFiles,
       },
       {
         onSuccess: async () => {
@@ -136,7 +136,6 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
           });
         },
         onError: (error: any) => {
-          console.error(error);
           toast({
             variant: 'destructive',
             title: toastLang.error,

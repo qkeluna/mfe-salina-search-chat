@@ -2,98 +2,65 @@
 /* eslint-disable react/no-array-index-key */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Progress } from '@/components/ui/progress';
-import { toast } from '@/components/ui/use-toast';
-import { projectHistoryService } from '@/dataServices/bebot/project';
-import { bytesToMB } from '@/lib/helpers/numberFormat';
-import { errorLang } from '@/lib/lang/errorLang';
-import { toastLang } from '@/lib/lang/toastLang';
-import { cn } from '@/lib/utils';
+import { homeLang } from '@/lib/lang/homeLang';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
+import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import { InfoIcon, PlusIcon } from 'lucide-react';
-import { useState } from 'react';
-import { useMutation, useQueryClient } from 'react-query';
-import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
+import { useQueryClient } from 'react-query';
+import UploadCard from '../MyFiles/UploadCard';
+import UploadCardUI from '../MyFiles/UploadCardUI';
 import Heading from '../Typography/Heading';
+import UploadVideo from '../UploadVideo/UploadVideo';
 import { TooltipWrapper } from '../Wrappers';
+import ProjectFiles from './ProjectFiles';
 import ProjectInstructionsModal from './ProjectInstructionsModal';
 
 const ProjectKnowledge = () => {
   const queryClient = useQueryClient();
   const { setModalConfig } = useMainStore(['setModalConfig']);
-  const { selectedProject, setRefetchSingleProject } = useProjectStore([
-    'selectedProject',
-    'setRefetchSingleProject',
-  ]);
+  const { selectedProject } = useProjectStore(['selectedProject']);
   const { setAddMyFilesModalOpen } = useMyFilesStore();
+  const { uploadToApp, uploadFiles } = useUploadStore();
+  const { user } = useAuthStore();
 
-  const { updateProject } = projectHistoryService();
+  const filteredUploadFiles = uploadFiles.filter(
+    (file) => file.user_id === user._id,
+  );
 
-  const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
+  const getPercentage = (fileSize: number) => {
+    const fileSizeInMB = fileSize / (1024 * 1024);
+    const percentage = (fileSizeInMB / 500) * 100; // 500MB is max capacity
 
-  const {
-    mutateAsync: updateProjectMutation,
-    isLoading: isUpdateProjectLoading,
-  } = useMutation(updateProject);
-
-  const getProgressBarColor = (progress: number): string => {
-    if (progress === 100) return 'bg-[#32D291]';
-    if (progress > 40 && progress <= 99) return 'bg-[#3090FB]';
-    if (progress <= 40) return 'bg-[#0066FF]';
-    return 'bg-[#0066FF]'; // Default color
+    return Math.min(percentage, 100);
   };
 
-  // Remove selected file and update the project
-  const handleRemoveFile = async (fileId: string | undefined) => {
-    if (!fileId) return;
+  const currentCapacity = getPercentage(
+    Number(selectedProject?.total_file_size || 0),
+  );
 
-    if (!selectedProject) return;
-
-    setSelectedFileId(fileId);
-
-    const files = selectedProject.files.filter((file) => file !== fileId);
-
-    updateProjectMutation(
-      {
-        id: selectedProject.id!,
-        files,
-      },
-      {
-        onSuccess: async () => {
-          setRefetchSingleProject(true);
-          queryClient.invalidateQueries('infinite_projects');
-
-          toast({
-            variant: 'success',
-            title: toastLang.success,
-            description: 'File has been removed from the project',
-            duration: 3000,
-          });
-        },
-        onError: (error: any) => {
-          console.error(error);
-          toast({
-            variant: 'destructive',
-            title: toastLang.error,
-            description: error.response?.data.message || errorLang.tryAgain,
-            duration: 3000,
-          });
-        },
-        onSettled: () => {
-          setRefetchSingleProject(false);
-          setSelectedFileId(null);
-        },
-      },
-    );
+  const getProgressBarColor = (): string => {
+    if (currentCapacity === 100) return 'bg-[#32D291]';
+    if (currentCapacity > 40 && currentCapacity <= 99) return 'bg-[#3090FB]';
+    if (currentCapacity <= 40) return 'bg-[#0066FF]';
+    return 'bg-[#0066FF]'; // Default color
   };
 
   return (
     <AnimatePresence mode="popLayout">
       <motion.div
-        className="flex flex-col space-y-4 p-4 min-w-0 w-full order-last"
+        className="flex flex-col space-y-4 p-6 min-w-0 w-full order-last"
         initial={{ opacity: 0, x: '100%' }}
         animate={{ opacity: 1, x: '0%' }}
         exit={{ opacity: 0, x: '100%' }}
@@ -112,17 +79,76 @@ const ProjectKnowledge = () => {
             Project Knowledge
           </Heading>
 
-          <Button
-            id="add-files-button-projects"
-            variant="default"
-            className="py-1 px-2 rounded-lg text-white font-medium text-sm hover:text-white"
-            icon={<PlusIcon width={16} height={16} className="text-white" />}
-            onClick={() => {
-              setAddMyFilesModalOpen(true);
-            }}
-          >
-            Add Files
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <DropdownMenuTrigger className="ml-auto" asChild>
+                <Button
+                  id="add-files-button-projects"
+                  variant="default"
+                  className="py-1 px-2 rounded-lg text-white font-medium text-sm hover:text-white"
+                  icon={
+                    <PlusIcon width={16} height={16} className="text-white" />
+                  }
+                  onClick={() => {
+                    setAddMyFilesModalOpen(true);
+                  }}
+                >
+                  Add Files
+                </Button>
+              </DropdownMenuTrigger>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuGroup>
+                <DropdownMenuItem
+                  data-testid="my-files-button-chatroom"
+                  id="my-files-button-chatroom"
+                  onClick={() => {
+                    setAddMyFilesModalOpen(true);
+
+                    // handleVideoControls({ playVideo: false });
+                  }}
+                  className="gap-2 cursor-pointer"
+                >
+                  <Icon.Folder2 className="size-5" />
+                  {homeLang.searchBar.myFilesLabel}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  data-testid="add-file-button-chatroom"
+                  id="add-file-button-chatroom"
+                  onClick={() => {
+                    setModalConfig({
+                      modalChildren: <UploadVideo canUploadDocuments />,
+                      modalOpen: true,
+                      modalClass: 'w-full max-w-[570px]',
+                    });
+                  }}
+                  className="gap-2 cursor-pointer"
+                >
+                  <Icon.File
+                    width={20}
+                    height={20}
+                    className="text-text-paragraph"
+                  />
+                  {homeLang.searchBar.fileLabel}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  data-testid="upload-video-button-chatroom"
+                  id="upload-video-button-chatroom"
+                  onClick={() => {
+                    setModalConfig({
+                      modalChildren: <UploadVideo canUploadVideos />,
+                      modalOpen: true,
+                      modalClass: 'w-full max-w-[570px]',
+                    });
+                  }}
+                  className="gap-2 cursor-pointer"
+                >
+                  <Icon.Playlist width={20} height={20} color="#050505" />
+                  {homeLang.searchBar.videoLabel}
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         <div className="flex items-center justify-between">
@@ -152,66 +178,56 @@ const ProjectKnowledge = () => {
 
         <div className="flex flex-col gap-2">
           <Progress
-            value={selectedProject?.total_file_size || 0}
+            value={currentCapacity}
             className="relative w-full h-2"
-            indicatorColor={getProgressBarColor(
-              selectedProject?.total_file_size || 0,
-            )}
+            indicatorColor={getProgressBarColor()}
           />
           <span className="text-text-paragraph text-xxs">
-            Total file size:{' '}
-            {bytesToMB(Number(selectedProject?.total_file_size))}MB
+            {currentCapacity.toFixed(2)}% of project capacity used
           </span>
         </div>
 
-        {selectedProject && selectedProject.file_objects?.length > 0 ? (
+        {/* <UploadFileList /> */}
+
+        {(uploadToApp.UploadedFiles.length !== 0 &&
+          uploadToApp.uploadedTo === 'files') ||
+        filteredUploadFiles.length > 0 ? (
           <div className="grid grid-cols-2 gap-4">
-            {selectedProject.file_objects.map((file) => (
-              <div
-                key={`project-file-${file._id}`}
-                className={cn(
-                  'flex flex-col gap-4 p-4 cursor-pointer bg-input-and-foreground-main rounded-lg border border-stroke-main transition-all duration-300 hover:bg-background-main hover:shadow-lg',
-                  selectedFileId === file._id && 'bg-background-main shadow-lg',
-                )}
-              >
-                <div className="flex flex-col gap-1">
-                  <p className="text-text-paragraph text-xs font-medium">
-                    {file.file_name}
-                  </p>
-                  <span className="text-placeholder-dark text-xxs">
-                    {bytesToMB(Number(file.file_size))}MB
-                  </span>
-                </div>
+            {/* Render uploaded documents */}
+            {uploadToApp.UploadedFiles.map((item) => {
+              return (
+                <UploadCard
+                  uploadFrom="myFiles"
+                  key={item.title}
+                  upload={item}
+                  selectedProject={selectedProject || undefined}
+                  callBackFunc={({ clearUpload }) => {
+                    setTimeout(async () => {
+                      await queryClient.invalidateQueries('infinite_projects');
+                      clearUpload();
+                    }, 1000);
+                  }}
+                />
+              );
+            })}
 
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-text-paragraph text-xxs">
-                    {file.file_type?.toUpperCase()}
-                  </span>
-
-                  <TooltipWrapper side="bottom" content="Delete">
-                    <Button
-                      id={`trash-project-button-${file._id}`}
-                      variant="ghost"
-                      className="size-4 p-0 flex items-center justify-center hover:bg-stroke-main"
-                      onClick={() => handleRemoveFile(file._id)}
-                      disabled={
-                        isUpdateProjectLoading && selectedFileId === file._id
-                      }
-                      loading={
-                        isUpdateProjectLoading && selectedFileId === file._id
-                      }
-                    >
-                      <Icon.Trash className="text-placeholder-dark hover:text-icon-main text-base size-full" />
-                    </Button>
-                  </TooltipWrapper>
-                </div>
-              </div>
+            {/* Render uploaded videos or audios */}
+            {filteredUploadFiles.map((file) => (
+              <UploadCardUI
+                key={file.id}
+                upload={file}
+                // callBackFunc={invalidateFiles}
+                uploadFrom="myFiles"
+                selectedProject={selectedProject || undefined}
+              />
             ))}
+
+            {selectedProject && (
+              <ProjectFiles selectedProject={selectedProject} inMasonry />
+            )}
           </div>
         ) : (
-          <div className="flex items-center justify-center w-full">
-            <EmptyDashboard type="files" />
-          </div>
+          selectedProject && <ProjectFiles selectedProject={selectedProject} />
         )}
       </motion.div>
     </AnimatePresence>

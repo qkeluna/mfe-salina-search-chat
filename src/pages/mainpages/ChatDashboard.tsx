@@ -124,12 +124,12 @@ const ChatDashboard = () => {
       <div className="flex items-start justify-between w-full gap-2">
         {isBulkDelete ? (
           <div className="bg-hover-dropdown flex items-center justify-between gap-2 rounded-md w-full text-text-paragraph">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full">
               <TooltipWrapper side="bottom" content="Close">
                 <Button
                   id="bulk-delete-button-chatdashboard"
                   variant="ghost"
-                  className="hover:bg-transparent"
+                  className="hover:bg-transparent w-fit"
                   onClick={() => {
                     setIsBulkDelete(false);
                     setSelectedChatrooms([]);
@@ -138,7 +138,7 @@ const ChatDashboard = () => {
                   <Icon.Close className="size-4 text-text-paragraph" />
                 </Button>
               </TooltipWrapper>
-              <span className="font-medium">
+              <span className="font-medium text-sm capitalize">
                 {selectedChatrooms.length} Chat
                 {selectedChatrooms.length > 1 ? 's' : ''} selected
               </span>

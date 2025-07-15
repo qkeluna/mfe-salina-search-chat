@@ -49,7 +49,7 @@ const ProjectWorkspace = () => {
     'setRefetchSingleProject',
   ]);
 
-  const { getProjects, updateProject } = projectHistoryService();
+  const { getProjects, updateProjectRooms } = projectHistoryService();
 
   const [selectedChatroomId, setSelectedChatroomId] = useState<string | null>(
     null,
@@ -65,7 +65,7 @@ const ProjectWorkspace = () => {
   const {
     mutateAsync: updateProjectMutation,
     isLoading: isUpdateProjectLoading,
-  } = useMutation(updateProject);
+  } = useMutation(updateProjectRooms);
 
   // Remove selected file and update the project
   const handleRemoveChatroom = async (chatroomId: string | undefined) => {
@@ -75,14 +75,10 @@ const ProjectWorkspace = () => {
 
     setSelectedChatroomId(chatroomId);
 
-    const chatrooms = selectedProject.chat_room_ids.filter(
-      (chatroom) => chatroom !== chatroomId,
-    );
-
     updateProjectMutation(
       {
         id: selectedProject.id!,
-        chat_room_ids: chatrooms,
+        remove_chat_rooms: [chatroomId],
       },
       {
         onSuccess: async () => {
@@ -97,7 +93,6 @@ const ProjectWorkspace = () => {
           });
         },
         onError: (error: any) => {
-          console.error(error);
           toast({
             variant: 'destructive',
             title: toastLang.error,
@@ -119,12 +114,21 @@ const ProjectWorkspace = () => {
     }
   }, [project, setSelectedProject]);
 
+  // Sort chatrooms by date_updated (newest first)
+  const sortedChatrooms =
+    selectedProject?.chat_rooms?.slice().sort((a, b) => {
+      if (!a.date_updated || !b.date_updated) return 0;
+      return (
+        new Date(b.date_updated).getTime() - new Date(a.date_updated).getTime()
+      );
+    }) || [];
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="gap-4 flex flex-col w-full"
+      className="gap-6 flex flex-col w-full"
     >
       <div className="flex items-center justify-between">
         <Breadcrumb>
@@ -132,7 +136,10 @@ const ProjectWorkspace = () => {
             <BreadcrumbItem className="flex w-fit">
               <BreadcrumbLink
                 className="cursor-pointer text-base text-[#5D5D5D] hover:underline"
-                onClick={() => navigate(MAIN_ROUTES.PROJECTS.DASHBOARD)}
+                onClick={() => {
+                  setSelectedProject(null);
+                  navigate(MAIN_ROUTES.PROJECTS.DASHBOARD);
+                }}
               >
                 My Projects
               </BreadcrumbLink>
@@ -192,9 +199,9 @@ const ProjectWorkspace = () => {
       />
 
       {/* Chatrooms */}
-      {selectedProject && selectedProject.chat_rooms?.length > 0 ? (
+      {selectedProject && sortedChatrooms.length > 0 ? (
         <div className="grid grid-cols-2 gap-4">
-          {selectedProject.chat_rooms.map((chatroom, index) => (
+          {sortedChatrooms.map((chatroom, index) => (
             <div
               key={index}
               className={cn(
