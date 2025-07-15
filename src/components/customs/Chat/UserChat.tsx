@@ -153,7 +153,7 @@ const UserChat = ({
           <div
             className={cn(
               'bg-single-folder min-w-full w-full text-left px-4 hidden py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph mb-2',
-              isProgressVisible === false && 'block',
+              (isProgressVisible === false || !file) && 'block',
               // (!isProgressVisible || isProgressVisible === null) && 'hidden',
               // file && 'bg-transparent px-0 py-0 mb-0',
               // makewithairoute &&
