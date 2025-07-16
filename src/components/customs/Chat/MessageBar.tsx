@@ -262,7 +262,10 @@ const MessageBar = ({
   const { clearContext } = useContextClearService();
   const { selectAgent } = chatHistoryService();
   const { getSingleProject } = projectHistoryService();
-  const { selectedProject } = useProjectStore(['selectedProject']);
+  const { selectedProject, setRefetchSingleProject } = useProjectStore([
+    'selectedProject',
+    'setRefetchSingleProject',
+  ]);
 
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
   const { mutateAsync: clearContextMutation, isLoading: isClearingContext } =
@@ -455,6 +458,10 @@ const MessageBar = ({
             uploadedTo: 'chat',
             currentChatRoomId: response.data,
           });
+        }
+
+        if (projectIdToFetch) {
+          setRefetchSingleProject(true);
         }
 
         navigate(

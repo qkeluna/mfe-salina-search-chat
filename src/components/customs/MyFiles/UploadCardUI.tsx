@@ -126,7 +126,7 @@ const UploadCardUI = ({
       {
         onSuccess: async () => {
           setRefetchSingleProject(true);
-          queryClient.invalidateQueries('infinite_projects');
+          await queryClient.invalidateQueries('infinite_projects');
 
           toast({
             variant: 'success',

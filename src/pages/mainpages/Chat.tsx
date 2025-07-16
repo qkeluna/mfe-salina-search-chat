@@ -503,9 +503,9 @@ const Chat = () => {
     agent_name: string | undefined,
   ) => {
     // Always use chat with file endpoint if project id is present
-    if (chatRoomData?.data?.[0]?.project_id) {
-      return BEBOT.LLM.CHAT_WITH_FILE;
-    }
+    // if (chatRoomData?.data?.[0]?.project_id) {
+    //   return BEBOT.LLM.CHAT_WITH_FILE;
+    // }
 
     if (isGenerateImage || useImageGenerator) {
       return BEBOT.LLM.GENERATE_IMAGE;
