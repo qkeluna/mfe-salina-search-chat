@@ -68,9 +68,9 @@ const UserChat = ({
   const currentRef = useRef<HTMLDivElement>(null);
   const { share } = useMainStore(['share']);
   const { setSelectedChatIds, selectedChatIds } = useChatroomStore();
-  const [isProgressVisible, setIsProgressVisible] = useState<null | boolean>(
-    null,
-  );
+
+  const [currentProgressFromChild, setCurrentProgressFromChild] =
+    useState<number>(0);
 
   // const visible = useRef<null | boolean>(null);
 
@@ -97,11 +97,17 @@ const UserChat = ({
     return messageIndex > 0;
   });
 
+  const showUserCard =
+    (file && file.length === 1 && file[0].status === 'Done') ||
+    currentProgressFromChild === 100 ||
+    !file;
+
   return (
     <div
       className={cn(
-        'flex items-center mb-4 gap-10',
+        'flex items-center gap-10',
         share.isShareMode ? 'justify-between' : 'justify-end',
+        showUserCard && 'mb-4',
       )}
     >
       {share.isShareMode && (
@@ -127,6 +133,7 @@ const UserChat = ({
           }}
         />
       )}
+
       <div
         className={cn(
           'flex flex-col items-end gap-2 w-full',
@@ -149,11 +156,17 @@ const UserChat = ({
             </AvatarFallback>
           </Avatar>
         </div>
-        <div className={cn('flex flex-col items-end gap-1 mb-4 w-full')}>
+        <div
+          className={cn(
+            'flex flex-col items-end gap-1 w-full',
+            showUserCard && 'mb-4',
+          )}
+        >
           <div
             className={cn(
               'bg-single-folder min-w-full w-full text-left px-4 hidden py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph mb-2',
-              (isProgressVisible === false || !file) && 'block',
+              showUserCard && 'block',
+              // (isProgressVisible === false || !file) && 'block',
               // (!isProgressVisible || isProgressVisible === null) && 'hidden',
               // file && 'bg-transparent px-0 py-0 mb-0',
               // makewithairoute &&
@@ -298,7 +311,7 @@ const UserChat = ({
 
             {file && file.length > 1 ? (
               <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                {file.map((file: any) => (
+                {file.map((file) => (
                   <div className="p-2 bg-background-main border rounded-md w-[200px] flex items-center gap-2">
                     <Icon.File
                       width={30}
@@ -328,14 +341,8 @@ const UserChat = ({
                   file={file[0]}
                   activityCard
                   // callback function to get the progress from children to parent
-                  fileStatus={({
-                    isProgressVisible: isProgressVisibleChild,
-                  }) => {
-                    console.log(
-                      'isProgressVisibleChild file card',
-                      isProgressVisibleChild,
-                    );
-                    setIsProgressVisible(isProgressVisibleChild ?? null);
+                  fileStatus={({ progress: progressChild }) => {
+                    setCurrentProgressFromChild(progressChild ?? 0);
                   }}
                 />
               )

@@ -1958,7 +1958,7 @@ const Chat = () => {
                           <div
                             className={cn(
                               'w-full',
-                              messages.length === 2 && 'h-full',
+                              messages.length === 1 && 'h-full',
                             )}
                           >
                             {messages.filter((item) => item.id !== '0').length >
