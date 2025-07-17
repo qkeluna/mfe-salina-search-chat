@@ -568,6 +568,7 @@ const Chat = () => {
     setShowAgentSidebar(false);
     setShowPdfViewer(false);
     setShowNotes(false);
+    setActiveIcon(['chat']);
 
     const xhr = new XMLHttpRequest();
 
