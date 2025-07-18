@@ -78,7 +78,6 @@ const CreateProjectModal = () => {
         resetState();
       },
       onError: (error: any) => {
-        console.log(error);
         toast({
           variant: 'destructive',
           title: toastLang.error,
@@ -111,7 +110,6 @@ const CreateProjectModal = () => {
           });
         },
         onError: (error: any) => {
-          console.error(error);
           toast({
             variant: 'destructive',
             title: toastLang.error,

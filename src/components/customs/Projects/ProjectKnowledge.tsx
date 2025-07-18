@@ -84,6 +84,7 @@ const ProjectKnowledge = () => {
                   id="add-files-button-projects"
                   variant="default"
                   className="py-1 px-2 rounded-lg text-white font-medium text-sm hover:text-white"
+                  disabled={uploadToApp.UploadedFiles.length > 0}
                   icon={
                     <PlusIcon width={16} height={16} className="text-white" />
                   }
