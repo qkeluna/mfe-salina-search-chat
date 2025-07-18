@@ -37,7 +37,7 @@ const ActivityCardProgress = ({ status, progress, duration }: Props) => {
         <p
           className={cn(
             'flex items-center justify-center gap-1',
-            (duration || activityDuration) && 'hidden',
+            // (duration || activityDuration) && 'hidden',
           )}
         >
           <Icon.ClockOutlined
@@ -49,7 +49,7 @@ const ActivityCardProgress = ({ status, progress, duration }: Props) => {
             {duration || activityDuration}s
           </span>
         </p>
-        <p className="text-placeholder-dark text-xs font-bold text-right self-end w-full">
+        <p className="text-placeholder-dark text-xs font-medium text-right self-end w-full">
           {progress || activityProgress} %
         </p>
       </div>

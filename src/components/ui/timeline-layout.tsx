@@ -14,8 +14,8 @@ import { containsKeywords } from '@/lib/helpers/boolHelpers';
 import { cn } from '@/lib/utils';
 import { activityMetadataSchema } from '@/schema/bebot';
 import { useChatStore } from '@/zustand/stores/chatStore';
+import { Sparkle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { GiThink } from 'react-icons/gi';
 import { z } from 'zod';
 import { AnimatedLoader } from '../customs/AnimatedLoader/AnimatedLoader';
 import TooltipWrapper from '../customs/Wrappers/TooltipWrapper';
@@ -148,11 +148,7 @@ export const TimelineLayout = ({
                     >
                       {match ? (
                         <div className="text-[.6rem] bg-hover-main text-text-paragraph w-fit rounded-md px-2 py-1 flex items-center gap-1">
-                          {/* <HiOutlineLightBulb className="size-3" />
-                          <Sparkles className="size-3" />
                           <Sparkle className="size-3" />
-                          <RiLightbulbFlashLine className="size-3" /> */}
-                          <GiThink className="size-3" />
 
                           <p className="capitalize ">
                             Thought for{' '}
