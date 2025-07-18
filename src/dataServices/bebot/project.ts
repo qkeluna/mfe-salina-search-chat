@@ -182,6 +182,7 @@ export const projectHistoryService = () => {
   return {
     createProject,
     getProjects,
+    getProjectsDao,
     getSingleProject,
     updateProject,
     updateProjectFiles,

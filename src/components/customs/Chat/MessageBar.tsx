@@ -70,7 +70,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle2Icon } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import MicButton from '../Mic/MicButton';
@@ -261,7 +261,7 @@ const MessageBar = ({
   const { shareChat } = chatHistoryService();
   const { clearContext } = useContextClearService();
   const { selectAgent } = chatHistoryService();
-  const { getSingleProject } = projectHistoryService();
+  const { getProjects } = projectHistoryService();
   const { selectedProject, setRefetchSingleProject } = useProjectStore([
     'selectedProject',
     'setRefetchSingleProject',
@@ -428,15 +428,12 @@ const MessageBar = ({
   }, [selectedProject, projectIdToFetch]);
 
   // Only fetch project data if store doesn't have the matching project
-  const { data: projectData } = useQuery(
-    ['project', projectIdToFetch],
-    () => getSingleProject(projectIdToFetch!),
-    {
-      enabled: !!projectIdToFetch && !hasMatchingProject && !isInProjectRoute,
-      retry: 1,
-      refetchOnWindowFocus: false,
+  const { data: projectData } = getProjects({
+    payload: {
+      project_id: projectIdToFetch || '',
     },
-  );
+    enabled: !!projectIdToFetch && !hasMatchingProject && !isInProjectRoute,
+  });
 
   const handleCreateChatroom = async () => {
     try {
@@ -510,7 +507,7 @@ const MessageBar = ({
     }
 
     // Otherwise, use the fetched project data from the API
-    return projectData?.data?.[0] || null;
+    return projectData?.pages[0]?.data?.[0] || null;
   }, [projectIdToFetch, hasMatchingProject, selectedProject, projectData]);
 
   useEffect(() => {
