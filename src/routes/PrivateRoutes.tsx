@@ -9,12 +9,15 @@ import {
   ChatHomepage,
   ShareChat,
 } from '@/pages/mainpages';
+import ProjectsDashboard from '@/pages/mainpages/ProjectsDashboard';
+import ProjectsHomepage from '@/pages/mainpages/ProjectsHomepage';
+import ProjectWorkspace from '@/pages/mainpages/ProjectWorkspace';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { PUBLIC_ROUTES } from '@/routings/publicRoutes';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import RootRedirect from './RootRedirect';
-import ViewCollectionRedirect from './ViewCollectionRedirect';
 import UploadRedirect from './UploadRedirect';
+import ViewCollectionRedirect from './ViewCollectionRedirect';
 
 const PrivateRoutes = () => {
   return (
@@ -24,6 +27,7 @@ const PrivateRoutes = () => {
 
         {/* Default Chat Routes */}
         <Route path={MAIN_ROUTES.CHAT} element={<Chat />} />
+
         <Route path={MAIN_ROUTES.CHAT_HOMEPAGE} element={<ChatHomepage />}>
           <Route path={MAIN_ROUTES.CHAT_HOMEPAGE} element={<ChatDashboard />} />
           <Route path=":collection" element={<ViewCollectionRedirect />} />
@@ -47,6 +51,18 @@ const PrivateRoutes = () => {
                 <MakeWithAiDashboard />
               </UploadRedirect>
             }
+          />
+        </Route>
+
+        {/* Projects Routes */}
+        <Route
+          path={MAIN_ROUTES.PROJECTS.DASHBOARD}
+          element={<ProjectsHomepage />}
+        >
+          <Route index element={<ProjectsDashboard />} />
+          <Route
+            path={MAIN_ROUTES.PROJECTS.WORKSPACE}
+            element={<ProjectWorkspace />}
           />
         </Route>
 

@@ -262,18 +262,8 @@ const SingleFile = (props: Props) => {
     if (description?.length !== 0) {
       const content = description?.[0]?.content!;
       const descriptionPattern = /\*\*Brief\*\*([\s\S]*)/g;
-      // const pattern = /\*\*Number of Pages\*\*\s+\d+\s+(.*)/s;
-      // const match1 = description?.[0].content.match(pattern);
       const match = content.match(descriptionPattern);
-      // const a = pattern.exec(description?.[0]?.content!);
-      // console.log(match1);
 
-      // console.log(content);
-
-      // const pattern = /\*\*Duration:?\*\*\s+\d+\s+(.*)/s;
-      // const match = content.match(pattern);
-
-      // console.log(match);
       return match?.[0].replace(/\n/g, ' ').replace(/\*\*Brief\*\*/, '') || '';
     }
 
@@ -354,15 +344,12 @@ const SingleFile = (props: Props) => {
   useEffect(() => {
     const thumbnail = extractThumbnail();
 
-    // console.log('thumbnail', thumbnail);
-
     if (thumbnail) {
       setImageUrl(thumbnail);
       return;
     }
 
     if (transcription_id && file_type?.toLowerCase() === 'video') {
-      // console.log('uploading thumbnail', transcription_id);
       uploadvideoThumbnail({ processID: transcription_id });
     }
 
@@ -405,7 +392,6 @@ const SingleFile = (props: Props) => {
                 onClick={clickFile}
               >
                 {file_name}
-                {/* {ellipseText(file_name!, 48)} */}
               </p>
             </div>
           </div>
@@ -516,10 +502,6 @@ const SingleFile = (props: Props) => {
                   {file_name}
                 </p>
                 {description?.length !== 0 && (
-                  // <p className="break-words line-clamp-2 text-[.8rem]">
-                  //   {description?.[0]?.content}
-                  // </p>
-
                   <div
                     style={{
                       overflow: 'hidden',
@@ -562,8 +544,6 @@ const SingleFile = (props: Props) => {
                   <Clock className="aspect-square w-[.7rem] translate-y-[.05rem]" />
                   {getDateDistanceV1(date_created!, { h: 8 }, true, true)}
                 </p>
-                {/* getDateDistanceV1(chat.date_created, { h: 8 }) */}
-                {/* <div className="aspect-square w-[.3rem] bg-[#606060] rounded-full" /> */}
                 {addMyFilesModalOpen ? (
                   <p className="font-medium text-[#606060] text-[.7rem] text-nowrap ">
                     Last Opened{' '}

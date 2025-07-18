@@ -10,6 +10,7 @@ export type UploadedFileProps = {
   fileId?: string;
   chatroomId?: string;
   currentStatus?: string;
+  project_id?: string;
 } & (
   | { type: 'file'; file: File }
   | { type: 'link'; link: string }
@@ -34,3 +35,22 @@ export interface IPart {
   PartNumber: number;
   ETag: string;
 }
+export const UploadCardStatusKeys = {
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  DELETED: 'DELETED',
+} as const;
+
+export type UploadCardStatus = keyof typeof UploadCardStatusKeys;
+
+export type UploadCardProps = {
+  id: string;
+  user_id: string;
+  type: 'file' | 'video' | 'audio';
+  upload: {
+    file: File;
+  };
+  status: UploadCardStatus;
+  delete?: boolean;
+};

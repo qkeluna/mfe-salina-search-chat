@@ -13,8 +13,11 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useTheme } from '@/providers/ThemeProvider';
 import { PrivateRoutes, PublicRoutes } from '@/routes';
+
+// Uncomment this if you want to use stagewise toolbar
 import { ReactPlugin } from '@stagewise-plugins/react';
 import { StagewiseToolbar } from '@stagewise/toolbar-react';
+
 import axios from 'axios';
 import { useCallback, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
@@ -113,11 +116,13 @@ const App = () => {
 
   return (
     <Provider>
+      {/* Uncomment this if you want to use stagewise toolbar */}
       <StagewiseToolbar
         config={{
           plugins: [ReactPlugin],
         }}
       />
+
       <BrowserRouter>
         <Routes>
           <Route path="*" element={renderRoutes()} />

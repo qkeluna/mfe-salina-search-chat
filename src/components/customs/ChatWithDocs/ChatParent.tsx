@@ -51,25 +51,27 @@ const ChatParent = () => {
     showDocumentChat,
     showFilesSidebar,
     showAgentSidebar,
-    showActivitySidebar,
     setShowPdfViewer,
     setActivePdfID,
     setIsReferenceClicked,
     setShowDocumentChat,
     setShowActivitySidebar,
     showMakeWithAiContent,
+    activeIcon,
+    setActiveIcon,
   } = useMainStore([
     'showPdfViewer',
     'showDocumentChat',
     'showFilesSidebar',
     'showAgentSidebar',
-    'showActivitySidebar',
     'setShowPdfViewer',
     'setActivePdfID',
     'setIsReferenceClicked',
     'setShowDocumentChat',
     'setShowActivitySidebar',
     'showMakeWithAiContent',
+    'activeIcon',
+    'setActiveIcon',
   ]);
   const { showNotes, isNotesClicked } = transcribeStore([
     'showNotes',
@@ -99,6 +101,7 @@ const ChatParent = () => {
 
   const { pathname } = useLocation();
   const isInChat = pathname.includes('document/chat');
+  const isInMakeWithAi = pathname.includes('makewithai');
 
   const {
     chatRoomData,
@@ -158,6 +161,7 @@ const ChatParent = () => {
 
         if (isInChat && !isBotTyping) {
           setShowPdfViewer(true);
+          setActiveIcon(['pdf']);
           setShowActivitySidebar(false);
         }
       },
@@ -185,7 +189,10 @@ const ChatParent = () => {
   const panelContent = () => (
     <ResizablePanel
       id="sidebar-panel"
-      className={cn('order-2', !isInChat && showDocumentChat && 'order-last')}
+      className={cn(
+        'order-2 bg-nav-main rounded-lg mr-1',
+        !isInChat && showDocumentChat && 'order-last',
+      )}
       defaultSize={resizablePanelWidth({ sizeContainer: 'min' })}
       minSize={resizablePanelWidth({ sizeContainer: 'min' })}
       maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
@@ -247,19 +254,6 @@ const ChatParent = () => {
     handleShowPdfViewer(fileIdFromParams);
   }, [fileIdFromParams, isUploadingFile, isError]);
 
-  useEffect(() => {
-    if (
-      !showActivitySidebar &&
-      isInChat &&
-      !showPdfViewer &&
-      !showAgentSidebar &&
-      !showFilesSidebar &&
-      !showNotes
-    ) {
-      setShowActivitySidebar(true);
-    }
-  }, [showPdfViewer, showAgentSidebar, showNotes, showFilesSidebar]);
-
   if (isErrorChatHistory || !fileIdFromParams) {
     return <ErrorPage />;
   }
@@ -278,7 +272,7 @@ const ChatParent = () => {
       getNextPageNumber={getNextPageNumber}
     >
       <div className="h-full w-full max-w-[calc(100vw-64px)]">
-        <div className="flex items-center justify-between w-full px-2 border-b select-none bg-background-main text-text-paragraph h-14 border-stroke-card">
+        <div className="flex items-center justify-between w-full select-none bg-nav-main text-text-paragraph h-14">
           <ChatWithDocumentHeader
             chatRoomData={chatRoomData}
             chatRoomRefetch={chatRoomRefetch}
@@ -292,26 +286,47 @@ const ChatParent = () => {
             direction="horizontal"
             className="w-full overflow-x-hidden flex"
           >
+            {/* Spacer */}
+            <div
+              className={cn(
+                'order-last',
+                showResizeHandle && !chatroomIdFromParams && 'order-1',
+                !showResizeHandle && showPdfViewer && 'mx-[2px]',
+              )}
+            />
+
             <ResizablePanel
               id="chat-panel"
               minSize={50}
-              className="overflow-x-hidden"
+              className={cn(
+                'overflow-x-hidden rounded-lg',
+                !isInChat && !isInMakeWithAi && 'pr-2',
+                showDocumentChat && !isInChat && 'pr-0',
+              )}
               order={1}
             >
               <ChatWithDocsRooms />
             </ResizablePanel>
 
             {showResizeHandle && (
-              <ResizableHandle id="resizable-handle-chatdocs" withHandle />
+              <ResizableHandle
+                id="resizable-handle-chatdocs"
+                withHandle
+                className="bg-nav-main"
+              />
             )}
 
-            {showPdfViewer && (
+            {activeIcon.includes('pdf') && (
               <AnimatePresence mode="popLayout">
-                {!isPortrait ? panelContent() : <div>{panelContent()}</div>}
+                {!isPortrait ? (
+                  panelContent()
+                ) : (
+                  <div className="bg-nav-main rounded-lg">{panelContent()}</div>
+                )}
               </AnimatePresence>
             )}
 
-            {showNotes && (
+            {activeIcon.includes('notes') && (
               <AnimatePresence mode="popLayout">
                 {isNotesClicked ? (
                   <ResizablePanel
@@ -329,7 +344,7 @@ const ChatParent = () => {
                   >
                     <motion.div
                       className={cn(
-                        'w-full border-l border-stroke-card right-auto relative',
+                        'w-full right-auto relative',
                         (isPortrait || !isDesktopView) &&
                           'absolute z-10 right-0',
                       )}
@@ -349,7 +364,7 @@ const ChatParent = () => {
                 ) : (
                   <motion.div
                     className={cn(
-                      'w-[350px] border-l border-stroke-card right-auto relative order-last',
+                      'w-[350px] right-auto relative order-last',
                       (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
                       !isInChat && 'order-2',
                     )}
@@ -369,7 +384,7 @@ const ChatParent = () => {
               </AnimatePresence>
             )}
 
-            {!isInChat && showDocumentChat && (
+            {!isInChat && activeIcon.includes('chat') && (
               <AnimatePresence mode="popLayout">
                 {chatroomIdFromParams ? (
                   <ResizablePanel
@@ -386,7 +401,7 @@ const ChatParent = () => {
                     order={2}
                   >
                     <motion.div
-                      className="w-full border-l border-stroke-card"
+                      className="w-full"
                       initial={{ opacity: 0, x: '100%' }}
                       animate={{ opacity: 1, x: '0%' }}
                       exit={{ opacity: 0, x: '100%' }}
@@ -398,7 +413,7 @@ const ChatParent = () => {
                 ) : (
                   <motion.div
                     className={cn(
-                      'w-[350px] border-l border-stroke-card order-last',
+                      'w-[350px] order-last',
                       showPdfViewer && 'order-2',
                     )}
                     initial={{ opacity: 0, x: '100%' }}
@@ -421,7 +436,10 @@ const ChatParent = () => {
               <FilesSidebar
                 fileSidebarData={chatRoomData.pages[0]}
                 refetch={chatRoomRefetch}
-                parentClassname={cn('order-last', !isInChat && 'order-2')}
+                parentClassname={cn(
+                  'order-last w-[350px]',
+                  !isInChat && 'order-2',
+                )}
               />
             )}
           </ResizablePanelGroup>

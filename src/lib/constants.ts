@@ -230,6 +230,20 @@ export const SortChatroom = [
 
   ...sortByDate,
 ];
+
+export const SortProjects = [
+  {
+    value: 'project-name-asc',
+    label: 'A - Z',
+  },
+  {
+    value: 'project-name-desc',
+    label: 'Z - A',
+  },
+
+  ...sortByDate,
+];
+
 export const SortFolder = [
   {
     value: 'folder-name-asc',
@@ -271,6 +285,9 @@ export const AUDIO_FILES = [
   'WAV',
 ];
 
+/**
+ * Keywords to check if the chat response process in activity sidebar is done
+ */
 export const processDoneKeywords = [
   'ready',
   'done',
@@ -279,6 +296,9 @@ export const processDoneKeywords = [
   'generated successfully',
 ];
 
+/**
+ * Keywords to check if the chat response process in activity sidebar is generating a response
+ */
 export const processGeneratingKeywords = [
   'Generating',
   'Formulating',
@@ -296,10 +316,5 @@ export const processGeneratingKeywords = [
   'thoughts',
   'thinking',
   'through',
-];
-
-export const processGeneratingResponseKeywords = [
-  'reply',
-  'response',
-  'answer',
+  'crafting',
 ];

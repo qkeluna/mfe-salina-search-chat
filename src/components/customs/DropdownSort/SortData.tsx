@@ -15,11 +15,10 @@ type SortItems = {
 };
 
 interface Props {
-  setSort: React.Dispatch<React.SetStateAction<string>>;
+  setSort: React.Dispatch<React.SetStateAction<any>>;
   sortItems: SortItems[];
   selectTriggerClassName?: string;
   isNotAvailable?: boolean;
-  // refetch?: () => void;
 }
 
 const SortData = ({
@@ -27,20 +26,12 @@ const SortData = ({
   sortItems,
   selectTriggerClassName,
   isNotAvailable,
-}: // refetch,
-Props) => {
-  // const queryClient = useQueryClient();
+}: Props) => {
   const [, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
   return (
     <Select
       onValueChange={(value) => {
-        // queryClient.invalidateQueries({
-        //   queryKey: ['myFiles_infiniteFolders_fromModal'],
-        // });
-        // if (refetch) {
-        //   refetch();
-        // }
         if (pathname.includes('agents')) {
           setSearchParams(
             (prev) => {
@@ -58,7 +49,6 @@ Props) => {
         id="sort-dropdown-component"
         icon={<Icon.SortIcon className="h-4 w-4 mr-1" />}
         className={cn(
-          // w-[min(90px,100%)]
           'w-min m-0 gap-1 py-2 px-3 text-sm justify-start focus:ring-0 focus:outline-0 hover:bg-hover-main duration-300 font-normal',
           selectTriggerClassName,
         )}
@@ -67,11 +57,6 @@ Props) => {
         <SelectValue className="font-normal" placeholder="Sort" />
       </SelectTrigger>
       <SelectContent align="end">
-        {/* <SelectItem value="agent-name-asc">A - Z</SelectItem>
-        <SelectItem value="agent-name-desc">Z - A</SelectItem>
-        <SelectItem value="date-created-desc">Latest</SelectItem>
-        <SelectItem value="date-created-asc">Oldest</SelectItem> */}
-
         {sortItems.map((sort) => {
           return (
             <SelectItem

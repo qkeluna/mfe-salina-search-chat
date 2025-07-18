@@ -1,8 +1,11 @@
 import { create, StateCreator } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { FileFromComputerProps } from '@/lib/typings/ILinkUpload';
-import { UploadedProps } from '@/lib/typings/IUpload';
-import { chatLang } from '@/lib/lang/chatLang';
+import {
+  UploadCardProps,
+  UploadedFileProps,
+  UploadedProps,
+} from '@/lib/typings/IUpload';
 
 type FilesToProcessProps = {
   id: string;
@@ -41,8 +44,15 @@ export interface StoreState {
 
   uploadToApp: UploadedProps;
   setUploadToApp: (response: UploadedProps) => void;
+  addUploadedFile: (response: UploadedFileProps) => void;
 
   clearUploadToApp: () => void;
+
+  uploadFiles: UploadCardProps[];
+  setUploadFiles: (response: UploadCardProps[]) => void;
+  addUploadFile: (response: UploadCardProps) => void;
+  removeUploadFile: (response: UploadCardProps) => void;
+  completedUploadFile: (response: UploadCardProps) => void;
 }
 
 const defaultState: FilesToProcessProps[] = [];
@@ -57,7 +67,7 @@ const percentageInitialState = {
   uploadedTranscribePercentage: 0,
   uploadedTranscriptPercentage: 0,
   uploadedDlpPercentage: 0,
-  currentStateInWords: chatLang.fileUploading,
+  currentStateInWords: '',
   downloadInProgress: false,
 };
 
@@ -110,15 +120,51 @@ const middleWare: StateCreator<StoreState> = (set) => ({
   setFilesFromComputer: (files) => set({ filesFromComputer: files }),
 
   uploadToApp: defaultUploadToApp,
+
   setUploadToApp: (response: UploadedProps) =>
     set((state) => ({
       ...state,
       uploadToApp: { ...state.uploadToApp, ...response },
     })),
 
+  addUploadedFile: (response: UploadedFileProps) =>
+    set((state) => ({
+      uploadToApp: {
+        ...state.uploadToApp,
+        UploadedFiles: [...state.uploadToApp.UploadedFiles, response],
+      },
+    })),
+
   resetState: () => set({ ...percentageInitialState }),
 
   clearUploadToApp: () => set({ uploadToApp: defaultUploadToApp }),
+
+  uploadFiles: [],
+  setUploadFiles: (response: UploadCardProps[]) =>
+    set({ uploadFiles: response }),
+
+  addUploadFile: (response: UploadCardProps) =>
+    set((state) => ({ uploadFiles: [...state.uploadFiles, response] })),
+
+  removeUploadFile: (response: UploadCardProps) =>
+    set((state) => {
+      const updatedFiles = state.uploadFiles.map((file) =>
+        file.id === response.id
+          ? { ...file, status: 'DELETED' as const }
+          : file,
+      );
+
+      return { uploadFiles: updatedFiles };
+    }),
+
+  completedUploadFile: (response: UploadCardProps) =>
+    set((state) => ({
+      uploadFiles: state.uploadFiles.map((file) =>
+        file.id === response.id
+          ? { ...file, status: 'COMPLETED' as const }
+          : file,
+      ),
+    })),
 });
 
 export const useUploadStore = create<StoreState>()(

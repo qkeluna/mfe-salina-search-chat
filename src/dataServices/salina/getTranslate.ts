@@ -2,7 +2,7 @@ import { useAxios } from '@/hooks/useAxios';
 import { BEBOT, SALINA } from '@/shared/endpoints/endpoints';
 import { transformPayload } from '@/lib/transformPayload';
 import { IPDFMarkdownGetResponse } from '@/lib/typings/ISalina';
-import { MarkdownText } from '@/zustand/stores/mainStore';
+import { MarkdownText } from '@/zustand/stores/documentMarkdownStore';
 
 const { GET, POST } = useAxios();
 

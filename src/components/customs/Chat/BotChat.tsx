@@ -54,14 +54,15 @@ import { assistantActions } from '@/lib/static/AssistantActions/assistantActions
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
+import { useDocumentMarkdownStore } from '@/zustand/stores/documentMarkdownStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import LazyLoader from '../AnimatedLoader/LazyLoader';
 import LottieReact from '../AnimatedLoader/LottieReact';
 import CustomCode from '../CustomElements/CustomCode';
 import SuggestedRepliesSkeleton from '../Skeletons/SuggestedRepliesSkeleton';
@@ -203,7 +204,6 @@ const BotChat = ({
     setShowMakeWithAiContent,
     setQuerySentence,
     setIsReferenceClicked,
-    activePdfTab,
   } = useMainStore([
     'generateImage',
     'useImageGenerator',
@@ -219,8 +219,8 @@ const BotChat = ({
     'setShowMakeWithAiContent',
     'setQuerySentence',
     'setIsReferenceClicked',
-    'activePdfTab',
   ]);
+  const { activePdfTab } = useDocumentMarkdownStore();
 
   const { uploadToApp } = useUploadStore();
   const { salinaToken } = useAuthStore();
@@ -263,6 +263,9 @@ const BotChat = ({
   const { pathname } = useLocation();
   const isInDocumentView = pathname.includes('/document');
   const isInTranscriptView = pathname.includes('/transcriptions');
+  const isInDocumentTranslateAI =
+    pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
+    pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI);
 
   const handleImageLoad = () => {
     setImageLoaded(true);
@@ -357,7 +360,7 @@ const BotChat = ({
     children,
   }: ReferenceProps) => {
     const commonClassName =
-      'text-[#27286D] hover:text-white ml-1.5 font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full';
+      'text-[#1462EC] hover:text-[#1462EC]/60 ml-1.5 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full';
 
     return isExternalLink ? (
       <a
@@ -486,7 +489,12 @@ const BotChat = ({
           isInDocumentView && 'px-4',
         )}
       >
-        <div className="flex items-center gap-2">
+        <div
+          className={cn(
+            'flex items-center gap-2',
+            !isInDocumentTranslateAI && 'invisible',
+          )}
+        >
           {isRequestPending && isLastMessage ? (
             <div className="w-8 aspect-square">
               <LottieReact animationData={LogoLoader} />
@@ -507,7 +515,7 @@ const BotChat = ({
         </div>
 
         <motion.div
-          className="bg-input-and-foreground-main w-full text-left rounded-lg text-[0.968rem] leading-7"
+          className="bg-background-main w-full text-left rounded-lg text-[0.968rem] leading-7"
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           animate={{
             paddingBottom:
@@ -527,7 +535,8 @@ const BotChat = ({
                 id="lazy-loader-text-chatroom"
                 data-testid="lazy-loader"
               >
-                <LazyLoader parentClassName="bg-transparent" />
+                {/* <LazyLoader parentClassName="bg-transparent" /> */}{' '}
+                {/** comment this out for now since the activity tracker indicates loading state */}
               </div>
             )
           ) : imageUrl === '' && imageErrorMsg ? (
@@ -753,7 +762,7 @@ const BotChat = ({
                         return (
                           <div className="inline-block" id="footnote-file">
                             <div
-                              className="text-[#27286D] w-fit ml-1.5  flex items-center justify-center hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full"
+                              className="text-[#1462EC] w-fit ml-1.5  flex items-center justify-center hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full"
                               onClick={() => {
                                 setShowNotes(true);
                                 setShowPip(false);
@@ -925,7 +934,7 @@ const BotChat = ({
                         return (
                           <div
                             className={cn(
-                              'mb-2 text-[#27286D] w-fit ml-1.5 hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full inline-block',
+                              'mb-2 text-[#1462EC] w-fit ml-1.5 hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full inline-block',
                             )}
                             id="footnote-video"
                             onMouseDown={() => {
@@ -973,7 +982,7 @@ const BotChat = ({
                     },
                     sub: ({ children, ...props }) => (
                       <sub
-                        className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#27286D] px-1 rounded-full"
+                        className="text-[#1462EC] hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#1462EC] px-1 rounded-full"
                         {...props}
                       >
                         {children}
@@ -981,7 +990,7 @@ const BotChat = ({
                     ),
                     sup: ({ children, ...props }) => (
                       <sub
-                        className="text-[#27286D] hover:text-white font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#27286D] px-1 rounded-full"
+                        className="text-[#1462EC] hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#1462EC] px-1 rounded-full"
                         {...props}
                       >
                         {children}

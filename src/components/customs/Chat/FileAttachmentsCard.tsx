@@ -41,12 +41,16 @@ const FileAttachmentsCard = ({
     setActivePdfID,
     setShowActivitySidebar,
     setShowFilesSidebar,
+    setActiveIcon,
+    showPdfViewer,
   } = useMainStore([
     'setShowDocumentChat',
     'setShowPdfViewer',
     'setActivePdfID',
     'setShowActivitySidebar',
     'setShowFilesSidebar',
+    'setActiveIcon',
+    'showPdfViewer',
   ]);
   const { videoDetails, setIsNotesClicked, setActiveNoteId, setShowNotes } =
     transcribeStore([
@@ -68,6 +72,13 @@ const FileAttachmentsCard = ({
     pathname.includes('document/makewithai');
 
   const handleShowPdfViewer = (id: string) => {
+    if (showPdfViewer) {
+      setShowPdfViewer(false);
+      setActiveIcon([]);
+      setShowActivitySidebar(true);
+      return;
+    }
+
     const params = {
       file_id: id,
     };
@@ -78,6 +89,7 @@ const FileAttachmentsCard = ({
       onSuccess: (res: any) => {
         setActivePdfID({ file: res.data[0], page: 1 });
         setShowPdfViewer(true);
+        setActiveIcon(['pdf', 'files']);
         setShowNotes(false);
         setShowActivitySidebar(false);
         setDisableClickFile(false);
@@ -124,7 +136,7 @@ const FileAttachmentsCard = ({
         }
       }}
       className={cn(
-        'flex gap-1 items-center cursor-pointer hover:bg-background-main/60 bg-background-main px-2 py-1 rounded-md max-w-[260px] relative border border-stroke-main text-text-paragraph',
+        'flex gap-1 items-center cursor-pointer hover:bg-background-main/60 bg-background-main px-2 py-1 rounded-lg max-w-[260px] relative border border-stroke-main text-text-paragraph',
         (disableClickFile || isLoadingApiUrl || isLoading) &&
           'pointer-events-none ',
       )}

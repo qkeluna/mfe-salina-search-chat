@@ -38,6 +38,16 @@ module.exports = {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
       },
+      padding: {
+        small: '8px',
+        medium: '16px',
+        large: '20px',
+        xl: '24px',
+      },
+      borderRadius: {
+        container: '16px',
+        innerRadius: '8px',
+      },
       colors: {
         borderColor: {
           400: '#E4E4E7',
@@ -50,7 +60,6 @@ module.exports = {
         primary: {
           foreground: 'white',
           100: '#FFE3E0',
-          // 200: '#E8F1FF',
           400: '#3738A8',
           500: '#E05044',
         },
@@ -84,23 +93,8 @@ module.exports = {
           500: '#7B7B80',
         },
 
-        'salina-green': {
-          400: '#D9FFD4',
-          500: '#32D291',
-        },
-
-        // 'salina-dark': {
-        //   background: '#202020',
-        //   card: '#393937', // default state
-        //   'input-field': '#2B2A27',
-        //   placeholder: '#A4A39F',
-        //   stroke: '#6C6A60',
-        //   text: '#DFDFDF',
-        // },
-
         // background
         'background-main': 'rgb(var(--color-background-main) / <alpha-value>)',
-        'background-home': 'rgb(var(--color-background-home) / <alpha-value>)',
         'background-home-agents':
           'rgb(var(--color-background-home-agents) / <alpha-value>)',
         'background-translated':
@@ -111,6 +105,7 @@ module.exports = {
         'card-main': 'rgb(var(--color-card-main) / <alpha-value>)',
         'input-and-foreground-main':
           'rgb(var(--color-input-and-foreground-main) / <alpha-value>)',
+        'input-field': 'rgb(var(--color-input-field) / <alpha-value>)',
         'input-custom-textarea':
           'rgb(var(--color-input-custom-textarea) / <alpha-value>)',
         'nav-main': 'rgb(var(--color-nav-main) / <alpha-value>)',
@@ -122,9 +117,14 @@ module.exports = {
         'single-folder': 'rgb(var(--color-single-folder) / <alpha-value>)',
         'code-block': 'rgb(var(--color-code-block) / <alpha-value>)',
         'skeleton-main': 'rgb(var(--color-skeleton-main) / <alpha-value>)',
+        'note-card': 'rgb(var(--color-note-card) / <alpha-value>)',
+        'tooltip-main': 'rgb(var(--color-tooltip-main) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',
+        'info-circle': 'rgb(var(--color-info-circle) / <alpha-value>)',
+        'icon-library': 'rgb(var(--color-icon-library) / <alpha-value>)',
+        'icon-project': 'rgb(var(--color-icon-project) / <alpha-value>)',
 
         // stroke
         'stroke-main': 'rgb(var(--color-stroke-main) / <alpha-value>)',
@@ -136,7 +136,10 @@ module.exports = {
         // text
         'placeholder-main':
           'rgb(var(--color-placeholder-main) / <alpha-value>)',
+        'placeholder-dark':
+          'rgb(var(--color-placeholder-dark) / <alpha-value>)',
         'text-main': 'hsl(var(--color-text-main))',
+        'text-heading': 'rgb(var(--color-text-heading) / <alpha-value>)',
         'text-paragraph': 'rgb(var(--color-text-paragraph) / <alpha-value>)',
         'text-transcript-header':
           'rgb(var(--color-text-transcript-header) / <alpha-value>)',
@@ -152,13 +155,19 @@ module.exports = {
         'hover-card': 'rgb(var(--color-hover-card) / <alpha-value>)',
         'hover-collection-modal':
           'rgb(var(--color-hover-collection-modal) / <alpha-value>)',
+        'hover-source-option':
+          'rgb(var(--color-hover-source-option) / <alpha-value>)',
+        'hover-button-chat':
+          'rgb(var(--color-hover-button-chat) / <alpha-value>)',
 
         // shadow
         'shadow-main': 'rgb(var(--color-shadow-main) / <alpha-value>)',
       },
+
       fontSize: {
         xxs: '10px',
       },
+
       boxShadow: {
         shadowHover: `0px 0.3px 0.2px hsl(var(--shadow-color) / 0.76),
         0px 0.7px 0.6px -0.7px hsl(var(--shadow-color) / 0.68),
@@ -168,7 +177,14 @@ module.exports = {
         -0.1px 14px 11.3px -3.3px hsl(var(--shadow-color) / 0.33),
         -0.1px 23.5px 19px -3.9px hsl(var(--shadow-color) / 0.24),
         -0.2px 36.7px 29.7px -4.6px hsl(var(--shadow-color) / 0.15)`,
+        messageBar: `0px 7px 16px 0px rgb(var(--color-shadow-main) / 0.02),
+        0px 30px 30px 0px rgb(var(--color-shadow-main) / 0.02),
+        0px 67px 40px 0px rgb(var(--color-shadow-main) / 0.01)`,
+        messageBarFocused: `0px 7px 16px 0px rgb(var(--color-shadow-main) / 0.04),
+        0px 30px 30px 0px rgb(var(--color-shadow-main) / 0.04),
+        0px 67px 40px 0px rgb(var(--color-shadow-main) / 0.02)`,
       },
+
       screens: {
         md: '770px',
         '3xl': '1320px',

@@ -40,6 +40,7 @@ import File from './File';
 import File2 from './File2';
 import Folder from './Folder';
 import Folder2 from './Folder2';
+import FolderLibrary from './FolderLibrary';
 import { GlobalSearch } from './GlobalSearch';
 import InfoCircleFilled from './InfoCircleFilled';
 import Like from './Like';
@@ -92,8 +93,10 @@ import WorkHistory from './WorkHistory';
 import YouTube from './YouTube';
 import YouTubeCartoon from './YouTubeCartoon';
 import YoutubeNew from './YoutubeNew';
+import ActivityListIcon from './ActivityListIcon';
 
 const Icon = {
+  ActivityListIcon,
   AgentDefaultIcon,
   AiIdea,
   ArrowDownHalfTriangle,
@@ -136,6 +139,7 @@ const Icon = {
   File2,
   Folder,
   Folder2,
+  FolderLibrary,
   GlobalSearch,
   InfoCircleFilled,
   Like,

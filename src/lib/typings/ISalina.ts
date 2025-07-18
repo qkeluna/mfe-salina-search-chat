@@ -86,6 +86,7 @@ export type HandleQueryType = {
   is_suggest_reply: boolean;
   endpoint?: string;
   access_token?: string;
+  project_id?: string;
 };
 
 export type ICreateProcessIdRequestPayload = z.infer<

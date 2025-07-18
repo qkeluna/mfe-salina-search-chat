@@ -1,0 +1,185 @@
+/* eslint-disable no-underscore-dangle */
+import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
+import { toast } from '@/components/ui/use-toast';
+import { projectHistoryService } from '@/dataServices/bebot/project';
+import { bytesToMB } from '@/lib/helpers/numberFormat';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import { IProject } from '@/lib/typings/IProject';
+import { cn } from '@/lib/utils';
+import { useProjectStore } from '@/zustand/stores/projectsStore';
+import { useState } from 'react';
+import { useMutation, useQueryClient } from 'react-query';
+import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
+import { TooltipWrapper } from '../Wrappers';
+
+interface Props {
+  selectedProject: IProject;
+  inMasonry?: boolean;
+}
+
+const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
+  const queryClient = useQueryClient();
+  const { setRefetchSingleProject } = useProjectStore([
+    'setRefetchSingleProject',
+  ]);
+  const { updateProjectFiles } = projectHistoryService();
+  const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
+
+  const {
+    mutateAsync: updateProjectMutation,
+    isLoading: isUpdateProjectLoading,
+  } = useMutation(updateProjectFiles);
+
+  // Remove selected file and update the project
+  const handleRemoveFile = async (fileId: string | undefined) => {
+    if (!fileId) return;
+
+    if (!selectedProject) return;
+
+    setSelectedFileId(fileId);
+
+    updateProjectMutation(
+      {
+        id: selectedProject.id!,
+        remove_files: [fileId],
+      },
+      {
+        onSuccess: async () => {
+          setRefetchSingleProject(true);
+          queryClient.invalidateQueries('infinite_projects');
+
+          toast({
+            variant: 'success',
+            title: toastLang.success,
+            description: 'File has been removed from the project',
+            duration: 3000,
+          });
+        },
+        onError: (error: any) => {
+          toast({
+            variant: 'destructive',
+            title: toastLang.error,
+            description: error.response?.data.message || errorLang.tryAgain,
+            duration: 3000,
+          });
+        },
+        onSettled: () => {
+          setRefetchSingleProject(false);
+          setSelectedFileId(null);
+        },
+      },
+    );
+  };
+
+  // Sort files by date_updated (newest first)
+  const sortedFiles =
+    selectedProject?.file_objects?.slice().sort((a, b) => {
+      if (!a.date_updated || !b.date_updated) return 0;
+      return (
+        new Date(b.date_updated).getTime() - new Date(a.date_updated).getTime()
+      );
+    }) || [];
+
+  // Render individual file cards for Masonry
+  if (inMasonry) {
+    return selectedProject && sortedFiles.length > 0
+      ? sortedFiles.map((file) => (
+          <div
+            key={`project-file-${file._id}`}
+            className={cn(
+              'flex flex-col gap-4 p-4 cursor-pointer bg-input-and-foreground-main rounded-lg border border-stroke-main transition-all duration-300 hover:bg-background-main hover:shadow-lg',
+              selectedFileId === file._id && 'bg-background-main shadow-lg',
+            )}
+          >
+            <div className="flex flex-col gap-1">
+              <p
+                className="text-text-paragraph text-xs font-medium truncate"
+                title={file.file_name}
+              >
+                {file.file_name}
+              </p>
+              <span className="text-placeholder-dark text-xxs">
+                {bytesToMB(Number(file.file_size))}MB
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-text-paragraph text-xxs">
+                {file.file_type?.toUpperCase()}
+              </span>
+
+              <TooltipWrapper side="bottom" content="Delete">
+                <Button
+                  id={`trash-project-button-${file._id}`}
+                  variant="ghost"
+                  className="size-4 p-0 flex items-center justify-center hover:bg-stroke-main"
+                  onClick={() => handleRemoveFile(file._id)}
+                  disabled={
+                    isUpdateProjectLoading && selectedFileId === file._id
+                  }
+                  loading={
+                    isUpdateProjectLoading && selectedFileId === file._id
+                  }
+                >
+                  <Icon.Trash className="text-placeholder-dark hover:text-icon-main text-base size-full" />
+                </Button>
+              </TooltipWrapper>
+            </div>
+          </div>
+        ))
+      : null;
+  }
+
+  return selectedProject && sortedFiles.length > 0 ? (
+    <div className="grid grid-cols-2 gap-4">
+      {sortedFiles.map((file) => (
+        <div
+          key={`project-file-${file._id}`}
+          className={cn(
+            'h-[100px] flex flex-col gap-4 p-4 cursor-pointer bg-input-and-foreground-main rounded-lg border border-stroke-main transition-all duration-300 hover:bg-background-main hover:shadow-lg',
+            selectedFileId === file._id && 'bg-background-main shadow-lg',
+          )}
+        >
+          <div className="flex flex-col gap-1">
+            <p
+              className="text-text-paragraph text-xs font-medium truncate"
+              title={file.file_name}
+            >
+              {file.file_name}
+            </p>
+            <span className="text-placeholder-dark text-xxs">
+              {bytesToMB(Number(file.file_size))}MB
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-text-paragraph text-xxs">
+              {file.file_type?.toUpperCase()}
+            </span>
+
+            <TooltipWrapper side="bottom" content="Delete">
+              <Button
+                id={`trash-project-button-${file._id}`}
+                variant="ghost"
+                className="size-4 p-0 flex items-center justify-center hover:bg-stroke-main"
+                onClick={() => handleRemoveFile(file._id)}
+                disabled={isUpdateProjectLoading && selectedFileId === file._id}
+                loading={isUpdateProjectLoading && selectedFileId === file._id}
+              >
+                <Icon.Trash className="text-placeholder-dark hover:text-icon-main text-base size-full" />
+              </Button>
+            </TooltipWrapper>
+          </div>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div className="flex items-center justify-center w-full">
+      <EmptyDashboard type="files" />
+    </div>
+  );
+};
+
+export default ProjectFiles;

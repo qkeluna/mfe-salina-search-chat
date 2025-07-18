@@ -39,6 +39,8 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     setShowMakeWithAiContent,
     querySentence,
     isReferenceClicked,
+    showMakeWithAiContent,
+    activeIcon,
   } = useMainStore([
     'showPdfViewer',
     'setShowPdfViewer',
@@ -50,64 +52,14 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     'setShowMakeWithAiContent',
     'querySentence',
     'isReferenceClicked',
+    'showMakeWithAiContent',
+    'activeIcon',
   ]);
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('/document');
 
   const isPortrait = useMediaQuery('(orientation: portrait');
   const isDesktopView = useMediaQuery('(min-width: 1024px)');
-  // const handleGetDocumentUrl = async () => {
-  //   try {
-  //     const response = await getURL({ file_id: fileIdFromParams! });
-
-  //     if (response.data.length === 0) {
-  //       setShowPdfViewer(false);
-  //       setShowActivitySidebar(true);
-  //       navigate(`${MAIN_ROUTES.CHAT}?rid=${roomId}`, {
-  //         replace: true,
-  //       });
-
-  //       return;
-  //     }
-
-  //     setActivePdfID({ file: response.data[0], page: 1 });
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   if (isInDocument) {
-  //     handleGetDocumentUrl();
-  //   }
-  // }, [fileIdFromParams]);
-
-  // useEffect(() => {
-  //   const handlePdfLoading = () => {
-  //     if (pdfRef.current) {
-  //       const { contentWindow } = pdfRef.current;
-  //       if (contentWindow && 'PDFViewerApplication' in contentWindow) {
-  //         const parsedPage = parseInt(activePdfID?.page) || 1;
-  //         try {
-  //           // @ts-ignore
-  //           contentWindow.PDFViewerApplication.page = parsedPage;
-  //           // @ts-ignore
-  //         } catch (error) {
-  //           // const { message } = extractServerErrorMessage(error);
-  //         }
-  //       }
-  //     }
-  //   };
-
-  //   if (pdfRef.current) {
-  //     pdfRef.current.onload = handlePdfLoading;
-  //   }
-  //   return () => {
-  //     if (pdfRef.current) {
-  //       pdfRef.current.onload = null;
-  //     }
-  //   };
-  // }, [activePdfID, pdfRef, activePdfID?.page]);
 
   useEffect(() => {
     if (ViewerRef && ViewerRef.current) {
@@ -183,9 +135,9 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
 
   let result: string = '';
 
-  if (showPdfViewer && isInDocument && showAgentSidebar) {
+  if (activeIcon.includes('pdf') && isInDocument && showAgentSidebar) {
     result = width ?? 'hidden';
-  } else if (showPdfViewer && !showAgentSidebar) {
+  } else if (activeIcon.includes('pdf') && !showAgentSidebar) {
     result = width ?? 'hidden';
   } else {
     result = 'hidden';
@@ -195,12 +147,13 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     <motion.div
       ref={ViewerRef}
       className={cn(
-        'border-l border-stroke-card pl-1 relative right-auto h-auto bg-transparent text-text-paragraph',
+        'relative right-auto h-auto bg-background-main rounded-lg text-text-paragraph',
         result,
         (isPortrait || !isDesktopView) &&
           'z-10 absolute right-0 h-full bg-background-main',
-        isInDocument && 'h-full right-0',
+        isInDocument && 'h-full right-0 bg-background-main rounded-lg',
         !isDesktopView && isInDocument && 'w-[85%]',
+        !showMakeWithAiContent && showPdfViewer && 'w-[98%]',
       )}
       initial={{ x: '100%' }}
       animate={{ x: 0 }}

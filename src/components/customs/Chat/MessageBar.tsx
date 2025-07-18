@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable radix */
@@ -15,6 +16,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card';
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -24,11 +30,15 @@ import { useToast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { useContextClearService } from '@/dataServices/bebot/contextClear';
+import useAudioRecorder from '@/hooks/useAudioRecorder';
 import useMediaQuery from '@/hooks/useMediaQuery';
+import useMoveTime from '@/hooks/useMoveTime';
 import { useUrlValidator } from '@/hooks/useUrlValidator';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { hasLink, isDLPLinkOnHold } from '@/lib/helpers/hasLink';
+import { formatBytes } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
+import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { homeLang } from '@/lib/lang/homeLang';
 import { modalLang } from '@/lib/lang/modalLang';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -41,34 +51,26 @@ import { IContextClearRequestPayload } from '@/lib/typings/IBebotContextClear';
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { UploadedFileProps } from '@/lib/typings/IUpload';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useChatWithVideo } from '@/zustand/stores/chatWithVideo';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import useMyFilesStore from '@/zustand/stores/myFilesStore';
+import { useProjectStore } from '@/zustand/stores/projectsStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useWebsocketStore } from '@/zustand/stores/webSocketStore';
 import { Share1Icon } from '@radix-ui/react-icons';
 import { motion } from 'framer-motion';
 import { CheckCircle2Icon } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation } from 'react-query';
-import { useLocation, useSearchParams } from 'react-router-dom';
-// import { shareStore } from '@/zustand/stores/shareStore';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
-import useAudioRecorder from '@/hooks/useAudioRecorder';
-import useMoveTime from '@/hooks/useMoveTime';
-import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
-import { useTheme } from '@/providers/ThemeProvider';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import useMyFilesStore from '@/zustand/stores/myFilesStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { FiX } from 'react-icons/fi';
+import { useMutation } from 'react-query';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import MicButton from '../Mic/MicButton';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
@@ -108,7 +110,8 @@ interface Props {
   filesData?: any;
   isTranscriptChat?: boolean;
   isRequestPending?: boolean;
-  // location?: string;
+  isProjectWorkspace?: boolean;
+  chatroomData?: any;
 }
 
 const MessageBar = ({
@@ -131,7 +134,11 @@ const MessageBar = ({
   isTranscriptChat,
   refetchChatroom,
   isRequestPending,
+  isProjectWorkspace,
+  chatroomData,
 }: Props) => {
+  const navigate = useNavigate();
+
   const hiddenFileInput = useRef<HTMLInputElement>(null);
   const hiddenVideoInput = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -143,6 +150,7 @@ const MessageBar = ({
   const isInDocumentTranslateAI =
     pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
     pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI);
+  const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
 
   const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
@@ -151,8 +159,6 @@ const MessageBar = ({
 
   const { toast } = useToast();
   const { setUploadToApp, uploadToApp } = useUploadStore();
-  const { clearContext } = useContextClearService();
-  const { selectAgent } = chatHistoryService();
   const { currentFileId, multipleFileId } = useFileStore();
   const { setStop } = useWebsocketStore();
   const { fileList, setFileList } = useFileStore();
@@ -164,6 +170,7 @@ const MessageBar = ({
     setCurrentChatId,
     isSuggestReply,
     setIsSuggestReply,
+    setQuery,
   } = useChatroomStore();
   const {
     isLoading,
@@ -210,6 +217,7 @@ const MessageBar = ({
     setShowActivitySidebar,
     setModalConfig,
     closeModal,
+    setActiveIcon,
   } = useMainStore([
     'showAgentSidebar',
     'setShowAgentSidebar',
@@ -228,6 +236,8 @@ const MessageBar = ({
     'setShowActivitySidebar',
     'setModalConfig',
     'closeModal',
+    'setActiveIcon',
+    'activeIcon',
   ]);
 
   const { showNotes, setShowNotes } = transcribeStore([
@@ -246,33 +256,37 @@ const MessageBar = ({
 
   const { handleVideoControls } = useMoveTime();
 
-  const { updateChatRoom } = bebotChatroomService();
+  const { updateChatRoom, createChatRoom } = bebotChatroomService();
+  const { shareChat } = chatHistoryService();
+  const { clearContext } = useContextClearService();
+  const { selectAgent } = chatHistoryService();
+  // const { getProjects } = projectHistoryService();
+  const { selectedProject, setRefetchSingleProject } = useProjectStore([
+    'selectedProject',
+    'setRefetchSingleProject',
+  ]);
+
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
   const { mutateAsync: clearContextMutation, isLoading: isClearingContext } =
     useMutation(clearContext);
   const { mutateAsync: selectAgentMutation } = useMutation(selectAgent);
-  const { shareChat } = chatHistoryService();
+
   const { mutateAsync: shareChatMutation, isLoading: isShareLoading } =
     useMutation(shareChat);
+  const { mutateAsync: createChatroomMutation, isLoading: isCreatingChatroom } =
+    useMutation(createChatRoom);
+
   const { resetChatWithVideo } = useChatWithVideo();
 
   const [userQuery, setUserQuery] = useState('');
   const [isClearingAgent, setIsClearingAgent] = useState(false);
-  const [height, setHeight] = useState(56);
+  const [height, setHeight] = useState(64);
   const containerRef = useRef<HTMLDivElement>(null);
   const [shouldShowSummary, setShouldShowSummary] = useState(false);
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
-  // const [dimHeight, setDimHeight] = useState(100);
   const resizeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const { theme } = useTheme();
-  // const [gradientStyle, setGradientStyle] = useState({
-  //   background:
-  //     initialTheme === 'light'
-  //       ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-  //       : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
-  //   backgroundSize: 'cover',
-  // });
 
   const isQueryHasLink = hasLink(userQuery);
   const isLinkOnHold = isDLPLinkOnHold(userQuery);
@@ -282,14 +296,7 @@ const MessageBar = ({
   const isSmallScreen =
     isIpadView && !isPortrait && (showAgentSidebar || showFilesSidebar);
 
-  const {
-    isAudioRecording,
-    isSTTLoading,
-    transcription,
-    handleRecord,
-    handleStopRecord,
-    setTranscription,
-  } = useAudioRecorder();
+  const { transcription, setTranscription } = useAudioRecorder();
 
   const handleClearAgent = () => {
     setIsClearingAgent(true);
@@ -323,6 +330,7 @@ const MessageBar = ({
           setHeight(textareaRef.current.clientHeight);
           setClientHeight(newHeight - 60);
         } else {
+          setHeight(56);
           setHeight(56);
           setClientHeight(0);
         }
@@ -394,6 +402,69 @@ const MessageBar = ({
     });
   };
 
+  // Extract project_id from chatroom or workspace
+  const projectIdToFetch = useMemo(() => {
+    if (selectedProject) {
+      return selectedProject.id;
+    }
+
+    if (chatroomData?.data?.[0]?.project_id) {
+      return chatroomData.data[0].project_id;
+    }
+    return null;
+  }, [selectedProject, chatroomData]);
+
+  // Check if store has the project data we need
+  // const hasMatchingProject = useMemo(() => {
+  //   return selectedProject?.id === projectIdToFetch;
+  // }, [selectedProject, projectIdToFetch]);
+
+  // Only fetch project data if store doesn't have the matching project
+  // const { data: projectData } = getProjects({
+  //   payload: {
+  //     project_id: projectIdToFetch || '',
+  //   },
+  //   enabled: !!projectIdToFetch && !hasMatchingProject && !isInProjectRoute,
+  // });
+
+  const handleCreateChatroom = async () => {
+    try {
+      const response = await createChatroomMutation({ is_ai_search: true });
+
+      if (response.data) {
+        if (
+          uploadToApp.UploadedFiles &&
+          uploadToApp.UploadedFiles.length > 0 &&
+          uploadToApp.uploadedTo === 'project'
+        ) {
+          setUploadToApp({
+            ...uploadToApp,
+            uploadedTo: 'chat',
+            currentChatRoomId: response.data,
+          });
+        }
+
+        if (projectIdToFetch) {
+          setRefetchSingleProject(true);
+        }
+
+        navigate(
+          `${MAIN_ROUTES.CHAT}?search=true&rid=${response.data}${selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''}`,
+          {
+            replace: true,
+          },
+        );
+      }
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: toastLang.error,
+        description: error.response?.data.message || errorLang.tryAgain,
+        duration: 3000,
+      });
+    }
+  };
+
   const getFilesData = useMemo(() => {
     if (
       !filesData ||
@@ -413,18 +484,18 @@ const MessageBar = ({
     }));
   }, [filesData]);
 
-  // useEffect(() => {
-  //   const currentTheme = initialTheme || theme;
+  // Get current project when in project workspace OR when chatroom has project_id
+  // const currentProject = useMemo(() => {
+  //   if (!projectIdToFetch) return null;
 
-  //   // blurring effect at the bottom while bot is typing
-  //   setGradientStyle({
-  //     background:
-  //       currentTheme === 'light'
-  //         ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-  //         : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
-  //     backgroundSize: 'cover',
-  //   });
-  // }, [theme, initialTheme]);
+  //   // If store has the project data we need, use it
+  //   if (hasMatchingProject) {
+  //     return selectedProject;
+  //   }
+
+  //   // Otherwise, use the fetched project data from the API
+  //   return projectData?.pages[0]?.data?.[0] || null;
+  // }, [projectIdToFetch, hasMatchingProject, selectedProject, projectData]);
 
   useEffect(() => {
     setCurrentChatId(id);
@@ -510,7 +581,7 @@ const MessageBar = ({
 
   useEffect(() => {
     if (userQuery.trim() === '' || userQuery === '') {
-      setHeight(56);
+      setHeight(64);
       if (setClientHeight) {
         setClientHeight(0);
       }
@@ -579,10 +650,15 @@ const MessageBar = ({
   }, [userQuery, autoResizeTextarea]);
 
   return (
-    <div className="flex items-center justify-center ml-0 md:ml-8">
+    <div
+      className={cn(
+        'flex items-center justify-center ml-0 md:ml-8',
+        isProjectWorkspace && 'md:ml-0',
+      )}
+    >
       <div
         className={cn(
-          'fixed p-4 pt-1 rounded-lg w-1/2 bg-nav-main max-w-[725px] bottom-10 mr-[48px]',
+          'fixed p-4 pt-1 rounded-lg w-1/2 bg-card-main max-w-[725px] bottom-10 mr-[48px]',
           isInDocumentChatView &&
             (showPdfViewer ||
               showAgentSidebar ||
@@ -594,33 +670,13 @@ const MessageBar = ({
             (showAgentSidebar || showFilesSidebar || showNotes) &&
             'mr-[28px]',
           (makewithairoute || isInSentenceRoute || isInDocumentTranslateAI) &&
-            '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-nav-main left-0',
+            '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-card-main left-0',
           isPortrait && 'max-[770px]:mr-0',
           hasFiles && 'bg-transparent bottom-7',
+          isProjectWorkspace &&
+            'static bottom-auto left-auto w-full max-w-none mr-0',
         )}
       >
-        {/* {isBotTyping &&
-          botResponse !== '' &&
-          !generateImage &&
-          !useImageGenerator && (
-            <div
-              className={cn(
-                'absolute z-40 w-full right-[2px]',
-                (makewithairoute ||
-                  isInSentenceRoute ||
-                  isInDocumentTranslateAI) &&
-                  'absolute bottom-32',
-                showPdfViewer && 'mr-[45px] mx-auto',
-              )}
-              style={{
-                height: `${dimHeight}px`,
-                bottom: hasFiles ? 'calc(100% - 4px)' : '100%',
-                background: gradientStyle.background,
-                backgroundSize: 'cover',
-              }}
-            />
-          )} */}
-
         {hasFiles && (
           <div
             ref={containerRef}
@@ -632,6 +688,7 @@ const MessageBar = ({
                 onClick={() => {
                   setShowFilesSidebar(true);
                   setShowActivitySidebar(false);
+                  setActiveIcon(['files']);
                 }}
               >
                 <p className="flex items-center gap-2 text-xs font-medium text-text-paragraph">
@@ -663,7 +720,7 @@ const MessageBar = ({
         <div
           className={cn(
             'flex flex-col justify-evenly w-full',
-            hasFiles && 'bg-nav-main px-4 pb-3 pt-1',
+            hasFiles && 'bg-card-main px-4 pb-3 pt-1',
           )}
         >
           <div className="relative flex items-center justify-center w-full gap-1 my-3">
@@ -671,7 +728,7 @@ const MessageBar = ({
               <Button
                 data-testid="context-clear-button-chatroom"
                 id="context-clear-button-chatroom"
-                className="absolute p-0 transform -translate-y-1/2 bg-transparent hover:bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2"
+                className="absolute p-0 transform -translate-y-1/2 bg-transparent hover:bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2 w-fit"
                 variant="ghost"
                 loading={isClearingContext}
                 onClick={() => {
@@ -718,8 +775,8 @@ const MessageBar = ({
               rows={1}
               placeholder={homeLang.placeholders.searchBar}
               className={cn(
-                'bg-input-and-foreground-main text-text-paragraph placeholder-placeholder-main max-h-[300px] p-4 !pr-[6.5rem] scrollbar !pl-12 rounded-md text-start w-full m-0 resize-none placeholder-opacity-30 focus:ring-0 focus-visible:ring-0 text-[16px] md:text-sm',
-                theme === 'light' && 'border border-solid border-stroke-card',
+                'bg-input-custom-textarea text-text-paragraph placeholder-placeholder-main max-h-[300px] p-4 !pr-[6.5rem] scrollbar !pl-12 rounded-md text-start w-full m-0 resize-none placeholder-opacity-30 focus:ring-0 focus-visible:ring-0 text-md md:text-sm',
+                theme === 'light' && 'border border-solid border-stroke-main',
               )}
               style={{
                 overflowY: 'auto',
@@ -748,19 +805,27 @@ const MessageBar = ({
                     setUserQuery((prevMessage) => `${prevMessage}\n`);
                   } else {
                     if (
-                      !activeChatroomId ||
+                      (!activeChatroomId && !isInProjectRoute) ||
                       isBotTyping ||
                       isRequestPending ||
                       progressLoading ||
-                      (userQuery === '' && !isBotTyping) ||
-                      uploadToApp.UploadedFiles.length !== 0 ||
+                      (userQuery === '' &&
+                        !isBotTyping &&
+                        !(
+                          isInProjectRoute &&
+                          uploadToApp.UploadedFiles.length > 0
+                        )) ||
                       disableMessageBar ||
-                      isDoneGeneratingActivity
+                      isDoneGeneratingActivity ||
+                      (!isInProjectRoute &&
+                        uploadToApp.UploadedFiles.length !== 0) // only disable if not in project route and there are uploaded files
                     )
                       return;
 
                     if (
-                      userQuery.trim() !== '' &&
+                      (userQuery.trim() !== '' ||
+                        (isInProjectRoute &&
+                          uploadToApp.UploadedFiles.length > 0)) &&
                       !progressLoading &&
                       !isBotTyping &&
                       !isVideoAttaching
@@ -820,8 +885,14 @@ const MessageBar = ({
                         if (setClientHeight) {
                           setClientHeight(0);
                         }
-                        setHeight(56);
+                        setHeight(64);
                         setUserQuery('');
+
+                        if (isInProjectRoute) {
+                          setQuery(userQuery);
+                          handleCreateChatroom();
+                          return;
+                        }
 
                         handleQuery({
                           file_id:
@@ -849,17 +920,11 @@ const MessageBar = ({
             />
 
             <MicButton
-              loaderClassName="absolute transform top-1/2 -translate-y-1/2 bg-[#F4F4F5] pointer-events-none right-14 md:right-16 border-0 p-1 md:p-2 rounded-full transition duration-300"
-              stopClassName="absolute bg-red-500 hover:bg-red-700 right-[3.25rem] md:right-14 border-0 bottom-3 p-1 md:p-2 rounded-full transition duration-200"
-              playClassName="absolute transform top-1/2 -translate-y-1/2 bg-icon-main/20 p-1 rounded-full md:p-2 right-14 md:right-16 border-0 transition-all duration-300 hover:bg-icon-main"
+              id="mic-button-chatroom"
               height={24}
               width={24}
-              stopOnClick={handleStopRecord}
-              playOnClick={handleRecord}
-              isRecording={isAudioRecording}
-              isLoading={isSTTLoading}
               isDisabled={
-                !activeChatroomId ||
+                (!activeChatroomId && !isInProjectRoute) ||
                 isBotTyping ||
                 isRequestPending ||
                 progressLoading ||
@@ -868,7 +933,7 @@ const MessageBar = ({
                   fileProgress <= 100 &&
                   fileStatus === 'Processing'
                 ) ||
-                uploadToApp.UploadedFiles.length !== 0 ||
+                (!isInProjectRoute && uploadToApp.UploadedFiles.length !== 0) ||
                 disableMessageBar ||
                 isLoadingLinkMetaData ||
                 (isSuccess && isValidationSuccess && !result?.is_live)
@@ -878,29 +943,37 @@ const MessageBar = ({
               data-testid="send-button-chatroom"
               id="send-button-chatroom"
               className={cn(
-                'absolute transform top-1/2 -translate-y-1/2 bg-icon-main p-1 rounded-full md:p-2 right-5 md:right-[14px] border-0 transition-all duration-300 disabled:opacity-20',
+                'absolute transform top-1/2 -translate-y-1/2 bg-icon-main p-1 rounded-full md:p-2 right-5 md:right-[14px] border-0 transition-all duration-300 disabled:opacity-10',
               )}
               type="button"
               disabled={
-                !activeChatroomId ||
+                (!activeChatroomId && !isInProjectRoute) ||
                 isBotTyping ||
                 isRequestPending ||
                 progressLoading ||
-                (userQuery === '' && !isBotTyping && transcription === '') ||
+                (userQuery === '' &&
+                  !isBotTyping &&
+                  transcription === '' &&
+                  !(
+                    isInProjectRoute && uploadToApp.UploadedFiles.length > 0
+                  )) ||
                 !!(
                   fileProgress &&
                   fileProgress <= 100 &&
                   fileStatus === 'Processing'
                 ) ||
-                uploadToApp.UploadedFiles.length !== 0 ||
+                (!isInProjectRoute && uploadToApp.UploadedFiles.length !== 0) ||
                 disableMessageBar ||
                 isLoadingLinkMetaData ||
                 (isSuccess && isValidationSuccess && !result?.is_live) ||
-                isDoneGeneratingActivity
+                isDoneGeneratingActivity ||
+                isCreatingChatroom
               }
               onClick={() => {
                 if (
-                  userQuery.trim() !== '' &&
+                  (userQuery.trim() !== '' ||
+                    (isInProjectRoute &&
+                      uploadToApp.UploadedFiles.length > 0)) &&
                   !progressLoading &&
                   !isBotTyping
                 ) {
@@ -931,6 +1004,12 @@ const MessageBar = ({
                       },
                     ]);
                     setUserQuery('');
+
+                    if (isInProjectRoute) {
+                      setQuery(userQuery);
+                      handleCreateChatroom();
+                      return;
+                    }
 
                     handleQuery({
                       file_id: (multipleFileId as string) || fileIdFromParams!,
@@ -1031,7 +1110,7 @@ const MessageBar = ({
                             : 'Salina Assistant'
                         }
                         variant="outline"
-                        className="text-xs font-medium h-full px-2.5 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:text-text-paragraph rounded-md hover:bg-hover-main"
+                        className="text-xs font-medium h-full px-2.5 flex items-center gap-1 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:text-text-paragraph rounded-md hover:bg-hover-icon"
                         icon={selectedSearchSource && selectedSearchSource.icon}
                         disabled={
                           !activeChatroomId ||
@@ -1045,7 +1124,8 @@ const MessageBar = ({
                             fileProgress <= 100 &&
                             fileStatus === 'Processing'
                           ) ||
-                          uploadToApp.UploadedFiles.length !== 0 ||
+                          (!isInProjectRoute &&
+                            uploadToApp.UploadedFiles.length !== 0) ||
                           disableMessageBar
                         }
                         childClass={!isTranscriptChat ? 'gap-1' : 'gap-0'}
@@ -1102,7 +1182,7 @@ const MessageBar = ({
                           id="attachments-button-chatroom"
                           variant="outline"
                           icon={<FiX className="rotate-45" size={16} />}
-                          className="flex items-center h-full gap-1 px-2 py-1 text-xs font-medium rounded-md bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-main hover:text-icon-main"
+                          className="flex items-center h-full gap-1 px-2 py-1 text-xs font-medium rounded-md bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-icon hover:text-icon-main"
                           disabled={
                             isLoading ||
                             isBotTyping ||
@@ -1113,7 +1193,8 @@ const MessageBar = ({
                               fileProgress <= 100 &&
                               fileStatus === 'Processing'
                             ) ||
-                            uploadToApp.UploadedFiles.length !== 0 ||
+                            (!isInProjectRoute &&
+                              uploadToApp.UploadedFiles.length !== 0) ||
                             disableMessageBar
                           }
                         />
@@ -1185,10 +1266,11 @@ const MessageBar = ({
                       variant="outline"
                       icon={<Icon.Astronaut className="h-full" />}
                       className={cn(
-                        'text-xs font-medium h-full px-2 py-1 flex items-center gap-1 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-main hover:text-icon-main',
+                        'text-xs font-medium h-full px-2 py-1 flex items-center gap-1 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-icon hover:text-icon-main',
                         (makewithairoute ||
                           isInSentenceRoute ||
-                          isInDocumentTranslateAI) &&
+                          isInDocumentTranslateAI ||
+                          isProjectWorkspace) &&
                           'hidden',
                       )}
                       disabled={
@@ -1204,11 +1286,13 @@ const MessageBar = ({
                           fileProgress <= 100 &&
                           fileStatus === 'Processing'
                         ) ||
-                        uploadToApp.UploadedFiles.length !== 0 ||
+                        (!isInProjectRoute &&
+                          uploadToApp.UploadedFiles.length !== 0) ||
                         disableMessageBar
                       }
                       onClick={() => {
                         setShowAgentSidebar(!showAgentSidebar);
+                        setActiveIcon(['agents']);
                         setShowFilesSidebar(false);
                         setCurrentChatId(id);
 
@@ -1244,7 +1328,7 @@ const MessageBar = ({
                   <Button
                     id="clear-agents-button-chatroom"
                     variant="outline"
-                    className="h-8 text-xs font-medium rounded-md md:text-sm bg-card-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+                    className="h-8 text-xs font-medium rounded-md md:text-sm bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph"
                     size="sm"
                     onClick={() => handleClearAgent()}
                     disabled={
@@ -1258,7 +1342,8 @@ const MessageBar = ({
                         fileProgress <= 100 &&
                         fileStatus === 'Processing'
                       ) ||
-                      uploadToApp.UploadedFiles.length !== 0
+                      (!isInProjectRoute &&
+                        uploadToApp.UploadedFiles.length !== 0)
                     }
                   >
                     Clear Agent
@@ -1280,7 +1365,7 @@ const MessageBar = ({
                               />
                             }
                             size="sm"
-                            className="h-full px-2.5 bg-card-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-main hover:text-icon-main"
+                            className="h-full px-2.5 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-icon hover:text-icon-main"
                             disabled={
                               isLoading ||
                               isBotTyping ||
@@ -1290,7 +1375,8 @@ const MessageBar = ({
                                 fileProgress <= 100 &&
                                 fileStatus === 'Processing'
                               ) ||
-                              uploadToApp.UploadedFiles.length !== 0 ||
+                              (!isInProjectRoute &&
+                                uploadToApp.UploadedFiles.length !== 0) ||
                               disableMessageBar
                             }
                           />
@@ -1375,7 +1461,8 @@ const MessageBar = ({
                                 isLoading ||
                                 isBotTyping ||
                                 progressLoading ||
-                                uploadToApp.UploadedFiles.length !== 0 ||
+                                (!isInProjectRoute &&
+                                  uploadToApp.UploadedFiles.length !== 0) ||
                                 generateImage ||
                                 useImageGenerator
                               }
@@ -1389,7 +1476,8 @@ const MessageBar = ({
                         <DropdownMenuItem
                           data-testid="share-conversation-toggle-chatroom"
                           disabled={
-                            uploadToApp.UploadedFiles.length !== 0 ||
+                            (!isInProjectRoute &&
+                              uploadToApp.UploadedFiles.length !== 0) ||
                             isBotTyping ||
                             isShareLoading
                           }
@@ -1420,6 +1508,40 @@ const MessageBar = ({
                 </div>
               </div>
             </div>
+
+            {isInProjectRoute &&
+              uploadToApp.UploadedFiles.length > 0 &&
+              uploadToApp.uploadedTo === 'project' &&
+              uploadToApp.UploadedFiles.map((file) => (
+                <div className="bg-background-main w-fit mt-3 flex items-center gap-2 p-2 rounded-lg relative">
+                  <Icon.File
+                    className="text-[#3090FB]"
+                    width={26}
+                    height={26}
+                  />
+                  <div className="flex flex-col text-xxs">
+                    <p className="font-semibold">{file.title}</p>
+                    <p>
+                      {file.type === 'file'
+                        ? `${formatBytes(file.file.size)}`
+                        : 'Uploading'}
+                    </p>
+                  </div>
+
+                  <div
+                    className="absolute -top-2 -right-2 p-1 rounded-full bg-placeholder-dark cursor-pointer hover:bg-placeholder-dark/80"
+                    onClick={() => {
+                      setUploadToApp({
+                        UploadedFiles: [],
+                        currentChatRoomId: '',
+                        uploadedTo: '',
+                      });
+                    }}
+                  >
+                    <Icon.Close className="text-white size-3" />
+                  </div>
+                </div>
+              ))}
           </div>
         </div>
       </div>
@@ -1442,7 +1564,7 @@ const MessageBar = ({
         onOpenChange={(open) => setUploadFileModalOpen(open)}
       >
         <DialogContent className="border-stroke-card">
-          <UploadFile />
+          <UploadFile isInProjectRoute={isInProjectRoute} />
         </DialogContent>
       </Dialog>
 

@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 
 type BlinkingMicProps = IconProps & {
   onClick?: () => void;
+  id: string;
 };
 
 const BlinkingMic = ({
@@ -12,14 +13,16 @@ const BlinkingMic = ({
   height,
   width,
   onClick,
+  id,
 }: BlinkingMicProps) => {
   return (
     <motion.button
+      id={id}
       className={className}
       type="button"
       onClick={onClick}
       animate={{
-        scale: [1, 1.3, 0.7],
+        scale: [0.8, 1, 0.5],
         opacity: [1, 0.9, 1],
       }}
       transition={{

@@ -18,9 +18,8 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { DateTime } from 'luxon';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { useLocation } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import CustomCode from '../CustomElements/CustomCode';
 import FileCard from './FileCard';
@@ -69,10 +68,16 @@ const UserChat = ({
   const currentRef = useRef<HTMLDivElement>(null);
   const { share } = useMainStore(['share']);
   const { setSelectedChatIds, selectedChatIds } = useChatroomStore();
-  const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
-  const makewithaidocs = pathname.includes('document');
-  const isInDocument = pathname.includes('document/chat');
+
+  const [currentProgressFromChild, setCurrentProgressFromChild] =
+    useState<number>(0);
+
+  // const visible = useRef<null | boolean>(null);
+
+  // const { pathname } = useLocation();
+  // const makewithairoute = pathname.includes('makewithai');
+  // const makewithaidocs = pathname.includes('document');
+  // const isInDocument = pathname.includes('document/chat');
 
   const imageUrl = useMemo(() => {
     return getUserAvatar(user.profile_image, salinaToken.access_token);
@@ -92,11 +97,18 @@ const UserChat = ({
     return messageIndex > 0;
   });
 
+  const showUserCard =
+    (file && file.length === 1 && file[0].status === 'Done') ||
+    currentProgressFromChild === 100 ||
+    !file;
+
   return (
     <div
-      className={`flex items-center mb-4 gap-10 ${
-        share.isShareMode ? 'justify-between' : 'justify-end'
-      }`}
+      className={cn(
+        'flex items-center gap-10',
+        share.isShareMode ? 'justify-between' : 'justify-end',
+        showUserCard && 'mb-4',
+      )}
     >
       {share.isShareMode && (
         <Checkbox
@@ -121,10 +133,11 @@ const UserChat = ({
           }}
         />
       )}
+
       <div
         className={cn(
-          'flex flex-col items-end gap-2 w-[24rem] min-[1190px]:w-[33rem]',
-          isInDocument && 'w-full min-[1190px]:w-[24rem]',
+          'flex flex-col items-end gap-2 w-full',
+          // isInDocument && 'w-full min-[1190px]:w-[24rem]',
         )}
       >
         <div
@@ -143,14 +156,22 @@ const UserChat = ({
             </AvatarFallback>
           </Avatar>
         </div>
-        <div className="flex flex-col items-end gap-1 mb-4">
+        <div
+          className={cn(
+            'flex flex-col items-end gap-1 w-full',
+            showUserCard && 'mb-4',
+          )}
+        >
           <div
             className={cn(
-              'bg-user-chat max-w-[586px] min-w-full text-left px-4 py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph mb-2',
-              file && 'bg-transparent px-0 py-0 mb-0',
-              makewithairoute &&
-                !makewithaidocs &&
-                'min-w-0 w-full relative xl:max-w-[320px] max-w-[260px]',
+              'bg-single-folder min-w-full w-full text-left px-4 hidden py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph mb-2',
+              showUserCard && 'block',
+              // (isProgressVisible === false || !file) && 'block',
+              // (!isProgressVisible || isProgressVisible === null) && 'hidden',
+              // file && 'bg-transparent px-0 py-0 mb-0',
+              // makewithairoute &&
+              //   !makewithaidocs &&
+              //   'min-w-0 w-full relative xl:max-w-[320px] max-w-[260px]',
             )}
           >
             <div ref={currentRef}>
@@ -227,7 +248,7 @@ const UserChat = ({
                   p: ({ children, ...props }) => (
                     <p
                       id={`user-message-${pairIndex}`}
-                      className="my-2.5 whitespace-pre-line break-words text-[0.938rem] leading-7"
+                      className="my-1 whitespace-pre-line break-words text-[0.938rem] leading-7"
                       {...props}
                     >
                       {children}
@@ -267,22 +288,30 @@ const UserChat = ({
                   td: ({ node, ...props }) => (
                     <td className="custom-table td min-w-[100px]" {...props} />
                   ),
-                  code: ({ children, ...props }) => (
-                    <CustomCode
-                      chatId={id}
-                      className="scrollbar border-none bg-[#e7ebef] custom-code"
-                      {...props}
-                    >
-                      {children}
-                    </CustomCode>
-                  ),
+                  code: ({ node, children, ...props }) => {
+                    const isInline =
+                      node &&
+                      node.position &&
+                      node.position.start.line === node.position.end.line;
+
+                    return (
+                      <CustomCode
+                        inline={isInline}
+                        chatId={id}
+                        className="scrollbar border-none bg-[#e7ebef] custom-code"
+                        {...props}
+                      >
+                        {children}
+                      </CustomCode>
+                    );
+                  },
                 }}
               />
             </div>
 
             {file && file.length > 1 ? (
               <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                {file.map((file: any) => (
+                {file.map((file) => (
                   <div className="p-2 bg-background-main border rounded-md w-[200px] flex items-center gap-2">
                     <Icon.File
                       width={30}
@@ -307,12 +336,31 @@ const UserChat = ({
                 ))}
               </div>
             ) : (
-              file && <FileCard file={file[0]} />
+              file && (
+                <FileCard
+                  file={file[0]}
+                  activityCard
+                  // callback function to get the progress from children to parent
+                  fileStatus={({ progress: progressChild }) => {
+                    setCurrentProgressFromChild(progressChild ?? 0);
+                  }}
+                />
+              )
+            )}
+
+            {!isLoading && (
+              <span className="mr-2 text-right text-xxs text-placeholder-dark">
+                {duration > 7
+                  ? DateTime.fromISO(createdDate || '')
+                      .plus({ hour: 8 })
+                      .toLocaleString()
+                  : relativeDateCreated}
+              </span>
             )}
 
             {handleChatFeedback && handleDeleteChat && !isShare && !file && (
               <MessageActions
-                className="items-start justify-start"
+                className="items-start justify-start hidden"
                 handleDeleteChat={handleDeleteChat}
                 chatId={id}
                 innerText={currentRef?.current?.innerText}
@@ -326,15 +374,6 @@ const UserChat = ({
               />
             )}
           </div>
-          {!isLoading && (
-            <span className="mr-2 text-right text-xxs opacity-40 text-text-paragraph">
-              {duration > 7
-                ? DateTime.fromISO(createdDate || '')
-                    .plus({ hour: 8 })
-                    .toLocaleString()
-                : relativeDateCreated}
-            </span>
-          )}
         </div>
       </div>
     </div>

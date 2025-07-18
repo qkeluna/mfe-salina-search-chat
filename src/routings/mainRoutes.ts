@@ -1,9 +1,17 @@
 export const MAIN_ROUTES = {
   DEFAULT: '/',
   HOME: '/home',
+
+  // Chat Dashboard
   CHAT_HOMEPAGE: '/chats',
+
+  // Normal Chat
   CHAT: '/chats/chat',
 
+  // Chatroom
+  CHATROOM: '/chats/playground/chatroom',
+
+  // Chat With Document
   DOCUMENT: {
     VIEW: '/chats/document',
     CHAT: 'chat',
@@ -12,6 +20,13 @@ export const MAIN_ROUTES = {
   },
 
   CHAT_WITH_AGENTS: '/chat/agent',
+
+  // Projects
+  PROJECTS: {
+    DASHBOARD: '/chats/projects',
+    WORKSPACE: ':id',
+  },
+
   AGENTS: {
     MY_AGENTS: '/my-agents',
     CREATE_CHAT: '/my-agents/agents/create/chat-bot',

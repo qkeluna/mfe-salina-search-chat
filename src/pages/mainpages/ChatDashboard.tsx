@@ -117,19 +117,19 @@ const ChatDashboard = () => {
   return (
     <div className="w-full min-w-0 space-y-[1rem]">
       <div className="flex items-center h-[2.5rem]">
-        <Heading className="font-semibold text-black " level={4}>
+        <Heading className="font-semibold text-text-heading" level={4}>
           My Chats
         </Heading>
       </div>
       <div className="flex items-start justify-between w-full gap-2">
         {isBulkDelete ? (
           <div className="bg-hover-dropdown flex items-center justify-between gap-2 rounded-md w-full text-text-paragraph">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full">
               <TooltipWrapper side="bottom" content="Close">
                 <Button
                   id="bulk-delete-button-chatdashboard"
                   variant="ghost"
-                  className="hover:bg-transparent"
+                  className="hover:bg-transparent w-fit"
                   onClick={() => {
                     setIsBulkDelete(false);
                     setSelectedChatrooms([]);
@@ -138,7 +138,7 @@ const ChatDashboard = () => {
                   <Icon.Close className="size-4 text-text-paragraph" />
                 </Button>
               </TooltipWrapper>
-              <span className="font-medium">
+              <span className="font-medium text-sm capitalize">
                 {selectedChatrooms.length} Chat
                 {selectedChatrooms.length > 1 ? 's' : ''} selected
               </span>
@@ -225,16 +225,17 @@ const ChatDashboard = () => {
             <div className="w-full flex gap-2">
               <Searchbar className="max-[600px]:w-full" />
               <SortData
-                selectTriggerClassName="font-normal min-w-0 bg-background-main text-text-paragraph border-stroke-main"
+                selectTriggerClassName="font-normal min-w-0 bg-input-field text-text-paragraph border-stroke-main"
                 setSort={setSort}
                 sortItems={SortChatroom}
               />
             </div>
-            <div className="flex items-center justify-end gap-1">
+            <div className="flex items-center justify-end">
               <Button
                 id="select-button-chatdashboard"
                 variant="outline"
-                className="bg-background-main text-text-paragraph border-stroke-main text-sm px-3 py-2 hover:bg-hover-main hover:text-text-paragraph"
+                className="bg-input-field text-text-paragraph border-stroke-main text-sm px-3 py-2 hover:bg-hover-main hover:text-text-paragraph"
+                childClass="gap-1"
                 icon={<Icon.CheckboxUnchecked className="size-4" />}
                 onClick={() => setIsBulkDelete(true)}
               >
@@ -262,10 +263,10 @@ const ChatDashboard = () => {
                   key={`chats-skeleton-key-${Math.random() + idx} `}
                   className="w-full"
                   style={{
-                    height: `${Math.floor(Math.random() * 6) + 5}rem`,
+                    height: `${Math.floor(Math.random() * 6) + 8}rem`,
                   }}
                 >
-                  <MyChatsSkeleton />
+                  <MyChatsSkeleton delay={idx * 100} />
                 </div>
               );
             })}
@@ -315,7 +316,7 @@ const ChatDashboard = () => {
                         height: `${Math.floor(Math.random() * 6) + 5}rem`,
                       }}
                     >
-                      <MyChatsSkeleton />
+                      <MyChatsSkeleton delay={idx * 100} />
                     </div>
                   );
                 })}

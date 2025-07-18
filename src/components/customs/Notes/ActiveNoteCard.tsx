@@ -85,6 +85,56 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     );
   };
 
+  /**
+   * Saves the current note with a new title and content.
+   *
+   * @param {string} newTitle - The new title for the note.
+   * @param {string} currentContent - The current content of the note.
+   */
+  const handleSave = (newTitle: string, currentContent: string) => {
+    if (
+      newTitle === selectedNote?.title &&
+      currentContent === selectedNote?.content
+    ) {
+      return;
+    }
+
+    setIsSaving(true);
+    setIsProcessing(true);
+
+    const payload = {
+      ...selectedNote,
+      title: newTitle !== selectedNote?.title ? newTitle : selectedNote?.title,
+      content:
+        currentContent !== selectedNote?.content
+          ? currentContent
+          : selectedNote?.content,
+    };
+
+    updateNoteMutation(payload, {
+      onSuccess: () => {
+        setSelectedNote({
+          ...selectedNote,
+          title: newTitle,
+          content: currentContent,
+        });
+        setNewTitle(payload.title);
+        setNewContent(payload.content);
+        setIsProcessing(false);
+
+        window.dispatchEvent(new Event('refetchNotes'));
+        queryClient.invalidateQueries('all_notes');
+      },
+      onError: (err) => {
+        if (err.response.data.server_response.includes("Note doesn't exist.")) {
+          navigate('/notes');
+        }
+      },
+    });
+
+    setIsEdit(false);
+  };
+
   // Debounced save function
   const debouncedSave = debounce((title: string, content: string) => {
     if (!isProcessing && hasChanges()) {
@@ -141,56 +191,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         });
       }
     }
-  };
-
-  /**
-   * Saves the current note with a new title and content.
-   *
-   * @param {string} newTitle - The new title for the note.
-   * @param {string} currentContent - The current content of the note.
-   */
-  const handleSave = (newTitle: string, currentContent: string) => {
-    if (
-      newTitle === selectedNote?.title &&
-      currentContent === selectedNote?.content
-    ) {
-      return;
-    }
-
-    setIsSaving(true);
-    setIsProcessing(true);
-
-    const payload = {
-      ...selectedNote,
-      title: newTitle !== selectedNote?.title ? newTitle : selectedNote?.title,
-      content:
-        currentContent !== selectedNote?.content
-          ? currentContent
-          : selectedNote?.content,
-    };
-
-    updateNoteMutation(payload, {
-      onSuccess: () => {
-        setSelectedNote({
-          ...selectedNote,
-          title: newTitle,
-          content: currentContent,
-        });
-        setNewTitle(payload.title);
-        setNewContent(payload.content);
-        setIsProcessing(false);
-
-        window.dispatchEvent(new Event('refetchNotes'));
-        queryClient.invalidateQueries('all_notes');
-      },
-      onError: (err) => {
-        if (err.response.data.server_response.includes("Note doesn't exist.")) {
-          navigate('/notes');
-        }
-      },
-    });
-
-    setIsEdit(false);
   };
 
   useEffect(() => {
@@ -263,8 +263,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       layoutScroll
       onPan={handlePan}
       className={cn(
-        'w-full pr-4 py-4 h-full  flex flex-col overflow-y-scroll scrollbar bg-input-and-foreground-main',
-        (makewithairoute || isInDocument) && 'pr-2 py-2 bg-background-main',
+        'w-full pr-4 py-4 h-full flex flex-col overflow-y-scroll scrollbar bg-input-and-foreground-main',
+        (makewithairoute || isInDocument) && 'px-2 py-2 bg-background-main',
         chatroute && 'bg-background-main',
       )}
       onMouseMove={handleMouseMove}

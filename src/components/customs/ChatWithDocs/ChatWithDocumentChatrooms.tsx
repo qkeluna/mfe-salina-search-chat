@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { FILES_LIMIT, SortChatroom } from '@/lib/constants';
+import { ellipseText } from '@/lib/helpers/ellipseText';
 import { mainLang } from '@/lib/lang/mainLang';
 import { cn } from '@/lib/utils';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
@@ -62,11 +63,13 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
     setIsBulkDelete,
   } = useChatDashboardStore();
 
-  const { setShowDocumentChat, showAgentSidebar, activePdfID } = useMainStore([
-    'setShowDocumentChat',
-    'showAgentSidebar',
-    'activePdfID',
-  ]);
+  const { setShowDocumentChat, showAgentSidebar, activePdfID, setActiveIcon } =
+    useMainStore([
+      'setShowDocumentChat',
+      'showAgentSidebar',
+      'activePdfID',
+      'setActiveIcon',
+    ]);
 
   const navigate = useNavigate();
 
@@ -163,15 +166,15 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
   return (
     <div
       className={cn(
-        'w-full space-y-[1rem] px-6 py-4 h-[92dvh] overflow-y-auto scrollbar min-w-0 text-text-paragraph',
-        !isInChat && 'w-[350px] p-0 pt-2 space-y-[0.8rem]',
+        'bg-background-main rounded-lg w-full space-y-[1rem] px-6 py-4 h-[92dvh] overflow-y-auto scrollbar min-w-0 text-text-paragraph',
+        !isInChat && 'w-full px-0 pt-6 space-y-[0.8rem]',
         (isInMakeWithAiVideo || isInSentence) &&
           'w-full p-0 pt-2 space-y-[0.8rem]',
       )}
     >
       <div
         className={cn(
-          'flex items-center min-w-0 w-full px-3',
+          'flex items-center min-w-0 w-full px-6',
           isInChat && 'h-[2.5rem] px-0',
         )}
       >
@@ -205,15 +208,20 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2 w-full">
-            <p className="font-semibold text-sm">
-              Chats with {fileName || activePdfID?.file?.file_name}
-            </p>
+            <h3
+              className="font-semibold text-xl"
+              title={fileName || activePdfID?.file?.file_name}
+            >
+              Chats with{' '}
+              {ellipseText(fileName || activePdfID?.file?.file_name, 15)}
+            </h3>
             <FiX
               className="cursor-pointer"
               size={24}
               onClick={() => {
                 setShowDocumentChat(false);
                 setShowChatroom(false);
+                setActiveIcon([]);
 
                 if (!isInChat) {
                   window.dispatchEvent(new Event('closeChatDrawer'));
@@ -227,7 +235,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
       <div
         className={cn(
           'flex items-start justify-between w-full gap-2',
-          !isInChat && 'px-3',
+          !isInChat && 'px-6',
         )}
       >
         {isBulkDelete ? (
@@ -274,7 +282,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                 <Button
                   id="bulk-delete-button-document"
                   variant="outline"
-                  className="bg-background-main hover:bg-hover-main text-xs text-text-paragraph hover:text-text-paragraph border-stroke-main"
+                  className="bg-input-field hover:bg-hover-main text-xs text-text-paragraph hover:text-text-paragraph border-stroke-main"
                   icon={<Icon.DeleteIcon className="h-3 w-3" />}
                   onClick={() => setIsBulkDelete(true)}
                 >
@@ -282,7 +290,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                 </Button>
 
                 <SortData
-                  selectTriggerClassName="font-medium min-w-0 bg-background-main text-text-paragraph border-stroke-main"
+                  selectTriggerClassName="font-medium min-w-0 bg-input-field text-text-paragraph border-stroke-main"
                   setSort={setSort}
                   sortItems={SortChatroom}
                 />
@@ -402,7 +410,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                     height: `${Math.floor(Math.random() * 6) + 5}rem`,
                   }}
                 >
-                  <MyChatsSkeleton />
+                  <MyChatsSkeleton delay={idx * 100} />
                 </div>
               );
             })}
@@ -418,7 +426,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
             )}
             columnsCountBreakPoints={breakpoints}
           >
-            <Masonry gutter="1rem" className={`${!isInChat && 'px-3 py-2'}`}>
+            <Masonry gutter="1rem" className={`${!isInChat && 'px-6 py-2'}`}>
               {chatRoomMemo.map((item) => {
                 return (
                   <div
@@ -450,7 +458,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                         height: `${Math.floor(Math.random() * 6) + 5}rem`,
                       }}
                     >
-                      <MyChatsSkeleton />
+                      <MyChatsSkeleton delay={idx * 100} />
                     </div>
                   );
                 })}

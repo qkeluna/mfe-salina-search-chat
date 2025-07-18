@@ -52,18 +52,37 @@ export const getFileExtension = (fileName: string): string => {
   return fileName.split('.').pop() || '';
 };
 
+export const maxChunkSize = 10 * 1024 * 1024; // 10MB
+export const divisor = 10; // Adjust this divisor as needed
+export const minChunkSize = 1 * 1024 * 1024;
+
+export const calculateChunkSize = (size: number): number => {
+  return Math.min(
+    maxChunkSize,
+    Math.max(minChunkSize, Math.ceil(size / divisor)),
+  );
+};
+
 export const formatTimeAgoCompact = (baseDate: string | Date): string => {
   if (!baseDate || baseDate === '') return '';
 
   const now = new Date();
-
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-  const isoUTC = new Date(`${baseDate}Z`).toISOString();
+  // safely parse backend date assuming UTC
+  const date = new Date(
+    typeof baseDate === 'string' && !baseDate.endsWith('Z')
+      ? `${baseDate}Z`
+      : baseDate,
+  );
 
-  const zonedDate = toZonedTime(isoUTC, timeZone);
+  const zonedDate = toZonedTime(date, timeZone);
 
   const seconds = differenceInSeconds(now, zonedDate);
+
+  if (seconds < 0) {
+    return 'Just now';
+  }
 
   if (seconds < 60) {
     return `${seconds} ${seconds === 1 ? 'second' : 'seconds'} ago`;

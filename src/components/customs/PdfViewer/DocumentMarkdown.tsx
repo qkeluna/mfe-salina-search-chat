@@ -9,7 +9,11 @@ import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
-import { MarkdownText, useMainStore } from '@/zustand/stores/mainStore';
+import {
+  MarkdownText,
+  useDocumentMarkdownStore,
+} from '@/zustand/stores/documentMarkdownStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import MarkdownBlock from './MarkdownBlock';
@@ -23,24 +27,16 @@ interface Props {
 }
 
 const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
-  const {
-    activePdfID,
-    querySentence,
-    highlightedBlockId,
-    isReferenceClicked,
-    activePdfTab,
-    setActivePdfTab,
-  } = useMainStore([
+  const { activePdfID, querySentence, isReferenceClicked } = useMainStore([
     'activePdfID',
     'querySentence',
-    'highlightedBlockId',
     'isReferenceClicked',
-    'activePdfTab',
-    'setActivePdfTab',
   ]);
   const { user } = useAuthStore();
   const { isUploadingFile } = useChatStore(['isUploadingFile']);
   const { isSlowProcessDone } = useChatroomStore();
+  const { activePdfTab, setActivePdfTab, highlightedBlockId } =
+    useDocumentMarkdownStore();
 
   const { getPDFMarkdown, updatePDFMarkdown } = getUserTranslateService();
 
@@ -207,43 +203,59 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
   }, [bottomInView, hasNextPage]);
 
   return (
-    <div className="bg-background-main">
+    <div className="bg-background-main rounded-lg">
       <Tabs
         defaultValue={activePdfTab}
         onValueChange={(value) => setActivePdfTab(value as 'pdf' | 'document')}
       >
-        <div className="flex items-center justify-between px-2">
-          <div className="font-[600] text-base truncate w-[90%]">
+        <div className="flex items-center justify-between px-4 border-b border-stroke-card">
+          <div className="font-medium text-sm truncate w-[90%]">
             {activePdfID?.file?.file_name || ''}
           </div>
 
-          <TabsList className="bg-stroke-card px-2 h-12 m-4">
+          <TabsList className="bg-transparent h-fit px-0 m-0">
             <TabsTrigger
               id="document-tab-pdfviewer"
               value="document"
               disabled={isUploadingFile || !isSlowProcessDone}
               className={cn(
-                'data-[state=inactive]:text-placeholder-main py-1 px-2 text-base font-semibold data-[state=inactive]:shadow-none',
-                activePdfTab === 'document' && 'text-slate-950',
+                'relative text-sm font-normal bg-transparent focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:shadow-none data-[state=inactive]:shadow-none data-[state=active]:bg-transparent data-[state=inactive]:hover:text-accent-main data-[state=inactive]:text-text-paragraph',
+                activePdfTab === 'document' &&
+                  'data-[state=active]:text-accent-main',
               )}
             >
               Doc
+              <span
+                className={cn(
+                  'hidden',
+                  activePdfTab === 'document' &&
+                    'block absolute bottom-[-5px] left-0 w-full h-[.1rem] bg-accent-main',
+                )}
+              />
             </TabsTrigger>
             <TabsTrigger
               id="pdf-tab-pdfviewer"
               value="pdf"
               className={cn(
-                'data-[state=inactive]:text-placeholder-main py-1 px-2 text-base font-semibold data-[state=inactive]:stroke-textPrimary-400 data-[state=inactive]:shadow-none',
-                activePdfTab === 'pdf' && 'text-slate-950',
+                'relative text-sm font-normal bg-transparent focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:shadow-none data-[state=inactive]:shadow-none data-[state=active]:bg-transparent data-[state=inactive]:hover:text-accent-main data-[state=inactive]:text-text-paragraph',
+                activePdfTab === 'pdf' &&
+                  'data-[state=active]:text-accent-main',
               )}
             >
               PDF
+              <span
+                className={cn(
+                  'hidden',
+                  activePdfTab === 'pdf' &&
+                    'block absolute bottom-[-5px] left-0 w-full h-[.1rem] bg-accent-main',
+                )}
+              />
             </TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value="document" ref={tabContentRef}>
           <div
-            className="h-[calc(100vh-148px)] w-full px-2 overflow-y-auto scrollbar"
+            className="h-[calc(100vh-120px)] w-full px-2 pt-2 overflow-y-auto scrollbar"
             ref={blockRefs}
           >
             {isSaving || isLoading ? (
@@ -279,9 +291,9 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
             {markdown.length !== 0 && <div ref={bottomRef} className="h-1" />}
           </div>
         </TabsContent>
-        <TabsContent value="pdf">
+        <TabsContent value="pdf" className="mt-1">
           <iframe
-            className="w-full h-[calc(100vh-148px)] px-2 !border-0 !outline-0 !bg-background-main scrollbar rounded-md"
+            className="w-full h-[calc(100vh-104px)] !border-0 !outline-0 !bg-background-main scrollbar"
             title="PDF Viewer"
             ref={pdfRef}
             src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(

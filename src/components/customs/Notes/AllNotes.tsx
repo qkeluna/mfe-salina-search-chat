@@ -176,9 +176,9 @@ const AllNotes = ({
 
         <div
           className={cn(
-            'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+            'grid-cols-[repeat(auto-fit,minmax(392px,1fr))] grid gap-4',
             (chatroute || documentroute) &&
-              'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
+              'grid-cols-[repeat(auto-fit,minmax(392px,1fr))]',
           )}
         >
           {Array.from({ length: 9 }, (_, index) => (
@@ -207,9 +207,9 @@ const AllNotes = ({
           <div
             className={cn(
               'grid gap-4 pb-8',
-              noteId || makewithairoute || chatroute || documentroute
-                ? 'grid-cols-1 hover:overflow-y-auto scrollbar'
-                : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]',
+              // noteId || makewithairoute || chatroute || documentroute
+              //   ? 'grid-cols-1 hover:overflow-y-auto scrollbar'
+              //   : 'grid-cols-[repeat(auto-fill,minmax(392px,1fr))]',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
             )}
           >

@@ -143,7 +143,7 @@ const AgentPill = ({
           variant="outline"
           key={agent._id}
           className={cn(
-            `group hover:bg-hover-main bg-background-main cursor-pointer rounded-full border border-solid border-stroke-card py-2 px-4 text-xs font-semibold m-1 text-[#0E1629] ${
+            `group hover:bg-hover-icon bg-home-card cursor-pointer rounded-full border-none py-2 px-4 text-xs font-medium m-1 text-text-paragraph ${
               agent.agent_name === selectedAgent && 'bg-[#e6eff5]'
             }`,
             theme !== 'light' &&

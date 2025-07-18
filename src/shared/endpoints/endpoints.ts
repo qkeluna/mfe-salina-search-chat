@@ -158,6 +158,16 @@ export const BEBOT = {
     CHAT_BOT_CHAT: `${CONFIG.BEBOT_LLM_API_URL_V1}/agents/chatbot/chat`,
     CHAT_MODELS: `${CONFIG.BEBOT_API_URL_V2}/llm/models`,
   },
+  PROJECTS: {
+    CREATE: `${CONFIG.BEBOT_API_URL_V2}/project/create`,
+    GET: `${CONFIG.BEBOT_API_URL_V2}/project/`,
+    GET_SINGLE_PROJECT: (projectId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/project/${projectId}`,
+    DELETE: `${CONFIG.BEBOT_API_URL_V2}/project/delete`,
+    PUT: `${CONFIG.BEBOT_API_URL_V2}/project/update`,
+    UPDATE_FILES: `${CONFIG.BEBOT_API_URL_V2}/project/update/files`,
+    UPDATE_ROOMS: `${CONFIG.BEBOT_API_URL_V2}/project/update/chat-rooms`,
+  },
   SUMMARIZER: {
     CREATE: '/summarizer/create',
     SEARCH: '/summarizer',
@@ -339,5 +349,6 @@ export const SALINA = {
 
 export const NEW_WORKFLOW = {
   push: `${CONFIG.SALINA_API_URL_V1}/sieve/job/push`,
+  PUSH_REPROCESS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/reprocess_transcription`,
   ABORT_UPLOAD: `${CONFIG.API_URL}/sieve/job/abort`,
 };

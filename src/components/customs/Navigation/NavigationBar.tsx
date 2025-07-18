@@ -62,7 +62,10 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
   const { user, removeUser, removeSalinaToken, salinaToken } = useAuthStore();
   const { theme } = useTheme();
 
-  const isInChat = pathname.includes('/chat') && !pathname.includes('/agents');
+  const isInChat =
+    (pathname.includes('/chat') ||
+      pathname.includes('/chats/playground/chatroom')) &&
+    !pathname.includes('/agents');
 
   const imageUrl = useMemo(() => {
     return getUserAvatar(user.profile_image, salinaToken.access_token);
@@ -174,7 +177,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
   ];
 
   return (
-    <nav className="select-none bg-background-main h-14 px-4 w-full flex items-center justify-between border-b border-stroke-auth-nav">
+    <nav className="select-none bg-nav-main h-14 px-4 w-full flex items-center justify-between">
       <div
         className="min-[850px]:hidden flex cursor-pointer items-center"
         onClick={() => setSidebarOpen(!isSidebarOpen)}

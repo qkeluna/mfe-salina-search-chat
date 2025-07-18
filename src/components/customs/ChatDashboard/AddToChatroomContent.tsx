@@ -1,6 +1,5 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
-// import DocLoader from '@/assets/lottie-files/lottie-doc-loader.json';
 import { Button, Input } from '@/components/ui';
 import {
   Select,
@@ -10,17 +9,15 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-// import { ellipseText } from '@/lib/helpers/ellipseText';
 import { IUpdateFolderRequestPayload } from '@/lib/typings/IBebotFolder';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
-import { Edit3, SearchIcon, SortAsc } from 'lucide-react';
+import { Edit3, SearchIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
-// import { Skeleton } from '@/components/ui/skeleton';
-// import LottieLoader from '../AnimatedLoader/LottieLoader';
 import { Skeleton } from '@/components/ui/skeleton';
 import ItemCard from './ItemCard';
+import Icon from '@/assets/icons/Icon';
 
 interface Props {
   collection?: string;
@@ -51,7 +48,6 @@ const AddToChatroomContent = ({
     payload: { sort, title: searchTitle },
     enabled: true,
   });
-  // { sort, title: searchTitle }, true
 
   const { ref: chatroomBottomRef, inView: chatroomBottomInView } = useInView({
     threshold: 0,
@@ -112,7 +108,7 @@ const AddToChatroomContent = ({
     <div className="flex flex-col py-6 px-8 gap-3">
       <div className="flex items-center justify-start gap-2">
         <span className="font-semibold text-2xl truncate">{collection}</span>
-        <Edit3 className="h-4 mt-2" />
+        <Edit3 className="h-4 mt-2 hidden" />
       </div>
 
       <div className="scrollbar h-[57dvh] overflow-x-hidden pr-[.5rem] pt-[.5rem]">
@@ -130,16 +126,15 @@ const AddToChatroomContent = ({
             </div>
           </div>
           <Select onValueChange={(value) => setSort(value)}>
-            <SelectTrigger className="w-auto m-0 gap-2 p-2 text-xs border-stroke-card">
-              <SelectValue
-                placeholder={
-                  <div className="flex items-center gap-2">
-                    <SortAsc height={14} width={14} /> Sort
-                  </div>
-                }
-              />
+            <SelectTrigger
+              id="sort-dropdown-component"
+              icon={<Icon.SortIcon className="h-4 w-4 mr-1" />}
+              className="w-min m-0 gap-1 py-2 px-3 text-sm justify-start focus:ring-0 focus:outline-0 hover:bg-hover-main duration-300 font-normal"
+              hasChevron={false}
+            >
+              <SelectValue className="font-normal" placeholder="Sort" />
             </SelectTrigger>
-            <SelectContent className="z-[999999]">
+            <SelectContent align="end">
               <SelectItem value="chatroom-name-asc">A - Z</SelectItem>
               <SelectItem value="chatroom-name-desc">Z - A</SelectItem>
               <SelectItem value="date-created-desc">Latest</SelectItem>

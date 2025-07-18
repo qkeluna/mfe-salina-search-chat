@@ -105,7 +105,7 @@ const TranslateDocument = () => {
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
   });
-  
+
   const { mutateAsync: downloadTranslatedAsPDFMutation } = useMutation(
     downloadTranslatedAsPDF,
   );
@@ -310,7 +310,7 @@ const TranslateDocument = () => {
             clearTimeout(timeoutId);
           });
         } finally {
-          setTranslatedProgress
+          setTranslatedProgress(0);
         }
       };
 
@@ -441,7 +441,7 @@ const TranslateDocument = () => {
   // }
 
   return (
-    <div className="select-none bg-background-main px-4 w-full flex flex-col items-start justify-between border-b border-stroke-card h-full">
+    <div className="select-none bg-background-main rounded-lg px-4 w-full flex flex-col items-start justify-between h-full">
       <div className={cn('flex justify-between py-4 w-full')}>
         {!hideTranslatedData && <LanguageDropdownButton />}
 
@@ -530,11 +530,11 @@ const TranslateDocument = () => {
       >
         {hideTranslatedData ? (
           <div className="flex flex-col w-full">
-            <div className="flex items-center justify-between w-full">
-              <div className="flex flex-col">
-                <p className="font-semibold text-[32px] leading-10">
+            <div className="flex items-end justify-between w-full">
+              <div className="flex flex-col gap-2">
+                <h2 className="font-semibold text-2xl">
                   {chatLang.translate.heading}
-                </p>
+                </h2>
                 <p className="text-sm">{chatLang.translate.subheading}</p>
               </div>
 

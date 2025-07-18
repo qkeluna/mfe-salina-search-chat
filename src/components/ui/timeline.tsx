@@ -17,7 +17,7 @@ const TimelineItem = React.forwardRef<
   <li
     ref={ref}
     className={cn(
-      'relative flex flex-col p-4 pr-1 pt-0 pb-4 [&>*]:mb-3',
+      'relative flex flex-col p-4 pr-1 pt-0 pb-4 [&>*]:mb-1',
       className,
     )}
     {...props}

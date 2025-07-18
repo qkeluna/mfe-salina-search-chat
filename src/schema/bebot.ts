@@ -137,6 +137,7 @@ export const chatroomSchema = z.object({
   // files: z.any(),
   length: z.number().optional(),
   chatroom_used_model: chatroomModelSchema.optional(),
+  project_id: z.string().optional(),
 });
 
 export const chatroomRequestSchema = z.object({
@@ -236,6 +237,7 @@ export const createChatroomRequestSchema = z.object({
   is_ai_search: z.boolean().optional(),
   platform: z.string().optional(),
   used_in: z.enum(['make_with_ai']).optional(),
+  project_id: z.string().optional(),
 });
 
 export const updateChatroomRequestSchema = z.object({

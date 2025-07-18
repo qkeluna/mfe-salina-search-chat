@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-no-useless-fragment */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
@@ -110,11 +111,13 @@ const SingleFile = ({
     setActivePdfID,
     setShowFilesSidebar,
     setShowActivitySidebar,
+    setActiveIcon,
   } = useMainStore([
     'setShowPdfViewer',
     'setActivePdfID',
     'setShowFilesSidebar',
     'setShowActivitySidebar',
+    'setActiveIcon',
   ]);
 
   const [disableClickFile, setDisableClickFile] = useState(false);
@@ -136,6 +139,7 @@ const SingleFile = ({
         setDisableClickFile(false);
         setShowActivitySidebar(false);
         setShowPdfViewer(true);
+        setActiveIcon(['pdf', 'files']);
 
         if (
           pathname.includes('document/translate') ||
@@ -309,11 +313,9 @@ const SingleFile = ({
         file_name={item?.file_name}
         file_type={item?.file_type!}
       />
-      {/* `min-w-0 p-2 border rounded-md w-full flex gap-2 ${item?.file_type !== 'pdf' ? 'items-start' : 'items-center'}` */}
       <div
         className={cn(
-          'min-w-0 p-2 border rounded-md w-full cursor-pointer flex gap-2 items-center hover:bg-hover-main',
-          // !FILE_TYPES.includes(item?.file_type!) && 'cursor-default',
+          'min-w-0 p-2 border rounded-md w-full cursor-pointer flex gap-2 items-center hover:bg-none',
           (disableClickFile || isLoadingApiUrl) && 'pointer-events-none',
           theme !== 'light' && 'border-stroke-card',
         )}
@@ -359,7 +361,7 @@ const SingleFile = ({
                 <div className="flex justify-between items-center">
                   <p
                     className={cn(
-                      'truncate font-semibold text-xs w-full bg-red-400/0',
+                      'truncate font-semibold text-sm w-full bg-red-400/0',
                     )}
                     title={item?.file_name}
                     onClick={() => {
@@ -371,17 +373,16 @@ const SingleFile = ({
                       }
                     }}
                   >
-                    {/* {ellipseText(item?.file_name || '', 20)} */}
                     {item?.file_name}
                   </p>
                   {uploadError && (
                     <MdErrorOutline className="text-primary-500 w-5 h-5" />
                   )}
                 </div>
-                <div className="flex items-center text-xs gap-1">
+                <div className="flex items-center gap-1 text-xxs text-placeholder-main">
                   <p
                     className={cn(
-                      'uppercase text-[.65rem]',
+                      'uppercase',
                       item?.file_type === 'note' &&
                         'text-text-paragraph capitalize',
                     )}
@@ -389,11 +390,11 @@ const SingleFile = ({
                     {item.file_type}
                   </p>
                   {item?.file_type !== 'note' ? (
-                    <p className="text-[.65rem]">
+                    <p>
                       {item?.file_size && `• ${bytesToMB(item?.file_size)}MB`}
                     </p>
                   ) : (
-                    <p className="text-[.65rem]">
+                    <p>
                       • {dateCreated.toLocaleTimeString()}{' '}
                       {dateCreated.toLocaleDateString()}
                     </p>
@@ -401,9 +402,6 @@ const SingleFile = ({
                 </div>
                 {itemStatus !== 'Done' && item.file_type === 'note' && (
                   <>
-                    {/* <p className="text-[.7rem] font-semibold">
-                      {displayCurrentStatus}
-                    </p> */}
                     {item.status !== 'Error' && (
                       <ProgressBar
                         className="border-none"
@@ -482,10 +480,10 @@ const SingleFile = ({
 
             {!FILE_TYPES.includes(item?.file_type!) &&
               item?.file_type !== 'note' && (
-                <div className="flex items-center justify-end gap-2 mt-4">
+                <div className="grid grid-cols-2 justify-center gap-2 mt-1">
                   <Badge
                     variant="secondary"
-                    className="bg-gray-400 hover:bg-gray-500 cursor-pointer"
+                    className="bg-message-bar-files hover:bg-message-bar-files/70 cursor-pointer font-medium text-xs text-text-paragraph justify-center py-2"
                     onClick={(e) => {
                       e.stopPropagation();
 
@@ -497,7 +495,7 @@ const SingleFile = ({
                   <Badge
                     variant="secondary"
                     className={cn(
-                      'bg-gray-400 hover:bg-gray-500 cursor-pointer',
+                      'bg-message-bar-files hover:bg-message-bar-files/70 cursor-pointer font-medium text-xs text-text-paragraph justify-center py-2',
                       (uploadToApp.UploadedFiles.length !== 0 || isBotTyping) &&
                         'pointer-events-none opacity-50',
                     )}
