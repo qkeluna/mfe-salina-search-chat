@@ -3,8 +3,8 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/no-array-index-key */
 import Icon from '@/assets/icons/Icon';
-import MessageBar from '@/components/customs/Chat/MessageBar';
 import EmptyDashboard from '@/components/customs/EmptyDashboard/EmptyDashboard';
+import ProjectMessageBar from '@/components/customs/Projects/ProjectMessageBar';
 import { TooltipWrapper } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
 import {
@@ -177,26 +177,7 @@ const ProjectWorkspace = () => {
       )}
 
       {/* Message bar here */}
-      <MessageBar
-        id={id || ''}
-        handleQuery={() => {}}
-        setMessages={() => {}}
-        refetch={() => {}}
-        refetchChatroom={() => {}}
-        fileStatus=""
-        fileProgress={0}
-        progressLoading={false}
-        chatHistoryLength={false}
-        isBotTyping={false}
-        showPdfViewer={false}
-        messages={[]}
-        setClientHeight={() => {}}
-        disableMessageBar={false}
-        hasFiles={false}
-        filesData={[]}
-        isRequestPending={false}
-        isProjectWorkspace
-      />
+      <ProjectMessageBar projectIdToFetch={id || ''} />
 
       {/* Chatrooms */}
       {selectedProject && sortedChatrooms.length > 0 ? (

@@ -2,7 +2,11 @@ import { useState } from 'react';
 import Heading from '../Typography/Heading';
 import FromComputer from '../UploadVideo/FromComputer';
 
-const UploadFile = ({ isInProjectRoute }: { isInProjectRoute: boolean }) => {
+const UploadFile = ({
+  isInProjectRoute = false,
+}: {
+  isInProjectRoute?: boolean;
+}) => {
   const [activeMode, setActiveMode] = useState<'none' | 'upload' | 'link'>(
     'none',
   );

@@ -1946,7 +1946,7 @@ const Chat = () => {
                         <div className="w-full bg-nav-main">
                           <div
                             className={cn(
-                              'w-full',
+                              'w-full bg-background-main rounded-lg',
                               messages.length === 1 && 'h-full',
                             )}
                           >
@@ -2100,6 +2100,7 @@ const Chat = () => {
                           isRequestPending ||
                           uploadToApp.UploadedFiles.length !== 0
                         }
+                        chatroomData={chatRoomData}
                       />
                     </div>
                   </div>

@@ -5,13 +5,9 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable no-underscore-dangle */
-import { useToast } from '@/components/ui/use-toast';
-import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import useAudioRecorder from '@/hooks/useAudioRecorder';
-import { errorLang } from '@/lib/lang/errorLang';
 import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { homeLang } from '@/lib/lang/homeLang';
-import { toastLang } from '@/lib/lang/toastLang';
 import { MessageType } from '@/lib/typings/IBebotChatHistory';
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
@@ -22,8 +18,7 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useMutation, useQueryClient } from 'react-query';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import SendButtonGroup from './SendButtonGroup';
 import SourceButtonGroup from './SourceButtonGroup';
 
@@ -42,7 +37,7 @@ interface ChatBarProps {
   refetchChatroom: () => void;
   messages?: MessageType[];
   disableMessageBar?: boolean;
-  // chatroomData?: any;
+  chatroomData?: any;
 }
 
 const NewChatBar = ({
@@ -53,10 +48,8 @@ const NewChatBar = ({
   messages,
   disableMessageBar,
   refetchChatroom,
+  chatroomData,
 }: ChatBarProps) => {
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -70,14 +63,12 @@ const NewChatBar = ({
   const isInDocumentTranslateAI =
     pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
     pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI);
-  const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
 
   const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
   const fileIdFromParams = searchParams.get('fileId');
   const selectedFocus = searchParams.get('source');
 
-  const { toast } = useToast();
   const { multipleFileId } = useFileStore();
   const { fileList } = useFileStore();
   const { currentRoomId, setCurrentChatId, isSuggestReply } =
@@ -108,11 +99,6 @@ const NewChatBar = ({
     'generateImage',
     'activeIcon',
   ]);
-
-  const { createChatRoom } = bebotChatroomService();
-
-  const { mutateAsync: createChatroomMutation, isLoading: isCreatingChatroom } =
-    useMutation(createChatRoom);
 
   const [userQuery, setUserQuery] = useState('');
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
@@ -149,92 +135,62 @@ const NewChatBar = ({
     }, 300);
   }, []);
 
-  // Handles creating a chatroom from project route and redirecting to chat page
-  const handleCreateChatroom = async () => {
-    try {
-      const response = await createChatroomMutation({ is_ai_search: true });
-
-      if (response.data) {
-        queryClient.invalidateQueries('infinite_projects');
-
-        navigate(
-          `${MAIN_ROUTES.CHAT}?search=true&rid=${response.data}${selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''}`,
-          {
-            replace: true,
-          },
-        );
-      }
-    } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: toastLang.error,
-        description: error.response?.data.message || errorLang.tryAgain,
-        duration: 3000,
-      });
-    }
-  };
-
   // Main handler for sending messages
   const handleSend = async () => {
-    if (isCreatingChatroom || isDoneGeneratingActivity || disableMessageBar)
-      return;
+    if (isDoneGeneratingActivity || disableMessageBar) return;
 
     if (userQuery.trim()) {
       setUserQuery(userQuery);
 
-      if (isInProjectRoute) {
-        await handleCreateChatroom();
+      if (messages && messages.length === 1 && messages[0].id === '0') {
+        setMessages([
+          {
+            id: '0',
+            message: userQuery,
+            type: 'user',
+            feedback: null,
+            file:
+              fileList.length > 0
+                ? [
+                    {
+                      file_name: fileList[0].name,
+                      file_size: fileList[0].size,
+                      file_type: fileList[0].type,
+                    },
+                  ]
+                : undefined,
+          },
+        ]);
       } else {
-        if (messages && messages.length === 1 && messages[0].id === '0') {
-          setMessages([
-            {
-              id: '0',
-              message: userQuery,
-              type: 'user',
-              feedback: null,
-              file:
-                fileList.length > 0
-                  ? [
-                      {
-                        file_name: fileList[0].name,
-                        file_size: fileList[0].size,
-                        file_type: fileList[0].type,
-                      },
-                    ]
-                  : undefined,
-            },
-          ]);
-        } else {
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: prev.length.toString(),
-              message: userQuery,
-              type: 'user',
-              feedback: null,
-              file:
-                fileList.length > 0
-                  ? [
-                      {
-                        file_name: fileList[0].name,
-                        file_size: fileList[0].size,
-                        file_type: fileList[0].type,
-                      },
-                    ]
-                  : undefined,
-            },
-          ]);
-        }
-
-        handleQuery({
-          file_id: (multipleFileId as string) || fileIdFromParams!,
-          chat_room_id: (currentRoomId as string) || activeChatroomId!,
-          isGenerateImage:
-            (useImageGenerator as boolean) || (generateImage as boolean),
-          message: userQuery,
-          is_suggest_reply: isSuggestReply,
-        });
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: prev.length.toString(),
+            message: userQuery,
+            type: 'user',
+            feedback: null,
+            file:
+              fileList.length > 0
+                ? [
+                    {
+                      file_name: fileList[0].name,
+                      file_size: fileList[0].size,
+                      file_type: fileList[0].type,
+                    },
+                  ]
+                : undefined,
+          },
+        ]);
       }
+
+      handleQuery({
+        file_id: (multipleFileId as string) || fileIdFromParams!,
+        chat_room_id: (currentRoomId as string) || activeChatroomId!,
+        isGenerateImage:
+          (useImageGenerator as boolean) || (generateImage as boolean),
+        message: userQuery,
+        is_suggest_reply: isSuggestReply,
+      });
     }
 
     setUserQuery('');
@@ -294,7 +250,10 @@ const NewChatBar = ({
         target.closest('#send-button-group-chat') ||
         target.closest('#attachments-dropdown-menu-chat') ||
         target.closest('#more-options-dropdown-menu-chat') ||
+        target.closest('#select-model-content-chat') ||
+        target.closest('#select-model-chat') ||
         target.closest('[role="dialog"]') ||
+        target.closest('[role="combobox"]') ||
         target.closest('[data-state="open"]');
 
       if (
@@ -310,9 +269,9 @@ const NewChatBar = ({
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('pointerdown', handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('pointerdown', handleClickOutside);
     };
   }, [userQuery]);
 
@@ -405,7 +364,7 @@ const NewChatBar = ({
               </div>
 
               <SendButtonGroup
-                isCreatingChatroom={isCreatingChatroom}
+                isCreatingChatroom={false}
                 handleSend={handleSend}
                 query={userQuery}
                 fileList={fileList}
@@ -471,7 +430,7 @@ const NewChatBar = ({
             {/* Model Selection, Mic, and Send Button */}
             {/* Voice Input and Send Button */}
             <SendButtonGroup
-              isCreatingChatroom={isCreatingChatroom}
+              isCreatingChatroom={false}
               handleSend={handleSend}
               query={userQuery}
               fileList={fileList}
@@ -479,6 +438,7 @@ const NewChatBar = ({
               disableMessageBar={disableMessageBar ?? false}
               id={id}
               refetch={refetch}
+              chatroomData={chatroomData}
             />
           </motion.div>
         )}

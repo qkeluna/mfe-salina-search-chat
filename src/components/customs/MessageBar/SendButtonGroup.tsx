@@ -4,15 +4,19 @@ import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { useContextClearService } from '@/dataServices/bebot/contextClear';
+import { projectHistoryService } from '@/dataServices/bebot/project';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IContextClearRequestPayload } from '@/lib/typings/IBebotContextClear';
 import { cn } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
+import { useProjectStore } from '@/zustand/stores/projectsStore';
+import { useMemo } from 'react';
 import { useMutation } from 'react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ModelSelection from '../Chat/ModelSelection';
 import MicButton from '../Mic/MicButton';
@@ -27,6 +31,7 @@ interface Props {
   isExpanded: boolean;
   disableMessageBar: boolean;
   refetch: () => void;
+  chatroomData?: any;
 }
 
 const SendButtonGroup = ({
@@ -38,18 +43,24 @@ const SendButtonGroup = ({
   isExpanded,
   disableMessageBar,
   refetch,
+  chatroomData,
 }: Props) => {
   // Stores
   const { selectedAgent, setSelectedAgent } = useChatroomStore();
   const { user } = useAuthStore();
   const { currentFileId } = useFileStore();
+  const { selectedProject } = useProjectStore(['selectedProject']);
 
   // Hooks
   const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
 
+  const { pathname } = useLocation();
+  const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
+
   // Services and Mutations
   const { selectAgent } = chatHistoryService();
+  const { getProjects } = projectHistoryService();
   const { mutateAsync: selectAgentMutation, isLoading: isClearingAgent } =
     useMutation(selectAgent);
 
@@ -93,8 +104,55 @@ const SendButtonGroup = ({
     });
   };
 
+  // Extract project_id from chatroom or workspace
+  const projectIdToFetch = useMemo(() => {
+    if (selectedProject) {
+      return selectedProject.id;
+    }
+
+    if (chatroomData?.data?.[0]?.project_id) {
+      return chatroomData.data[0].project_id;
+    }
+    return null;
+  }, [selectedProject, chatroomData]);
+
+  // Check if store has the project data we need
+  const hasMatchingProject = useMemo(() => {
+    return selectedProject?.id === projectIdToFetch;
+  }, [selectedProject, projectIdToFetch]);
+
+  // Only fetch project data if store doesn't have the matching project
+  const { data: projectData } = getProjects({
+    payload: {
+      project_id: projectIdToFetch || '',
+    },
+    enabled: !!projectIdToFetch && !hasMatchingProject && !isInProjectRoute,
+  });
+
+  // Get current project when in project workspace OR when chatroom has project_id
+  const currentProject = useMemo(() => {
+    if (!projectIdToFetch) return null;
+
+    // If store has the project data we need, use it
+    if (hasMatchingProject) {
+      return selectedProject;
+    }
+
+    // Otherwise, use the fetched project data from the API
+    return projectData?.pages[0]?.data?.[0] || null;
+  }, [projectIdToFetch, hasMatchingProject, selectedProject, projectData]);
+
   return (
-    <div id="send-button-group-chat" className="flex items-center gap-1">
+    <div id="send-button-group-chat" className="flex items-center">
+      {currentProject && isExpanded && (
+        <div className="flex items-center gap-2 px-3 py-1 bg-icon-project border-2 border-icon-library rounded-lg mr-2">
+          <Icon.FolderLibrary className="h-4 w-4 text-icon-library" />
+          <span className="text-sm text-icon-library">
+            {currentProject?.name}
+          </span>
+        </div>
+      )}
+
       {selectedAgent && (
         <Button
           id="clear-agents-button-chatroom"
@@ -109,7 +167,7 @@ const SendButtonGroup = ({
       )}
 
       {/* Chat Model Selection */}
-      {isExpanded && <ModelSelection />}
+      {(isExpanded || isInProjectRoute) && <ModelSelection />}
 
       {/* Voice Input Button */}
       <MicButton
@@ -119,43 +177,45 @@ const SendButtonGroup = ({
         isDisabled={isCreatingChatroom || disableMessageBar}
       />
 
-      <TooltipWrapper content="Clear Context" side="bottom">
-        <Button
-          data-testid="context-clear-button-chatroom"
-          id="context-clear-button-chatroom"
-          className={cn(
-            'bg-transparent hover:bg-hover-button-chat border-0 rounded-md px-2 w-fit',
-            !isExpanded && 'hidden',
-          )}
-          variant="ghost"
-          loading={isClearingContext}
-          onClick={() => {
-            handleClearContext({
-              file_id: currentFileId || undefined,
-              chat_room_id: chatroomIdFromParams || '',
-              message: '',
-              user_id: user._id,
-            });
-          }}
-          disabled={isClearingContext || disableMessageBar}
-        >
-          <Icon.BroomIcon
-            height={16}
-            width={16}
+      {!isInProjectRoute && (
+        <TooltipWrapper content="Clear Context" side="bottom">
+          <Button
+            data-testid="context-clear-button-chatroom"
+            id="context-clear-button-chatroom"
             className={cn(
-              'text-placeholder-dark',
-              isClearingContext && 'hidden',
+              'bg-transparent hover:bg-hover-button-chat border-0 rounded-md px-2 w-fit',
+              !isExpanded && 'hidden',
             )}
-          />
-        </Button>
-      </TooltipWrapper>
+            variant="ghost"
+            loading={isClearingContext}
+            onClick={() => {
+              handleClearContext({
+                file_id: currentFileId || undefined,
+                chat_room_id: chatroomIdFromParams || '',
+                message: '',
+                user_id: user._id,
+              });
+            }}
+            disabled={isClearingContext || disableMessageBar}
+          >
+            <Icon.BroomIcon
+              height={16}
+              width={16}
+              className={cn(
+                'text-placeholder-dark',
+                isClearingContext && 'hidden',
+              )}
+            />
+          </Button>
+        </TooltipWrapper>
+      )}
 
       {/* Send Button */}
       <button
         id="send-button-chat"
         type="button"
         className={cn(
-          'w-8 h-8 rounded-full transition-all duration-300 bg-accent-main hover:bg-accent-main/80 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed flex items-center justify-center',
+          'w-8 h-8 rounded-full transition-all duration-300 bg-accent-main hover:bg-accent-main/80 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed flex items-center justify-center ml-2',
         )}
         onClick={handleSend}
         disabled={

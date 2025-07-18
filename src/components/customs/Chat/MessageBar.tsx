@@ -30,7 +30,6 @@ import { useToast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { useContextClearService } from '@/dataServices/bebot/contextClear';
-import { projectHistoryService } from '@/dataServices/bebot/project';
 import useAudioRecorder from '@/hooks/useAudioRecorder';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import useMoveTime from '@/hooks/useMoveTime';
@@ -261,7 +260,7 @@ const MessageBar = ({
   const { shareChat } = chatHistoryService();
   const { clearContext } = useContextClearService();
   const { selectAgent } = chatHistoryService();
-  const { getProjects } = projectHistoryService();
+  // const { getProjects } = projectHistoryService();
   const { selectedProject, setRefetchSingleProject } = useProjectStore([
     'selectedProject',
     'setRefetchSingleProject',
@@ -416,17 +415,17 @@ const MessageBar = ({
   }, [selectedProject, chatroomData]);
 
   // Check if store has the project data we need
-  const hasMatchingProject = useMemo(() => {
-    return selectedProject?.id === projectIdToFetch;
-  }, [selectedProject, projectIdToFetch]);
+  // const hasMatchingProject = useMemo(() => {
+  //   return selectedProject?.id === projectIdToFetch;
+  // }, [selectedProject, projectIdToFetch]);
 
   // Only fetch project data if store doesn't have the matching project
-  const { data: projectData } = getProjects({
-    payload: {
-      project_id: projectIdToFetch || '',
-    },
-    enabled: !!projectIdToFetch && !hasMatchingProject && !isInProjectRoute,
-  });
+  // const { data: projectData } = getProjects({
+  //   payload: {
+  //     project_id: projectIdToFetch || '',
+  //   },
+  //   enabled: !!projectIdToFetch && !hasMatchingProject && !isInProjectRoute,
+  // });
 
   const handleCreateChatroom = async () => {
     try {

@@ -26,12 +26,14 @@ import {
   IShareChatResponsePayload,
 } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { ContentItem, useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { Share1Icon } from '@radix-ui/react-icons';
 import { useMutation } from 'react-query';
+import { useLocation } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import UploadFile from '../Chat/UploadFile';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
@@ -42,9 +44,10 @@ import { Flex, TooltipWrapper } from '../Wrappers';
 interface Props {
   selectedSearchSource: ContentItem | undefined;
   fileList: File[];
-  chatroomIdFromParams: string | null;
-  refetchChatroom: () => void;
   disableMessageBar: boolean;
+  chatroomIdFromParams?: string | null;
+  refetchChatroom?: () => void;
+  handleFileAttachment?: () => void;
 }
 
 const SourceButtonGroup = ({
@@ -53,6 +56,7 @@ const SourceButtonGroup = ({
   chatroomIdFromParams,
   refetchChatroom,
   disableMessageBar,
+  handleFileAttachment,
 }: Props) => {
   // Stores
   const { addMyFilesModalOpen, setAddMyFilesModalOpen } = useMyFilesStore();
@@ -84,6 +88,9 @@ const SourceButtonGroup = ({
 
   // Hooks
   const { handleVideoControls } = useMoveTime();
+
+  const { pathname } = useLocation();
+  const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
 
   // Services and Mutations
   const { shareChat } = chatHistoryService();
@@ -166,30 +173,27 @@ const SourceButtonGroup = ({
       </Popover>
 
       {/* Agent Selection Button */}
-      <TooltipWrapper side="top" content="Select Agent">
-        <Button
-          data-testid="add-agents-button-chatroom"
-          id="add-agents-button-chatroom"
-          variant="ghost"
-          icon={<Icon.Astronaut className="h-full" />}
-          className={cn(
-            'text-xs font-medium h-full p-2 flex items-center gap-1 text-text-paragraph rounded-lg hover:bg-hover-button-chat hover:text-text-paragraph',
-            // (makewithairoute ||
-            //   isInSentenceRoute ||
-            //   isInDocumentTranslateAI ||
-            //   isProjectWorkspace) &&
-            //   'hidden',
-          )}
-          disabled={disableMessageBar}
-          onClick={() => {
-            setShowAgentSidebar(!showAgentSidebar);
-            setActiveIcon(showAgentSidebar ? ['agents'] : []);
-          }}
-        />
-      </TooltipWrapper>
+      {!isInProjectRoute && (
+        <TooltipWrapper side="top" content="Select Agent">
+          <Button
+            data-testid="add-agents-button-chatroom"
+            id="add-agents-button-chatroom"
+            variant="ghost"
+            icon={<Icon.Astronaut className="h-full" />}
+            className={cn(
+              'text-xs font-medium h-full p-2 flex items-center gap-1 text-text-paragraph rounded-lg hover:bg-hover-button-chat hover:text-text-paragraph',
+            )}
+            disabled={disableMessageBar}
+            onClick={() => {
+              setShowAgentSidebar(!showAgentSidebar);
+              setActiveIcon(showAgentSidebar ? ['agents'] : []);
+            }}
+          />
+        </TooltipWrapper>
+      )}
 
       {/* File Attachment Button */}
-      <DropdownMenu>
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger className="ml-auto">
           <TooltipWrapper side="top" content="Select attachment">
             <Button
@@ -219,7 +223,13 @@ const SourceButtonGroup = ({
             </DropdownMenuItem>
             <DropdownMenuItem
               id="add-file-button-chat"
-              onClick={() => setUploadFileModalOpen(true)}
+              onClick={() => {
+                if (isInProjectRoute) {
+                  handleFileAttachment?.();
+                } else {
+                  setUploadFileModalOpen(true);
+                }
+              }}
               disabled={fileList.length > 3}
               className="gap-2 cursor-pointer hover:bg-hover-button-chat"
             >
@@ -239,78 +249,80 @@ const SourceButtonGroup = ({
       </DropdownMenu>
 
       {/* More Options Button */}
-      <DropdownMenu>
-        <DropdownMenuTrigger>
-          <TooltipWrapper side="top" content="Select Menu">
-            <Button
-              data-testid="open-menu-button-chatroom"
-              id="open-menu-button-chatroom"
-              variant="ghost"
-              icon={<Icon.ThreeVerticalDots className="w-[1rem] rotate-90" />}
-              size="sm"
-              className="h-full p-2 text-text-paragraph rounded-md hover:bg-hover-button-chat hover:text-text-paragraph"
-              disabled={disableMessageBar}
-            />
-          </TooltipWrapper>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          id="more-options-dropdown-menu-chat"
-          align="start"
-          //   className={cn('', isInDocumentTranslateAI && 'mr-3')}
-        >
-          <DropdownMenuGroup>
-            <DropdownMenuItem
-              data-testid="suggested-replies-div-chatroom"
-              id="suggested-replies-div-chatroom"
-              onClick={(e) => e.preventDefault()}
-              className="gap-2"
-            >
-              <Flex variant="centered" className="gap-2">
-                <Switch
-                  id="suggested-replies-toggle-button-chatroom"
-                  checked={isSuggestReply}
-                  onCheckedChange={(checked) => {
-                    setIsSuggestReply(checked);
-                    handleUpdateChatroom({
-                      chat_room_id: chatroomIdFromParams!,
-                      isSuggestedReplyOn: checked,
-                    });
-                  }}
-                  disabled={disableMessageBar}
-                />
-                <span className="text-sm font-medium truncate">
-                  Suggested Replies
-                </span>
-              </Flex>
-            </DropdownMenuItem>
-
-            <DropdownMenuItem
-              data-testid="share-conversation-toggle-chatroom"
-              id="share-conversation-toggle-chatroom"
-              onClick={() => {
-                handleShareChat({
-                  chat_room_id: chatroomIdFromParams || '',
-                });
-              }}
-              disabled={disableMessageBar}
-              className="gap-2 cursor-pointer"
-            >
-              <div className="flex items-center gap-2">
-                {isShareLoading ? (
-                  <AnimatedLoader
-                    className="!me-0 flex-shrink-0 text-text-paragraph"
-                    height={15}
-                    width={15}
+      {!isInProjectRoute && (
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger>
+            <TooltipWrapper side="top" content="Select Menu">
+              <Button
+                data-testid="open-menu-button-chatroom"
+                id="open-menu-button-chatroom"
+                variant="ghost"
+                icon={<Icon.ThreeVerticalDots className="w-[1rem] rotate-90" />}
+                size="sm"
+                className="h-full p-2 text-text-paragraph rounded-md hover:bg-hover-button-chat hover:text-text-paragraph"
+                disabled={disableMessageBar}
+              />
+            </TooltipWrapper>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            id="more-options-dropdown-menu-chat"
+            align="start"
+            //   className={cn('', isInDocumentTranslateAI && 'mr-3')}
+          >
+            <DropdownMenuGroup>
+              <DropdownMenuItem
+                data-testid="suggested-replies-div-chatroom"
+                id="suggested-replies-div-chatroom"
+                onClick={(e) => e.preventDefault()}
+                className="gap-2"
+              >
+                <Flex variant="centered" className="gap-2">
+                  <Switch
+                    id="suggested-replies-toggle-button-chatroom"
+                    checked={isSuggestReply}
+                    onCheckedChange={(checked) => {
+                      setIsSuggestReply(checked);
+                      handleUpdateChatroom({
+                        chat_room_id: chatroomIdFromParams!,
+                        isSuggestedReplyOn: checked,
+                      });
+                    }}
+                    disabled={disableMessageBar}
                   />
-                ) : (
-                  <Share1Icon />
-                )}
-                <p className="truncate">Share Conversation</p>
-              </div>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+                  <span className="text-sm font-medium truncate">
+                    Suggested Replies
+                  </span>
+                </Flex>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                data-testid="share-conversation-toggle-chatroom"
+                id="share-conversation-toggle-chatroom"
+                onClick={() => {
+                  handleShareChat({
+                    chat_room_id: chatroomIdFromParams || '',
+                  });
+                }}
+                disabled={disableMessageBar}
+                className="gap-2 cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  {isShareLoading ? (
+                    <AnimatedLoader
+                      className="!me-0 flex-shrink-0 text-text-paragraph"
+                      height={15}
+                      width={15}
+                    />
+                  ) : (
+                    <Share1Icon />
+                  )}
+                  <p className="truncate">Share Conversation</p>
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
 
       {/* My Files Modal */}
       <Dialog

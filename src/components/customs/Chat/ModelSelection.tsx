@@ -52,7 +52,7 @@ const ModelSelection = () => {
       >
         <SelectTrigger
           hasChevron={false} // remove pointer events when selection is needed
-          id="select-model-home"
+          id="select-model-chat"
           className="w-fit h-8 px-1 bg-input-and-foreground-main border-none focus:ring-0 shadow-none text-xs leading-[1.6] text-text-paragraph hover:bg-hover-button-chat"
           disabled={!!generateImage}
         >
@@ -60,7 +60,7 @@ const ModelSelection = () => {
         </SelectTrigger>
       </TooltipWrapper>
 
-      <SelectContent className="">
+      <SelectContent id="select-model-content-chat" className="">
         <SelectGroup className="group">
           <SelectLabel>
             {selectedModelObject?.name || 'Select Model'}
