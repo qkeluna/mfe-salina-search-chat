@@ -16,6 +16,7 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu';
+import { CONFIG } from '@/config/config';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
 import { mainLang } from '@/lib/lang/mainLang';
@@ -185,13 +186,19 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         <Icon.Menu className="text-text-main" />
       </div>
 
-      <a
-        href={MAIN_ROUTES.HOME}
-        className="hidden min-[850px]:flex justify-center items-center cursor-pointer"
-        aria-label="Salina Logo"
-      >
-        <Icon.SalinaLogoBeta className="text-text-main" />
-      </a>
+      <div className="flex items-center justify-center gap-2">
+        <a
+          href={MAIN_ROUTES.HOME}
+          className="hidden min-[850px]:flex justify-center items-center cursor-pointer"
+          aria-label="Salina Logo"
+        >
+          <Icon.SalinaLogoBeta className="text-text-main" />
+        </a>
+
+        <p className="text-xxs text-center text-icon-main/40">
+          {CONFIG.APP_VERSION.replace('-alpha', '')}
+        </p>
+      </div>
 
       <div className="flex items-center justify-end">
         {isInChat && (

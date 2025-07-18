@@ -119,7 +119,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         ))}
       </div>
 
-      <div className="w-full">
+      <div className="w-full hidden">
         <div
           className={cn(
             'flex justify-center items-center',
