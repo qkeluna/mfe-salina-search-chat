@@ -500,10 +500,12 @@ const Chat = () => {
   };
 
   const getEndpoint = (file_id: string, agent_name: string | undefined) => {
+    const projectId = sessionStorage.getItem('projectId');
+
     // Always use chat with file endpoint if project id is present
-    // if (chatRoomData?.data?.[0]?.project_id) {
-    //   return BEBOT.LLM.CHAT_WITH_FILE;
-    // }
+    if (chatRoomData?.data?.[0]?.project_id || projectId) {
+      return BEBOT.LLM.CHAT_WITH_PROJECT;
+    }
 
     if (selectedFocus && selectedFocus !== 'salina') {
       return BEBOT.LLM.WEB_SEARCH;
@@ -577,6 +579,9 @@ const Chat = () => {
 
     const formData = new FormData();
     const currentEndpoint = endpoint || getEndpoint(file_id, agent_name);
+    const projectId =
+      sessionStorage.getItem('projectId') ||
+      chatRoomData?.data?.[0]?.project_id;
 
     if (!access_token) {
       setMessages((prev) => [
@@ -602,8 +607,9 @@ const Chat = () => {
     formData.append('access_token', user.token);
     formData.append('is_suggest_reply', `${is_suggest_reply}`);
 
-    if (chatRoomData?.data?.[0]?.project_id) {
-      formData.append('project_id', chatRoomData?.data?.[0]?.project_id);
+    if (projectId) {
+      formData.append('project_id', projectId);
+      sessionStorage.removeItem('projectId');
     }
 
     if (fileList.length > 0 && !mode) {
@@ -753,13 +759,15 @@ const Chat = () => {
         const parse: {
           server_response: string;
           success: boolean;
+          message: string;
+          data: any;
         } = JSON.parse(xhr.responseText);
 
         if (parse.server_response === 'Chatroom ID does not exist.') {
           chatRoomRefetch();
         }
 
-        setErrorMsg(parse.server_response);
+        setErrorMsg(parse.server_response || parse.message);
         setIsBotTyping(false);
         setChatStoreBotTyping(false);
         setFileList([]);

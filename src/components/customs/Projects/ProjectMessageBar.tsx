@@ -119,6 +119,7 @@ const ProjectMessageBar = ({
 
       if (userQuery !== '') {
         sessionStorage.setItem('query', userQuery);
+        sessionStorage.setItem('projectId', projectIdToFetch);
         setQuery(userQuery);
       }
 
@@ -156,9 +157,11 @@ const ProjectMessageBar = ({
 
       if (response.data) {
         setRefetchSingleProject(true);
+
         queryClient.invalidateQueries('infinite_projects');
 
         sessionStorage.setItem('query', userQuery);
+        sessionStorage.setItem('projectId', projectIdToFetch);
         setQuery(userQuery);
 
         navigate(
