@@ -1991,7 +1991,7 @@ const Chat = () => {
                               uploadToApp.uploadedTo === 'chat') && (
                               <div
                                 className={cn(
-                                  'flex items-stretch relative w-full snap-mandatory snap-y bg-input-and-foreground-main min-h-[calc(100vh-61px)]',
+                                  'flex items-stretch relative w-full snap-mandatory snap-y bg-input-and-foreground-main min-h-[calc(100vh-140px)]',
                                   messages.length > 1 && 'pt-4',
                                 )}
                               >
@@ -2006,6 +2006,7 @@ const Chat = () => {
                                             const response =
                                               await chatHistoryRefresh();
                                             await chatRoomRefetch();
+
                                             clearUpload();
 
                                             if (response.data) {

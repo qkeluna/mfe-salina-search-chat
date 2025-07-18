@@ -189,7 +189,7 @@ const SourceButtonGroup = ({
       </TooltipWrapper>
 
       {/* File Attachment Button */}
-      <DropdownMenu>
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger className="ml-auto">
           <TooltipWrapper side="top" content="Select attachment">
             <Button
@@ -239,7 +239,7 @@ const SourceButtonGroup = ({
       </DropdownMenu>
 
       {/* More Options Button */}
-      <DropdownMenu>
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger>
           <TooltipWrapper side="top" content="Select Menu">
             <Button

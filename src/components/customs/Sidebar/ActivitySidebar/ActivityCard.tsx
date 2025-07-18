@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import fileGif from '@/assets/gif/file.gif';
 import Icon from '@/assets/icons/Icon';
 import {
   Accordion,
@@ -9,7 +8,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Progress } from '@/components/ui/progress';
 import { FileItem } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
 import { useChatStore } from '@/zustand/stores/chatStore';
@@ -17,6 +15,8 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import ActivityLoader from '../../AnimatedLoader/ActivityLoader';
 import FileCardProgressbar from '../../Chat/FileCardProgressbar';
+import ActivityCardProgress from './ActivityCardProgress';
+import { ActivityFileCardLoadingLogo } from './ActivityUploadLoadingLogo';
 // import LottieReact from '../../AnimatedLoader/LottieReact';
 
 interface Props {
@@ -90,8 +90,8 @@ const ActivityCard = ({
                     </div>
                   ))
                 ) : ( */}
-                <div className="w-full pl-4 pr-2 flex flex-col gap-3">
-                  <p className="font-semibold text-sm text-text-paragraph">
+                {/* <div className="w-full pl-4 pr-2 flex flex-col gap-3 ">
+                  <p className="font-semibold text-sm text-text-paragraph ">
                     {activityHeaderTitle ||
                       'Analyzing Query Intent and Context...'}
                   </p>
@@ -112,7 +112,13 @@ const ActivityCard = ({
                       {activityProgress} %
                     </p>
                   </div>
-                </div>
+                </div> */}
+
+                <ActivityCardProgress
+                  status={activityHeaderTitle}
+                  progress={activityProgress}
+                  duration={Number(activityDuration) || 0}
+                />
                 {/* )} */}
               </div>
 
@@ -235,15 +241,5 @@ const ActivitySideBarData = ({
         </AccordionContent>
       </AccordionItem>
     </Accordion>
-  );
-};
-
-const ActivityFileCardLoadingLogo = () => {
-  return (
-    <div className="bg-home-card h-[5rem] w-[5.5rem] overflow-hidden px-[1.2rem] py-[1.2rem] rounded-md">
-      <div className="overflow-hidden h-full w-full">
-        <img src={fileGif} alt="Salina" className="size-full scale-[1.3]" />
-      </div>
-    </div>
   );
 };
