@@ -9,6 +9,7 @@ import {
   ChatHomepage,
   ShareChat,
 } from '@/pages/mainpages';
+import Chatroom from '@/pages/mainpages/Chatroom';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { PUBLIC_ROUTES } from '@/routings/publicRoutes';
 import { Navigate, Route, Routes } from 'react-router-dom';
@@ -24,6 +25,7 @@ const PrivateRoutes = () => {
 
         {/* Default Chat Routes */}
         <Route path={MAIN_ROUTES.CHAT} element={<Chat />} />
+        <Route path={MAIN_ROUTES.CHATROOM} element={<Chatroom />} />
 
         <Route path={MAIN_ROUTES.CHAT_HOMEPAGE} element={<ChatHomepage />}>
           <Route path={MAIN_ROUTES.CHAT_HOMEPAGE} element={<ChatDashboard />} />

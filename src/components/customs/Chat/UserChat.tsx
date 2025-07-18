@@ -248,7 +248,7 @@ const UserChat = ({
                   p: ({ children, ...props }) => (
                     <p
                       id={`user-message-${pairIndex}`}
-                      className="my-2.5 whitespace-pre-line break-words text-[0.938rem] leading-7"
+                      className="my-1 whitespace-pre-line break-words text-[0.938rem] leading-7"
                       {...props}
                     >
                       {children}
@@ -360,7 +360,7 @@ const UserChat = ({
 
             {handleChatFeedback && handleDeleteChat && !isShare && !file && (
               <MessageActions
-                className="items-start justify-start"
+                className="items-start justify-start hidden"
                 handleDeleteChat={handleDeleteChat}
                 chatId={id}
                 innerText={currentRef?.current?.innerText}

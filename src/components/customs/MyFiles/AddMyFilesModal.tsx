@@ -56,10 +56,12 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
 
   const { selectedFiles, setSelectedFiles, setAddMyFilesModalOpen } =
     useMyFilesStore();
-  const { setShowFilesSidebar, setShowActivitySidebar } = useMainStore([
-    'setShowFilesSidebar',
-    'setShowActivitySidebar',
-  ]);
+  const { setShowFilesSidebar, setShowActivitySidebar, setActiveIcon } =
+    useMainStore([
+      'setShowFilesSidebar',
+      'setShowActivitySidebar',
+      'setActiveIcon',
+    ]);
   const { refetch: refetchFiles } = useChatDashboardStore();
   const { singleFile } = useFileStore();
   const { folder } = useFolderStore();
@@ -81,18 +83,27 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
       onSuccess: () => {
         setSelectedFiles([]);
         setShowFilesSidebar(true);
+        setActiveIcon(['files']);
         setShowActivitySidebar(false);
         setAddMyFilesModalOpen(false);
         if (refetch) {
           refetch();
         }
         refetchFiles();
+
+        toast({
+          variant: 'success',
+          title: toastLang.success,
+          description: 'Files inserted successfully',
+          duration: 3000,
+        });
       },
       onError: (error: any) => {
         toast({
           variant: 'destructive',
           title: toastLang.error,
           description: error.response?.data.message || errorLang.tryAgain,
+          duration: 3000,
         });
       },
     });

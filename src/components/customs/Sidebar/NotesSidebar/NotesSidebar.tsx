@@ -147,7 +147,7 @@ const TranscriptNotes = () => {
               <Icon.Back className="size-4 text-icon-main" />
             </Button>
           </TooltipWrapper>
-          <div className="pl-4 h-full">
+          <div className="pl-4 h-[calc(100vh-110px)]">
             <ActiveNoteCard noteid={activeNoteId} />
           </div>
         </div>

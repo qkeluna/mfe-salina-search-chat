@@ -6,7 +6,7 @@ import { create, StateCreator } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
-interface ContentItem {
+export interface ContentItem {
   key: string;
   icon: React.ReactNode;
   title: string;

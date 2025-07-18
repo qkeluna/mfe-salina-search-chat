@@ -38,7 +38,6 @@ interface MessagePairProps {
   botResponse: string;
   initialFootnotes: any[];
   chatRef: React.RefObject<HTMLDivElement>;
-  chatRoomData: any;
   messagePair: {
     user: MessageType[];
     assistant: MessageType[];
@@ -67,7 +66,6 @@ const MessagePair = ({
   botResponse,
   initialFootnotes,
   chatRef,
-  chatRoomData,
   messagePair,
   messages,
   query,
@@ -93,12 +91,12 @@ const MessagePair = ({
       <div
         className={cn(
           'flex-grow h-full w-full rounded-lg bg-background-main',
-          isLastMessage && 'pb-[11rem]',
-          chatRoomData &&
-            chatRoomData?.data[0].files &&
-            chatRoomData?.data[0]?.files?.length > 0 &&
-            isLastMessage &&
-            'pb-[14rem]',
+          // isLastMessage && 'pb-[11rem]',
+          // chatRoomData &&
+          //   chatRoomData?.data[0].files &&
+          //   chatRoomData?.data[0]?.files?.length > 0 &&
+          //   isLastMessage &&
+          //   'pb-[14rem]',
         )}
       >
         <div className="w-full h-full">

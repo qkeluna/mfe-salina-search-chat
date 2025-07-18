@@ -8,6 +8,9 @@ export const MAIN_ROUTES = {
   // Normal Chat
   CHAT: '/chats/chat',
 
+  // Chatroom
+  CHATROOM: '/chats/playground/chatroom',
+
   // Chat With Document
   DOCUMENT: {
     VIEW: '/chats/document',

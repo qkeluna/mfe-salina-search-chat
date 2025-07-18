@@ -54,6 +54,7 @@ import { assistantActions } from '@/lib/static/AssistantActions/assistantActions
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useDocumentMarkdownStore } from '@/zustand/stores/documentMarkdownStore';
@@ -262,6 +263,9 @@ const BotChat = ({
   const { pathname } = useLocation();
   const isInDocumentView = pathname.includes('/document');
   const isInTranscriptView = pathname.includes('/transcriptions');
+  const isInDocumentTranslateAI =
+    pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
+    pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI);
 
   const handleImageLoad = () => {
     setImageLoaded(true);
@@ -485,7 +489,12 @@ const BotChat = ({
           isInDocumentView && 'px-4',
         )}
       >
-        <div className="flex invisible items-center gap-2">
+        <div
+          className={cn(
+            'flex items-center gap-2',
+            !isInDocumentTranslateAI && 'invisible',
+          )}
+        >
           {isRequestPending && isLastMessage ? (
             <div className="w-8 aspect-square">
               <LottieReact animationData={LogoLoader} />

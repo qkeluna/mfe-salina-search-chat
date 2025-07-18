@@ -67,7 +67,8 @@ const ChatIconSection = ({
   const { uploadToApp } = useUploadStore();
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
-  const isInChatRoute = pathname === MAIN_ROUTES.CHAT;
+  const isInChatRoute =
+    pathname === MAIN_ROUTES.CHAT || pathname === MAIN_ROUTES.CHATROOM;
   const isInTranslateAI =
     pathname.includes('document/makewithai') ||
     pathname.includes('document/translate');
@@ -89,7 +90,7 @@ const ChatIconSection = ({
       type: 'activity-tracker',
       isFor: 'Activity Tracker',
       disabled: false,
-      hidden: isInTranslateAI,
+      hidden: true,
     },
     {
       icon: (

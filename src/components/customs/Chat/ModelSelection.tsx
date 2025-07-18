@@ -11,21 +11,13 @@ import {
 } from '@/components/ui/select';
 import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { ChatModel } from '@/lib/typings/IBebotChatroom';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { AiFillThunderbolt } from 'react-icons/ai';
-import { useLocation } from 'react-router-dom';
 import { TooltipWrapper } from '../Wrappers';
 
 const ModelSelection = () => {
-  const { pathname } = useLocation();
-
-  const isInDocumentTranslateAI =
-    pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
-    pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI);
-
   const {
     generateImage,
     selectedModel,
@@ -54,18 +46,14 @@ const ModelSelection = () => {
       }}
     >
       <TooltipWrapper
-        side="bottom"
-        content={
-          isInDocumentTranslateAI
-            ? selectedModelObject?.name || 'Select Model'
-            : ''
-        }
-        disableTooltip={!isInDocumentTranslateAI}
+        side="top"
+        content="Select Model"
+        // disableTooltip={!isInDocumentTranslateAI}
       >
         <SelectTrigger
           hasChevron={false} // remove pointer events when selection is needed
           id="select-model-home"
-          className="text-xs font-medium w-fit h-8 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-icon pointer-events-none"
+          className="w-fit h-8 px-1 bg-input-and-foreground-main border-none focus:ring-0 shadow-none text-xs leading-[1.6] text-text-paragraph hover:bg-hover-button-chat"
           disabled={!!generateImage}
         >
           <SelectValue />
