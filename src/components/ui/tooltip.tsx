@@ -1,8 +1,9 @@
 /* eslint-disable react/prop-types */
-import * as React from 'react';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { ComponentProps } from 'react';
 
 const TooltipProvider = TooltipPrimitive.Provider;
 
@@ -24,6 +25,15 @@ const TooltipContent = React.forwardRef<
     {...props}
   />
 ));
+
+type TooltipContentProps = ComponentProps<typeof TooltipContent>;
+
 TooltipContent.displayName = TooltipPrimitive.Content.displayName;
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+  type TooltipContentProps,
+};

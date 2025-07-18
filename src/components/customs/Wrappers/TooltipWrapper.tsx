@@ -1,11 +1,12 @@
-import { PropsWithChildren } from 'react';
 import {
   Tooltip,
   TooltipContent,
+  TooltipContentProps,
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { PropsWithChildren } from 'react';
 
 type Props = {
   content: string;
@@ -14,6 +15,7 @@ type Props = {
   hidden?: boolean;
   disableTooltip?: boolean;
   tooltipTriggerClassname?: string;
+  tooltipContentProps?: TooltipContentProps;
 } & PropsWithChildren;
 
 const TooltipWrapper = ({
@@ -24,6 +26,7 @@ const TooltipWrapper = ({
   hidden,
   disableTooltip,
   tooltipTriggerClassname,
+  tooltipContentProps,
 }: Props) => {
   return (
     <TooltipProvider delayDuration={1}>
@@ -37,6 +40,7 @@ const TooltipWrapper = ({
         <TooltipContent
           side={side}
           className={cn('max-w-[250px]', disableTooltip && 'hidden')}
+          {...tooltipContentProps}
         >
           <p className={cn('', contentClassname)}>{content}</p>
         </TooltipContent>

@@ -43,14 +43,14 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
     // { id: 'upload', label: 'Upload' },
   ];
 
+  const { pathname } = useLocation();
+  const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
+
   const [searchParams, setSearchParams] = useSearchParams();
   const activeSort = searchParams.get('sort');
   const activeType = searchParams.get('type');
   const chatRoomId = searchParams.get('rid');
   const folderId = searchParams.get('fid');
-
-  const { pathname } = useLocation();
-  const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
 
   const queryClient = useQueryClient();
 
@@ -62,10 +62,12 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
 
   const { selectedFiles, setSelectedFiles, setAddMyFilesModalOpen } =
     useMyFilesStore();
-  const { setShowFilesSidebar, setShowActivitySidebar } = useMainStore([
-    'setShowFilesSidebar',
-    'setShowActivitySidebar',
-  ]);
+  const { setShowFilesSidebar, setShowActivitySidebar, setActiveIcon } =
+    useMainStore([
+      'setShowFilesSidebar',
+      'setShowActivitySidebar',
+      'setActiveIcon',
+    ]);
   const { refetch: refetchFiles } = useChatDashboardStore();
   const { singleFile } = useFileStore();
   const { folder } = useFolderStore();
@@ -97,18 +99,27 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
       onSuccess: () => {
         setSelectedFiles([]);
         setShowFilesSidebar(true);
+        setActiveIcon(['files']);
         setShowActivitySidebar(false);
         setAddMyFilesModalOpen(false);
         if (refetch) {
           refetch();
         }
         refetchFiles();
+
+        toast({
+          variant: 'success',
+          title: toastLang.success,
+          description: 'Files inserted successfully',
+          duration: 3000,
+        });
       },
       onError: (error: any) => {
         toast({
           variant: 'destructive',
           title: toastLang.error,
           description: error.response?.data.message || errorLang.tryAgain,
+          duration: 3000,
         });
       },
     });
@@ -335,8 +346,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
                     chat_thread_id: chatBotFile.chatThreadId!, // The ID of the current chat thread
                     file_id: selectedFiles, // Array of selected file IDs
                   });
-                } else if (isInProjectRoute) {
-                  // If we're in a project route, insert files into the project workspace
+                } else if (isInProjectRoute && selectedProject) {
                   handleInsertFilesInProject();
                 } else {
                   // Otherwise, insert files into the regular chat room

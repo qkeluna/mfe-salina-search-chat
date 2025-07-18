@@ -62,7 +62,10 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
   const { user, removeUser, removeSalinaToken, salinaToken } = useAuthStore();
   const { theme } = useTheme();
 
-  const isInChat = pathname.includes('/chat') && !pathname.includes('/agents');
+  const isInChat =
+    (pathname.includes('/chat') ||
+      pathname.includes('/chats/playground/chatroom')) &&
+    !pathname.includes('/agents');
 
   const imageUrl = useMemo(() => {
     return getUserAvatar(user.profile_image, salinaToken.access_token);

@@ -1,4 +1,5 @@
 import { Progress } from '@/components/ui/progress';
+import { ellipseText } from '@/lib/helpers/ellipseText';
 import { IUploadProgressResponsePayload } from '@/lib/typings/IBebotUpload';
 import { cn } from '@/lib/utils';
 import { useWebSocket } from '@/providers/WebsocketProvider';
@@ -17,9 +18,15 @@ type Props = {
   fileId: string;
   status?: (props: StatusProps) => void;
   isInChatHistory?: boolean;
+  hideProgressBar?: boolean;
 };
 
-const FileCardProgressbar = ({ fileId, status, isInChatHistory }: Props) => {
+const FileCardProgressbar = ({
+  fileId,
+  status,
+  isInChatHistory,
+  hideProgressBar,
+}: Props) => {
   const { socket } = useWebSocket();
   const queryClient = useQueryClient();
 
@@ -93,7 +100,7 @@ const FileCardProgressbar = ({ fileId, status, isInChatHistory }: Props) => {
         setIsUploadingFile(false);
         setTimeout(() => {
           setIsProgressVisible(false);
-          setFileProgressBar(0);
+          // setFileProgressBar(100);
         }, 1000);
         socket.off(statusEvent);
       } else {
@@ -122,6 +129,8 @@ const FileCardProgressbar = ({ fileId, status, isInChatHistory }: Props) => {
       className={cn(
         'items-center justify-between mt-2 hidden w-full',
         fileProgressBar !== null && isProgressVisible && 'flex',
+        (hideProgressBar || (fileProgressBar === 100 && isInChatHistory)) &&
+          'hidden',
       )}
     >
       {/* {file && fileProgress !== 100 && ( */}
@@ -130,10 +139,10 @@ const FileCardProgressbar = ({ fileId, status, isInChatHistory }: Props) => {
           <p
             className={cn(
               'w-full font-bold break-words text-xs text-text-paragraph',
-              isInChatHistory && 'text-[1.3rem]',
+              isInChatHistory && 'text-[.9rem]',
             )}
           >
-            {fileCurrentStatus} Status
+            {ellipseText(`${fileCurrentStatus}`, 50)}
           </p>
 
           <div

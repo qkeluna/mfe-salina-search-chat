@@ -155,6 +155,10 @@ module.exports = {
         'hover-card': 'rgb(var(--color-hover-card) / <alpha-value>)',
         'hover-collection-modal':
           'rgb(var(--color-hover-collection-modal) / <alpha-value>)',
+        'hover-source-option':
+          'rgb(var(--color-hover-source-option) / <alpha-value>)',
+        'hover-button-chat':
+          'rgb(var(--color-hover-button-chat) / <alpha-value>)',
 
         // shadow
         'shadow-main': 'rgb(var(--color-shadow-main) / <alpha-value>)',
@@ -173,6 +177,12 @@ module.exports = {
         -0.1px 14px 11.3px -3.3px hsl(var(--shadow-color) / 0.33),
         -0.1px 23.5px 19px -3.9px hsl(var(--shadow-color) / 0.24),
         -0.2px 36.7px 29.7px -4.6px hsl(var(--shadow-color) / 0.15)`,
+        messageBar: `0px 7px 16px 0px rgb(var(--color-shadow-main) / 0.02),
+        0px 30px 30px 0px rgb(var(--color-shadow-main) / 0.02),
+        0px 67px 40px 0px rgb(var(--color-shadow-main) / 0.01)`,
+        messageBarFocused: `0px 7px 16px 0px rgb(var(--color-shadow-main) / 0.04),
+        0px 30px 30px 0px rgb(var(--color-shadow-main) / 0.04),
+        0px 67px 40px 0px rgb(var(--color-shadow-main) / 0.02)`,
       },
 
       screens: {

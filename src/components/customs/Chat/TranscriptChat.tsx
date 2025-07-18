@@ -6,7 +6,6 @@ import Icon from '@/assets/icons/Icon';
 import AgentSelected from '@/components/customs/Chat/AgentSelected';
 import BotChat from '@/components/customs/Chat/BotChat';
 import ContextCleared from '@/components/customs/Chat/ContextCleared';
-import MessageBar from '@/components/customs/Chat/MessageBar';
 import ShareButton from '@/components/customs/Chat/ShareButton';
 import UserChat from '@/components/customs/Chat/UserChat';
 import UploadCard from '@/components/customs/MyFiles/UploadCard';
@@ -44,6 +43,7 @@ import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ErrorPage from '../Errors/ErrorPage';
+import NewChatBar from '../MessageBar/NewChatBar';
 import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
 import { TooltipWrapper } from '../Wrappers';
 
@@ -79,7 +79,6 @@ const TranscriptChat = () => {
   const [createChatroomLoading, setCreateChatroomLoading] = useState(false);
 
   const [botResponse, setBotResponse] = useState('');
-  const [clientHeight, setClientHeight] = useState(0);
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
 
   const { ref: topRef, inView: topInview } = useInView({
@@ -127,6 +126,7 @@ const TranscriptChat = () => {
     setDefaultQuery,
     setIsUploadingFile,
     setIsDoneGeneratingActivity,
+    isMessageBarFocused,
   } = useChatStore([
     'setIsUploadingFile',
     'isVideoAttaching',
@@ -139,6 +139,7 @@ const TranscriptChat = () => {
     'chat',
     'setChat',
     'setIsDoneGeneratingActivity',
+    'isMessageBarFocused',
   ]);
 
   const {
@@ -917,7 +918,6 @@ const TranscriptChat = () => {
     isBotTyping,
     chatHistory,
     uploadToApp.UploadedFiles.length,
-    clientHeight,
   ]);
 
   useEffect(() => {
@@ -1051,10 +1051,7 @@ const TranscriptChat = () => {
         </div>
       ) : (
         <div className="relative flex flex-col w-full">
-          <div
-            className="bg-background-main h-[calc(100vh-50px)] flex flex-col items-center justify-start relative rounded-t-lg"
-            style={{ paddingBottom: `${clientHeight}px` }}
-          >
+          <div className="bg-background-main h-[calc(100vh-50px)] flex flex-col items-center justify-start relative rounded-t-lg">
             <div className="sticky top-0 w-full -ml-6 z-[1]">
               {(isInDocumentTranslateAI || isInMakeWithAIVideo) && (
                 <div className="pl-4">
@@ -1086,8 +1083,9 @@ const TranscriptChat = () => {
             </div>
             <div
               className={cn(
-                'w-full flex flex-col py-4 px-8 mb-[130px] h-full overflow-x-hidden scrollbar overflow-y-auto relative',
+                'w-full flex flex-col py-4 px-8 mb-[60px] h-full overflow-x-hidden scrollbar overflow-y-auto relative',
                 share.isShareMode && 'xl:pb-20 pb-32',
+                isMessageBarFocused && 'mb-[130px]',
               )}
               ref={chatRef}
             >
@@ -1253,38 +1251,64 @@ const TranscriptChat = () => {
           {share.isShareMode ? (
             <ShareButton />
           ) : (
-            <MessageBar
-              refetchChatroom={chatRoomRefetch}
-              id={
-                getChatHistoryData && getChatHistoryData.length > 0
-                  ? getChatHistoryData[0]._id
-                  : ''
-              }
-              handleQuery={handleQuery}
-              setMessages={setMessages}
-              refetch={chatHistoryRefresh}
-              fileStatus={progressData?.data.status}
-              fileProgress={progressData?.data.progress}
-              progressLoading={refetch}
-              chatHistoryLength={getChatHistoryData.length > 2}
-              isBotTyping={isBotTyping}
-              messages={messages}
-              setClientHeight={setClientHeight}
-              disableMessageBar={
-                (chatRoomData &&
-                  chatRoomData.data.length !== 0 &&
-                  chatRoomData.data[0].files &&
-                  chatRoomData.data[0].files.length !== 0 &&
-                  !chatRoomData?.data?.[0].files?.some(
-                    (fileItem) => fileItem.progress_bar === 100,
-                  )) ||
-                isRefetchingChatHistory ||
-                isRefetchingChatroom ||
-                chatroomIsLoading
-              }
-              isTranscriptChat
-              chatroomData={chatRoomData}
-            />
+            <div className="fixed bottom-1 px-2 w-full pb-2 z-[5] bg-background-main rounded-b-lg">
+              <NewChatBar
+                id={
+                  getChatHistoryData && getChatHistoryData.length > 0
+                    ? getChatHistoryData[0]._id
+                    : ''
+                }
+                handleQuery={handleQuery}
+                setMessages={setMessages}
+                refetch={chatHistoryRefresh}
+                refetchChatroom={chatRoomRefetch}
+                messages={messages}
+                disableMessageBar={
+                  (chatRoomData &&
+                    chatRoomData.data.length !== 0 &&
+                    chatRoomData.data[0].files &&
+                    chatRoomData.data[0].files.length !== 0 &&
+                    !chatRoomData?.data?.[0].files?.some(
+                      (fileItem) => fileItem.progress_bar === 100,
+                    )) ||
+                  isRefetchingChatHistory ||
+                  isRefetchingChatroom ||
+                  chatroomIsLoading
+                }
+              />
+            </div>
+            // <MessageBar
+            //   refetchChatroom={chatRoomRefetch}
+            //   id={
+            //     getChatHistoryData && getChatHistoryData.length > 0
+            //       ? getChatHistoryData[0]._id
+            //       : ''
+            //   }
+            //   handleQuery={handleQuery}
+            //   setMessages={setMessages}
+            //   refetch={chatHistoryRefresh}
+            //   fileStatus={progressData?.data.status}
+            //   fileProgress={progressData?.data.progress}
+            //   progressLoading={refetch}
+            //   chatHistoryLength={getChatHistoryData.length > 2}
+            //   isBotTyping={isBotTyping}
+            //   messages={messages}
+            //   setClientHeight={setClientHeight}
+            //   disableMessageBar={
+            //     (chatRoomData &&
+            //       chatRoomData.data.length !== 0 &&
+            //       chatRoomData.data[0].files &&
+            //       chatRoomData.data[0].files.length !== 0 &&
+            //       !chatRoomData?.data?.[0].files?.some(
+            //         (fileItem) => fileItem.progress_bar === 100,
+            //       )) ||
+            //     isRefetchingChatHistory ||
+            //     isRefetchingChatroom ||
+            //     chatroomIsLoading
+            //   }
+            //   isTranscriptChat
+            //   // chatroomData={chatRoomData}
+            // />
           )}
         </div>
       )}

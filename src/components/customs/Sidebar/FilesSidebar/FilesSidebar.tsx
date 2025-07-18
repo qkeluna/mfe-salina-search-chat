@@ -192,7 +192,7 @@ const FilesSidebar = ({
       {activeIcon.includes('files') && (
         <motion.div
           className={cn(
-            'bg-background-main rounded-lg text-text-paragraph h-[calc(100vh-60px)] w-[392px] min-w-0 flex flex-col gap-2 right-0 relative',
+            'bg-background-main rounded-lg text-text-paragraph h-[calc(100vh-64px)] w-[392px] min-w-0 flex flex-col gap-2 right-0 relative',
             parentClassname,
             (showAgentSidebar || (!isInDocument && showPdfViewer)) && 'hidden',
             (isPortrait || !isDesktopView) && 'absolute z-10 right-0',

@@ -270,7 +270,7 @@ const AgentSidebar = ({
         >
           <aside
             className={cn(
-              `rounded-t-md p-0 ml-0 bg-background-main h-[calc(100vh-60px)] z-40 flex flex-col gap-3 ${
+              `rounded-t-md p-0 ml-0 bg-background-main h-[calc(100vh-64px)] rounded-b-lg z-40 flex flex-col gap-3 ${
                 width
                   ? `min-w-[${width}] max-w-[${width}] w-[${width}]`
                   : 'w-full'

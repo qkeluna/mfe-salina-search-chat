@@ -161,7 +161,7 @@ const ChatParent = () => {
 
         if (isInChat && !isBotTyping) {
           setShowPdfViewer(true);
-          setActiveIcon(['pdf', 'files']);
+          setActiveIcon(['pdf']);
           setShowActivitySidebar(false);
         }
       },
@@ -190,7 +190,7 @@ const ChatParent = () => {
     <ResizablePanel
       id="sidebar-panel"
       className={cn(
-        'order-2 bg-nav-main rounded-lg',
+        'order-2 bg-nav-main rounded-lg mr-1',
         !isInChat && showDocumentChat && 'order-last',
       )}
       defaultSize={resizablePanelWidth({ sizeContainer: 'min' })}
@@ -254,19 +254,6 @@ const ChatParent = () => {
     handleShowPdfViewer(fileIdFromParams);
   }, [fileIdFromParams, isUploadingFile, isError]);
 
-  // useEffect(() => {
-  //   if (
-  //     !showActivitySidebar &&
-  //     isInChat &&
-  //     !showPdfViewer &&
-  //     !showAgentSidebar &&
-  //     !showFilesSidebar &&
-  //     !showNotes
-  //   ) {
-  //     setShowActivitySidebar(true);
-  //   }
-  // }, [showPdfViewer, showAgentSidebar, showNotes, showFilesSidebar]);
-
   if (isErrorChatHistory || !fileIdFromParams) {
     return <ErrorPage />;
   }
@@ -304,7 +291,7 @@ const ChatParent = () => {
               className={cn(
                 'order-last',
                 showResizeHandle && !chatroomIdFromParams && 'order-1',
-                !showResizeHandle && showPdfViewer && 'mx-1',
+                !showResizeHandle && showPdfViewer && 'mx-[2px]',
               )}
             />
 
@@ -426,7 +413,7 @@ const ChatParent = () => {
                 ) : (
                   <motion.div
                     className={cn(
-                      'w-[392px] order-last',
+                      'w-[350px] order-last',
                       showPdfViewer && 'order-2',
                     )}
                     initial={{ opacity: 0, x: '100%' }}

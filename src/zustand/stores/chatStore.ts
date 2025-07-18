@@ -86,6 +86,9 @@ export interface ChatStore {
 
   activityDuration: string;
   setActivityDuration: (value: string) => void;
+
+  isMessageBarFocused: boolean;
+  setIsMessageBarFocused: (value: boolean) => void;
 }
 
 const chatStore = create<ChatStore>()((set) => {
@@ -181,6 +184,10 @@ const chatStore = create<ChatStore>()((set) => {
 
     activityDuration: '0.00',
     setActivityDuration: (value: string) => set({ activityDuration: value }),
+
+    isMessageBarFocused: false,
+    setIsMessageBarFocused: (value: boolean) =>
+      set({ isMessageBarFocused: value }),
   };
 });
 

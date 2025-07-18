@@ -297,14 +297,7 @@ const MessageBar = ({
   const isSmallScreen =
     isIpadView && !isPortrait && (showAgentSidebar || showFilesSidebar);
 
-  const {
-    isAudioRecording,
-    isSTTLoading,
-    transcription,
-    handleRecord,
-    handleStopRecord,
-    setTranscription,
-  } = useAudioRecorder();
+  const { transcription, setTranscription } = useAudioRecorder();
 
   const handleClearAgent = () => {
     setIsClearingAgent(true);
@@ -437,12 +430,7 @@ const MessageBar = ({
 
   const handleCreateChatroom = async () => {
     try {
-      const payload = {
-        is_ai_search: true,
-        ...(projectIdToFetch && { project_id: projectIdToFetch }),
-      };
-
-      const response = await createChatroomMutation(payload);
+      const response = await createChatroomMutation({ is_ai_search: true });
 
       if (response.data) {
         if (
@@ -498,17 +486,17 @@ const MessageBar = ({
   }, [filesData]);
 
   // Get current project when in project workspace OR when chatroom has project_id
-  const currentProject = useMemo(() => {
-    if (!projectIdToFetch) return null;
+  // const currentProject = useMemo(() => {
+  //   if (!projectIdToFetch) return null;
 
-    // If store has the project data we need, use it
-    if (hasMatchingProject) {
-      return selectedProject;
-    }
+  //   // If store has the project data we need, use it
+  //   if (hasMatchingProject) {
+  //     return selectedProject;
+  //   }
 
-    // Otherwise, use the fetched project data from the API
-    return projectData?.pages[0]?.data?.[0] || null;
-  }, [projectIdToFetch, hasMatchingProject, selectedProject, projectData]);
+  //   // Otherwise, use the fetched project data from the API
+  //   return projectData?.pages[0]?.data?.[0] || null;
+  // }, [projectIdToFetch, hasMatchingProject, selectedProject, projectData]);
 
   useEffect(() => {
     setCurrentChatId(id);
@@ -933,15 +921,9 @@ const MessageBar = ({
             />
 
             <MicButton
-              loaderClassName="absolute transform top-1/2 -translate-y-1/2 bg-[#F4F4F5] pointer-events-none right-14 md:right-16 border-0 p-1 md:p-2 rounded-full transition duration-300"
-              stopClassName="absolute bg-red-500 hover:bg-red-700 right-[3.25rem] md:right-14 border-0 bottom-3 p-1 md:p-2 rounded-full transition duration-200"
-              playClassName="absolute transform top-1/2 -translate-y-1/2 bg-icon-main/10 p-1 rounded-full md:p-2 right-14 md:right-16 border-0 transition-all duration-300 hover:bg-icon-main"
+              id="mic-button-chatroom"
               height={24}
               width={24}
-              stopOnClick={handleStopRecord}
-              playOnClick={handleRecord}
-              isRecording={isAudioRecording}
-              isLoading={isSTTLoading}
               isDisabled={
                 (!activeChatroomId && !isInProjectRoute) ||
                 isBotTyping ||
@@ -1343,15 +1325,6 @@ const MessageBar = ({
               </div>
 
               <div className="flex items-center justify-end h-full gap-2 pl-2 ">
-                {/* add  the name of project here */}
-                {(currentProject || hasFiles) && (
-                  <div className="flex items-center gap-2 px-3 py-1 bg-icon-project border-2 border-icon-library rounded-lg">
-                    <Icon.FolderLibrary className="h-4 w-4 text-icon-library" />
-                    <span className="text-sm text-icon-library">
-                      {currentProject?.name}
-                    </span>
-                  </div>
-                )}
                 {selectedAgent && (
                   <Button
                     id="clear-agents-button-chatroom"

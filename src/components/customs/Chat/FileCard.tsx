@@ -10,12 +10,68 @@ import { DateTime } from 'luxon';
 import { useState } from 'react';
 import FileCardProgressbar from './FileCardProgressbar';
 
+type FileStatusProps = {
+  progress?: number;
+  isProgressVisible?: boolean;
+};
+
 interface Props {
   file: FileItem;
+  activityCard?: boolean;
+  fileStatus?: (props: FileStatusProps) => void;
 }
 
-const FileCard = ({ file }: Props) => {
+const FileCard = ({ file, activityCard, fileStatus }: Props) => {
   const [isProgressVisible, setIsProgressVisible] = useState(false);
+
+  if (activityCard) {
+    return (
+      <div className="flex flex-col w-fit px-4 py-2 my-2 rounded-md bg-background-main transition-all duration-200">
+        <div className="flex items-center justify-start">
+          <div className="w-[1.8rem]">
+            {videoType[file.file_type || 'video'] || (
+              <Icon.File width={30} height={30} className="text-[#3090FB]" />
+            )}
+          </div>
+          <div className="flex flex-col gap-1 items-start justify-start ml-2 text-text-paragraph">
+            <p className="w-full text-sm flex">
+              {ellipseText(file.file_name || file.title || '', 50)}
+            </p>
+            <div className="p-0 m-0 flex items-center gap-1 text-[.7rem] leading-3">
+              <span className="text-placeholder-main">
+                {file.file_type && convertMimeToExtension(file.file_type)}
+              </span>
+              <span className="text-placeholder-main">
+                {file.publisher && `• ${file.publisher}`}
+              </span>
+              <span className="text-placeholder-main">
+                {file.file_size && ` • ${bytesToMB(file.file_size)}MB`}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <FileCardProgressbar
+          fileId={file.file_id!}
+          hideProgressBar
+          // callback function to get the state from the child
+          status={({
+            // status,
+            progress,
+            isProgressVisible: isProgressVisibleChild,
+          }) => {
+            if (fileStatus) {
+              fileStatus({
+                progress,
+                isProgressVisible: isProgressVisibleChild,
+              });
+            }
+            setIsProgressVisible(isProgressVisibleChild || false);
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div

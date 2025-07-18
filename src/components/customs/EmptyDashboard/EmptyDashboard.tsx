@@ -5,7 +5,6 @@ import { emptyDashboardLang } from '@/lib/lang/emptyDashboardLang';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
-import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { useLocation, useParams } from 'react-router-dom';
 
 interface Props {
@@ -17,9 +16,6 @@ interface Props {
 const EmptyDashboard = ({ create, isLoading, type }: Props) => {
   const location = useLocation();
   const { setAddToChatroomOpen } = useChatDashboardStore();
-  const { setIsCreateProjectModalOpen } = useProjectStore([
-    'setIsCreateProjectModalOpen',
-  ]);
   const currentPath = location.pathname;
 
   const { collection, id } = useParams();
@@ -35,12 +31,6 @@ const EmptyDashboard = ({ create, isLoading, type }: Props) => {
         return emptyDashboardLang.Page.Notes;
       case '/files':
         return emptyDashboardLang.Page.Files;
-      case '/chats/projects':
-        return emptyDashboardLang.Page.Projects;
-      case `/chats/projects/${id}`:
-        return type === 'chat'
-          ? emptyDashboardLang.Page.Chats
-          : emptyDashboardLang.Page.Files;
       default:
         return {
           heading: 'No items found',
@@ -78,8 +68,6 @@ const EmptyDashboard = ({ create, isLoading, type }: Props) => {
                 create();
               } else if (currentPath === `/chats/${collectionId}`) {
                 setAddToChatroomOpen(true);
-              } else if (currentPath === '/chats/projects') {
-                setIsCreateProjectModalOpen(true);
               } else {
                 window.location.href = MAIN_ROUTES.HOME;
               }
