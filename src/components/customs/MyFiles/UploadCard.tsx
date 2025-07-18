@@ -24,23 +24,18 @@ import {
 } from '@/lib/helpers/localforagehelper';
 import { bytesToMB } from '@/lib/helpers/numberFormat';
 import {
-  formatBytes,
-  getFileTypeForTranscript,
   getTotalPercentage,
   uploadFileTypeChecker,
 } from '@/lib/helpers/stringHelpers';
 import { chatLang } from '@/lib/lang/chatLang';
-import { chatWithVideo } from '@/lib/lang/chatWithVideoLang';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { transcriptionProcessLang } from '@/lib/lang/transcriptionProcessLang';
-import { videoType } from '@/lib/static/videoType';
 import { IUploadRequestPayload } from '@/lib/typings/IBebotUpload';
 import { IProject } from '@/lib/typings/IProject';
 import { ITranscribeSchema } from '@/lib/typings/ISalina';
 import { IPart, LinkProps, UploadedFileProps } from '@/lib/typings/IUpload';
 import { cn, getFileExtension } from '@/lib/utils';
-import { useTheme } from '@/providers/ThemeProvider';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
@@ -53,10 +48,11 @@ import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import Avatar from '../Chat/Avatar';
 import ProgressBar from '../ProgressBar/ProgressBar';
-import BodyText from '../Typography/BodyText';
-import { Flex, TooltipWrapper } from '../Wrappers';
+import { TooltipWrapper } from '../Wrappers';
+import Avatar from '../Chat/Avatar';
+import ActivityCardProgress from '../Sidebar/ActivitySidebar/ActivityCardProgress';
+import { ActivityFileCardLoadingLogo } from '../Sidebar/ActivitySidebar/ActivityUploadLoadingLogo';
 
 type RedirectPath = {
   path: string;
@@ -70,8 +66,7 @@ type CallbackParams = {
 type FileCardProps = {
   upload: UploadedFileProps;
   callBackFunc?: (params: CallbackParams) => void;
-  uploadFrom?: 'myFiles' | 'homeBlock' | 'chat' | 'chatAgent';
-  isHistory?: boolean;
+  uploadFrom?: 'myFiles' | 'chat';
   currentChatRoomId?: string;
   isInAgents?: boolean;
   selectedProject?: IProject;
@@ -91,7 +86,6 @@ const UploadCard = ({
   upload,
   callBackFunc,
   uploadFrom,
-  isHistory,
   currentChatRoomId,
   isInAgents,
   selectedProject,
@@ -151,7 +145,6 @@ const UploadCard = ({
   const [videoBase64, setVideoBase64] = useState<
     string | ArrayBuffer | Blob | null
   >();
-  const [uploadedInfo, setUploadedInfo] = useState<ITranscribeSchema>();
 
   // * FFMPEG ***********************
 
@@ -175,8 +168,6 @@ const UploadCard = ({
   const { uploadVideoFileMutaion } = useFileServices();
 
   const { mutate: uploadVideoFile } = uploadVideoFileMutaion();
-
-  const { theme } = useTheme();
 
   const { updateProjectFiles } = projectHistoryService();
 
@@ -340,7 +331,7 @@ const UploadCard = ({
       'output.mp3',
     ]);
     const fileData = await ffmpeg.readFile('output.mp3');
-    const data = new Uint8Array(fileData as ArrayBuffer);
+    const data = new Uint8Array(fileData as unknown as ArrayBuffer);
     const audioBlob = new Blob([data.buffer], { type: 'audio/mp3' });
     const videoBlob = new Blob([upload.file!], {
       type: upload.file!.type || 'video/mp4',
@@ -606,8 +597,6 @@ const UploadCard = ({
       const progressStatus = transcription.process_status;
       const displayStatus = transcription.current_process;
 
-      setUploadedInfo(transcription);
-
       setDisplayCurrentStatus(displayStatus || chatLang.fileUploading);
 
       setProgressBar((prev) => ({
@@ -856,6 +845,7 @@ const UploadCard = ({
   }, [source]);
 
   // * call the necessary function based on their current status
+  // * Initial upload
   useEffect(() => {
     if (!loaded) return;
 
@@ -1183,120 +1173,31 @@ const UploadCard = ({
     );
   }
 
-  // * UI for uploading in homepage first block
-  if (
-    uploadFrom === 'homeBlock' ||
-    uploadFrom === 'chat' ||
-    uploadFrom === 'chatAgent'
-  ) {
+  if (uploadFrom === 'chat') {
     return (
-      <Flex variant="centeredEnd" className={cn('w-full flex-col  mb-4')}>
-        {(uploadFrom === 'chat' || uploadFrom === 'chatAgent') && (
+      <div className="flex flex-col gap-2">
+        <div className="self-end">
           <Avatar isFor="user" />
-        )}
-        <div
-          className={cn(
-            'w-full rounded-lg',
-            uploadFrom === 'homeBlock' && 'w-full p-0',
-            isHistory && 'w-[20rem]',
-            uploadFrom === 'chat' && 'max-w-[400px]',
-          )}
-        >
-          <div
-            className={cn(
-              'bg-transparent px-2 py-2 rounded-md border border-solid border-stroke-card text-text-paragraph',
-              theme !== 'light' && 'bg-user-chat',
-            )}
-          >
-            <Flex variant="startCentered" className="w-full gap-1">
-              <div
-                className={cn(
-                  'w-[2.5rem]',
-                  uploadedInfo?.upload_file_type === 'audio' && 'w-[2rem] mr-2',
-                )}
-              >
-                {videoType[
-                  getFileTypeForTranscript({ transcriptInfo: uploadedInfo! }) ||
-                    (upload.type === 'file' && 'file') ||
-                    'video'
-                ] || (
-                  <Icon.Unknown className="w-full -mt-2 aspect-square fill-icon-main" />
-                )}
-              </div>
-              <div className="w-9/12 mb-1">
-                <a
-                  href={uploadedInfo?.video_source}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={cn(
-                    'pointer-events-none',
-                    // !uploadedInfo?.video_source && 'pointer-events-none',
-                  )}
-                >
-                  <BodyText
-                    className="w-full font-semibold truncate hover:underline"
-                    level={4}
-                  >
-                    {uploadedInfo?.transcription_name || upload.title}
-                  </BodyText>
-                </a>
-                <Flex variant="startCentered" className="gap-1">
-                  <BodyText
-                    level={5}
-                    className="font-medium !text-[.65rem] uppercase"
-                  >
-                    {getFileTypeForTranscript({
-                      transcriptInfo: uploadedInfo!,
-                    }) ||
-                      (upload.type === 'file' &&
-                        getFileExtension(upload.title).toUpperCase()) ||
-                      chatWithVideo.fileType.unknown}
-                  </BodyText>
-
-                  <div className="w-1 h-1 rounded-full bg-icon-main" />
-
-                  <BodyText level={5}>
-                    {!uploadedInfo?.file_size_in_bytes
-                      ? chatWithVideo.uploaded.estimating
-                      : formatBytes(uploadedInfo?.file_size_in_bytes)}
-                  </BodyText>
-                </Flex>
-              </div>
-            </Flex>
-
-            {!isHistory && (
-              <div className="space-y-[.1rem]">
-                <div className="flex items-center justify-between w-full">
-                  <div className="w-full truncate">
-                    <BodyText
-                      className="w-full mt-1 ml-1 font-semibold truncate"
-                      level={5}
-                    >
-                      {displayCurrentStatus}
-                    </BodyText>
-                  </div>
-                </div>
-                {displayCurrentStatus !== 'locked' && (
-                  <div className="flex items-center justify-center w-full gap-4 mx-auto bg-red-500/0">
-                    <ProgressBar
-                      className="border-none"
-                      innerClassName={cn(
-                        'bg-red-500',
-                        getProgressBarPercentage() < 50 && 'bg-[#FBCC42]',
-                        getProgressBarPercentage() >= 50 && 'bg-[#3090FB]',
-                        getProgressBarPercentage() === 100 && 'bg-[#32D291]',
-                      )}
-                      progress={`${getProgressBarPercentage()}`}
-                      hasStatus
-                      statusClassname="text-[.9rem] font-semibold ml-1 text-text-paragraph"
-                    />
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
         </div>
-      </Flex>
+        <div className="flex items-center justify-between border-2 border-stroke-main rounded-md p-2">
+          {getProgressBarPercentage() === 100 ? (
+            <span className="flex items-center gap-2 m-2">
+              <Icon.CheckCircle className="text-accent-main size-6" fillColor />
+              <p className="text-icon-main font-semibold text-sm">
+                Analysis Complete
+              </p>
+            </span>
+          ) : (
+            <>
+              <ActivityCardProgress
+                status={displayCurrentStatus}
+                progress={getProgressBarPercentage()}
+              />
+              <ActivityFileCardLoadingLogo />
+            </>
+          )}
+        </div>
+      </div>
     );
   }
 

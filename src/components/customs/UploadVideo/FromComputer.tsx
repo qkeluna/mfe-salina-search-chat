@@ -244,9 +244,7 @@ const FromComputer = ({
           uploadedTo: uploadFrom || 'chat',
         });
 
-        if (uploadFrom === 'project') {
-          setUploadFileModalOpen(false);
-        }
+        setUploadFileModalOpen(false);
       }
 
       closeModal();
