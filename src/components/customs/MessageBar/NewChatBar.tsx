@@ -330,10 +330,8 @@ const NewChatBar = ({
         ease: [0.4, 0, 0.2, 1],
       }}
       className={cn(
-        'relative w-full max-w-[706px] border border-stroke-main bg-input-and-foreground-main shadow-messageBar transition-all duration-300 ease-in-out mx-auto',
-        isMessageBarFocused
-          ? 'rounded-lg shadow-messageBarFocused'
-          : 'rounded-2xl',
+        'relative w-full max-w-[706px] border border-stroke-main bg-input-and-foreground-main rounded-2xl shadow-messageBar transition-all duration-300 ease-in-out mx-auto',
+        isMessageBarFocused && 'shadow-messageBarFocused',
         isInDocumentChatView && activeIcon.length === 2 && 'max-w-[680px]',
         isInDocumentTranslateAI && 'shadow-none',
       )}

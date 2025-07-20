@@ -1954,7 +1954,7 @@ const Chat = () => {
                         <div className="w-full bg-nav-main">
                           <div
                             className={cn(
-                              'w-full bg-background-main rounded-lg',
+                              'w-full bg-nav-main rounded-lg',
                               messages.length === 1 && 'h-full',
                             )}
                           >
@@ -2082,7 +2082,7 @@ const Chat = () => {
                       <div ref={bottomRef} />
                     </div>
 
-                    <div className="sticky bottom-1 mx-auto w-full pb-2 z-[5] bg-background-main rounded-b-lg">
+                    <div className="sticky bottom-0 pb-[5px] mx-auto w-full z-[5] bg-background-main rounded-b-lg">
                       <NewChatBar
                         id={
                           getChatHistoryData && getChatHistoryData.length > 0

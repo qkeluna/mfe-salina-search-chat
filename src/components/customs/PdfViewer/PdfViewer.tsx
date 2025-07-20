@@ -151,7 +151,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
         result,
         (isPortrait || !isDesktopView) &&
           'z-10 absolute right-0 h-full bg-background-main',
-        isInDocument && 'h-full right-0 bg-background-main rounded-lg',
+        isInDocument && 'right-0 bg-background-main rounded-lg',
         !isDesktopView && isInDocument && 'w-[85%]',
         !showMakeWithAiContent && showPdfViewer && 'w-[98%]',
       )}

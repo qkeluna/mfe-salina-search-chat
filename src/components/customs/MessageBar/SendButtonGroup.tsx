@@ -169,14 +169,6 @@ const SendButtonGroup = ({
       {/* Chat Model Selection */}
       {(isExpanded || isInProjectRoute) && <ModelSelection />}
 
-      {/* Voice Input Button */}
-      <MicButton
-        id="mic-button-chat"
-        height={18}
-        width={18}
-        isDisabled={isCreatingChatroom || disableMessageBar}
-      />
-
       {!isInProjectRoute && (
         <TooltipWrapper content="Clear Context" side="bottom">
           <Button
@@ -209,6 +201,14 @@ const SendButtonGroup = ({
           </Button>
         </TooltipWrapper>
       )}
+
+      {/* Voice Input Button */}
+      <MicButton
+        id="mic-button-chat"
+        height={18}
+        width={18}
+        isDisabled={isCreatingChatroom || disableMessageBar}
+      />
 
       {/* Send Button */}
       <button

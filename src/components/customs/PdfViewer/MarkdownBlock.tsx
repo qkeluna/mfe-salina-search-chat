@@ -68,7 +68,7 @@ const MarkdownBlock = ({
   const editor = useCreateBlockNote({
     domAttributes: {
       editor: {
-        style: 'padding-inline: 48px;',
+        style: 'padding-right: 10px;',
       },
     },
   });

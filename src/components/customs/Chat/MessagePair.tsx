@@ -102,7 +102,7 @@ const MessagePair = ({
         <div className="w-full h-full">
           <div
             className={cn(
-              'max-w-[600px] h-full mx-auto py-5 max-[1100px]:px-4 flex flex-col-reverse',
+              'max-w-[600px] mx-auto py-5 max-[1100px]:px-4 flex flex-col-reverse',
               // isLastMessage && 'h-[1000px]',
             )}
           >

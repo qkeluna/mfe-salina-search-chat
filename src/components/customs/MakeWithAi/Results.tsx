@@ -267,8 +267,9 @@ const Results = ({
           </div>
         ) : (
           <div className="flex flex-col justify-start w-full h-full pt-6 text-start">
-            <h1 className="font-semibold text-[40px] leading-[1.2]">
-              What do you want to do today?
+            <h1 className="font-semibold text-[40px] leading-[1.2] break-words">
+              What do you want to{' '}
+              <span className="inline-block">do today?</span>
             </h1>
             <p className="text-sm leading-[1.8]">
               Select from the options to start creating.

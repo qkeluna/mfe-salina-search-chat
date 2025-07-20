@@ -238,7 +238,13 @@ const SourceButtonGroup = ({
             </DropdownMenuItem>
             <DropdownMenuItem
               id="upload-video-button-chat"
-              onClick={() => setUploadVideoModalOpen(true)}
+              onClick={() => {
+                if (isInProjectRoute) {
+                  handleFileAttachment?.();
+                } else {
+                  setUploadVideoModalOpen(true);
+                }
+              }}
               className="gap-2 cursor-pointer hover:bg-hover-button-chat"
             >
               <Icon.Playlist width={20} height={20} color="#050505" />
@@ -352,7 +358,10 @@ const SourceButtonGroup = ({
         onOpenChange={(open) => setUploadVideoModalOpen(open)}
       >
         <DialogContent className="border-stroke-card">
-          <UploadVideo canUploadVideos />
+          <UploadVideo
+            canUploadVideos
+            uploadFrom={isInProjectRoute ? 'project' : 'chat'}
+          />
         </DialogContent>
       </Dialog>
     </div>

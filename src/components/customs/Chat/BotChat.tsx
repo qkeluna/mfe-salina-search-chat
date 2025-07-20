@@ -492,7 +492,7 @@ const BotChat = ({
         <div
           className={cn(
             'flex items-center gap-2',
-            !isInDocumentTranslateAI && 'invisible',
+            !isInDocumentTranslateAI && 'hidden',
           )}
         >
           {isRequestPending && isLastMessage ? (
@@ -740,7 +740,7 @@ const BotChat = ({
                     ),
                     p: ({ children, ...props }) => (
                       <p
-                        className="mb-4 whitespace-pre-line break-words text-base leading-7 text-text-paragraph"
+                        className="my-4 whitespace-pre-line break-words text-base leading-7 text-text-paragraph"
                         {...props}
                       >
                         {children}
@@ -1098,7 +1098,7 @@ const BotChat = ({
               animate={{ x: 0, opacity: 1 }}
               draggable={false}
               dragTransition={{ power: 0.2 }}
-              className="my-4"
+              className="my-4 hidden"
             >
               <Heading className="font-semibold mb-4" level={6}>
                 Related

@@ -103,7 +103,7 @@ const RenderColumn: React.FC<{
 
   return columnsArray.map((column, columnIndex) => (
     <div key={columnIndex} className="flex w-full">
-      <div className="flex flex-col w-full gap-1">
+      <div className="flex flex-col w-full">
         {column.map((language) => {
           return (
             <div
@@ -118,7 +118,9 @@ const RenderColumn: React.FC<{
                 selectedLanguage?.value &&
                   selectedLanguage.value === language.value &&
                   'bg-[#E8F3FF] focus:bg-[#E8F3FF] text-black focus:text-black',
-                translationLanguage && translationLanguage === language.value && 'pointer-events-none',
+                translationLanguage &&
+                  translationLanguage === language.value &&
+                  'pointer-events-none',
               )}
               onClick={() => {
                 const validateSelectedLanguage = selectedTranslatedOption({

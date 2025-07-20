@@ -253,9 +253,9 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
             </TabsTrigger>
           </TabsList>
         </div>
-        <TabsContent value="document" ref={tabContentRef}>
+        <TabsContent className="mt-0" value="document" ref={tabContentRef}>
           <div
-            className="h-[calc(100vh-120px)] w-full px-2 pt-2 overflow-y-auto scrollbar"
+            className="h-[calc(100vh-102px)] w-full overflow-y-auto scrollbar rounded-lg"
             ref={blockRefs}
           >
             {isSaving || isLoading ? (

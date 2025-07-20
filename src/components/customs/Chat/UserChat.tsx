@@ -107,7 +107,7 @@ const UserChat = ({
       className={cn(
         'flex items-center gap-10',
         share.isShareMode ? 'justify-between' : 'justify-end',
-        showUserCard && 'mb-4',
+        showUserCard && 'mb-2',
       )}
     >
       {share.isShareMode && (
@@ -159,7 +159,7 @@ const UserChat = ({
         <div
           className={cn(
             'flex flex-col items-end gap-1 w-full',
-            showUserCard && 'mb-4',
+            showUserCard && 'mb-2',
           )}
         >
           <div

@@ -12,9 +12,9 @@ export const uploadResponseSchema = z.object({
   success: z.boolean(),
   server_response: z.string(),
   data: z.object({
+    chat_room_id: z.string(),
     files: z.array(uploadSchema),
   }),
-  chat_room_id: z.string(),
 });
 
 export const uploadProgressResponseSchema = z.object({

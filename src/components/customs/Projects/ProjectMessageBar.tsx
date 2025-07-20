@@ -129,7 +129,7 @@ const ProjectMessageBar = ({
       navigate(
         `${MAIN_ROUTES.CHAT}?file=${encodeURIComponent(
           response.data.files[0].file_name,
-        )}&rid=${response.data}${selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''}`,
+        )}&rid=${response.data.chat_room_id}${selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''}`,
         {
           replace: true,
         },
