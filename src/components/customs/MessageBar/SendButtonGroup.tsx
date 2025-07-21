@@ -32,6 +32,7 @@ interface Props {
   disableMessageBar: boolean;
   refetch: () => void;
   chatroomData?: any;
+  handleSetUserMessageFromMic?: (message: string) => void;
 }
 
 const SendButtonGroup = ({
@@ -44,6 +45,7 @@ const SendButtonGroup = ({
   disableMessageBar,
   refetch,
   chatroomData,
+  handleSetUserMessageFromMic,
 }: Props) => {
   // Stores
   const { selectedAgent, setSelectedAgent } = useChatroomStore();
@@ -208,6 +210,10 @@ const SendButtonGroup = ({
         height={18}
         width={18}
         isDisabled={isCreatingChatroom || disableMessageBar}
+        handleMessageComplete={(message) => {
+          console.log('message props in mic', message);
+          handleSetUserMessageFromMic?.(message);
+        }}
       />
 
       {/* Send Button */}

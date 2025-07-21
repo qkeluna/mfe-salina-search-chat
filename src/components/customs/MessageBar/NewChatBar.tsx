@@ -5,7 +5,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable no-underscore-dangle */
-import useAudioRecorder from '@/hooks/useAudioRecorder';
 import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { homeLang } from '@/lib/lang/homeLang';
 import { MessageType } from '@/lib/typings/IBebotChatHistory';
@@ -102,8 +101,6 @@ const NewChatBar = ({
 
   const [userQuery, setUserQuery] = useState('');
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
-
-  const { transcription, setTranscription } = useAudioRecorder();
 
   const autoResizeTextarea = () => {
     if (textareaRef.current) {
@@ -216,6 +213,10 @@ const NewChatBar = ({
     handleTyping();
   };
 
+  const setUserMessageFromMicFn = (message: string) => {
+    setUserQuery((prevQuery) => `${prevQuery} ${message}`);
+  };
+
   const handleFocus = () => {
     setIsMessageBarFocused(true);
   };
@@ -303,14 +304,6 @@ const NewChatBar = ({
       }
     }
   }, [selectedFocus]);
-
-  // Sets the transcription from the microphone to the query
-  useEffect(() => {
-    if (transcription) {
-      setUserQuery((prevQuery) => `${prevQuery} ${transcription}`);
-      setTranscription('');
-    }
-  }, [transcription]);
 
   // Auto-resize textarea on query change
   useEffect(() => {
@@ -437,6 +430,9 @@ const NewChatBar = ({
               id={id}
               refetch={refetch}
               chatroomData={chatroomData}
+              handleSetUserMessageFromMic={(message) => {
+                setUserMessageFromMicFn(message);
+              }}
             />
           </motion.div>
         )}

@@ -16,6 +16,7 @@ type MicButtonProps = {
   loaderClassName?: string;
   stopClassName?: string;
   playClassName?: string;
+  handleMessageComplete?: (message: string) => void;
 };
 
 const MicButton = ({
@@ -26,9 +27,10 @@ const MicButton = ({
   loaderClassName,
   stopClassName,
   playClassName,
+  handleMessageComplete,
 }: MicButtonProps) => {
   const { isAudioRecording, isSTTLoading, handleRecord, handleStopRecord } =
-    useAudioRecorder();
+    useAudioRecorder({ onMessageComplete: handleMessageComplete });
 
   if (isSTTLoading) {
     return (
