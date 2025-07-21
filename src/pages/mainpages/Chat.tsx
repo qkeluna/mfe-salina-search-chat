@@ -1954,7 +1954,7 @@ const Chat = () => {
                         <div className="w-full bg-nav-main">
                           <div
                             className={cn(
-                              'w-full bg-nav-main rounded-lg',
+                              'w-full bg-background-main rounded-lg',
                               messages.length === 1 && 'h-full',
                             )}
                           >
