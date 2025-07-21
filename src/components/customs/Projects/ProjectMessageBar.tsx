@@ -2,7 +2,6 @@ import { Input } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
-import useAudioRecorder from '@/hooks/useAudioRecorder';
 import useUpload from '@/hooks/useUpload';
 import { errorLang } from '@/lib/lang/errorLang';
 import { homeLang } from '@/lib/lang/homeLang';
@@ -51,7 +50,6 @@ const ProjectMessageBar = ({
   const hiddenFileInput = useRef<HTMLInputElement>(null);
 
   // Hooks
-  const { transcription, setTranscription } = useAudioRecorder();
   const { handleSelectFile } = useUpload();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -241,14 +239,6 @@ const ProjectMessageBar = ({
   };
   // End of file attachment button handlers
 
-  // Sets the transcription from the microphone to the query
-  useEffect(() => {
-    if (transcription) {
-      setUserQuery((prevQuery) => `${prevQuery} ${transcription}`);
-      setTranscription('');
-    }
-  }, [transcription]);
-
   // Auto-resize textarea on query change
   useEffect(() => {
     autoResizeTextarea();
@@ -331,6 +321,9 @@ const ProjectMessageBar = ({
           disableMessageBar={isCreatingChatroom || isFileUploading}
           id=""
           refetch={() => {}}
+          handleSetUserMessageFromMic={(message) => {
+            setUserQuery((prevQuery) => `${prevQuery} ${message}`);
+          }}
         />
       </div>
 
