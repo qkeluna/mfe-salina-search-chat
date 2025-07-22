@@ -197,6 +197,7 @@ const BotChat = ({
     setActivePdfID,
     activePdfID,
     setShowPdfViewer,
+    setActiveIcon,
     share,
     setModalConfig,
     setShowActivitySidebar,
@@ -212,6 +213,7 @@ const BotChat = ({
     'setActivePdfID',
     'activePdfID',
     'setShowPdfViewer',
+    'setActiveIcon',
     'share',
     'setModalConfig',
     'setShowActivitySidebar',
@@ -807,6 +809,7 @@ const BotChat = ({
 
                           setIsReferenceClicked(true);
                           setShowPdfViewer(true);
+                          setActiveIcon(['pdf']);
                           setShowMakeWithAiContent(false);
                           setShowActivitySidebar(false);
 
@@ -825,6 +828,7 @@ const BotChat = ({
                             activePdfID.file._id === documentId
                           ) {
                             setShowPdfViewer(true);
+                            setActiveIcon(['pdf']);
                             if (activePdfTab === 'pdf') {
                               setActivePdfID({ file: activePdfID.file, page });
                             }
@@ -910,6 +914,7 @@ const BotChat = ({
 
                           setShowPip(false);
                           setShowPdfViewer(true);
+                          setActiveIcon(['pdf']);
                           setShowActivitySidebar(false);
                         };
 
@@ -955,6 +960,7 @@ const BotChat = ({
                               setTimeout(() => {
                                 setShowPip(true);
                                 setShowPdfViewer(false);
+                                setActiveIcon(['video']);
                                 setIsVideoPlaying(true);
 
                                 jumpTime({

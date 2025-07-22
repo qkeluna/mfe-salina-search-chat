@@ -38,6 +38,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     showFilesSidebar,
     setShowMakeWithAiContent,
     querySentence,
+    setQuerySentence,
     isReferenceClicked,
     showMakeWithAiContent,
     activeIcon,
@@ -51,6 +52,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     'showFilesSidebar',
     'setShowMakeWithAiContent',
     'querySentence',
+    'setQuerySentence',
     'isReferenceClicked',
     'showMakeWithAiContent',
     'activeIcon',
@@ -174,6 +176,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
               onClick={() => {
                 setActivePdfID(undefined);
                 setShowPdfViewer(false);
+                setQuerySentence([]);
 
                 if (!showFilesSidebar) {
                   setShowActivitySidebar(true);
