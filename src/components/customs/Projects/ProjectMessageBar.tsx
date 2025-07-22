@@ -15,7 +15,6 @@ import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
-import { useNavigate } from 'react-router-dom';
 import SendButtonGroup from '../MessageBar/SendButtonGroup';
 import SourceButtonGroup from '../MessageBar/SourceButtonGroup';
 import UploadFileCards from './UploadFileCards';
@@ -52,7 +51,6 @@ const ProjectMessageBar = ({
   const hiddenFileInput = useRef<HTMLInputElement>(null);
 
   // Hooks
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   // Services and Mutations
@@ -119,17 +117,18 @@ const ProjectMessageBar = ({
 
         setRefetchSingleProject(true);
 
-        queryClient.invalidateQueries('infinite_projects');
+        await Promise.allSettled([
+          queryClient.invalidateQueries(['infinite_projects']),
+          queryClient.invalidateQueries(['chatrooms']),
+          queryClient.invalidateQueries(['chat_history']),
+        ]);
 
         sessionStorage.setItem('query', userQuery);
         sessionStorage.setItem('projectId', projectIdToFetch);
         setQuery(userQuery);
 
-        navigate(
+        window.location.replace(
           `${MAIN_ROUTES.CHAT}?search=true&rid=${response.data}${selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''}`,
-          {
-            replace: true,
-          },
         );
       }
     } catch (error: any) {
