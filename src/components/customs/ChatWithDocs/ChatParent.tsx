@@ -49,34 +49,25 @@ const ChatParent = () => {
   const {
     showPdfViewer,
     showDocumentChat,
-    showFilesSidebar,
-    showAgentSidebar,
     setShowPdfViewer,
     setActivePdfID,
     setIsReferenceClicked,
     setShowDocumentChat,
     setShowActivitySidebar,
-    showMakeWithAiContent,
     activeIcon,
     setActiveIcon,
   } = useMainStore([
     'showPdfViewer',
     'showDocumentChat',
-    'showFilesSidebar',
-    'showAgentSidebar',
     'setShowPdfViewer',
     'setActivePdfID',
     'setIsReferenceClicked',
     'setShowDocumentChat',
     'setShowActivitySidebar',
-    'showMakeWithAiContent',
     'activeIcon',
     'setActiveIcon',
   ]);
-  const { showNotes, isNotesClicked } = transcribeStore([
-    'showNotes',
-    'isNotesClicked',
-  ]);
+  const { isNotesClicked } = transcribeStore(['isNotesClicked']);
   const { setFileTranslatedData } = useTranslatedStore([
     'setFileTranslatedData',
   ]);
@@ -101,7 +92,6 @@ const ChatParent = () => {
 
   const { pathname } = useLocation();
   const isInChat = pathname.includes('document/chat');
-  const isInMakeWithAi = pathname.includes('makewithai');
 
   const {
     chatRoomData,
@@ -190,7 +180,7 @@ const ChatParent = () => {
     <ResizablePanel
       id="sidebar-panel"
       className={cn(
-        'order-2 bg-nav-main rounded-lg mr-1',
+        'order-2 bg-nav-main rounded-lg',
         !isInChat && showDocumentChat && 'order-last',
       )}
       defaultSize={resizablePanelWidth({ sizeContainer: 'min' })}
@@ -201,14 +191,6 @@ const ChatParent = () => {
       <PdfViewer width="w-full" />
     </ResizablePanel>
   );
-
-  // toggle resize handle
-  const showResizeHandle = isInChat
-    ? showPdfViewer && !(showNotes || showFilesSidebar || showAgentSidebar)
-    : showMakeWithAiContent &&
-      ((showPdfViewer && !showDocumentChat) ||
-        (showNotes && isNotesClicked) ||
-        (showDocumentChat && chatroomIdFromParams));
 
   // 15 seconds expiration timer
   const getExpiryTimestamp = () => {
@@ -271,7 +253,7 @@ const ChatParent = () => {
       isFetchingNextPage={isFetchingNextPage}
       getNextPageNumber={getNextPageNumber}
     >
-      <div className="h-full w-full max-w-[calc(100vw-64px)]">
+      <div className="h-full w-full max-w-[calc(100vw-64px)] bg-nav-main">
         <div className="flex items-center justify-between w-full select-none bg-nav-main text-text-paragraph h-14">
           <ChatWithDocumentHeader
             chatRoomData={chatRoomData}
@@ -284,23 +266,13 @@ const ChatParent = () => {
           <ResizablePanelGroup
             id="resizable-panel-chatdocs"
             direction="horizontal"
-            className="w-full overflow-x-hidden flex"
+            className="w-full overflow-x-hidden flex bg-nav-main gap-1"
           >
-            {/* Spacer */}
-            <div
-              className={cn(
-                'order-last',
-                showResizeHandle && !chatroomIdFromParams && 'order-1',
-                !showResizeHandle && showPdfViewer && 'mx-[2px]',
-              )}
-            />
-
             <ResizablePanel
               id="chat-panel"
               minSize={50}
               className={cn(
                 'overflow-x-hidden rounded-lg',
-                !isInChat && !isInMakeWithAi && 'pr-2',
                 showDocumentChat && !isInChat && 'pr-0',
               )}
               order={1}
@@ -308,7 +280,7 @@ const ChatParent = () => {
               <ChatWithDocsRooms />
             </ResizablePanel>
 
-            {showResizeHandle && (
+            {activeIcon.includes('pdf') && activeIcon.length <= 2 && (
               <ResizableHandle
                 id="resizable-handle-chatdocs"
                 withHandle
@@ -344,7 +316,7 @@ const ChatParent = () => {
                   >
                     <motion.div
                       className={cn(
-                        'w-full right-auto relative',
+                        'w-full right-auto relative h-[calc(100vh-69px)]',
                         (isPortrait || !isDesktopView) &&
                           'absolute z-10 right-0',
                       )}
@@ -364,7 +336,7 @@ const ChatParent = () => {
                 ) : (
                   <motion.div
                     className={cn(
-                      'w-[350px] right-auto relative order-last',
+                      'w-[350px] right-auto relative order-last h-[calc(100vh-69px)]',
                       (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
                       !isInChat && 'order-2',
                     )}

@@ -184,7 +184,7 @@ const BlockNoteContent = ({
               </div>
             </TooltipWrapper>
 
-            <TooltipWrapper side="bottom" content="Drag to move">
+            <TooltipWrapper side="right" content="Drag to move">
               <div
                 ref={dragHandleButtonRef}
                 onMouseDown={handleDragHandleButtonMouseDown}

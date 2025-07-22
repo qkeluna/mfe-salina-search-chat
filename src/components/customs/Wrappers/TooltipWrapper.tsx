@@ -10,6 +10,7 @@ import { PropsWithChildren } from 'react';
 
 type Props = {
   content: string;
+  parentContentClassname?: string;
   contentClassname?: string;
   side?: 'left' | 'right' | 'top' | 'bottom';
   hidden?: boolean;
@@ -20,6 +21,7 @@ type Props = {
 
 const TooltipWrapper = ({
   content,
+  parentContentClassname,
   children,
   contentClassname,
   side,
@@ -39,7 +41,11 @@ const TooltipWrapper = ({
         </TooltipTrigger>
         <TooltipContent
           side={side}
-          className={cn('max-w-[250px]', disableTooltip && 'hidden')}
+          className={cn(
+            'max-w-[250px]',
+            disableTooltip && 'hidden',
+            parentContentClassname,
+          )}
           {...tooltipContentProps}
         >
           <p className={cn('', contentClassname)}>{content}</p>

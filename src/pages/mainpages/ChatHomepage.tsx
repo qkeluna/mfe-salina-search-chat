@@ -77,7 +77,7 @@ const ChatHomepage = () => {
   return (
     <div
       className={cn(
-        'grid min-[965px]:grid-cols-[3.5fr_18rem] w-full scrollbar h-[92dvh] overflow-y-auto bg-background-main rounded-lg',
+        'grid min-[965px]:grid-cols-[3.5fr_18rem] w-full h-full scrollbar overflow-y-auto',
       )}
     >
       <div className="py-4 px-6 bg-red-500/0 w-full">

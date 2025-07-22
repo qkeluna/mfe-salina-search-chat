@@ -740,7 +740,7 @@ const BotChat = ({
                     ),
                     p: ({ children, ...props }) => (
                       <p
-                        className="my-4 whitespace-pre-line break-words text-base leading-7 text-text-paragraph"
+                        className="my-4 whitespace-pre-line break-words text-base leading-[26px] text-text-paragraph"
                         {...props}
                       >
                         {children}

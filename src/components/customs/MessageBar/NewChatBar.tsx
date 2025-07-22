@@ -410,12 +410,7 @@ const NewChatBar = ({
 
         {/* Action Buttons when expanded */}
         {isMessageBarFocused && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, delay: 0.1 }}
-            className="flex justify-between items-center gap-1 flex-shrink-0 w-full"
-          >
+          <div className="flex justify-between items-center gap-1 flex-shrink-0 w-full">
             {/* Search Source, Projects, and File Attachment */}
             <SourceButtonGroup
               selectedSearchSource={selectedSearchSource}
@@ -438,7 +433,7 @@ const NewChatBar = ({
               refetch={refetch}
               chatroomData={chatroomData}
             />
-          </motion.div>
+          </div>
         )}
       </div>
     </motion.div>

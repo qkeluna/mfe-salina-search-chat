@@ -13,7 +13,7 @@ const ScrollToBottom = ({ scrollToBottom, classname }: Props) => {
     <div
       onClick={scrollToBottom}
       className={cn(
-        'cursor-pointer shadow w-10 h-10 right-20 bottom-20 z-50 absolute bg-background-main hover:bg-hover-dropdown rounded-full border border-stroke-main',
+        'cursor-pointer shadow w-10 h-10 right-20 bottom-20 absolute bg-background-main hover:bg-hover-dropdown rounded-full border border-stroke-main',
         classname,
       )}
     >

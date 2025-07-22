@@ -165,7 +165,7 @@ const CreateProjectModal = () => {
               value={projectName}
               onChange={handleNameChange}
               disabled={isCreatingProject}
-              className="bg-input-and-foreground-main focus:border-[#EBEAE9] focus-visible:ring-0 focus-visible:border-2"
+              className="bg-input-and-foreground-main text-text-paragraph focus:border-stroke-card focus-visible:ring-0 focus-visible:border"
               aria-required="true"
             />
           </div>
@@ -183,7 +183,7 @@ const CreateProjectModal = () => {
               value={projectDescription}
               onChange={handleDescriptionChange}
               disabled={isCreatingProject}
-              className="min-h-[100px] bg-input-and-foreground-main focus:border-[#EBEAE9] focus-visible:ring-0 focus-visible:border-2 resize-none scrollbar"
+              className="min-h-[100px] bg-input-and-foreground-main text-text-paragraph focus:border-stroke-card focus-visible:ring-0 focus-visible:border resize-none scrollbar"
             />
           </div>
         </div>

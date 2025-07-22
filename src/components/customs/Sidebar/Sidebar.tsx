@@ -84,6 +84,19 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
     },
   ];
 
+  const isRouteActive = (route: string): boolean => {
+    // Handle exact matches and specific nested routes
+    if (route === MAIN_ROUTES.CHAT_HOMEPAGE) {
+      return (
+        pathname === '/chats' ||
+        pathname.startsWith('/chats/chat') ||
+        pathname.startsWith('/chats/document')
+      );
+    }
+
+    return pathname === route || pathname.startsWith(`${route}/`);
+  };
+
   return (
     <div
       className={cn(
@@ -103,7 +116,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
               className={cn(
                 'flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-hover-icon duration-500 p-2 rounded-md my-1',
                 item.disabled && 'pointer-events-none opacity-50',
-                pathname.includes(item.route) && 'bg-hover-icon',
+                isRouteActive(item.route) && 'bg-hover-icon',
                 isSidebarOpen && 'w-full flex-row justify-start px-4',
                 item.key === 'feedback' && 'mt-auto',
               )}

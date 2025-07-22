@@ -14,6 +14,7 @@ export interface IFolderFile {
   is_default: boolean;
   path: string;
   file_size?: string;
+  process_id?: string;
 }
 
 export interface INoteFile {

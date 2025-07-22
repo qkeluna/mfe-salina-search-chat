@@ -187,7 +187,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
           </div>
 
           <iframe
-            className="w-full h-[calc(100vh-100px)] px-2 !border-0 
+            className="w-full h-[calc(100vh-113px)] !border-0 
           !outline-0 
           !bg-background-main scrollbar rounded-md"
             title="PDF Viewer"

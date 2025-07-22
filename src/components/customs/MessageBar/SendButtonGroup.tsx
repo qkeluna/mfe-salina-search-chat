@@ -153,11 +153,11 @@ const SendButtonGroup = ({
         </div>
       )}
 
-      {selectedAgent && (
+      {selectedAgent && isExpanded && (
         <Button
           id="clear-agents-button-chatroom"
           variant="outline"
-          className="h-8 text-xs font-medium rounded-md md:text-sm bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph"
+          className="h-8 text-xs font-medium rounded-md md:text-sm bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph mr-1"
           size="sm"
           onClick={() => handleClearAgent()}
           disabled={isClearingAgent || disableMessageBar}

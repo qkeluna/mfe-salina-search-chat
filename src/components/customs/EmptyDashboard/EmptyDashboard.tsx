@@ -80,15 +80,31 @@ const EmptyDashboard = ({ create, isLoading, type }: Props) => {
                 setAddToChatroomOpen(true);
               } else if (currentPath === '/chats/projects') {
                 setIsCreateProjectModalOpen(true);
-              } else {
+              }
+              // Highlight the query bar textarea if on workspace route and type is chat
+              else if (
+                currentPath === `/chats/projects/${id}` &&
+                type === 'chat'
+              ) {
+                document.getElementById('query-bar-textarea-projects')?.focus();
+              }
+              // Open the add files dropdown if on workspace route and type is files
+              else if (
+                currentPath === `/chats/projects/${id}` &&
+                type === 'files'
+              ) {
+                document.dispatchEvent(
+                  new CustomEvent('trigger-add-files-dropdown'),
+                );
+              }
+              // Redirect to home if on any other route
+              else {
                 window.location.href = MAIN_ROUTES.HOME;
               }
             }}
             className={cn(
               'text-primary-500 font-semibold underline cursor-pointer text-center',
               isLoading && 'pointer-events-none opacity-50',
-              (type === 'chat' || type === 'files') &&
-                'cursor-default pointer-events-none no-underline',
             )}
           >
             {emptyMessage.cta}
