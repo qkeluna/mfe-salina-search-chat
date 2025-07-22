@@ -91,7 +91,7 @@ const MessagePair = ({
       <div
         className={cn(
           'flex-grow h-full w-full rounded-lg bg-background-main',
-          // isLastMessage && 'pb-[11rem]',
+          isLastMessage && 'rounded-b-none',
           // chatRoomData &&
           //   chatRoomData?.data[0].files &&
           //   chatRoomData?.data[0]?.files?.length > 0 &&

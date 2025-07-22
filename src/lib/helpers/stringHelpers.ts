@@ -132,6 +132,8 @@ export const getHostname = (url: string) => {
 };
 
 export const uploadFileTypeChecker = (name: string) => {
+  if (!name) return 'video';
+
   const match = name.match(EXTENSION_NAME_REGEX);
 
   const lowercaseAudioFiles = AUDIO_FILES.map((file) => file.toLowerCase());

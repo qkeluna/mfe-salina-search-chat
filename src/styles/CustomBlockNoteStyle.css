@@ -1,8 +1,8 @@
 /* Custom CSS to override BlockNote styles */
-/* .bn-container  * {
-  font-family: Courier, monospace !important;
-  font-size: 11px !important;
-} */
+.bn-container  * {
+  font-family: 'Space Mono', Courier, monospace !important;
+  font-size: 12px !important;
+}
 
 .bn-container[data-color-scheme=dark] {
   --bn-colors-editor-background: #2B2A27 !important;

@@ -43,18 +43,18 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const isTranscription =
     pathname.includes('/transcription') || pathname.includes('/transcriptions');
   const isDocumentChatView = pathname.includes('/document');
-  const isFilesRoute = pathname.includes('/files');
+  // const isFilesRoute = pathname.includes('/files');
   const isInEmbedAgentRoute = pathname.includes('/agent/embed');
-  const isInEmbedAgentCustomizePage = pathname === '/agents/embed/instruct-bot';
-  const isInEmbedChatRoute = pathname === '/embed/chat';
-  const isNotes = pathname.includes('/notes');
-  const isInChatHomeRoute = pathname === '/chats';
-  const isInConnectRoute = pathname === MAIN_ROUTES.CONNECT;
+  // const isInEmbedAgentCustomizePage = pathname === '/agents/embed/instruct-bot';
+  // const isInEmbedChatRoute = pathname === '/embed/chat';
+  // const isNotes = pathname.includes('/notes');
+  // const isInChatHomeRoute = pathname === '/chats';
+  // const isInConnectRoute = pathname === MAIN_ROUTES.CONNECT;
   const isInChatPage =
     pathname === '/chats/chat' || pathname === '/chats/document/chat';
   const isLearn = pathname.includes('/learn');
   const isInVideoChat = pathname.includes('/transcriptions/chat');
-  const isInVideoShare = pathname === '/transcriptions/shared';
+  // const isInVideoShare = pathname === '/transcriptions/shared';
 
   const { removeUser, removeSalinaToken } = useAuthStore();
   const { isInactiveModalOpen, setIsInactiveModalOpen } = useMainStore([
@@ -68,22 +68,22 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
 
-  const chat = 'bg-nav-main w-full overflow-y-auto rounded-lg';
-  const chatHome = 'bg-nav-main overflow-hidden w-full rounded-lg';
-  const agents = 'h-screen grid grid-cols-1 w-full overflow-hidden';
-  const defaultClass = `overflow-y-auto h-[calc(100vh-54px)] w-full ${!isDocumentChatView && 'flex flex-col scrollbar'}`;
+  // const chat = 'bg-nav-main w-full overflow-y-auto rounded-lg';
+  // const chatHome = 'bg-nav-main overflow-hidden w-full rounded-lg';
+  // const agents = 'h-screen grid grid-cols-1 w-full overflow-hidden';
+  // const defaultClass = `overflow-y-auto h-[calc(100vh-54px)] w-full ${!isDocumentChatView && 'flex flex-col scrollbar'}`;
 
-  const handleClassName = () => {
-    return isInChatPage &&
-      !pathname.includes('/agents') &&
-      !pathname.includes('/home')
-      ? chat
-      : isInChatHomeRoute || isInConnectRoute
-        ? chatHome
-        : pathname.includes('/agents')
-          ? agents
-          : defaultClass;
-  };
+  // const handleClassName = () => {
+  //   return isInChatPage &&
+  //     !pathname.includes('/agents') &&
+  //     !pathname.includes('/home')
+  //     ? chat
+  //     : isInChatHomeRoute || isInConnectRoute
+  //       ? chatHome
+  //       : pathname.includes('/agents')
+  //         ? agents
+  //         : defaultClass;
+  // };
 
   const handleOnLogout = () => {
     removeUser();
@@ -208,21 +208,22 @@ const MainpageLayout = ({ className, children }: ILayout) => {
 
               {/* Contents */}
               <div
-                className={cn(
-                  `${handleClassName()}`,
-                  isTranscription &&
-                    'bg-transparent rounded-none overflow-hidden h-[calc(100svh)]',
-                  isLearn && 'bg-red-500/0 rounded-none h-[calc(100vh-78px)]',
-                  isFilesRoute && 'rounded-none h-[calc(100vh)] m-0 w-full',
-                  isInEmbedChatRoute && 'bg-transparent rounded-none',
-                  isNotes && ' rounded-none h-[calc(100vh - 100px)] m-0 w-full',
-                  isInVideoShare &&
-                    'bg-input-and-foreground-main mx-0 mt-0 w-[100%] h-[calc(100svh-3rem)]',
-                  isInEmbedAgentCustomizePage &&
-                    'bg-background-100 mx-0 mt-0 w-[100%] h-[calc(100svh-3.5rem)]',
-                  isDocumentChatView &&
-                    'h-[calc(100svh)] !overflow-hidden w-full',
-                )}
+                // className={cn(
+                //   `${handleClassName()}`,
+                //   isTranscription &&
+                //     'bg-transparent rounded-none overflow-hidden h-[calc(100svh)]',
+                //   isLearn && 'bg-red-500/0 rounded-none h-[calc(100vh-78px)]',
+                //   isFilesRoute && 'rounded-none h-[calc(100vh)] m-0 w-full',
+                //   isInEmbedChatRoute && 'bg-transparent rounded-none',
+                //   isNotes && ' rounded-none h-[calc(100vh - 100px)] m-0 w-full',
+                //   isInVideoShare &&
+                //     'bg-input-and-foreground-main mx-0 mt-0 w-[100%] h-[calc(100svh-3rem)]',
+                //   isInEmbedAgentCustomizePage &&
+                //     'bg-background-100 mx-0 mt-0 w-[100%] h-[calc(100svh-3.5rem)]',
+                //   isDocumentChatView &&
+                //     'h-[calc(100svh)] !overflow-hidden w-full',
+                // )}
+                className="main-container h-[91dvh]"
               >
                 {children}
                 <Toaster />

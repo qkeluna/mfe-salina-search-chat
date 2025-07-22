@@ -1,8 +1,7 @@
 import { Input } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-import { bebotUploadService } from '@/dataServices/bebot/upload';
-import useUpload from '@/hooks/useUpload';
+import { convertFilesToUploadedFileProps } from '@/lib/helpers/fileConverter';
 import { errorLang } from '@/lib/lang/errorLang';
 import { homeLang } from '@/lib/lang/homeLang';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -10,9 +9,9 @@ import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
-import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
+import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
@@ -32,17 +31,20 @@ const ProjectMessageBar = ({
     'selectedModelObject',
   ]);
   const { fileList, setFileList } = useFileStore();
-  const { logsParameter: geoInfo } = useLogStore();
   const { setRefetchSingleProject } = useProjectStore([
     'setRefetchSingleProject',
   ]);
   const { chatModels, setQuery } = useChatroomStore();
+  const { setUploadToApp } = useUploadStore();
 
   // States
   const [userQuery, setUserQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [fileUploadType, setFileUploadType] = useState<'video' | 'file'>(
+    'file',
+  );
 
   // Refs
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -50,18 +52,14 @@ const ProjectMessageBar = ({
   const hiddenFileInput = useRef<HTMLInputElement>(null);
 
   // Hooks
-  const { handleSelectFile } = useUpload();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   // Services and Mutations
   const { createChatRoom, getChatroomModels } = bebotChatroomService();
-  const { upload } = bebotUploadService();
 
   const { mutateAsync: createChatroomMutation, isLoading: isCreatingChatroom } =
     useMutation(createChatRoom);
-  const { mutateAsync: uploadMutation, isLoading: isFileUploading } =
-    useMutation(upload);
 
   // Auto-resize textarea
   const autoResizeTextarea = () => {
@@ -94,54 +92,6 @@ const ProjectMessageBar = ({
     }, 300);
   }, []);
 
-  // Handle uploading files and redirecting to the chat page
-  const handleUpload = async (file: File[]) => {
-    try {
-      const response = await uploadMutation({
-        file_upload: file,
-        platform: 'unified',
-        logs_parameter: geoInfo
-          ? {
-              ip: geoInfo.ip,
-              city: geoInfo.city,
-              region: geoInfo.region,
-              country: geoInfo.country,
-              country_name: geoInfo.country_name,
-              country_code: geoInfo.country_code,
-              country_code_iso3: geoInfo.country_code_iso3,
-              latitude: geoInfo.latitude,
-              longitude: geoInfo.longitude,
-            }
-          : undefined,
-      });
-
-      if (userQuery !== '') {
-        sessionStorage.setItem('query', userQuery);
-        sessionStorage.setItem('projectId', projectIdToFetch);
-        setQuery(userQuery);
-      }
-
-      queryClient.invalidateQueries('infinite_projects');
-      setRefetchSingleProject(true);
-
-      navigate(
-        `${MAIN_ROUTES.CHAT}?file=${encodeURIComponent(
-          response.data.files[0].file_name,
-        )}&rid=${response.data.chat_room_id}${selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''}`,
-        {
-          replace: true,
-        },
-      );
-    } catch (error: any) {
-      toast({
-        title: 'Error uploading files',
-        description: error.response?.data.message || errorLang.tryAgain,
-        variant: 'destructive',
-        duration: 3000,
-      });
-    }
-  };
-
   // Handles creating a chatroom redirecting to the chat page
   const handleCreateChatroom = async () => {
     try {
@@ -154,6 +104,19 @@ const ProjectMessageBar = ({
       });
 
       if (response.data) {
+        if (fileList.length > 0) {
+          const uploadedFileProps =
+            await convertFilesToUploadedFileProps(fileList);
+
+          setUploadToApp({
+            UploadedFiles: uploadedFileProps,
+            uploadedTo: 'chat',
+            currentChatRoomId: response.data,
+          });
+
+          setFileList([]);
+        }
+
         setRefetchSingleProject(true);
 
         queryClient.invalidateQueries('infinite_projects');
@@ -181,11 +144,9 @@ const ProjectMessageBar = ({
 
   // Main handler for sending messages
   const handleSend = async () => {
-    if (isCreatingChatroom || isFileUploading) return;
+    if (isCreatingChatroom) return;
 
-    if (fileList.length > 0) {
-      await handleUpload(fileList);
-    } else if (userQuery.trim()) {
+    if (userQuery.trim() || fileList.length > 0) {
       await handleCreateChatroom();
     }
 
@@ -223,12 +184,47 @@ const ProjectMessageBar = ({
   // End of textarea handlers
 
   // File attachment button handlers
-  const handleFileAttachment = () => {
-    if (hiddenFileInput && hiddenFileInput.current) {
-      hiddenFileInput.current.click();
+  // Only allows one file to be uploaded at a time and replaces the entire list with the new file
+  const handleSingleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setFileList([file]);
+    }
+
+    if (hiddenFileInput.current) {
+      hiddenFileInput.current.value = '';
     }
   };
 
+  // Gets the accepted file types for the file input
+  const getAcceptedFileTypes = (uploadType: 'video' | 'file') => {
+    let acceptedFiles = '';
+
+    if (uploadType === 'file') {
+      acceptedFiles +=
+        'application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.presentationml.presentation, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/plain, ';
+    }
+
+    if (uploadType === 'video') {
+      acceptedFiles +=
+        'video/aac, video/avi, video/flac, video/flv, audio/x-m4a, video/m4v, video/mov, audio/mp3, video/mp4, video/ogg, video/ogv, video/wav, video/webm, video/wmv, ';
+    }
+
+    return acceptedFiles.slice(0, -2); // Remove trailing comma and space
+  };
+
+  const handleFileAttachment = (uploadType?: 'video' | 'file') => {
+    const currentUploadType = uploadType || fileUploadType;
+
+    if (uploadType && uploadType !== fileUploadType) {
+      setFileUploadType(uploadType);
+    }
+
+    if (hiddenFileInput && hiddenFileInput.current) {
+      hiddenFileInput.current.accept = getAcceptedFileTypes(currentUploadType);
+      hiddenFileInput.current.click();
+    }
+  };
   // Removes a file from the file list
   const handleRemoveFile = (name: string) => {
     const filteredFiles = fileList.filter((f) => f.name !== name);
@@ -260,14 +256,14 @@ const ProjectMessageBar = ({
         ease: [0.4, 0, 0.2, 1],
       }}
       className={cn(
-        'relative flex flex-col items-start w-full max-w-[706px] min-h-[110px] p-4 rounded-lg border border-stroke-main bg-input-and-foreground-main shadow-messageBar transition-all duration-300 ease-in-out',
+        'relative flex flex-col items-start w-full min-h-[110px] p-4 rounded-lg border border-stroke-main bg-input-and-foreground-main shadow-messageBar transition-all duration-300 ease-in-out',
         isFocused && 'shadow-messageBarFocused',
       )}
     >
       {/* Input Area */}
       <div className="flex-1 relative w-full">
         <textarea
-          id="query-bar-textarea-home"
+          id="query-bar-textarea-projects"
           ref={textareaRef}
           value={userQuery}
           onChange={handleQueryChange}
@@ -306,19 +302,19 @@ const ProjectMessageBar = ({
             fileList={fileList}
             chatroomIdFromParams=""
             refetchChatroom={() => {}}
-            disableMessageBar={isCreatingChatroom || isFileUploading}
+            disableMessageBar={isCreatingChatroom}
             handleFileAttachment={handleFileAttachment}
           />
         </div>
 
         {/* Model Selection, Mic, and Send Button */}
         <SendButtonGroup
-          isCreatingChatroom={isCreatingChatroom || isFileUploading}
+          isCreatingChatroom={isCreatingChatroom}
           handleSend={handleSend}
           query={userQuery}
           fileList={fileList}
           isExpanded
-          disableMessageBar={isCreatingChatroom || isFileUploading}
+          disableMessageBar={isCreatingChatroom}
           id=""
           refetch={() => {}}
           handleSetUserMessageFromMic={(message) => {
@@ -349,10 +345,10 @@ const ProjectMessageBar = ({
         id="file-input-home"
         type="file"
         multiple={false}
-        onChange={(e) => handleSelectFile(e)}
+        onChange={(e) => handleSingleFileUpload(e)}
         ref={hiddenFileInput}
         className="hidden"
-        accept="application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.presentationml.presentation, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/plain"
+        accept={getAcceptedFileTypes(fileUploadType)}
       />
     </motion.div>
   );

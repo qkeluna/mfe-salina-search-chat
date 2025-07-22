@@ -98,12 +98,12 @@ const MakeWithAiDashboard = () => {
   return (
     <div
       className={cn(
-        'bg-nav-main rounded-lg grid grid-cols-[300px_minmax(0px,_1fr)_0px] text-text-paragraph gap-2',
-        isDesktop && 'grid-cols-[350px_minmax(0px,_1fr)_0px]',
-        !showMakeWithAiContent && 'grid grid-cols-[30px_minmax(0px,_1fr)_0px]',
+        'bg-nav-main rounded-lg grid grid-cols-[300px_minmax(0px,_1fr)] text-text-paragraph gap-2',
+        isDesktop && 'grid-cols-[350px_minmax(0px,_1fr)]',
+        !showMakeWithAiContent && 'grid grid-cols-[30px_minmax(0px,_1fr)]',
         isDesktop &&
           !showMakeWithAiContent &&
-          'grid-cols-[30px_minmax(0px,_1fr)_0px]',
+          'grid-cols-[30px_minmax(0px,_1fr)]',
       )}
     >
       <div

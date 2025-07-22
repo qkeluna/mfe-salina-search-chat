@@ -157,7 +157,7 @@ const ShareChat = () => {
 
   if (isLoading) {
     return (
-      <div className="h-screen w-screen -mt-20 flex justify-center items-center bg-input-and-foreground-main">
+      <div className="h-[91dvh] w-screen -mt-20 flex justify-center items-center bg-background-main rounded-lg">
         <AnimatedLoader
           className="!me-0 aspect-square text-text-paragraph"
           height={25}
@@ -169,7 +169,7 @@ const ShareChat = () => {
 
   if (isWaitingContinueChat) {
     return (
-      <div className="h-screen w-screen -mt-20 flex justify-center items-center bg-input-and-foreground-main" />
+      <div className="h-[91dvh] w-screen -mt-20 flex justify-center items-center bg-background-main rounded-lg" />
     );
   }
 
@@ -178,7 +178,7 @@ const ShareChat = () => {
   }
 
   return (
-    <div className="relative flex justify-center w-full bg-input-and-foreground-main h-screen">
+    <div className="relative flex justify-center w-full bg-background-main rounded-lg h-[91dvh]">
       <div
         className={cn(
           'w-full rounded-md justify-center flex overflow-x-hidden h-[calc(100vh-150px)] px-4 2xl:px-[400px] pt-3 scrollbar',

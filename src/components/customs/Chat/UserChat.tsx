@@ -348,19 +348,9 @@ const UserChat = ({
               )
             )}
 
-            {!isLoading && (
-              <span className="mr-2 text-right text-xxs text-placeholder-dark">
-                {duration > 7
-                  ? DateTime.fromISO(createdDate || '')
-                      .plus({ hour: 8 })
-                      .toLocaleString()
-                  : relativeDateCreated}
-              </span>
-            )}
-
             {handleChatFeedback && handleDeleteChat && !isShare && !file && (
               <MessageActions
-                className="items-start justify-start hidden"
+                className="items-start justify-start"
                 handleDeleteChat={handleDeleteChat}
                 chatId={id}
                 innerText={currentRef?.current?.innerText}
@@ -372,6 +362,16 @@ const UserChat = ({
                 isDeleting={isDeleting}
                 messagePair={messagePair}
               />
+            )}
+
+            {!isLoading && (
+              <span className="text-left text-xxs opacity-40 text-text-paragraph">
+                {duration > 7
+                  ? DateTime.fromISO(createdDate || '')
+                      .plus({ hour: 8 })
+                      .toLocaleString()
+                  : relativeDateCreated}
+              </span>
             )}
           </div>
         </div>

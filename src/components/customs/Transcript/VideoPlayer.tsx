@@ -7,8 +7,11 @@ import { memo, useEffect, useRef } from 'react';
 import videoJS from 'video.js';
 import 'video.js/dist/video-js.css';
 
+import { cn } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import '@/styles/videojs.css';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { useLocation } from 'react-router-dom';
 
 // Define the options type based on the Video.js documentation
 
@@ -148,6 +151,9 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
   const playerRef = useRef<any>(null);
   const animationFrameId = useRef<number>();
 
+  const { pathname } = useLocation();
+  const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
+
   // const [isLoading, setIsLoading] = useState(false);
 
   // const { transcodedData } = useVideoStore(['transcodedData']);
@@ -169,9 +175,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         uploadFileTypeChecker(videoDetails?.transcription_name) === 'audio';
 
       const videoElement = document.createElement('video-js');
-      // const videoElement = document.createElement(
-      //   options.sources[0].type.includes('audio') ? 'audio' : 'video-js',
-      // );
 
       videoElement.classList.add('vjs-big-play-centered', 'vjs-theme-city'); // Add video-specific classes
       if (mediaType) {
@@ -188,15 +191,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         videoJS.log('player is ready');
         onReady && onReady(player);
       }) as any;
-
-      // player.on('seeking', function () {
-      //   player.currentTime(player.previousTime_); // Reset to the last recorded time
-      // });
-
-      // player.on('seeking', (event: any) => {
-      //   event.preventDefault();
-      //   console.log(event);
-      // });
 
       player.on('ready', () => {
         // Change the SVG of the existing play button
@@ -216,15 +210,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
         const captionsButton = player.controlBar.getChild('SubsCapsButton');
         const pip = player.controlBar.getChild('PictureInPictureToggle');
-        // const chapterButton = player.controlBar.getChild('ChaptersButton');
-
-        // const as = document.querySelector('.vjs-chapters-button');
-
-        // const a = chapterButton.el().childNodes[1].childNodes[0].classList;
-        // a.add('scrollbar');
-        // console.log(a);
-
-        // console.log(as?.childNodes[1], chapterButton.el().childNodes[1]);
 
         const pipSvg = pip.el().childNodes[1];
         const svg = captionsButton.el().childNodes[0].childNodes[1];
@@ -303,10 +288,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
       player.on('pause', () => {
         player.bigPlayButton.show();
-        // controlbarChildren[1].show();
-        // controlbarChildren[2].hide();
-
-        // console.log(controlbarChildren);
 
         const pausedButton = controlbarChildren.filter(
           (button: any) => button.options_.name_ === 'customPausedButton',
@@ -391,76 +372,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         buttonName: 'customPlayforwardButton',
       });
 
-      // player.on('loadstart', () => {
-      //   console.log('Video started loading');
-      //   setIsLoading(true);
-      // });
-
-      // player.on('canplay', () => {
-      //   console.log('Video can play now');
-      //   setIsLoading(false); // Video is ready to play
-      // });
-
-      // add button on controler
-      //       const fullscreen = player.controlBar.getChild('FullscreenToggle');
-      //       const index = player.controlBar.children().indexOf(fullscreen);
-
-      //       createCustomButton({
-      //         player,
-      //         innerHTML: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-      // <path d="M8.33203 12C8.33203 12 12.332 9.05407 12.332 8C12.332 6.94587 8.33203 4 8.33203 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      // <path d="M3.668 12C3.668 12 7.66797 9.05407 7.66797 8C7.66797 6.94587 3.66797 4 3.66797 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      // </svg>`,
-      //         onClick: () => {
-      //           const captionsButton = controlbarChildren.filter(
-      //             (button: any) => button.options_.name === 'SubsCapsButton',
-      //           );
-
-      //           const newDiv = document.createElement('div');
-      //           console.log('mouseenter');
-      //           newDiv.classList.add('customDiv');
-
-      //           // Insert the new div inside the hoverDiv
-      //         },
-      //         onMouseEnter: () => {
-      //           const captionsButton = controlbarChildren.filter(
-      //             (button: any) => button.options_.name === 'SubsCapsButton',
-      //           );
-
-      //           const customControlButton = document.querySelector(
-      //             '.custom-captions-button',
-      //           );
-      //           const customDiv = document.createElement('div');
-      //           customDiv.classList.add('customDiv');
-
-      //           customControlButton?.appendChild(customDiv);
-
-      //           console.log(captionsButton);
-
-      //           <div className="size-[10rem]">asd</div>;
-      //         },
-
-      //         onMouseLeave: () => {},
-      //         additionalClassname: 'custom-captions-button',
-      //         index,
-      //         buttonName: 'asdd',
-      //       });
-
-      // console.log(fullscreen, index);
-
-      // myButtonDom.addEventListener('mouseenter', () => {
-      //   console.log(player.textTracks()); // Log available text tracks on hover
-      // });
-
-      // const updateTime = () => {
-      //   if (player) {
-      //     // setCurrentTime(playerRef.current.currentTime());
-
-      //     console.log(player.currentTime());
-      //   }
-      // };
-      // const timeUpdateInterval = setInterval(updateTime, 1000);
-
       playerRef.current = player;
     }
   }, [options, onReady]);
@@ -491,8 +402,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     removeAllTracks(player);
 
     if (player && options.tracks.length !== 0) {
-      // const existingTracks = player.textTracks();
-      // // player.removeRemoteTextTrack(existingTracks[existingTracks.length - 1]);
       options.tracks.forEach((track) => {
         if (!trackExists(player, track.srclang)) {
           player.addRemoteTextTrack(track);
@@ -517,24 +426,11 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     }
   }, [options.tracks]);
 
-  // const handleJumpToTime = () => {
-  //   const player = playerRef.current;
-  //   console.log({ player });
-  //   if (player) {
-  //     player.currentTime(10); // Jump to 10 seconds
-  //     player.play();
-  //   }
-  // };
-
   // Dispose the Video.js player when the functional component unmounts
   useEffect(() => {
     const player = playerRef.current;
 
     return () => {
-      // window.removeEventListener('keydown', (event) =>
-      //   handleKeydown(event, playerRef.current),
-      // );
-
       if (player && !player.isDisposed()) {
         player.dispose();
         playerRef.current = null;
@@ -543,17 +439,15 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     };
   }, []);
 
-  // useEffect(() => {
-  //   const player = playerRef.current;
-  //   if (jumpTime && player) {
-  //     player.currentTime(jumpTime);
-  //     setJumpTime(0);
-  //   }
-  // }, [jumpTime]);
-
   return (
     <div data-vjs-player className="size-full ">
-      <div ref={videoRef} className="size-full video-container" />
+      <div
+        ref={videoRef}
+        className={cn(
+          'size-full video-container',
+          isInProjectRoute && 'bg-nav-main rounded-lg',
+        )}
+      />
     </div>
   );
 };

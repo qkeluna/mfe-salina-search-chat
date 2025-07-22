@@ -17,7 +17,6 @@ import { BlockNoteView, useCreateBlockNote } from '@blocknote/react';
 import { debounce } from 'lodash';
 import { MutableRefObject, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import EditorToolbars from './EditorToolbars';
 
 type Props = {
   paragraphArray: MutableRefObject<Map<number, string[]>>;
@@ -68,7 +67,7 @@ const MarkdownBlock = ({
   const editor = useCreateBlockNote({
     domAttributes: {
       editor: {
-        style: 'padding-right: 10px;',
+        style: 'padding-inline: 20px;',
       },
     },
   });
@@ -264,9 +263,7 @@ const MarkdownBlock = ({
           sideMenu={false}
           onFocus={handleEditorFocus}
           onBlur={handleEditorBlur}
-        >
-          <EditorToolbars />
-        </BlockNoteView>
+        />
       ) : (
         <div className="bg-red-500/0 w-full flex justify-start items-center">
           <LazyLoader2 />

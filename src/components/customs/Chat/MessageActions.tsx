@@ -8,7 +8,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useTheme } from '@/providers/ThemeProvider';
 import { copyText } from '@/lib/helpers/copyText';
 import {
   IChatFeedbackRequestPayload,
@@ -16,6 +15,7 @@ import {
   MessageType,
 } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -100,7 +100,7 @@ const MessageActions = ({
   }, [openDeleteMessageDialog]);
 
   return (
-    <div className={`flex ${className} gap-1.5 items-center mt-4`}>
+    <div className={cn('flex gap-1.5 items-center mt-4', className)}>
       {isAssistant && (
         <>
           <TooltipWrapper side="bottom" content="Good response">

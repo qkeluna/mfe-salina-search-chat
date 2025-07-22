@@ -118,36 +118,33 @@ const UploadCardUI = ({
   const handleInsertFilesInProject = async (fileId: string) => {
     if (!selectedProject || !fileId) return;
 
-    updateProjectMutation(
-      {
+    try {
+      await updateProjectMutation({
         id: selectedProject.id!,
         add_files: [fileId],
-      },
-      {
-        onSuccess: async () => {
-          setRefetchSingleProject(true);
-          await queryClient.invalidateQueries('infinite_projects');
+      });
 
-          toast({
-            variant: 'success',
-            title: toastLang.success,
-            description: 'Files have been added to the project',
-            duration: 3000,
-          });
-        },
-        onError: (error: any) => {
-          toast({
-            variant: 'destructive',
-            title: toastLang.error,
-            description: error.response?.data.message || errorLang.tryAgain,
-            duration: 3000,
-          });
-        },
-        onSettled: () => {
-          setRefetchSingleProject(false);
-        },
-      },
-    );
+      setRefetchSingleProject(true);
+      await queryClient.invalidateQueries('infinite_projects');
+
+      toast({
+        variant: 'success',
+        title: toastLang.success,
+        description: 'File has been added to the project',
+        duration: 3000,
+      });
+
+      setTimeout(() => {
+        setRefetchSingleProject(false);
+      }, 1000);
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: toastLang.error,
+        description: error.response?.data?.message || errorLang.tryAgain,
+        duration: 3000,
+      });
+    }
   };
 
   const loadFfmpeg = async () => {

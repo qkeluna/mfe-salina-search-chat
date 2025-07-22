@@ -48,11 +48,11 @@ import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import ProgressBar from '../ProgressBar/ProgressBar';
-import { TooltipWrapper } from '../Wrappers';
 import Avatar from '../Chat/Avatar';
+import ProgressBar from '../ProgressBar/ProgressBar';
 import ActivityCardProgress from '../Sidebar/ActivitySidebar/ActivityCardProgress';
 import { ActivityFileCardLoadingLogo } from '../Sidebar/ActivitySidebar/ActivityUploadLoadingLogo';
+import { TooltipWrapper } from '../Wrappers';
 
 type RedirectPath = {
   path: string;
@@ -184,36 +184,33 @@ const UploadCard = ({
   const handleInsertFilesInProject = async () => {
     if (!selectedProject) return;
 
-    updateProjectMutation(
-      {
+    try {
+      await updateProjectMutation({
         id: selectedProject.id!,
         add_files: [fileId],
-      },
-      {
-        onSuccess: async () => {
-          setRefetchSingleProject(true);
-          await queryClient.invalidateQueries('infinite_projects');
+      });
 
-          toast({
-            variant: 'success',
-            title: toastLang.success,
-            description: 'Files have been added to the project',
-            duration: 3000,
-          });
-        },
-        onError: (error: any) => {
-          toast({
-            variant: 'destructive',
-            title: toastLang.error,
-            description: error.response?.data.message || errorLang.tryAgain,
-            duration: 3000,
-          });
-        },
-        onSettled: () => {
-          setRefetchSingleProject(false);
-        },
-      },
-    );
+      setRefetchSingleProject(true);
+      await queryClient.invalidateQueries('infinite_projects');
+
+      toast({
+        variant: 'success',
+        title: toastLang.success,
+        description: 'File has been added to the project',
+        duration: 3000,
+      });
+
+      setTimeout(() => {
+        setRefetchSingleProject(false);
+      }, 1000);
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: toastLang.error,
+        description: error.response?.data?.message || errorLang.tryAgain,
+        duration: 3000,
+      });
+    }
   };
 
   // *filtering the upload either success or fail

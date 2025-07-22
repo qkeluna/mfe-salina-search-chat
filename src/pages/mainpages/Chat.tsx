@@ -141,8 +141,6 @@ const Chat = () => {
   } = useChatroomStore();
 
   const {
-    showAgentSidebar,
-    showFilesSidebar,
     selectedModel,
     generateImage,
     share,
@@ -162,8 +160,6 @@ const Chat = () => {
     activeIcon,
     setActiveIcon,
   } = useMainStore([
-    'showAgentSidebar',
-    'showFilesSidebar',
     'selectedModel',
     'generateImage',
     'share',
@@ -298,7 +294,6 @@ const Chat = () => {
   const [timelineData, setTimelineData] = useState<ActivityItem[]>([
     // ...activitySidebarSampleData,
   ]);
-  const [parentX, setParentX] = useState(0);
 
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
@@ -1873,20 +1868,6 @@ const Chat = () => {
     setCurrentFileId(undefined);
   }, []);
 
-  useEffect(() => {
-    if (showPdfViewer) {
-      if (showAgentSidebar || showNotes || showFilesSidebar) {
-        setParentX(0);
-      } else {
-        setParentX(-6);
-      }
-    } else if (showAgentSidebar || showNotes || showFilesSidebar) {
-      setParentX(-6);
-    } else {
-      setParentX(0);
-    }
-  }, [showAgentSidebar, showFilesSidebar, showNotes, showPdfViewer]);
-
   // Get chatroom models
   useEffect(() => {
     if (chatModels.length === 0) {
@@ -1903,13 +1884,7 @@ const Chat = () => {
   }
 
   return (
-    <div
-      className="w-full overflow-hidden"
-      style={{
-        transition: 'transform 0.3s',
-        transform: `translateX(${parentX}px)`,
-      }}
-    >
+    <div className="w-full overflow-hidden rounded-lg bg-nav-main">
       <div className="relative flex flex-col items-start w-full border-0 md:flex-row">
         <ResizablePanelGroup
           id="resizable-panel-chat-main"
@@ -1923,10 +1898,7 @@ const Chat = () => {
             order={1}
           >
             <div className="flex-1 w-full">
-              <div
-                // style={{ paddingBottom: `${clientHeight}px` }}
-                className="bg-nav-main h-[calc(100vh-60px)] flex flex-col-reverse items-center justify-start rounded-lg relative"
-              >
+              <div className="bg-nav-main h-[calc(100vh-69px)] flex flex-col-reverse items-center justify-start rounded-lg relative">
                 <div className="flex flex-col-reverse w-full h-full">
                   <div
                     ref={chatRef}
@@ -1999,11 +1971,11 @@ const Chat = () => {
                               uploadToApp.uploadedTo === 'chat') && (
                               <div
                                 className={cn(
-                                  'flex items-stretch relative w-full snap-mandatory snap-y bg-input-and-foreground-main min-h-[calc(100vh-140px)]',
+                                  'flex items-stretch relative w-full snap-mandatory snap-y bg-nav-main min-h-[calc(100vh-140px)]',
                                   messages.length > 1 && 'pt-4',
                                 )}
                               >
-                                <div className="flex-grow w-full">
+                                <div className="flex-grow w-full bg-background-main rounded-lg">
                                   <div className="flex-col max-w-[600px] mx-auto pt-10 max-[1100px]:px-4">
                                     {uploadToApp.UploadedFiles.map((item) => {
                                       return (
@@ -2169,7 +2141,7 @@ const Chat = () => {
                 >
                   <motion.div
                     className={cn(
-                      'w-full h-[calc(100vh-64px)] right-auto relative',
+                      'w-full h-[calc(100vh-69px)] right-auto relative',
                       (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
                       isPortrait && 'w-[80%]',
                     )}
@@ -2191,7 +2163,7 @@ const Chat = () => {
               ) : (
                 <motion.div
                   className={cn(
-                    'w-[392px] h-[calc(100vh-64px)] right-auto relative',
+                    'w-[392px] h-[calc(100vh-69px)] right-auto relative',
                     (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
                     isPortrait && 'w-[80%]',
                   )}

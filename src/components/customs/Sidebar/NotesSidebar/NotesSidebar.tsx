@@ -211,7 +211,7 @@ const TranscriptNotes = () => {
               </div>
             </div>
           </div>
-          <div className="h-[calc(100vh-166px)] pb-2 scrollbar border-t border-stroke-card pt-6 px-6">
+          <div className="h-full pb-2 scrollbar border-t border-stroke-card pt-6 px-6">
             <AllNotes />
           </div>
         </div>

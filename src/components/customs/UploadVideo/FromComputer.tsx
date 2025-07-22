@@ -11,6 +11,7 @@ import SelectedVideo from '@/components/customs/UploadVideo/SelectedVideo';
 import { Button } from '@/components/ui';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { MINIMUM_DURATION } from '@/lib/constants';
+import { convertFilesToUploadedFileProps } from '@/lib/helpers/fileConverter';
 import {
   fileTypeChecker,
   secondsToDuration,
@@ -27,6 +28,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { CaretRightIcon } from '@radix-ui/react-icons';
 import { ChangeEvent, DragEvent, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import BodyText from '../Typography/BodyText';
 import Flex from '../Wrappers/Flex';
 
@@ -55,7 +57,10 @@ const FromComputer = ({
   const { user } = useAuthStore();
 
   const { closeModal } = useMainStore(['closeModal']);
-  const { setUploadFileModalOpen } = useChatStore(['setUploadFileModalOpen']);
+  const { setUploadFileModalOpen, setUploadVideoModalOpen } = useChatStore([
+    'setUploadFileModalOpen',
+    'setUploadVideoModalOpen',
+  ]);
 
   const {
     resetState,
@@ -70,6 +75,9 @@ const FromComputer = ({
   const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [dragging, setDragging] = useState<boolean>(false);
+
+  const [searchParams] = useSearchParams();
+  const chatroomIdFromParams = searchParams.get('rid');
 
   /**
    * Checks if a file can be uploaded based on various conditions.
@@ -266,7 +274,7 @@ const FromComputer = ({
           transcription_name: file?.name || '',
         },
         {
-          onSuccess: (response) => {
+          onSuccess: async (response) => {
             let upload: UploadCardProps;
 
             if (isVideo) {
@@ -287,12 +295,24 @@ const FromComputer = ({
               };
             }
 
-            addUploadFile(upload);
-            resetState();
-            closeModal();
-            setLoading(true);
-            // setIsUploadToManifest(!isUploadToManifest);
-            // persistFileUploadManifest(response.process_id, uploadManifest);
+            if (uploadFrom === 'myFiles') {
+              addUploadFile(upload);
+              resetState();
+              closeModal();
+              setLoading(true);
+            } else {
+              const uploadedFileProps = await convertFilesToUploadedFileProps([
+                upload.upload.file,
+              ]);
+
+              setUploadToApp({
+                UploadedFiles: uploadedFileProps,
+                uploadedTo: 'chat',
+                currentChatRoomId: chatroomIdFromParams || '',
+              });
+
+              setUploadVideoModalOpen(false);
+            }
           },
         },
       );

@@ -59,7 +59,7 @@ const SideMenuContent = (props: any) => {
         </button>
       </TooltipWrapper>
 
-      <TooltipWrapper side="bottom" content="Drag to move">
+      <TooltipWrapper side="right" content="Drag to move">
         <button
           ref={dragHandleButtonRef}
           onMouseDown={handleDragHandleButtonMouseDown}

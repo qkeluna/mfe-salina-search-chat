@@ -1,3 +1,5 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
@@ -8,11 +10,13 @@ import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IProject } from '@/lib/typings/IProject';
 import { cn } from '@/lib/utils';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
 import { TooltipWrapper } from '../Wrappers';
+import SelectedFileModal from './SelectedFileModal';
 
 interface Props {
   selectedProject: IProject;
@@ -24,6 +28,8 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
   const { setRefetchSingleProject } = useProjectStore([
     'setRefetchSingleProject',
   ]);
+  const { setModalConfig } = useMainStore(['setModalConfig']);
+
   const { updateProjectFiles } = projectHistoryService();
   const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
 
@@ -115,7 +121,10 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
                   id={`trash-project-button-${file._id}`}
                   variant="ghost"
                   className="size-4 p-0 flex items-center justify-center hover:bg-stroke-main"
-                  onClick={() => handleRemoveFile(file._id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemoveFile(file._id);
+                  }}
                   disabled={
                     isUpdateProjectLoading && selectedFileId === file._id
                   }
@@ -141,6 +150,13 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
             'h-[100px] flex flex-col gap-4 p-4 cursor-pointer bg-input-and-foreground-main rounded-lg border border-stroke-main transition-all duration-300 hover:bg-background-main hover:shadow-lg',
             selectedFileId === file._id && 'bg-background-main shadow-lg',
           )}
+          onClick={() =>
+            setModalConfig({
+              modalOpen: true,
+              modalChildren: <SelectedFileModal selectedFile={file} />,
+              modalClass: 'w-[min(90%,39.2rem)] p-0 overflow',
+            })
+          }
         >
           <div className="flex flex-col gap-1">
             <p
@@ -164,7 +180,10 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
                 id={`trash-project-button-${file._id}`}
                 variant="ghost"
                 className="size-4 p-0 flex items-center justify-center hover:bg-stroke-main"
-                onClick={() => handleRemoveFile(file._id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleRemoveFile(file._id);
+                }}
                 disabled={isUpdateProjectLoading && selectedFileId === file._id}
                 loading={isUpdateProjectLoading && selectedFileId === file._id}
               >

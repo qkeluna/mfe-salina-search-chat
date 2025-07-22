@@ -18,6 +18,7 @@ import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import { InfoIcon, PlusIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import UploadCard from '../MyFiles/UploadCard';
 import UploadCardUI from '../MyFiles/UploadCardUI';
 import Heading from '../Typography/Heading';
@@ -32,6 +33,8 @@ const ProjectKnowledge = () => {
   const { setAddMyFilesModalOpen } = useMyFilesStore();
   const { uploadToApp, uploadFiles } = useUploadStore();
   const { user } = useAuthStore();
+
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const filteredUploadFiles = uploadFiles.filter(
     (file) => file.user_id === user._id && file.status !== 'COMPLETED',
@@ -55,6 +58,24 @@ const ProjectKnowledge = () => {
     return 'bg-[#0066FF]'; // Default color
   };
 
+  useEffect(() => {
+    const handleDropdownClick = () => {
+      setIsDropdownOpen(true);
+    };
+
+    document.addEventListener(
+      'trigger-add-files-dropdown',
+      handleDropdownClick,
+    );
+
+    return () => {
+      document.removeEventListener(
+        'trigger-add-files-dropdown',
+        handleDropdownClick,
+      );
+    };
+  }, []);
+
   return (
     <AnimatePresence mode="popLayout">
       <motion.div
@@ -77,34 +98,27 @@ const ProjectKnowledge = () => {
             Project Knowledge
           </Heading>
 
-          <DropdownMenu>
+          <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
             <DropdownMenuTrigger asChild>
-              <DropdownMenuTrigger className="ml-auto" asChild>
-                <Button
-                  id="add-files-button-projects"
-                  variant="default"
-                  className="py-1 px-2 rounded-lg text-white font-medium text-sm hover:text-white"
-                  disabled={uploadToApp.UploadedFiles.length > 0}
-                  icon={
-                    <PlusIcon width={16} height={16} className="text-white" />
-                  }
-                  onClick={() => {
-                    setAddMyFilesModalOpen(true);
-                  }}
-                >
-                  Add Files
-                </Button>
-              </DropdownMenuTrigger>
+              <Button
+                id="add-files-button-projects"
+                variant="default"
+                className="py-1 px-2 rounded-lg text-white font-medium text-sm hover:text-white focus:outline-none focus:ring-0 focus-visible:ring-transparent"
+                disabled={uploadToApp.UploadedFiles.length > 0}
+                icon={
+                  <PlusIcon width={16} height={16} className="text-white" />
+                }
+              >
+                Add Files
+              </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuGroup>
                 <DropdownMenuItem
-                  data-testid="my-files-button-chatroom"
-                  id="my-files-button-chatroom"
+                  data-testid="my-files-button-projects"
+                  id="my-files-button-projects"
                   onClick={() => {
                     setAddMyFilesModalOpen(true);
-
-                    // handleVideoControls({ playVideo: false });
                   }}
                   className="gap-2 cursor-pointer"
                 >
@@ -112,8 +126,8 @@ const ProjectKnowledge = () => {
                   {homeLang.searchBar.myFilesLabel}
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  data-testid="add-file-button-chatroom"
-                  id="add-file-button-chatroom"
+                  data-testid="add-file-button-projects"
+                  id="add-file-button-projects"
                   onClick={() => {
                     setModalConfig({
                       modalChildren: (
@@ -133,11 +147,13 @@ const ProjectKnowledge = () => {
                   {homeLang.searchBar.fileLabel}
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  data-testid="upload-video-button-chatroom"
-                  id="upload-video-button-chatroom"
+                  data-testid="upload-video-button-projects"
+                  id="upload-video-button-projects"
                   onClick={() => {
                     setModalConfig({
-                      modalChildren: <UploadVideo canUploadVideos />,
+                      modalChildren: (
+                        <UploadVideo canUploadVideos uploadFrom="myFiles" />
+                      ),
                       modalOpen: true,
                       modalClass: 'w-full max-w-[570px]',
                     });
@@ -169,7 +185,11 @@ const ProjectKnowledge = () => {
               Set project instructions
             </Button>
 
-            <TooltipWrapper content="Set project instructions" side="bottom">
+            <TooltipWrapper
+              content="Set custom instructions to guide Claude's responses for this project"
+              side="bottom"
+              parentContentClassname="max-w-[220px]"
+            >
               <InfoIcon width={16} height={16} className="text-icon-main" />
             </TooltipWrapper>
           </div>

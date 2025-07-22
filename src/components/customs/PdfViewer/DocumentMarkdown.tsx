@@ -255,7 +255,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
         </div>
         <TabsContent className="mt-0" value="document" ref={tabContentRef}>
           <div
-            className="h-[calc(100vh-102px)] w-full overflow-y-auto scrollbar rounded-lg"
+            className="h-[calc(100vh-97px)] w-full overflow-y-auto scrollbar rounded-lg pt-2"
             ref={blockRefs}
           >
             {isSaving || isLoading ? (
@@ -293,7 +293,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
         </TabsContent>
         <TabsContent value="pdf" className="mt-1">
           <iframe
-            className="w-full h-[calc(100vh-104px)] !border-0 !outline-0 !bg-background-main scrollbar"
+            className="w-full h-[calc(100vh-102px)] !border-0 !outline-0 !bg-background-main scrollbar rounded-b-lg"
             title="PDF Viewer"
             ref={pdfRef}
             src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
