@@ -42,13 +42,13 @@ interface ItemProps {
     file_name: string;
     file_type: string;
     file_id: string;
+    score?: string;
   };
 }
 
 const ActivityTrackerItem = ({
   query,
   source,
-  isMiniQuery,
   isModalOpen,
   isSourceCard,
   file,
@@ -143,6 +143,14 @@ const ActivityTrackerItem = ({
     );
   };
 
+  const formatScore = (score: string): string => {
+    if (score.includes('%')) {
+      return score;
+    }
+
+    return `${score}%`;
+  };
+
   useEffect(() => {
     if (isModalOpen) {
       setIsTruncated(false);
@@ -154,20 +162,29 @@ const ActivityTrackerItem = ({
 
   if (file) {
     return (
-      <div className="flex w-full gap-2 p-2 items-center">
-        <div
-          className={cn(
-            'w-[1.3rem] h-4 flex items-center mt-0',
-            file.file_type === 'audio' && 'w-[1rem]',
-          )}
-        >
-          <div className="[&>*]:!mt-0">
-            {videoType[file.file_type || 'video'] || (
-              <Icon.File className="text-[#3090FB] size-4" />
+      <div className="flex items-center justify-between w-full">
+        <div className="flex items-center gap-2 p-2 min-w-0 flex-1">
+          <div
+            className={cn(
+              'w-[1.3rem] h-4 flex items-center mt-0',
+              file.file_type === 'audio' && 'w-[1rem]',
             )}
+          >
+            <div className="[&>*]:!mt-0">
+              {videoType[file.file_type || 'video'] || (
+                <Icon.File className="text-[#3090FB] size-4" />
+              )}
+            </div>
           </div>
+
+          <p className=" min-w-0 truncate">{file.file_name}</p>
         </div>
-        <p className="w-full truncate">{file.file_name} </p>
+
+        {file.score && (
+          <p className="text-xs font-normal text-[#32D291] shrink-0 px-2">
+            {formatScore(file.score)}
+          </p>
+        )}
       </div>
     );
   }
@@ -177,8 +194,8 @@ const ActivityTrackerItem = ({
       <Badge
         key={`query-${query.index}`}
         className={cn(
-          'mt-1 rounded-md hover:bg-hover-main/60 border-stroke-main w-full',
-          isMiniQuery ? 'max-w-full' : 'max-w-[225px]',
+          'mt-1 rounded-md hover:bg-hover-main/60 border-stroke-main w-full max-w-full',
+          // isMiniQuery ? 'max-w-full' : 'max-w-[225px]',
         )}
         variant="outline"
       >

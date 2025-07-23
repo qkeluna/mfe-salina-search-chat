@@ -399,7 +399,7 @@ const BotChat = ({
 
     return (
       <div className="inline-block">
-        <HoverCard openDelay={1}>
+        <HoverCard openDelay={1} closeDelay={0.5}>
           <HoverCardTrigger>{children}</HoverCardTrigger>
           <HoverCardPrimitive.Portal>
             <HoverCardContent className="flex flex-col gap-2 p-4" align="start">

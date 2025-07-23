@@ -125,6 +125,7 @@ const ActivitySidebar = ({
               file_name: file.file_name,
               file_type: file.file_type,
               file_id: file.file_id!,
+              ...(file.score != null && { score: file.score }),
             }}
           />
         );
@@ -451,7 +452,7 @@ const ActivitySidebar = ({
   return (
     <div
       className={cn(
-        'w-[394px] bg-home-card my-1 mt-2 py-10 px-6 space-y-4 sticky top-0 overflow-y-auto scrollbar scrollbar-hide',
+        'w-[394px] bg-home-card my-4 py-10 px-6 space-y-4 sticky top-0 overflow-y-auto scrollbar scrollbar-hide',
         isLastMessage && 'h-[calc(100vh-61px)]',
         inChatHistory && 'h-fit ',
         inChatHistory && 'static w-full p-0 bg-transparent',

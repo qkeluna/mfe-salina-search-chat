@@ -1173,7 +1173,7 @@ const Chat = () => {
               title: activityText,
               icon: getActivityIcon(activityText, prev),
               description: queriesList ? (
-                <div className="flex-wrap gap-1 flex max-w-[218px]">
+                <div className="w-full">
                   {queriesList
                     .slice(0, 2)
                     .map((queryText: string, index: number) => (
@@ -1247,6 +1247,7 @@ const Chat = () => {
               file_id: string;
               file_name: string;
               file_type: string;
+              score: string;
             }>;
 
             newEntry = {
@@ -1254,7 +1255,7 @@ const Chat = () => {
               title: activityText,
               icon: getActivityIcon(activityText, prev),
               description: files ? (
-                <div className="flex-wrap gap-1 flex max-w-[218px]">
+                <div className="w-full">
                   {files.map((file) => (
                     <ActivityTrackerItem
                       key={`data-${file.file_id}`}
@@ -1262,6 +1263,7 @@ const Chat = () => {
                         file_name: file.file_name,
                         file_type: file.file_type,
                         file_id: file.file_id,
+                        score: file.score,
                       }}
                     />
                   ))}
@@ -1331,7 +1333,7 @@ const Chat = () => {
                 icon: getActivityIcon(activityText, prev),
                 description:
                   descriptionElements.length > 0 ? (
-                    <div className="flex-wrap gap-1 flex max-w-[218px]">
+                    <div className="w-full">
                       {descriptionElements.slice(0, 1)}
                       {descriptionElements.length > 1 && (
                         <Button
