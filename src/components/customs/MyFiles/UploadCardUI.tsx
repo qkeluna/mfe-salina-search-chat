@@ -351,6 +351,14 @@ const UploadCardUI = ({
 
   const { icon: statusIcon } = statusTypeMap[uploadStatus] || { icon: null };
 
+  // Get display text for the progress bar for project uploads
+  const getDisplayText = () => {
+    if (transcodingProgress < 100) {
+      return `${transcodingProgress}%`;
+    }
+    return 'Adding to project...';
+  };
+
   if (uploadFrom === 'myFiles') {
     return (
       <div className="h-[100px] flex flex-col gap-3 p-4 bg-input-and-foreground-main rounded-lg border border-stroke-main">
@@ -380,39 +388,16 @@ const UploadCardUI = ({
 
         <div className="flex items-center justify-between gap-2">
           <span className="text-text-paragraph text-xxs">
-            {transcodingProgress < 100
-              ? `${transcodingProgress}%`
-              : uploadFileTypeChecker(
-                  `${upload.upload.file.name || 'file'}`,
-                ).toUpperCase()}
+            {getDisplayText()}
           </span>
 
           <div className="flex items-center gap-1">
-            {/* {errorStatus && (
-              <TooltipWrapper side="bottom" content="Reprocess">
-                <Button
-                  variant="ghost"
-                  className="size-4 p-0 flex items-center justify-center hover:bg-stroke-main"
-                  // onClick={() => {
-                  //   handleReprocessError();
-                  // }}
-                >
-                  <Icon.Reload className="text-placeholder-dark hover:text-icon-main text-base size-full" />
-                </Button>
-              </TooltipWrapper>
-            )} */}
             <TooltipWrapper side="bottom" content="Delete">
-              <Button
-                id={`trash-project-button-${upload.id}`}
-                variant="ghost"
-                className="size-4 p-0 flex items-center justify-center hover:bg-stroke-main"
-                onClick={() => {
-                  // handleAbortUpload();
-                  // handleFilterUploads();
-                }}
-              >
-                <Icon.Trash className="text-placeholder-dark hover:text-icon-main text-base size-full" />
-              </Button>
+              <RemoveButton
+                upload={upload}
+                ffmpegModel={ffmpegModel}
+                transcodingProgress={transcodingProgress}
+              />
             </TooltipWrapper>
           </div>
         </div>
@@ -500,9 +485,10 @@ const RemoveButton = ({
   const { removeUploadFile } = useUploadStore();
   return (
     <Button
-      // variant="outline"
+      id={`trash-project-button-${upload.id}`}
+      variant="ghost"
       className={cn(
-        'bg-background-main text-text-paragraph border-stroke-main border-[1px] hover:bg-hover-main',
+        'size-4 p-0 flex items-center justify-center hover:bg-stroke-main',
         transcodingProgress === 100 && 'pointer-events-none',
       )}
       onClick={() => {
@@ -510,7 +496,7 @@ const RemoveButton = ({
         ffmpegModel.terminate();
       }}
     >
-      Cancel
+      <Icon.Trash className="text-placeholder-dark hover:text-icon-main text-base size-full" />
     </Button>
   );
 };

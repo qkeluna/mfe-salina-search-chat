@@ -192,7 +192,10 @@ const SourceButtonGroup = ({
 
       {/* File Attachment Button */}
       <DropdownMenu modal={false}>
-        <DropdownMenuTrigger className="ml-auto">
+        <DropdownMenuTrigger
+          className="ml-auto"
+          disabled={fileList.length > 3 || disableMessageBar}
+        >
           <TooltipWrapper side="top" content="Select attachment">
             <Button
               id="attachments-button-chat"
@@ -258,7 +261,7 @@ const SourceButtonGroup = ({
       {/* More Options Button */}
       {!isInProjectRoute && (
         <DropdownMenu modal={false}>
-          <DropdownMenuTrigger>
+          <DropdownMenuTrigger disabled={disableMessageBar}>
             <TooltipWrapper side="top" content="Select Menu">
               <Button
                 data-testid="open-menu-button-chatroom"

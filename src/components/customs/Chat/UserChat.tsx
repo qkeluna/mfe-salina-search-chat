@@ -107,7 +107,7 @@ const UserChat = ({
       className={cn(
         'flex items-center gap-10',
         share.isShareMode ? 'justify-between' : 'justify-end',
-        showUserCard && 'mb-2',
+        // showUserCard && 'mb-2',
       )}
     >
       {share.isShareMode && (
@@ -159,12 +159,12 @@ const UserChat = ({
         <div
           className={cn(
             'flex flex-col items-end gap-1 w-full',
-            showUserCard && 'mb-2',
+            // showUserCard && 'mb-2',
           )}
         >
           <div
             className={cn(
-              'bg-single-folder min-w-full w-full text-left px-4 hidden py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph mb-2',
+              'bg-single-folder min-w-full w-full text-left px-4 hidden py-2 rounded-lg text-[0.938rem] leading-7 text-text-paragraph',
               showUserCard && 'block',
               // (isProgressVisible === false || !file) && 'block',
               // (!isProgressVisible || isProgressVisible === null) && 'hidden',
@@ -189,7 +189,7 @@ const UserChat = ({
                   ),
                   h2: ({ children, ...props }) => (
                     <h2
-                      className="pb-2 text-3xl font-semibold tracking-tight first:mt-0"
+                      className="py-1 text-3xl font-semibold tracking-tight first:mt-0"
                       {...props}
                     >
                       {children}
@@ -228,14 +228,14 @@ const UserChat = ({
                     </h6>
                   ),
                   ul: ({ children, ...props }) => (
-                    <ul className="mt-1 mb-2 ml-5 list-disc" {...props}>
+                    <ul className="ml-5 py-1 list-disc" {...props}>
                       {children}
                     </ul>
                   ),
                   ol: ({ children, ...props }) => (
-                    <ul className="mt-1 mb-2 ml-5 list-decimal" {...props}>
+                    <ol className="ml-5 py-1 list-decimal" {...props}>
                       {children}
-                    </ul>
+                    </ol>
                   ),
                   blockquote: ({ children, ...props }) => (
                     <blockquote
@@ -248,7 +248,7 @@ const UserChat = ({
                   p: ({ children, ...props }) => (
                     <p
                       id={`user-message-${pairIndex}`}
-                      className="my-1 whitespace-pre-line break-words text-[0.938rem] leading-7"
+                      className="py-1 whitespace-pre-line break-words text-[0.938rem] leading-7"
                       {...props}
                     >
                       {children}

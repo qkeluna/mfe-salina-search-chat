@@ -223,7 +223,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 //   isDocumentChatView &&
                 //     'h-[calc(100svh)] !overflow-hidden w-full',
                 // )}
-                className="main-container h-[91dvh]"
+                className="main-container h-[90dvh]"
               >
                 {children}
                 <Toaster />

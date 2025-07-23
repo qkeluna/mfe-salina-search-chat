@@ -662,7 +662,7 @@ const BotChat = ({
                     ),
                     h2: ({ children, ...props }) => (
                       <h2
-                        className="pb-2 text-[1.25rem] font-semibold tracking-tight first:mt-0 text-text-paragraph"
+                        className="py-1 text-[1.25rem] font-semibold tracking-tight first:mt-0 text-text-paragraph"
                         {...props}
                       >
                         {children}
@@ -702,7 +702,7 @@ const BotChat = ({
                     ),
                     ul: ({ children, ...props }) => (
                       <ul
-                        className="list-disc ml-5 mt-1 mb-4 text-base text-text-paragraph"
+                        className="list-disc ml-5 py-1 text-base text-text-paragraph"
                         {...props}
                       >
                         {children}
@@ -710,7 +710,7 @@ const BotChat = ({
                     ),
                     ol: ({ children, ...props }) => (
                       <ol
-                        className="list-decimal ml-5 mt-1 mb-4 text-base text-text-paragraph"
+                        className="list-decimal ml-5 py-1 text-base text-text-paragraph"
                         {...props}
                       >
                         {children}
@@ -718,7 +718,7 @@ const BotChat = ({
                     ),
                     li: ({ children, ...props }) => (
                       <li
-                        className="list-disc ml-5 mt-1 mb-4 text-base text-text-paragraph"
+                        className="list-disc ml-5 leading-[26px] text-[base] text-text-paragraph"
                         {...props}
                       >
                         {children}
@@ -734,7 +734,7 @@ const BotChat = ({
                     ),
                     strong: ({ children, ...props }) => (
                       <strong
-                        className="font-semibold text-text-paragraph"
+                        className="font-semibold py-1 leading-[26px] text-base text-text-paragraph"
                         {...props}
                       >
                         {children}
@@ -742,7 +742,7 @@ const BotChat = ({
                     ),
                     p: ({ children, ...props }) => (
                       <p
-                        className="my-4 whitespace-pre-line break-words text-base leading-[26px] text-text-paragraph"
+                        className="py-1 whitespace-pre-line break-words text-base leading-[26px] text-text-paragraph"
                         {...props}
                       >
                         {children}

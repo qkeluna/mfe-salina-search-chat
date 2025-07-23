@@ -334,17 +334,6 @@ const UploadCard = ({
       type: upload.file!.type || 'video/mp4',
     });
 
-    // const audioURL = URL.createObjectURL(
-    //   new Blob([data.buffer], { type: 'audio/mp3' }),
-    // );
-
-    // const downloadLink = document.createElement("a");
-    // downloadLink.href = audioURL;
-    // downloadLink.download = "output.mp3";
-    // document.body.appendChild(downloadLink);
-    // downloadLink.click();
-    // document.body.removeChild(downloadLink);
-
     setAudioBase64(audioBlob);
     setVideoBase64(videoBlob);
 
@@ -353,35 +342,6 @@ const UploadCard = ({
       audioBlob,
       file: upload.file!,
     });
-
-    // blobToBase64(audioBlob).then((_: any) => {
-    //   // if (window.opener) {
-    //   //   window.opener.postMessage(JSON.stringify({ audio: value }), "*");
-    //   //   window.close();
-    //   // } else {
-    //   //   console.error("window.opener is null, using fallback");
-    //   //   console.log({ value });
-    //   //   // Implement a fallback mechanism, e.g., localStorage
-    //   //   // localStorage.setItem("message", message);
-    //   // }
-    // });
-
-    // blobToBase64(audioBlob).then((value: any) => {
-    //   console.log("Audio", value);
-    // });
-
-    // blobToBase64(videoBlob).then((value: any) => {
-    //   console.log("VIDEO", value);
-    // });
-
-    // videoRef.current.src = audioURL;
-
-    // video file reader instance
-    // const videoReader = new FileReader();
-    // videoReader.readAsDataURL(videoBlob);
-    // videoReader.addEventListener("load", (e: ProgressEvent<FileReader>) => {
-    //   setVideoBase64(e.target?.result);
-    // });
 
     // audio file reader instance
     const audioReader = new FileReader();
@@ -819,6 +779,14 @@ const UploadCard = ({
     ]);
   };
 
+  // Get display text for the progress bar for project uploads
+  const getDisplayText = () => {
+    if (getProgressBarPercentage() < 100) {
+      return `${getProgressBarPercentage()}%`;
+    }
+    return 'Adding to project...';
+  };
+
   // * handle situations after upload
   const handleFinishedUpload = async () => {
     if (isUploaded) {
@@ -960,14 +928,14 @@ const UploadCard = ({
           setCurrentStatus(undefined);
 
           if (callBackFunc) {
+            if (selectedProject) {
+              handleInsertFilesInProject();
+            }
+
             callBackFunc({
               message: upload.title!,
               clearUpload: handleFilterUploads,
             });
-
-            if (selectedProject) {
-              handleInsertFilesInProject();
-            }
           }
         }
       });
@@ -996,14 +964,14 @@ const UploadCard = ({
               setCurrentStatus(undefined);
 
               if (callBackFunc) {
+                if (selectedProject) {
+                  handleInsertFilesInProject();
+                }
+
                 callBackFunc({
                   message: upload.title!,
                   clearUpload: handleFilterUploads,
                 });
-
-                if (selectedProject) {
-                  handleInsertFilesInProject();
-                }
               }
             }
           } catch (error) {
@@ -1145,9 +1113,7 @@ const UploadCard = ({
 
         <div className="flex items-center justify-between gap-2">
           <span className="text-text-paragraph text-xxs">
-            {getProgressBarPercentage() < 100
-              ? `${getProgressBarPercentage()}%`
-              : getFileExtension(upload.title || '').toUpperCase()}
+            {getDisplayText()}
           </span>
 
           <div className="flex items-center gap-1">

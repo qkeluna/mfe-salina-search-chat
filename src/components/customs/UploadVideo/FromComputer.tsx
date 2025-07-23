@@ -251,10 +251,9 @@ const FromComputer = ({
           UploadedFiles: files,
           uploadedTo: uploadFrom || 'chat',
         });
-
-        setUploadFileModalOpen(false);
       }
 
+      setUploadFileModalOpen(false);
       closeModal();
       return;
     }

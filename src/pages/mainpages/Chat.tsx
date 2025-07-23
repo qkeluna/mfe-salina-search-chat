@@ -1926,8 +1926,9 @@ const Chat = () => {
                         <div className="w-full bg-nav-main">
                           <div
                             className={cn(
-                              'w-full bg-background-main rounded-lg',
-                              messages.length === 1 && 'h-full',
+                              'w-full bg-nav-main rounded-lg',
+                              messages.length === 1 &&
+                                'h-full bg-background-main',
                             )}
                           >
                             {messages.filter((item) => item.id !== '0').length >
@@ -1975,7 +1976,7 @@ const Chat = () => {
                                   messages.length > 1 && 'pt-4',
                                 )}
                               >
-                                <div className="flex-grow w-full bg-background-main rounded-lg">
+                                <div className="flex-grow w-full bg-background-main rounded-t-lg">
                                   <div className="flex-col max-w-[600px] mx-auto pt-10 max-[1100px]:px-4">
                                     {uploadToApp.UploadedFiles.map((item) => {
                                       return (

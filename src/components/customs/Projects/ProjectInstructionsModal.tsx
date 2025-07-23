@@ -3,6 +3,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/use-toast';
 import { projectHistoryService } from '@/dataServices/bebot/project';
 import { errorLang } from '@/lib/lang/errorLang';
+import { projectLang } from '@/lib/lang/projectLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
@@ -79,14 +80,12 @@ const ProjectInstructionsModal = () => {
       </Heading>
 
       <p className="text-text-paragraph text-xs">
-        Provide Claude with relevant instructions and information for chats
-        within Salina. This will work alongside user preferences and the
-        selected style in a chat.
+        {projectLang.INSTRUCTION.DESCRIPTION}
       </p>
 
       <Textarea
         id="project-instructions-input"
-        placeholder="break down large tasks into smaller manageable task"
+        placeholder={projectLang.INSTRUCTION.PLACEHOLDER}
         className="w-full h-[240px] text-sm resize-none placeholder:text-placeholder-dark scrollbar"
         maxLength={1000}
         value={instructions}

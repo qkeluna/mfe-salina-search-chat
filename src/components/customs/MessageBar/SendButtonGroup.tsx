@@ -172,7 +172,7 @@ const SendButtonGroup = ({
       {(isExpanded || isInProjectRoute) && <ModelSelection />}
 
       {!isInProjectRoute && (
-        <TooltipWrapper content="Clear Context" side="bottom">
+        <TooltipWrapper content="Clear Context" side="top">
           <Button
             data-testid="context-clear-button-chatroom"
             id="context-clear-button-chatroom"
@@ -211,7 +211,6 @@ const SendButtonGroup = ({
         width={18}
         isDisabled={isCreatingChatroom || disableMessageBar}
         handleMessageComplete={(message) => {
-          console.log('message props in mic', message);
           handleSetUserMessageFromMic?.(message);
         }}
       />

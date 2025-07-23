@@ -186,8 +186,8 @@ const ProjectWorkspace = () => {
             <div
               key={index}
               className={cn(
-                'w-full flex flex-col justify-between h-[120px] gap-4 p-4 cursor-pointer bg-card-main rounded-lg border border-stroke-main transition-all duration-300 hover:bg-hover-dropdown hover:shadow-lg group',
-                selectedChatroomId === chatroom._id && 'bg-hover-dropdown',
+                'w-full flex flex-col justify-between h-[120px] gap-4 p-4 cursor-pointer bg-card-main rounded-lg border border-stroke-main transition-all duration-300 hover:bg-hover-icon hover:shadow-lg group',
+                selectedChatroomId === chatroom._id && 'bg-hover-icon',
               )}
               onClick={() => {
                 navigate(`${MAIN_ROUTES.CHAT}?search=true&rid=${chatroom._id}`);

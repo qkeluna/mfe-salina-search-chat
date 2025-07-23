@@ -1,6 +1,7 @@
 import { Input } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
+import { useResetChatState } from '@/hooks/useResetChatState';
 import { convertFilesToUploadedFileProps } from '@/lib/helpers/fileConverter';
 import { errorLang } from '@/lib/lang/errorLang';
 import { homeLang } from '@/lib/lang/homeLang';
@@ -52,6 +53,7 @@ const ProjectMessageBar = ({
 
   // Hooks
   const queryClient = useQueryClient();
+  const { resetChatState } = useResetChatState();
 
   // Services and Mutations
   const { createChatRoom, getChatroomModels } = bebotChatroomService();
@@ -90,9 +92,30 @@ const ProjectMessageBar = ({
     }, 300);
   }, []);
 
+  const resetChatroomState = () => {
+    resetChatState({
+      resetStores: {
+        upload: true,
+        transcribe: true,
+        video: true,
+        file: false,
+        chatroom: true,
+        main: false,
+        chat: true,
+        videoPlayer: true,
+        appEvents: true,
+        folder: true,
+        chatBotResponse: true,
+        chatDashboard: true,
+      },
+    });
+  };
+
   // Handles creating a chatroom redirecting to the chat page
   const handleCreateChatroom = async () => {
     try {
+      resetChatroomState();
+
       const response = await createChatroomMutation({
         is_ai_search: true,
         ...(selectedModelObject && {
@@ -209,7 +232,7 @@ const ProjectMessageBar = ({
         'video/aac, video/avi, video/flac, video/flv, audio/x-m4a, video/m4v, video/mov, audio/mp3, video/mp4, video/ogg, video/ogv, video/wav, video/webm, video/wmv, ';
     }
 
-    return acceptedFiles.slice(0, -2); // Remove trailing comma and space
+    return acceptedFiles.slice(0, -2);
   };
 
   const handleFileAttachment = (uploadType?: 'video' | 'file') => {

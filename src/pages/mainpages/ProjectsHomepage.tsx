@@ -12,7 +12,7 @@ const ProjectsHomepage = () => {
   return (
     <div
       className={cn(
-        'grid grid-cols-[1fr] w-full scrollbar h-[92dvh] overflow-y-auto bg-nav-main',
+        'grid grid-cols-[1fr] w-full scrollbar h-full overflow-y-auto overflow-x-hidden bg-nav-main',
         isWorkspace && 'min-[965px]:grid-cols-[3.5fr_2fr]',
       )}
     >

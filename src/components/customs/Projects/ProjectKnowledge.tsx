@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Progress } from '@/components/ui/progress';
 import { homeLang } from '@/lib/lang/homeLang';
+import { projectLang } from '@/lib/lang/projectLang';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
@@ -186,9 +187,9 @@ const ProjectKnowledge = () => {
             </Button>
 
             <TooltipWrapper
-              content="Set custom instructions to guide Claude's responses for this project"
+              content={projectLang.INSTRUCTION.TOOLTIP}
               side="bottom"
-              parentContentClassname="max-w-[220px]"
+              parentContentClassname="max-w-[clamp(230px,22vw,650px)]"
             >
               <InfoIcon width={16} height={16} className="text-icon-main" />
             </TooltipWrapper>
