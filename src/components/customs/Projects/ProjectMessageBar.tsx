@@ -270,22 +270,17 @@ const ProjectMessageBar = ({
   }, [chatModels]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.3,
-        ease: [0.4, 0, 0.2, 1],
-      }}
+    <div
       className={cn(
-        'relative flex flex-col items-start w-full min-h-[110px] p-4 rounded-lg border border-stroke-main bg-input-and-foreground-main shadow-messageBar transition-all duration-300 ease-in-out',
+        'relative flex min-h-[110px] w-full flex-col items-start rounded-2xl border border-stroke-main bg-message-bar-main p-4 shadow-messageBar transition-all duration-300 ease-in-out',
         isFocused && 'shadow-messageBarFocused',
       )}
     >
       {/* Input Area */}
-      <div className="flex-1 relative w-full">
+      <div className="relative w-full flex-1">
         <textarea
           id="query-bar-textarea-projects"
+          maxLength={54000}
           ref={textareaRef}
           value={userQuery}
           onChange={handleQueryChange}
@@ -295,7 +290,7 @@ const ProjectMessageBar = ({
           placeholder={homeLang.placeholders.searchBar}
           rows={1}
           className={cn(
-            'w-full min-h-[38px] resize-none rounded-md border-0 bg-transparent text-sm text-text-paragraph placeholder-placeholder-main focus:outline-none focus:ring-0 scrollbar',
+            'scrollbar min-h-[38px] w-full resize-none overflow-x-hidden rounded-md border-0 bg-transparent text-sm text-text-paragraph placeholder-placeholder-dark focus:outline-none focus:ring-0',
           )}
           style={{
             fontFamily: 'Inter, sans-serif',
@@ -306,7 +301,7 @@ const ProjectMessageBar = ({
         {/* Gradient for the textarea to blur last line of text when overflowing */}
         {isOverflowing && !isTyping && (
           <div
-            className="absolute bottom-0 left-0 right-0 h-8 pointer-events-none"
+            className="pointer-events-none absolute bottom-0 left-0 right-0 h-8"
             style={{
               background:
                 'linear-gradient(to bottom, transparent 0%, rgb(var(--color-input-and-foreground-main) / 0.8) 70%, rgb(var(--color-input-and-foreground-main)) 100%)',
@@ -316,9 +311,9 @@ const ProjectMessageBar = ({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex justify-between items-center gap-1 flex-shrink-0 w-full">
+      <div className="flex w-full flex-shrink-0 items-center justify-between gap-1">
         {/* Search Source, Projects, and File Attachment */}
-        <div className="flex items-center flex-shrink-0">
+        <div className="flex flex-shrink-0 items-center">
           <SourceButtonGroup
             selectedSearchSource={selectedSearchSource}
             fileList={fileList}
@@ -348,7 +343,7 @@ const ProjectMessageBar = ({
       {/* Selected file cards from the file picker */}
       {fileList.length > 0 ? (
         <AnimatePresence mode="popLayout">
-          <motion.div layout className="flex items-center gap-2 mb-2">
+          <motion.div layout className="mb-2 flex items-center gap-2">
             {fileList?.map((item: any) => {
               return (
                 <UploadFileCards
@@ -372,7 +367,7 @@ const ProjectMessageBar = ({
         className="hidden"
         accept={getAcceptedFileTypes(fileUploadType)}
       />
-    </motion.div>
+    </div>
   );
 };
 

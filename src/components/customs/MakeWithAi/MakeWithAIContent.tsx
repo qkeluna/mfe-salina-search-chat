@@ -55,7 +55,7 @@ const MakeWithAIContent = ({
   return (
     <div
       className={cn(
-        'bg-background-main rounded-lg',
+        'h-full bg-background-main',
         !showMakeWithAiContent && 'border-l-[2px] border-stroke-card',
       )}
       style={{
@@ -63,16 +63,16 @@ const MakeWithAIContent = ({
         transform: `translateX(${parentX}px)`,
       }}
     >
-      <div className="flex items-center justify-between bg-input-and-foreground-main rounded-lg">
+      <div className="flex h-full items-center justify-between rounded-br-lg bg-input-and-foreground-main">
         <Tabs defaultValue="results" value={activeTab} className="w-full">
-          <div className="flex items-center justify-between border-b border-stroke-card">
-            <TabsList className="bg-transparent h-fit px-4 m-0">
+          <div className="flex items-center justify-between border-b border-hover-main">
+            <TabsList className="m-0 h-fit bg-transparent px-4">
               <TabsTrigger
                 id="results-tab-makewithai"
                 onClick={() => setActiveTab('results')}
                 value="results"
                 className={cn(
-                  'relative text-sm font-normal bg-transparent focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:shadow-none data-[state=inactive]:shadow-none data-[state=active]:bg-transparent data-[state=inactive]:hover:text-accent-main data-[state=inactive]:text-text-paragraph',
+                  'relative bg-transparent text-sm font-normal focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:bg-transparent data-[state=inactive]:text-text-paragraph data-[state=active]:shadow-none data-[state=inactive]:shadow-none data-[state=inactive]:hover:text-accent-main',
                   activeTab === 'results' &&
                     'data-[state=active]:text-accent-main',
                 )}
@@ -83,7 +83,7 @@ const MakeWithAIContent = ({
                   className={cn(
                     'hidden',
                     activeTab === 'results' &&
-                      'block absolute bottom-[-5px] left-0 w-full h-[.1rem] bg-accent-main',
+                      'absolute bottom-[-5px] left-0 block h-[.1rem] w-full bg-accent-main',
                   )}
                 />
               </TabsTrigger>
@@ -92,7 +92,7 @@ const MakeWithAIContent = ({
                 onClick={() => setActiveTab('history')}
                 value="history"
                 className={cn(
-                  'relative text-sm font-normal bg-transparent focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:shadow-none data-[state=inactive]:shadow-none data-[state=active]:bg-transparent data-[state=inactive]:hover:text-accent-main data-[state=inactive]:text-text-paragraph',
+                  'relative bg-transparent text-sm font-normal focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:bg-transparent data-[state=inactive]:text-text-paragraph data-[state=active]:shadow-none data-[state=inactive]:shadow-none data-[state=inactive]:hover:text-accent-main',
                   activeTab === 'history' &&
                     'data-[state=active]:text-accent-main',
                 )}
@@ -103,14 +103,14 @@ const MakeWithAIContent = ({
                   className={cn(
                     'hidden',
                     activeTab === 'history' &&
-                      'block absolute bottom-[-5px] left-0 w-full h-[.1rem] bg-accent-main',
+                      'absolute bottom-[-5px] left-0 block h-[.1rem] w-full bg-accent-main',
                   )}
                 />
               </TabsTrigger>
             </TabsList>
           </div>
           <TabsContent value="results">
-            <div className="h-full w-full flex items-center justify-center">
+            <div className="flex h-full w-full items-center justify-center">
               <Results
                 chat={getChatHistoryData[0]}
                 isChatHistoryRefetching={getChatHistoryDataRefetching}
@@ -121,18 +121,18 @@ const MakeWithAIContent = ({
           <TabsContent value="history">
             <div
               ref={containerRef}
-              className="flex-col h-[calc(100vh-108px)] break-words whitespace-pre-line w-full overflow-auto flex gap-4 scrollbar"
+              className="scrollbar flex h-full w-full flex-col gap-4 overflow-auto whitespace-pre-line break-words"
             >
               {getChatHistoryData.length === 0 &&
                 !getChatHistoryDataLoading && (
-                  <div className="w-full flex justify-center items-center">
-                    <p className="text-textPrimary-400 text-sm">
+                  <div className="flex w-full items-center justify-center">
+                    <p className="text-sm text-textPrimary-400">
                       No History Available
                     </p>
                   </div>
                 )}
               {getChatHistoryDataLoading && (
-                <div className="h-[10rem] bg-red-500/0 w-full">
+                <div className="h-[10rem] w-full bg-red-500/0">
                   <LazyLoader />
                 </div>
               )}

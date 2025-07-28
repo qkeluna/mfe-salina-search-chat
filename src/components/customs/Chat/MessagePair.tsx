@@ -1,6 +1,4 @@
 /* eslint-disable react/no-array-index-key */
-import React from 'react';
-import { cn } from '@/lib/utils';
 import {
   ActivityItem,
   IChatFeedbackRequestPayload,
@@ -8,12 +6,15 @@ import {
   MessageType,
 } from '@/lib/typings/IBebotChatHistory';
 import { HandleQueryType } from '@/lib/typings/ISalina';
+import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import UserChat from './UserChat';
-import BotChat from './BotChat';
-import AgentSelected from './AgentSelected';
-import ContextCleared from './ContextCleared';
+import { useUploadStore } from '@/zustand/stores/uploadStore';
+import React from 'react';
 import ActivitySidebar from '../Sidebar/ActivitySidebar/ActivitySidebar';
+import AgentSelected from './AgentSelected';
+import BotChat from './BotChat';
+import ContextCleared from './ContextCleared';
+import UserChat from './UserChat';
 
 interface MessagePairProps {
   userMessages: MessageType[];
@@ -75,39 +76,30 @@ const MessagePair = ({
   isFetchingChatHistory,
 }: MessagePairProps) => {
   const { activeIcon } = useMainStore(['activeIcon']);
+  const { uploadToApp } = useUploadStore();
   const isLastMessage = isLastPair;
 
   return (
     <div
       key={`pair-${userMessages[0].id}`}
-      className={cn(
-        'flex items-stretch relative w-full snap-mandatory snap-y h-full',
-        index === 0 && !isLastMessage && 'pb-1',
-        index > 0 && !isLastMessage && 'py-1',
-        index === 0 && isLastMessage && 'py-0',
-        index !== 0 && isLastMessage && 'py-0 pt-1',
-      )}
+      className="relative flex h-full w-full snap-y snap-mandatory items-stretch"
     >
       <div
         className={cn(
-          'flex-grow h-full w-full rounded-lg bg-background-main',
-          isLastMessage && 'rounded-b-none',
-          // chatRoomData &&
-          //   chatRoomData?.data[0].files &&
-          //   chatRoomData?.data[0]?.files?.length > 0 &&
-          //   isLastMessage &&
-          //   'pb-[14rem]',
+          'h-full w-full flex-grow',
+          isLastMessage &&
+            uploadToApp.UploadedFiles.length === 0 &&
+            'pb-[5rem]',
         )}
       >
-        <div className="w-full h-full">
+        <div className="flex h-full w-full flex-col-reverse items-center justify-start">
           <div
             className={cn(
-              'max-w-[600px] mx-auto py-5 max-[1100px]:px-4 flex flex-col-reverse',
-              // isLastMessage && 'h-[1000px]',
+              'flex w-full max-w-[600px] flex-col-reverse py-5 max-[1100px]:px-4',
             )}
           >
             {/* User Messages */}
-            <div className="">
+            <div className="w-full">
               {userMessages.map((userMessage, userIndex) => {
                 const file = userMessage.file?.map((fileItem, fileIndex) => ({
                   ...fileItem,
@@ -231,7 +223,7 @@ const MessagePair = ({
       {activeIcon.includes('activity-tracker') && (
         <div
           className={cn(
-            'flex-shrink-0 w-fit bg-home-card',
+            'w-fit flex-shrink-0 bg-home-card',
             isLastMessage && 'min-h-[calc(100vh-61px)]',
           )}
         >

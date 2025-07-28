@@ -161,9 +161,9 @@ const AllNotes = ({
 
   if (isLoading) {
     return (
-      <div className={cn('h-full', isPasteToNotes && 'h-[30rem]')}>
+      <div className="h-full">
         {makewithairoute && isPasteToNotes && (
-          <div className="flex flex-col gap-2 w-full -mt-6">
+          <div className="-mt-6 flex w-full flex-col gap-2">
             {Array.from({ length: notes.length }, (_, index) => (
               <Skeleton
                 progressAnimate
@@ -176,12 +176,11 @@ const AllNotes = ({
 
         <div
           className={cn(
-            'grid-cols-[repeat(auto-fit,minmax(392px,1fr))] grid gap-4',
-            (chatroute || documentroute) &&
-              'grid-cols-[repeat(auto-fit,minmax(392px,1fr))]',
+            'grid grid-cols-[repeat(auto-fit,minmax(392px,1fr))] gap-4',
+            (chatroute || documentroute) && 'grid-cols-1',
           )}
         >
-          {Array.from({ length: 9 }, (_, index) => (
+          {Array.from({ length: 5 }, (_, index) => (
             <NotesCardSkeleton key={`skeleton-${index}`} />
           ))}
         </div>
@@ -190,13 +189,7 @@ const AllNotes = ({
   }
 
   return (
-    <div
-      className={cn(
-        'w-full h-full flex flex-col gap-4',
-        isPasteToNotes && 'h-[30rem]',
-      )}
-    >
-      {/* <p className="font-semibold text-lg ">Notes</p> */}
+    <div className="flex h-full w-full flex-col gap-4">
       {notes?.length === 0 && !isLoading ? (
         <EmptyDashboard
           create={handleCreateNewNote}
@@ -241,7 +234,7 @@ const AllNotes = ({
                 {isFetchingNextPage && (
                   <div
                     className={cn(
-                      'grid-cols-[repeat(auto-fit,minmax(380px,1fr))] grid gap-4',
+                      'grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4',
                       (chatroute || documentroute) &&
                         'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
                     )}

@@ -23,7 +23,7 @@ const SidebarFIlesSortItem = ({ itemNumber }: Props) => {
           className={cn(
             'cursor-pointer',
             activeSortFiles === item.value && 'bg-hover-main',
-            itemNumber! <= 1 && item.for === 'date' && 'hidden'
+            itemNumber! <= 1 && item.for === 'date' && 'hidden',
           )}
           onClick={() => {
             setActiveSortFiles(item.value);

@@ -12,25 +12,27 @@ const ProjectsHomepage = () => {
   return (
     <div
       className={cn(
-        'grid grid-cols-[1fr] w-full scrollbar h-full overflow-y-auto overflow-x-hidden bg-nav-main',
+        'grid h-full w-full grid-cols-[1fr] bg-nav-main',
         isWorkspace && 'min-[965px]:grid-cols-[3.5fr_2fr]',
       )}
     >
       <div
         className={cn(
-          'w-full bg-background-main rounded-lg space-y-[1rem] py-4 px-6',
-          isWorkspace && 'py-6 px-16',
+          'scrollbar w-full space-y-[1rem] overflow-y-auto overflow-x-hidden rounded-lg bg-background-main px-6 py-4',
+          isWorkspace && 'px-0 py-6',
         )}
       >
-        {!isWorkspace && (
-          <div className="flex items-center h-[2.5rem]">
-            <Heading className="font-semibold text-text-heading" level={4}>
-              My Projects
-            </Heading>
-          </div>
-        )}
+        <div className={cn(isWorkspace && 'mx-auto max-w-4xl px-6')}>
+          {!isWorkspace && (
+            <div className="flex h-[2.5rem] items-center">
+              <Heading className="font-semibold text-text-heading" level={4}>
+                My Projects
+              </Heading>
+            </div>
+          )}
 
-        <Outlet />
+          <Outlet />
+        </div>
       </div>
 
       {isWorkspace && <ProjectKnowledge />}

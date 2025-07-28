@@ -151,6 +151,14 @@ const ActivityTrackerItem = ({
     return `${score}%`;
   };
 
+  const getScoreColor = (score: string): string => {
+    const scoreAsNumber = parseFloat(score);
+
+    if (scoreAsNumber > 70) return 'text-[#32D291]';
+    if (scoreAsNumber >= 50) return 'text-[#FBCC42]';
+    return 'text-[#E05044]';
+  };
+
   useEffect(() => {
     if (isModalOpen) {
       setIsTruncated(false);
@@ -181,7 +189,12 @@ const ActivityTrackerItem = ({
         </div>
 
         {file.score && (
-          <p className="text-xs font-normal text-[#32D291] shrink-0 px-2">
+          <p
+            className={cn(
+              'text-xs font-normal shrink-0 px-2',
+              getScoreColor(file.score),
+            )}
+          >
             {formatScore(file.score)}
           </p>
         )}

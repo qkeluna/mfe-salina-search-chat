@@ -4,13 +4,13 @@
 import Icon from '@/assets/icons/Icon';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
+import useMediaQuery from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useEffect, useMemo } from 'react';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import useMediaQuery from '@/hooks/useMediaQuery';
 import MakeWithAIContent from './MakeWithAIContent';
 import MakeWithAiSidebar from './MakeWithAiSidebar';
 
@@ -23,13 +23,18 @@ const MakeWithAiDashboard = () => {
   const { getChatHistory } = chatHistoryService();
   const { setChatRoomId, chatRoomId, selectedAgent } = useMakeWithAiStore();
   const [searchParams] = useSearchParams();
-  const { showMakeWithAiContent, setShowMakeWithAiContent, setShowPdfViewer } =
-    useMainStore([
-      'showMakeWithAiContent',
-      'setShowMakeWithAiContent',
-      'setShowDocumentChat',
-      'setShowPdfViewer',
-    ]);
+  const {
+    showMakeWithAiContent,
+    setShowMakeWithAiContent,
+    setShowPdfViewer,
+    setActiveIcon,
+  } = useMainStore([
+    'showMakeWithAiContent',
+    'setShowMakeWithAiContent',
+    'setShowDocumentChat',
+    'setShowPdfViewer',
+    'setActiveIcon',
+  ]);
 
   const fileId = searchParams.get('fileId');
 
@@ -98,7 +103,7 @@ const MakeWithAiDashboard = () => {
   return (
     <div
       className={cn(
-        'bg-nav-main rounded-lg grid grid-cols-[300px_minmax(0px,_1fr)] text-text-paragraph gap-2',
+        'grid h-full grid-cols-[300px_minmax(0px,_1fr)] text-text-paragraph',
         isDesktop && 'grid-cols-[350px_minmax(0px,_1fr)]',
         !showMakeWithAiContent && 'grid grid-cols-[30px_minmax(0px,_1fr)]',
         isDesktop &&
@@ -108,7 +113,7 @@ const MakeWithAiDashboard = () => {
     >
       <div
         className={cn(
-          'relative w-[300px] bg-background-main rounded-lg',
+          'relative h-full w-[300px] rounded-bl-lg border-r border-hover-main bg-background-main',
           !showMakeWithAiContent && 'bg-hover-icon/50',
           isDesktop && 'w-[350px]',
         )}
@@ -120,21 +125,22 @@ const MakeWithAiDashboard = () => {
 
         {!showMakeWithAiContent && (
           <div
-            className="absolute top-[4.5rem] left-6 cursor-pointer w-fit rounded-full bg-input-and-foreground-main border border-stroke-card hover:shadow-md p-2 z-50"
+            className="absolute left-6 top-[4.5rem] z-50 w-fit cursor-pointer rounded-full border border-hover-main bg-input-and-foreground-main p-2 hover:shadow-md"
             onClick={() => {
               setShowMakeWithAiContent(true);
               setShowPdfViewer(false);
+              setActiveIcon([]);
             }}
           >
-            <Icon.Back className="w-4 h-4 rotate-180" />
+            <Icon.Back className="h-4 w-4 rotate-180" />
           </div>
         )}
       </div>
       <div
         className={cn(
-          'z-0 rounded-lg',
+          'z-0 h-[calc(100vh-68px)]',
           !showMakeWithAiContent &&
-            'z-10 relative bg-input-and-foreground-main',
+            'relative z-10 bg-input-and-foreground-main',
         )}
       >
         <MakeWithAIContent

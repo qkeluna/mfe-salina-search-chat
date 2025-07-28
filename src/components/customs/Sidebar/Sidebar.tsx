@@ -1,35 +1,76 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-import Astronaut from '@/assets/icons/Astronaut';
-import ChatBubbleIcon from '@/assets/icons/ChatBubbleIcon';
-import Feedback from '@/assets/icons/Feedback';
-import File from '@/assets/icons/File';
-import FolderLibrary from '@/assets/icons/FolderLibrary';
+
+import Icon from '@/assets/icons/Icon';
 import Note from '@/assets/icons/Note';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { ModeToggleIcon, ModeToggleItems } from '@/components/ui/mode-toggle';
 import { CONFIG } from '@/config/config';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { TooltipWrapper } from '../Wrappers';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
+import {
+  ProfileSidebarItem,
+  ProfileSidebarTriggerButton,
+} from './ProfileSidebarItem';
 
 type Props = {
   isSidebarOpen: boolean;
 };
 
-/* eslint-disable jsx-a11y/click-events-have-key-events */
+function getIndexFromEnd<T>(items: T[], fromLast: number): number {
+  return items.length - fromLast;
+}
+
+const CustomDropDown = ({
+  dropdownTrigger,
+  dropdownContent,
+}: {
+  dropdownTrigger: React.ReactNode;
+  dropdownContent: React.ReactNode;
+}) => {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="w-full focus-visible:outline-none focus-visible:ring-0">
+        {dropdownTrigger}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">{dropdownContent}</DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
 const Sidebar = ({ isSidebarOpen }: Props) => {
+  const { user } = useAuthStore();
   const location = useLocation();
   const { pathname } = location;
+  const { theme } = useTheme();
 
   const navigate = useNavigate();
 
   const sidebarItems = [
+    {
+      key: 'home',
+      label: 'New Chat',
+      onClick: () => {
+        window.location.href = `${window.location.origin}/chats`;
+      },
+      icon: <Icon.PlusWithCircle className="text-icon-main" />,
+      route: '/home',
+    },
     {
       key: 'chats',
       label: 'Chats',
       onClick: () => {
         window.location.href = `${window.location.origin}/chats`;
       },
-      icon: <ChatBubbleIcon className="text-icon-main stroke-icon-main" />,
+      icon: <Icon.ChatBubbleIcon className="stroke-icon-main text-icon-main" />,
       route: MAIN_ROUTES.CHAT_HOMEPAGE,
     },
     {
@@ -38,7 +79,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       onClick: () => {
         window.location.href = `${window.location.origin}/files`;
       },
-      icon: <File className="size-5 text-icon-main stroke-icon-main" />,
+      icon: <Icon.File className="size-5 stroke-icon-main text-icon-main" />,
       disabled: false,
       route: MAIN_ROUTES.FILES,
     },
@@ -49,7 +90,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         navigate(MAIN_ROUTES.PROJECTS.DASHBOARD);
       },
       icon: (
-        <FolderLibrary className="size-5 text-icon-main stroke-icon-main" />
+        <Icon.FolderLibrary className="size-5 stroke-icon-main text-icon-main" />
       ),
       disabled: false,
       route: MAIN_ROUTES.PROJECTS.DASHBOARD,
@@ -60,8 +101,8 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       onClick: () => {
         window.location.href = `${window.location.origin}/my-agents`;
       },
-      icon: <Astronaut className="text-icon-main" />,
-      route: MAIN_ROUTES.AGENTS.MY_AGENTS,
+      icon: <Icon.Astronaut className="text-icon-main" />,
+      route: MAIN_ROUTES.AGENTS,
     },
     {
       key: 'notes',
@@ -74,13 +115,37 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
     },
 
     {
+      key: 'appearance',
+      label: `${theme} mode` || 'Appearance',
+      tooltipContent: 'Appearance',
+      type: 'custom',
+      child: {
+        dropdownTrigger: <ModeToggleIcon />,
+        dropdownContent: <ModeToggleItems />,
+      },
+      route: '/appearance',
+    },
+
+    {
       key: 'feedback',
       label: 'Feedback',
       onClick: () => {
         window.open('https://salinaapp.canny.io', '_blank');
       },
       route: 'https://salinaapp.canny.io',
-      icon: <Feedback className="text-icon-main" />,
+      icon: <Icon.Feedback className="text-icon-main" />,
+    },
+
+    {
+      key: 'profile',
+      label: user?.username || 'username',
+      tooltipContent: 'Profile',
+      type: 'custom',
+      child: {
+        dropdownTrigger: <ProfileSidebarTriggerButton />,
+        dropdownContent: <ProfileSidebarItem />,
+      },
+      route: '/profile',
     },
   ];
 
@@ -100,48 +165,89 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
   return (
     <div
       className={cn(
-        'flex flex-col justify-between gap-4 mt-3 h-full cursor-default items-center px-2',
-        isSidebarOpen && 'w-full items-start px-4',
+        'mt-3 flex h-full w-full flex-1 cursor-default flex-col items-center justify-between gap-4 px-2',
       )}
     >
-      <div className="flex flex-col items-center w-full flex-1 ">
-        {sidebarItems.map((item) => (
-          <TooltipWrapper
-            content={item.label}
-            side="right"
-            tooltipContentProps={{ sideOffset: 5 }}
-          >
-            <div
-              id={`${item.key}-button-sidebar`}
-              className={cn(
-                'flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-hover-icon duration-500 p-2 rounded-md my-1',
-                item.disabled && 'pointer-events-none opacity-50',
-                isRouteActive(item.route) && 'bg-hover-icon',
-                isSidebarOpen && 'w-full flex-row justify-start px-4',
-                item.key === 'feedback' && 'mt-auto',
-              )}
-              key={item.key}
-              onClick={item.onClick}
+      <div
+        className={cn(
+          'flex w-full flex-1 flex-col gap-2',
+          !isSidebarOpen && 'items-center',
+        )}
+      >
+        {sidebarItems.map((item, index) => {
+          return (
+            <TooltipWrapper
+              content={item.tooltipContent || item.label}
+              side="right"
+              tooltipContentProps={{
+                sideOffset: 5,
+                className: cn(isSidebarOpen && 'hidden'),
+              }}
             >
-              {item.icon}
-              <span className="text-xs font-normal text-icon-main hidden">
-                {item.label}
-              </span>
-            </div>
-          </TooltipWrapper>
-        ))}
+              <div
+                id={`${item.key}-button-sidebar`}
+                className={cn(
+                  'flex cursor-pointer items-center gap-2 p-[.1rem]',
+                  item.disabled && 'pointer-events-none opacity-50',
+                  isRouteActive(item.route as string) &&
+                    'rounded-md bg-hover-icon',
+                  index === getIndexFromEnd(sidebarItems, 3) && 'mt-auto',
+                  isSidebarOpen && 'rounded-md hover:bg-hover-icon',
+                )}
+                key={item.key}
+                onClick={item?.onClick}
+              >
+                {item.type === 'custom' ? (
+                  <div className="flex w-full items-center gap-3 p-1">
+                    <CustomDropDown
+                      dropdownTrigger={
+                        <p
+                          className={cn(
+                            'flex w-full items-center gap-2 text-xs font-normal text-icon-main',
+                            item.key !== 'profile' && 'capitalize',
+                          )}
+                        >
+                          {item.child.dropdownTrigger}
+                          {isSidebarOpen && (
+                            <span className="ml-1 text-xs font-normal text-icon-main">
+                              {item.label}
+                            </span>
+                          )}
+                        </p>
+                      }
+                      dropdownContent={item.child.dropdownContent}
+                    />
+                  </div>
+                ) : (
+                  <>
+                    <div className="p-1">{item.icon}</div>
+
+                    <span
+                      className={cn(
+                        'text-xs font-normal text-icon-main',
+                        !isSidebarOpen && 'hidden',
+                      )}
+                    >
+                      {item.label}
+                    </span>
+                  </>
+                )}
+              </div>
+            </TooltipWrapper>
+          );
+        })}
       </div>
 
-      <div className="w-full hidden">
+      <div className="hidden w-full">
         <div
           className={cn(
-            'flex justify-center items-center',
-            isSidebarOpen && 'justify-start mx-6',
+            'flex items-center justify-center',
+            isSidebarOpen && 'justify-start',
           )}
         >
           <span
-            className={`text-xxs text-center text-icon-main/40 m-0 ${
-              isSidebarOpen ? 'mt-2' : ''
+            className={`m-0 text-center text-xxs text-icon-main/40 ${
+              isSidebarOpen ? 'mt-0 text-left' : ''
             }`}
             // className={cn(
             //   'text-xxs text-center text-black/40 m-0 mt-4',

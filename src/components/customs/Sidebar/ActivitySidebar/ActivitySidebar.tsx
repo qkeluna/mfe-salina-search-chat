@@ -219,10 +219,10 @@ const ActivitySidebar = ({
             id: index,
             title: activity.activity,
             description: (
-              <div className="flex flex-col gap-1.5 ml-4 mt-1 ">
+              <div className="ml-4 mt-1 flex flex-col gap-1.5">
                 {getSources && getSources.length > 0 && (
                   <>
-                    <div className="flex-wrap gap-1 flex">
+                    <div className="flex flex-wrap gap-1">
                       {getSources.slice(0, 5).map((source) => {
                         const sourceDetails = sources?.find(
                           (src) => src.links === source.url,
@@ -241,7 +241,7 @@ const ActivitySidebar = ({
                       <Button
                         variant="link"
                         size="sm"
-                        className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
+                        className="m-0 ml-0.5 h-fit p-0 text-left text-xs text-text-paragraph"
                         onClick={() => {
                           setShowMiniSources(true);
                           setAllMiniSources(getSources);
@@ -255,7 +255,7 @@ const ActivitySidebar = ({
 
                 {getQueries && getQueries.length > 0 && (
                   <>
-                    <div className="flex-wrap gap-1 flex">
+                    <div className="flex flex-wrap gap-1">
                       {getQueries
                         .flat()
                         .slice(0, 2)
@@ -273,7 +273,7 @@ const ActivitySidebar = ({
                       <Button
                         variant="link"
                         size="sm"
-                        className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
+                        className="m-0 ml-0.5 h-fit p-0 text-left text-xs text-text-paragraph"
                         onClick={() => {
                           setShowMiniQueries(true);
                           setAllMiniQueries({
@@ -292,14 +292,14 @@ const ActivitySidebar = ({
                 )}
 
                 {getData && getData.length > 0 && (
-                  <div className="flex-wrap gap-1 flex w-full">
+                  <div className="flex w-full flex-wrap gap-1">
                     {getData.map((data, dataIndex) => {
                       const elements = processElements(data, dataIndex);
 
                       return (
                         <div
                           key={`data-${dataIndex}`}
-                          className="text-xs font-normal w-full"
+                          className="w-full text-xs font-normal"
                         >
                           {isRelatedTermsData(data)
                             ? elements.slice(0, 2)
@@ -310,7 +310,7 @@ const ActivitySidebar = ({
                             <Button
                               variant="link"
                               size="sm"
-                              className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph mt-2"
+                              className="m-0 ml-0.5 mt-2 h-fit p-0 text-left text-xs text-text-paragraph"
                               onClick={() => {
                                 setShowMiniQueries(true);
                                 const allQueries = elements.map(
@@ -452,10 +452,10 @@ const ActivitySidebar = ({
   return (
     <div
       className={cn(
-        'w-[394px] bg-home-card my-4 py-10 px-6 space-y-4 sticky top-0 overflow-y-auto scrollbar scrollbar-hide',
+        'scrollbar scrollbar-hide sticky top-0 my-4 w-[394px] space-y-4 overflow-y-auto bg-home-card px-6 py-10',
         isLastMessage && 'h-[calc(100vh-61px)]',
-        inChatHistory && 'h-fit ',
-        inChatHistory && 'static w-full p-0 bg-transparent',
+        inChatHistory && 'h-fit',
+        inChatHistory && 'static w-full bg-transparent p-0',
       )}
     >
       <ActivityCard
@@ -465,15 +465,15 @@ const ActivitySidebar = ({
         isInChatHistory={inChatHistory}
         type="tasks"
         headerTitle={
-          <div className="flex items-center gap-2 ">
+          <div className="flex items-center gap-2">
             <Icon.CheckCalendar />
-            <span className="font-semibold text-base text-text-paragraph">
+            <span className="text-base font-semibold text-text-paragraph">
               Tasks
             </span>
           </div>
         }
         children={
-          <div className="flex flex-col w-full">
+          <div className="flex w-full flex-col">
             <TimelineLayout
               items={
                 timelineData.length > 0 && !isPrevious
@@ -496,11 +496,11 @@ const ActivitySidebar = ({
           headerTitle={
             <div className="flex items-center gap-2">
               <DashboardIcon height={22} width={22} />
-              <span className="font-semibold text-base">Sources</span>
+              <span className="text-base font-semibold">Sources</span>
             </div>
           }
           children={
-            <div className="flex flex-col my-4 gap-2 text-[#3E3E46]">
+            <div className="my-4 flex flex-col gap-2 text-[#3E3E46]">
               <ActivityTrackerItem
                 key="source-001"
                 source={sources[0]}
@@ -515,7 +515,7 @@ const ActivitySidebar = ({
 
               <Button
                 variant="link"
-                className="text-left p-0 text-xs m-0 h-fit text-text-paragraph"
+                className="m-0 h-fit p-0 text-left text-xs text-text-paragraph"
                 onClick={() => setShowSources(true)}
               >
                 View all sources ({sources.length})
@@ -526,7 +526,7 @@ const ActivitySidebar = ({
       )}
 
       <Dialog open={showSources} onOpenChange={(e) => setShowSources(e)}>
-        <DialogContent className="overflow-y-auto scrollbar h-[80dvh] text-text-paragraph border-stroke-card">
+        <DialogContent className="scrollbar h-[80dvh] overflow-y-auto border-stroke-card text-text-paragraph">
           <DialogTitle>
             Sources {sources && sources.length > 0 && `(${sources.length})`}
           </DialogTitle>
@@ -546,7 +546,7 @@ const ActivitySidebar = ({
         open={showMiniSources}
         onOpenChange={(e) => setShowMiniSources(e)}
       >
-        <DialogContent className="border-stroke-card gap-2">
+        <DialogContent className="gap-2 border-stroke-card">
           <DialogTitle>
             Sources
             {allMiniSources &&
@@ -554,7 +554,7 @@ const ActivitySidebar = ({
               ` (${allMiniSources.length})`}
           </DialogTitle>
           {allMiniSources.length > 0 && (
-            <div className="flex flex-wrap gap-1 w-full">
+            <div className="flex w-full flex-wrap gap-1">
               {allMiniSources.map((source) => {
                 const sourceDetails = sources?.find(
                   (src) => src.links === source.url,
@@ -621,7 +621,7 @@ const ActivitySidebar = ({
                     )}
                     )
                   </DialogTitle>
-                  <div className="flex flex-col gap-1 overflow-hidden mt-2">
+                  <div className="mt-2 flex flex-col gap-1 overflow-hidden">
                     {allMiniQueries.related_terms.map((relatedTermsObj) =>
                       Object.entries(relatedTermsObj).map(
                         ([groupKey, terms]) => {

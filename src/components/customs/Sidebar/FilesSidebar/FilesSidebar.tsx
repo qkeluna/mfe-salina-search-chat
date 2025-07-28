@@ -192,10 +192,10 @@ const FilesSidebar = ({
       {activeIcon.includes('files') && (
         <motion.div
           className={cn(
-            'bg-background-main rounded-lg text-text-paragraph h-[calc(100vh-69px)] w-[392px] min-w-0 flex flex-col gap-2 right-0 relative',
+            'relative right-0 flex h-full w-[392px] min-w-0 flex-col gap-2 rounded-lg bg-background-main text-text-paragraph',
             parentClassname,
             (showAgentSidebar || (!isInDocument && showPdfViewer)) && 'hidden',
-            (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
+            (isPortrait || !isDesktopView) && 'absolute right-0 z-10',
           )}
           initial={{ opacity: 0, x: '100%' }}
           animate={{ opacity: 1, x: '0%' }}
@@ -207,8 +207,8 @@ const FilesSidebar = ({
             delay: 0,
           }}
         >
-          <div className="flex px-6 pt-6 justify-between">
-            <h3 className="font-semibold text-xl">Files</h3>
+          <div className="flex justify-between px-6 pt-6">
+            <h3 className="text-xl font-semibold">Files</h3>
             <FiX
               className="cursor-pointer"
               size={24}
@@ -223,7 +223,7 @@ const FilesSidebar = ({
             />
           </div>
 
-          <div className="px-6 py-2 flex items-center gap-2">
+          <div className="flex items-center gap-2 px-6 py-2">
             <div className="relative w-full">
               <Input
                 id="search-input-filesidebar"
@@ -231,9 +231,9 @@ const FilesSidebar = ({
                 value={searchQuery}
                 placeholder="Search"
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="!pl-10 w-full bg-input-field"
+                className="w-full bg-input-field !pl-10"
               />
-              <div className="absolute top-1/2 left-2 -translate-y-1/2">
+              <div className="absolute left-2 top-1/2 -translate-y-1/2">
                 <SearchIcon className="w-5" color="#B9B9B9" />
               </div>
             </div>
@@ -244,7 +244,7 @@ const FilesSidebar = ({
                 buttonChildClass="justify-start"
                 variant="ghost"
                 icon={
-                  <Icon.SortIcon className="h-5 w-5 ml-auto text-icon-main" />
+                  <Icon.SortIcon className="ml-auto h-5 w-5 text-icon-main" />
                 }
                 sortChildren={
                   <FileTypeSort
@@ -256,11 +256,11 @@ const FilesSidebar = ({
             </div>
           </div>
 
-          <div className="scrollbar px-6 pt-6 bg-red-500/0 h-full space-y-5 border-t border-stroke-card">
+          <div className="scrollbar h-full space-y-5 border-t border-stroke-card bg-red-500/0 px-6 pt-6">
             {Object.entries(filteredData).map(([date, files], idx) => {
               return (
                 <div className="bg-red-500/0" key={`file-side-bar-key-${idx}`}>
-                  <p className="font-medium text-base">
+                  <p className="text-base font-medium">
                     {toTitleCase(
                       DateTime.fromISO(date || '')
                         .plus({ hour: 8 })
@@ -268,7 +268,7 @@ const FilesSidebar = ({
                     )}
                   </p>
                   <div className="flex flex-col gap-2">
-                    <Separator className="my-1 invisible" />
+                    <Separator className="invisible my-1" />
                     {(files as IFilesSideBar[]).map((item) => {
                       const isUsed = isFileUsed(item._id);
 

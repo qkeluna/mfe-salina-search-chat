@@ -1,15 +1,8 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable consistent-return */
 import Icon from '@/assets/icons/Icon';
-import Button from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-// import { useChatBotResponseStore } from '@/zustand/stores/chatBotResponse';
-import { ModeToggle } from '@/components/ui/mode-toggle';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -17,6 +10,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { TooltipWrapper } from '../Wrappers';
 
 interface IContainer {
   icon: React.ReactNode;
@@ -26,17 +20,8 @@ interface IContainer {
   hidden?: boolean;
   active?: boolean;
 }
-interface ChatIconProps {
-  className?: string;
-  disabled?: boolean;
-  tooltipView?: 'top' | 'bottom' | 'left' | 'right';
-}
 
-const ChatIconSection = ({
-  disabled,
-  className,
-  tooltipView,
-}: ChatIconProps) => {
+const ChatIconSection = () => {
   const {
     disableAgentSidebar,
     hasFiles,
@@ -51,9 +36,7 @@ const ChatIconSection = ({
     'toggleActiveIcon',
   ]);
 
-  const { setShowNotes } = transcribeStore(['setShowNotes']);
-
-  const { videoLink } = transcribeStore([
+  const { videoLink, setShowNotes } = transcribeStore([
     'videoLink',
     'showNotes',
     'setShowNotes',
@@ -81,9 +64,9 @@ const ChatIconSection = ({
       icon: (
         <Icon.ActivityListIcon
           className={cn(
-            'text-icon-main stroke-icon-main',
+            'stroke-icon-main text-icon-main',
             activeIcon.includes('activity-tracker') &&
-              'text-primary-500 stroke-primary-500',
+              'stroke-primary-500 text-primary-500',
           )}
         />
       ),
@@ -96,11 +79,11 @@ const ChatIconSection = ({
       icon: (
         <Icon.ChatBubbleIcon
           className={cn(
-            'text-icon-main stroke-icon-main ',
+            'stroke-icon-main text-icon-main',
             activeIcon.includes('chat') &&
-              'text-primary-500 stroke-primary-500',
+              'stroke-primary-500 text-primary-500',
 
-            !isInTranslateAI && 'text-primary-500 stroke-primary-500',
+            !isInTranslateAI && 'stroke-primary-500 text-primary-500',
           )}
         />
       ),
@@ -116,22 +99,22 @@ const ChatIconSection = ({
     },
     {
       icon: (
-        <Icon.Astronaut
+        <Icon.AgentSidebarIcon
           className={cn(
-            'w-5 h-5 text-icon-main',
+            'h-5 w-5 text-icon-main',
             activeIcon.includes('agents') && 'text-primary-500',
           )}
         />
       ),
       type: 'agents',
-      isFor: 'Agent list',
+      isFor: 'Agents',
       disabled: disableAgentSidebar,
     },
     {
       icon: (
         <Icon.PictureInPicture
           className={cn(
-            'w-5 h-5 text-icon-main',
+            'h-5 w-5 text-icon-main',
             activeIcon.includes('pip') && 'text-primary-500',
           )}
         />
@@ -166,7 +149,7 @@ const ChatIconSection = ({
       icon: (
         <Icon.Note
           className={cn(
-            'w-5 h-5 text-icon-main',
+            'h-5 w-5 text-icon-main',
             activeIcon.includes('notes') && 'text-primary-500',
           )}
         />
@@ -183,7 +166,7 @@ const ChatIconSection = ({
       icon: (
         <Icon.Folder2
           className={cn(
-            'w-5 h-5 text-icon-main',
+            'h-5 w-5 text-icon-main',
             activeIcon.includes('files') && 'text-primary-500',
           )}
         />
@@ -194,7 +177,7 @@ const ChatIconSection = ({
         isUploadingFile ||
         uploadToApp.UploadedFiles.length !== 0,
       type: 'files',
-      isFor: 'uploaded files',
+      isFor: 'Files',
       hidden: isInDocument && !chatroomIdFromParams,
     },
   ];
@@ -211,59 +194,118 @@ const ChatIconSection = ({
   }, [isInDocument, isInTranslateAI, setActiveIcon]);
 
   return (
+    // <div
+    //   className={cn(
+    //     'flex h-full flex-col space-y-3 p-1 py-3',
+    //     className,
+    //     !isInChatRoute && !isInDocument && 'hidden',
+    //   )}
+    // >
+    //   {VIDEOCONTAINERS.map((container: IContainer) => (
+    //     <TooltipProvider key={`${container.type}-key-for-chatwithvidSec`}>
+    //       <Tooltip delayDuration={1}>
+    //         <TooltipTrigger
+    //           className={cn(
+    //             '',
+    //             container.hidden && 'hidden',
+    //             container.disabled && 'cursor-default',
+    //           )}
+    //         >
+    //           <Button
+    //             id={`${container.type}-button-${
+    //               isInDocument ? 'document' : 'chat'
+    //             }`}
+    //             disabled={container.disabled || disabled}
+    //             onClick={() => {
+    //               // Handle notes separately since it uses transcribeStore
+    //               if (container.type === 'notes') {
+    //                 const isNotesActive = activeIcon.includes('notes');
+    //                 setShowNotes(!isNotesActive);
+    //               }
+
+    //               toggleActiveIcon({
+    //                 value: container.type,
+    //                 pathname,
+    //               });
+    //             }}
+    //             icon={container.icon}
+    //             variant="ghost"
+    //             childClass="gap-0"
+    //             className={cn(
+    //               'p-0 px-1 hover:bg-hover-main',
+    //               activeIcon.includes(container.type) &&
+    //                 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+    //               container.active && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+    //             )}
+    //           />
+    //         </TooltipTrigger>
+    //         {!container.disabled && (
+    //           <TooltipContent className="capitalize" side={tooltipView}>
+    //             <p>Open {container.isFor}</p>
+    //           </TooltipContent>
+    //         )}
+    //       </Tooltip>
+    //     </TooltipProvider>
+    //   ))}
+    // </div>
+
     <div
-      className={cn('', className, !isInChatRoute && !isInDocument && 'hidden')}
+      className={cn(
+        'mt-3 flex h-full w-full flex-1 cursor-default flex-col items-center justify-between gap-4',
+        !isInChatRoute && !isInDocument && 'hidden',
+      )}
     >
-      {VIDEOCONTAINERS.map((container: IContainer) => (
-        <TooltipProvider key={`${container.type}-key-for-chatwithvidSec`}>
-          <Tooltip delayDuration={1}>
-            <TooltipTrigger
-              className={cn(
-                '',
-                container.hidden && 'hidden',
-                container.disabled && 'cursor-default',
-              )}
+      <div className={cn('flex w-full flex-1 flex-col items-center gap-2')}>
+        {VIDEOCONTAINERS.map((item, index) => {
+          return (
+            <TooltipWrapper
+              content={item.isFor}
+              side="right"
+              tooltipContentProps={{
+                sideOffset: 5,
+              }}
             >
-              <div className="mx-[.5rem]">
-                <Button
-                  id={`${container.type}-button-${
-                    isInDocument ? 'document' : 'chat'
-                  }`}
-                  disabled={container.disabled || disabled}
-                  onClick={() => {
-                    // Handle notes separately since it uses transcribeStore
-                    if (container.type === 'notes') {
-                      const isNotesActive = activeIcon.includes('notes');
-                      setShowNotes(!isNotesActive);
-                    }
+              <div
+                id={`${item.isFor}-button-sidebar`}
+                className={cn(
+                  'flex cursor-pointer items-center gap-2 p-[.1rem]',
+                  item.disabled && 'pointer-events-none opacity-50',
+                  activeIcon.includes(item.type) &&
+                    !isInDocument &&
+                    'rounded-md bg-hover-icon',
+                  activeIcon.includes(item.type) &&
+                    isInDocument &&
+                    'rounded-md bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+                  item.hidden && 'hidden',
+                  item.disabled && 'cursor-default',
+                )}
+                key={item.isFor}
+                onClick={() => {
+                  // Handle notes separately since it uses transcribeStore
+                  if (item.type === 'notes') {
+                    const isNotesActive = activeIcon.includes('notes');
+                    setShowNotes(!isNotesActive);
+                  }
 
-                    toggleActiveIcon({
-                      value: container.type,
-                      pathname,
-                    });
-                  }}
-                  icon={container.icon}
-                  variant="ghost"
-                  childClass="gap-0"
+                  toggleActiveIcon({
+                    value: item.type,
+                    pathname,
+                  });
+                }}
+              >
+                <div
                   className={cn(
-                    'p-1 h-7 hover:bg-hover-main',
-                    activeIcon.includes(container.type) &&
-                      'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
-                    container.active && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+                    'p-1',
+                    index === 0 && 'rounded-full bg-background-main',
                   )}
-                />
+                >
+                  {item.icon}
+                </div>
               </div>
-            </TooltipTrigger>
-            {!container.disabled && (
-              <TooltipContent className="capitalize" side={tooltipView}>
-                <p>Open {container.isFor}</p>
-              </TooltipContent>
-            )}
-          </Tooltip>
-        </TooltipProvider>
-      ))}
-
-      {!isInChatRoute && <ModeToggle />}
+            </TooltipWrapper>
+          );
+        })}
+      </div>
     </div>
   );
 };

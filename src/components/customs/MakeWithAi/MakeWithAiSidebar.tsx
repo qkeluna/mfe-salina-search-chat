@@ -56,15 +56,20 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
   }, [chat, setMessages]);
 
   return (
-    <div className={cn('pt-6', !showMakeWithAiContent && 'z-0 opacity-10')}>
-      <div className="flex flex-col gap-4">
-        <h1 className="font-semibold text-xl px-6">
+    <div
+      className={cn(
+        'h-[calc(100vh-68px)] rounded-lg pt-6',
+        !showMakeWithAiContent && 'z-0 opacity-10',
+      )}
+    >
+      <div className="flex h-full flex-col gap-4">
+        <h1 className="px-6 text-xl font-semibold">
           What do you want to make?
         </h1>
 
         <Tabs
           defaultValue="all"
-          className="w-full flex flex-col gap-4"
+          className="flex min-h-0 w-full flex-1 flex-col gap-4"
           onValueChange={setCurrentTab}
         >
           <div className="flex items-center justify-between px-6">
@@ -90,7 +95,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
             <Button
               icon={<Icon.Plus className="size-4" color="white" />}
               size="sm"
-              className="h-9 hidden"
+              className="hidden h-9"
               onClick={() =>
                 setModalConfig({
                   modalOpen: true,
@@ -113,11 +118,11 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
                 <Button
                   id="dropdown-button-makewithai"
                   variant="ghost"
-                  className="text-xs font-medium p-2 flex items-center gap-1 ml-2 hover:bg-hover-main"
+                  className="ml-2 flex items-center gap-1 p-2 text-xs font-medium hover:bg-hover-main"
                   onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                   disabled={botResponse.isTyping}
                 >
-                  <Icon.SortIcon className="w-6 h-6 text-icon-main" />
+                  <Icon.SortIcon className="h-6 w-6 text-icon-main" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-auto" align="end">
@@ -126,7 +131,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
                     id="agent-name-asc-item-makewithai"
                     key="agent-name-asc"
                     textValue="agent-name-asc"
-                    className={`cursor-pointer flex items-center gap-1 ${
+                    className={`flex cursor-pointer items-center gap-1 ${
                       sort === 'agent-name-asc' ? 'bg-slate-100' : ''
                     }`}
                     onClick={() => setSort('agent-name-asc')}
@@ -137,7 +142,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
                     id="agent-name-desc-item-makewithai"
                     key="agent-name-desc"
                     textValue="agent-name-desc"
-                    className={`cursor-pointer flex items-center gap-1 ${
+                    className={`flex cursor-pointer items-center gap-1 ${
                       sort === 'agent-name-desc' ? 'bg-slate-100' : ''
                     }`}
                     onClick={() => setSort('agent-name-desc')}
@@ -151,7 +156,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
 
           <TabsContent
             value="all"
-            className="h-[calc(100vh-225px)] scrollbar px-6 pb-6"
+            className="scrollbar min-h-0 flex-1 overflow-y-auto rounded-lg px-6 pb-6"
           >
             <MakeWithAiAgents
               sort={sort}
@@ -160,7 +165,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
           </TabsContent>
           <TabsContent
             value="favorites"
-            className=" h-[calc(100vh-220px)] scrollbar px-6 pb-6"
+            className="scrollbar min-h-0 flex-1 overflow-y-auto rounded-lg px-6 pb-6"
           >
             <MakeWithAiAgents
               sort={sort}

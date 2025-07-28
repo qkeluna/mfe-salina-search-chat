@@ -39,7 +39,6 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTimer } from 'react-timer-hook';
 import ChatWithDocsRooms from './ChatWithDocsRooms';
 import ChatWithDocumentChatrooms from './ChatWithDocumentChatrooms';
-import ChatWithDocumentHeader from './ChatWithDocumentHeader';
 
 const ChatParent = () => {
   const [searchParams] = useSearchParams();
@@ -180,7 +179,7 @@ const ChatParent = () => {
     <ResizablePanel
       id="sidebar-panel"
       className={cn(
-        'order-2 bg-nav-main rounded-lg',
+        'order-2 rounded-lg bg-nav-main',
         !isInChat && showDocumentChat && 'order-last',
       )}
       defaultSize={resizablePanelWidth({ sizeContainer: 'min' })}
@@ -253,31 +252,26 @@ const ChatParent = () => {
       isFetchingNextPage={isFetchingNextPage}
       getNextPageNumber={getNextPageNumber}
     >
-      <div className="h-full w-full max-w-[calc(100vw-64px)] bg-nav-main">
-        <div className="flex items-center justify-between w-full select-none bg-nav-main text-text-paragraph h-14">
-          <ChatWithDocumentHeader
-            chatRoomData={chatRoomData}
-            chatRoomRefetch={chatRoomRefetch}
-          />
-          <ChatIconSection tooltipView="bottom" className="flex" />
-        </div>
-
-        <div className="justify-between flex-1 w-full h-full">
+      <div className="h-full w-full">
+        <div className="h-full w-full flex-1 justify-between">
           <ResizablePanelGroup
             id="resizable-panel-chatdocs"
             direction="horizontal"
-            className="w-full overflow-x-hidden flex bg-nav-main gap-1"
+            className="flex h-full w-full gap-1 overflow-x-hidden bg-nav-main"
           >
             <ResizablePanel
               id="chat-panel"
               minSize={50}
               className={cn(
-                'overflow-x-hidden rounded-lg',
+                'h-full overflow-x-hidden rounded-lg',
                 showDocumentChat && !isInChat && 'pr-0',
               )}
               order={1}
             >
-              <ChatWithDocsRooms />
+              <ChatWithDocsRooms
+                chatRoomData={chatRoomData}
+                chatRoomRefetch={chatRoomRefetch}
+              />
             </ResizablePanel>
 
             {activeIcon.includes('pdf') && activeIcon.length <= 2 && (
@@ -285,6 +279,7 @@ const ChatParent = () => {
                 id="resizable-handle-chatdocs"
                 withHandle
                 className="bg-nav-main"
+                handleParentClassName="w-2"
               />
             )}
 
@@ -293,7 +288,7 @@ const ChatParent = () => {
                 {!isPortrait ? (
                   panelContent()
                 ) : (
-                  <div className="bg-nav-main rounded-lg">{panelContent()}</div>
+                  <div className="rounded-lg bg-nav-main">{panelContent()}</div>
                 )}
               </AnimatePresence>
             )}
@@ -316,9 +311,9 @@ const ChatParent = () => {
                   >
                     <motion.div
                       className={cn(
-                        'w-full right-auto relative h-[calc(100vh-69px)]',
+                        'relative right-auto h-full w-full',
                         (isPortrait || !isDesktopView) &&
-                          'absolute z-10 right-0',
+                          'absolute right-0 z-10',
                       )}
                       initial={{ opacity: 0, x: '100%' }}
                       animate={{ opacity: 1, x: '0%' }}
@@ -336,8 +331,8 @@ const ChatParent = () => {
                 ) : (
                   <motion.div
                     className={cn(
-                      'w-[350px] right-auto relative order-last h-[calc(100vh-69px)]',
-                      (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
+                      'relative right-auto order-last h-full w-[350px]',
+                      (isPortrait || !isDesktopView) && 'absolute right-0 z-10',
                       !isInChat && 'order-2',
                     )}
                     initial={{ opacity: 0, x: '100%' }}
@@ -360,7 +355,10 @@ const ChatParent = () => {
               <AnimatePresence mode="popLayout">
                 {chatroomIdFromParams ? (
                   <ResizablePanel
-                    className={cn('order-last', showPdfViewer && 'order-2')}
+                    className={cn(
+                      'order-last overflow-hidden',
+                      showPdfViewer && 'order-2',
+                    )}
                     defaultSize={resizablePanelWidth({
                       sizeContainer: 'min',
                     })}
@@ -373,7 +371,7 @@ const ChatParent = () => {
                     order={2}
                   >
                     <motion.div
-                      className="w-full"
+                      className="h-full w-full rounded-lg"
                       initial={{ opacity: 0, x: '100%' }}
                       animate={{ opacity: 1, x: '0%' }}
                       exit={{ opacity: 0, x: '100%' }}
@@ -385,7 +383,7 @@ const ChatParent = () => {
                 ) : (
                   <motion.div
                     className={cn(
-                      'w-[350px] order-last',
+                      'order-last w-[350px]',
                       showPdfViewer && 'order-2',
                     )}
                     initial={{ opacity: 0, x: '100%' }}
@@ -414,6 +412,10 @@ const ChatParent = () => {
                 )}
               />
             )}
+
+            <div className="order-last h-full flex-shrink-0 rounded-lg bg-background-main p-2 pt-3">
+              <ChatIconSection />
+            </div>
           </ResizablePanelGroup>
         </div>
       </div>
@@ -428,8 +430,8 @@ const ChatParent = () => {
               {fileUploadError}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex !justify-between items-center">
-            <p className="text-xxs text-text-paragraph/80 italic">
+          <AlertDialogFooter className="flex items-center !justify-between">
+            <p className="text-xxs italic text-text-paragraph/80">
               Redirecting in {seconds} {seconds === 1 ? 'second' : 'seconds'}
             </p>
 

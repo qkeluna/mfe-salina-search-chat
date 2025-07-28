@@ -53,7 +53,7 @@ const ModelSelection = () => {
         <SelectTrigger
           hasChevron={false} // remove pointer events when selection is needed
           id="select-model-chat"
-          className="w-fit h-8 px-1 bg-input-and-foreground-main border-none focus:ring-0 shadow-none text-xs leading-[1.6] text-text-paragraph hover:bg-hover-button-chat"
+          className="h-8 w-fit border-none bg-message-bar-main px-1 text-xs leading-[1.6] text-text-paragraph shadow-none hover:bg-hover-button-chat focus:ring-0"
           disabled={!!generateImage}
         >
           <SelectValue />
@@ -91,11 +91,11 @@ export const ModelItem = ({ item }: { item: ChatModel }) => {
       key={item.model}
     >
       <div className="flex items-center gap-2">
-        <span className="rounded-full bg-single-folder group-hover:bg-hover-card-main flex items-center justify-center">
+        <span className="group-hover:bg-hover-card-main flex items-center justify-center rounded-full bg-single-folder">
           {modelIcon ? (
             <img src={modelIcon} alt={item.name} className="size-5" />
           ) : (
-            <AiFillThunderbolt className="text-primary-500 size-full" />
+            <AiFillThunderbolt className="size-full text-primary-500" />
           )}
         </span>
 

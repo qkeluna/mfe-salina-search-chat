@@ -127,8 +127,8 @@ const ProjectWorkspace = () => {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className="gap-6 flex flex-col w-full"
+      transition={{ duration: 0.1 }}
+      className="flex w-full flex-col gap-6"
     >
       <div className="flex items-center justify-between">
         <Breadcrumb>
@@ -141,7 +141,7 @@ const ProjectWorkspace = () => {
                   navigate(MAIN_ROUTES.PROJECTS.DASHBOARD);
                 }}
               >
-                My Projects
+                All Projects
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator>
@@ -149,11 +149,11 @@ const ProjectWorkspace = () => {
             </BreadcrumbSeparator>
             <BreadcrumbItem>
               {selectedProject ? (
-                <BreadcrumbLink className="truncate max-w-[20rem] text-base font-semibold cursor-default text-text-paragraph">
+                <BreadcrumbLink className="max-w-[20rem] cursor-default truncate text-base font-semibold text-text-paragraph">
                   {selectedProject?.name}
                 </BreadcrumbLink>
               ) : (
-                <Skeleton className="w-10 h-4 rounded-md" />
+                <Skeleton className="h-4 w-10 rounded-md" />
               )}
             </BreadcrumbItem>
           </BreadcrumbList>
@@ -172,7 +172,7 @@ const ProjectWorkspace = () => {
         />
       ) : (
         <div className="w-full">
-          <Skeleton className="w-full h-4 rounded-md" />
+          <Skeleton className="h-4 w-full rounded-md" />
         </div>
       )}
 
@@ -186,19 +186,19 @@ const ProjectWorkspace = () => {
             <div
               key={index}
               className={cn(
-                'w-full flex flex-col justify-between h-[120px] gap-4 p-4 cursor-pointer bg-card-main rounded-lg border border-stroke-main transition-all duration-300 hover:bg-hover-icon hover:shadow-lg group',
+                'group flex h-[120px] w-full cursor-pointer flex-col justify-between gap-4 rounded-lg border border-stroke-main bg-card-main p-4 transition-all duration-300 hover:bg-hover-icon hover:shadow-lg',
                 selectedChatroomId === chatroom._id && 'bg-hover-icon',
               )}
               onClick={() => {
                 navigate(`${MAIN_ROUTES.CHAT}?search=true&rid=${chatroom._id}`);
               }}
             >
-              <p className="text-text-paragraph text-xs break-words">
+              <p className="break-words text-xs text-text-paragraph">
                 {chatroom.title}
               </p>
 
-              <div className="flex items-center justify-between gap-1 min-h-4">
-                <span className="flex items-center justify-center gap-1 font-medium text-xxs text-placeholder-dark">
+              <div className="flex min-h-4 items-center justify-between gap-1">
+                <span className="flex items-center justify-center gap-1 text-xxs font-medium text-placeholder-dark">
                   <Icon.ClockOutlined
                     width={12}
                     height={13}
@@ -211,7 +211,7 @@ const ProjectWorkspace = () => {
                   <Button
                     id="trash-project-button"
                     variant="ghost"
-                    className="size-4 p-0 items-center justify-center hover:bg-input-and-foreground-main hidden group-hover:flex"
+                    className="hidden size-4 items-center justify-center p-0 hover:bg-input-and-foreground-main group-hover:flex"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleRemoveChatroom(chatroom._id);
@@ -225,7 +225,7 @@ const ProjectWorkspace = () => {
                       selectedChatroomId === chatroom._id
                     }
                   >
-                    <Icon.Trash className="text-placeholder-dark hover:text-icon-main text-base size-full" />
+                    <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
                   </Button>
                 </TooltipWrapper>
               </div>
@@ -233,7 +233,7 @@ const ProjectWorkspace = () => {
           ))}
         </div>
       ) : (
-        <div className="flex items-center justify-center w-full">
+        <div className="flex w-full items-center justify-center">
           <EmptyDashboard type="chat" />
         </div>
       )}

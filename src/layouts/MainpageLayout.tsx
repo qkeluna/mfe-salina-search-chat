@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
@@ -6,9 +7,7 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable react/no-unstable-nested-components */
 import Icon from '@/assets/icons/Icon';
-import Logo from '@/assets/New_Salina_WebP.webp';
 import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
-import NavigationBar from '@/components/customs/Navigation/NavigationBar';
 import PictureInPicture from '@/components/customs/PIP/PictureInPicture';
 import Sidebar from '@/components/customs/Sidebar/Sidebar';
 import Timer from '@/components/customs/Timer/Timer';
@@ -32,8 +31,7 @@ import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 import { useLocation } from 'react-router-dom';
 
@@ -42,48 +40,29 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const { pathname } = useLocation();
   const isTranscription =
     pathname.includes('/transcription') || pathname.includes('/transcriptions');
-  const isDocumentChatView = pathname.includes('/document');
-  // const isFilesRoute = pathname.includes('/files');
   const isInEmbedAgentRoute = pathname.includes('/agent/embed');
-  // const isInEmbedAgentCustomizePage = pathname === '/agents/embed/instruct-bot';
-  // const isInEmbedChatRoute = pathname === '/embed/chat';
-  // const isNotes = pathname.includes('/notes');
-  // const isInChatHomeRoute = pathname === '/chats';
-  // const isInConnectRoute = pathname === MAIN_ROUTES.CONNECT;
   const isInChatPage =
     pathname === '/chats/chat' || pathname === '/chats/document/chat';
   const isLearn = pathname.includes('/learn');
   const isInVideoChat = pathname.includes('/transcriptions/chat');
-  // const isInVideoShare = pathname === '/transcriptions/shared';
 
   const { removeUser, removeSalinaToken } = useAuthStore();
-  const { isInactiveModalOpen, setIsInactiveModalOpen } = useMainStore([
+  const {
+    isInactiveModalOpen,
+    setIsInactiveModalOpen,
+    isSidebarOpen,
+    setIsSidebarOpen,
+  } = useMainStore([
     'isInactiveModalOpen',
     'setIsInactiveModalOpen',
+    'isSidebarOpen',
+    'setIsSidebarOpen',
   ]);
   const { showPip } = videoPlayerStore(['showPip']);
-  const [isSidebarOpen, setSidebarOpen] = useState(false);
   const { theme } = useTheme();
 
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
-
-  // const chat = 'bg-nav-main w-full overflow-y-auto rounded-lg';
-  // const chatHome = 'bg-nav-main overflow-hidden w-full rounded-lg';
-  // const agents = 'h-screen grid grid-cols-1 w-full overflow-hidden';
-  // const defaultClass = `overflow-y-auto h-[calc(100vh-54px)] w-full ${!isDocumentChatView && 'flex flex-col scrollbar'}`;
-
-  // const handleClassName = () => {
-  //   return isInChatPage &&
-  //     !pathname.includes('/agents') &&
-  //     !pathname.includes('/home')
-  //     ? chat
-  //     : isInChatHomeRoute || isInConnectRoute
-  //       ? chatHome
-  //       : pathname.includes('/agents')
-  //         ? agents
-  //         : defaultClass;
-  // };
 
   const handleOnLogout = () => {
     removeUser();
@@ -111,7 +90,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
         <div
           ref={parentRef}
           className={cn(
-            'w-full !overflow-hidden flex flex-col bg-nav-main',
+            'flex w-full flex-col !overflow-hidden bg-nav-main',
             className,
           )}
         >
@@ -123,108 +102,48 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             <NotificationBanner />
           </div>
 
-          {isSidebarOpen && (
+          {/* {isSidebarOpen && (
             <div
               className="w-screen h-full fixed inset-0 bg-gray-900 opacity-25 z-[55]"
               onClick={() => setSidebarOpen(!isSidebarOpen)}
             />
-          )}
+          )} */}
 
-          <div className={cn('flex items-start justify-start h-screen')}>
-            <div className="hidden cursor-pointer bg-nav-main h-full pb-6 min-[850px]:flex flex-col items-center select-none">
-              <a href={MAIN_ROUTES.HOME}>
-                <img
-                  id="unified-salina-logo"
-                  src={Logo}
-                  alt="unified-salina-logo"
-                  className="mt-3 mb-1 size-8"
+          <div className={cn('flex h-screen items-start justify-start')}>
+            <div
+              className={cn(
+                'hidden h-full cursor-pointer select-none flex-col items-center bg-nav-main pb-6 min-[850px]:flex',
+                theme !== 'light' && 'border-stroke-card/50',
+              )}
+            >
+              <div
+                className={cn(
+                  'mb-1 mt-3 flex items-center gap-3',
+                  isSidebarOpen && 'w-[200px] pl-4',
+                )}
+              >
+                <Button
+                  variant="ghost"
+                  className="w-fit p-0 hover:bg-transparent"
+                  onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                  icon={<Icon.SidebarToggle className="text-text-paragraph" />}
                 />
-              </a>
+
+                {isSidebarOpen && (
+                  <div className="flex flex-shrink-0 items-center gap-2">
+                    <a href={MAIN_ROUTES.HOME} className="flex-shrink-0">
+                      <Icon.SalinaLogoWithName className="h-[1.5rem] flex-shrink-0" />
+                    </a>
+                  </div>
+                )}
+              </div>
 
               <Sidebar isSidebarOpen={isSidebarOpen} />
             </div>
 
-            {/* Sidebar Mobile Header */}
-            <AnimatePresence>
-              {isSidebarOpen && (
-                <motion.div
-                  className="flex w-[250px] items-start fixed top-0 left-0 z-[100] cursor-pointer bg-nav-main h-full pb-6 min-[850px]:flex flex-col select-none"
-                  initial={{ x: '-100%' }}
-                  animate={{ x: '0%' }}
-                  exit={{ x: '-100%' }}
-                  transition={{
-                    duration: 0.2,
-                    type: 'tween',
-                    ease: 'easeOut',
-                    delay: 0,
-                  }}
-                >
-                  <div className="w-full border-b border-stroke-card">
-                    <div className="flex items-center justify-between w-full px-4">
-                      <div className="flex items-center justify-start gap-4">
-                        <a href={MAIN_ROUTES.HOME}>
-                          <img
-                            src={Logo}
-                            alt="unified-salina-logo"
-                            className="w-9 h-9"
-                          />
-                        </a>
-                        <a
-                          href={MAIN_ROUTES.HOME}
-                          className="flex justify-center items-center cursor-pointer"
-                        >
-                          <p className="text-text-paragraph sr-only">
-                            Salina Logo
-                          </p>
-                          <Icon.SalinaLogoBeta
-                            width="100"
-                            height="55"
-                            className="text-icon-main"
-                          />
-                        </a>
-                      </div>
-                      <div
-                        className="cursor-pointer"
-                        onClick={() => setSidebarOpen(!isSidebarOpen)}
-                      >
-                        <Icon.Closable className="w-6 h-6 text-icon-main cursor-pointer" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <Sidebar isSidebarOpen={isSidebarOpen} />
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <div className="flex flex-col w-full">
-              {/* Header */}
-              {!isTranscription && !isDocumentChatView && (
-                <NavigationBar
-                  isSidebarOpen={isSidebarOpen}
-                  setSidebarOpen={setSidebarOpen}
-                />
-              )}
-
+            <div className="flex w-full flex-col">
               {/* Contents */}
-              <div
-                // className={cn(
-                //   `${handleClassName()}`,
-                //   isTranscription &&
-                //     'bg-transparent rounded-none overflow-hidden h-[calc(100svh)]',
-                //   isLearn && 'bg-red-500/0 rounded-none h-[calc(100vh-78px)]',
-                //   isFilesRoute && 'rounded-none h-[calc(100vh)] m-0 w-full',
-                //   isInEmbedChatRoute && 'bg-transparent rounded-none',
-                //   isNotes && ' rounded-none h-[calc(100vh - 100px)] m-0 w-full',
-                //   isInVideoShare &&
-                //     'bg-input-and-foreground-main mx-0 mt-0 w-[100%] h-[calc(100svh-3rem)]',
-                //   isInEmbedAgentCustomizePage &&
-                //     'bg-background-100 mx-0 mt-0 w-[100%] h-[calc(100svh-3.5rem)]',
-                //   isDocumentChatView &&
-                //     'h-[calc(100svh)] !overflow-hidden w-full',
-                // )}
-                className="main-container h-[90dvh]"
-              >
+              <div className="main-container h-[calc(100vh-16px)]">
                 {children}
                 <Toaster />
               </div>
@@ -239,7 +158,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                     theme !== 'light' && 'text-text-paragraph',
                   )}
                 >
-                  <AiFillInfoCircle className=" text-[#faad14]" />
+                  <AiFillInfoCircle className="text-[#faad14]" />
                   {mainLang.idleMessage}
                 </AlertDialogDescription>
               </AlertDialogHeader>

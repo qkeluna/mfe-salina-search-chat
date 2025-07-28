@@ -124,14 +124,14 @@ const TranscriptNotes = () => {
   return (
     <div
       className={cn(
-        'h-full mt-4 bg-background-main text-text-paragraph',
+        'mt-4 h-full bg-background-main text-text-paragraph',
         (isInDocument || isInChat || isInMakeWithAi) &&
-          'mt-0 pt-6 rounded-lg relative',
+          'relative mt-0 rounded-lg pt-6',
         isNotesClicked && 'pt-0',
       )}
     >
       {isNotesClicked ? (
-        <div className="h-[calc(100vh-100px)]">
+        <div className="h-full">
           <TooltipWrapper
             side="right"
             content={isProcessing ? 'Note is Saving...' : 'Back'}
@@ -139,7 +139,7 @@ const TranscriptNotes = () => {
             <Button
               variant="ghost"
               className={cn(
-                'w-fit m-1 hover:bg-hover-main',
+                'm-1 w-fit hover:bg-hover-main',
                 isProcessing ? 'opacity-50' : 'cursor-pointer',
               )}
               onClick={() => !isProcessing && setIsNotesClicked(false)}
@@ -147,15 +147,15 @@ const TranscriptNotes = () => {
               <Icon.Back className="size-4 text-icon-main" />
             </Button>
           </TooltipWrapper>
-          <div className="pl-4 h-[calc(100vh-110px)]">
+          <div className="h-full pl-4">
             <ActiveNoteCard noteid={activeNoteId} />
           </div>
         </div>
       ) : (
         <div className="h-full">
-          <div className="space-y-3 mb-4 w-full">
+          <div className="mb-4 w-full space-y-3">
             <Flex className="items-center justify-between px-6">
-              <h3 className="font-semibold text-xl">Notes</h3>
+              <h3 className="text-xl font-semibold">Notes</h3>
               <p
                 onClick={() => {
                   setShowNotes(false);
@@ -173,17 +173,17 @@ const TranscriptNotes = () => {
                     setShowPdfViewer(false);
                   }
                 }}
-                className="cursor-pointer m-0 p-0"
+                className="m-0 cursor-pointer p-0"
               >
                 <FiX size={24} />
               </p>
             </Flex>
 
-            <div className="flex px-6 items-center justify-between w-full gap-2">
+            <div className="flex w-full items-center justify-between gap-2 px-6">
               <div className="w-full">
                 <Searchbar className="w-full" />
               </div>
-              <div className="items-center flex">
+              <div className="flex items-center">
                 <DropdownSort
                   buttonClassName="w-fit border-none shadow-none hover:bg-hover-main hover:text-text-main bg-transparent text-icon-main p-2"
                   buttonChildClass="justify-start"
@@ -196,10 +196,10 @@ const TranscriptNotes = () => {
                 />
 
                 <TooltipWrapper side="bottom" content="New Note">
-                  <div className="p-2 hover:bg-hover-main rounded-md">
+                  <div className="rounded-md p-2 hover:bg-hover-main">
                     <p
                       className={cn(
-                        'cursor-pointer m-0 p-0',
+                        'm-0 cursor-pointer p-0',
                         isCreatingNewNote && 'pointer-events-none opacity-30',
                       )}
                       onClick={() => handleCreateNewNote()}
@@ -211,7 +211,7 @@ const TranscriptNotes = () => {
               </div>
             </div>
           </div>
-          <div className="h-full pb-2 scrollbar border-t border-stroke-card pt-6 px-6">
+          <div className="scrollbar h-full border-t border-stroke-card px-6 pb-2 pt-6">
             <AllNotes />
           </div>
         </div>

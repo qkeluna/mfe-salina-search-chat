@@ -1,4 +1,5 @@
 import AgentDefaultIcon from './AgentDefaultIcon';
+import AgentSidebarIcon from './AgentSidebarIcon';
 import { AiIdea } from './AiIdea';
 import ArrowDownHalfTriangle from './ArrowDownHalfTriangle';
 import Arxiv from './Arxiv';
@@ -57,6 +58,7 @@ import PictureInPictureExit from './PictureInPictureExit';
 import PlayIcon from './PlayIcon';
 import Playlist from './Playlist';
 import Plus from './Plus';
+import PlusWithCircle from './PlusWithCircle';
 import ProfileAvatar from './profileAvatar';
 import RedditNew from './RedditNew';
 import Reload from './Reload';
@@ -66,9 +68,11 @@ import SalinaFavicon from './SalinaFavicon';
 import SalinaLogo from './SalinaLogo';
 import SalinaLogoBeta from './SalinaLogoBeta';
 import SalinaLogoUnified from './SalinaLogoUnified';
+import SalinaLogoWithName from './SalinaLogoWIthName';
 import SearchThinIcon from './SearchThinIcon';
 import Send from './Send';
 import Share from './Share';
+import SidebarToggle from './SidebarToggle';
 import SortIcon from './SortIcon';
 import SoundCloud from './SoundCloud';
 import Spreaker from './Spreaker';
@@ -98,6 +102,7 @@ import ActivityListIcon from './ActivityListIcon';
 const Icon = {
   ActivityListIcon,
   AgentDefaultIcon,
+  AgentSidebarIcon,
   AiIdea,
   ArrowDownHalfTriangle,
   Arxiv,
@@ -156,6 +161,7 @@ const Icon = {
   PlayIcon,
   Playlist,
   Plus,
+  PlusWithCircle,
   ProfileAvatar,
   RedditNew,
   Reload,
@@ -165,9 +171,11 @@ const Icon = {
   SalinaLogo,
   SalinaLogoBeta,
   SalinaLogoUnified,
+  SalinaLogoWithName,
   SearchThinIcon,
   Send,
   Share,
+  SidebarToggle,
   SortIcon,
   SoundCloud,
   Spreaker,

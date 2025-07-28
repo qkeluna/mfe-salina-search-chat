@@ -253,10 +253,10 @@ const AgentSidebar = ({
       {activeIcon.includes('agents') && (
         <motion.div
           className={cn(
-            'right-auto relative text-text-paragraph',
+            'relative right-auto text-text-paragraph',
             width ? `w-[${width}]` : 'w-full',
             parentClassname,
-            (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
+            (isPortrait || !isDesktopView) && 'absolute right-0 z-10',
           )}
           initial={{ opacity: 0, x: '100%' }}
           animate={{ opacity: 1, x: '0%' }}
@@ -270,7 +270,7 @@ const AgentSidebar = ({
         >
           <aside
             className={cn(
-              `p-0 ml-0 bg-background-main h-[calc(100vh-69px)] rounded-lg z-40 flex flex-col gap-3 ${
+              `z-40 ml-0 flex h-full flex-col gap-3 rounded-lg bg-background-main p-0 ${
                 width
                   ? `min-w-[${width}] max-w-[${width}] w-[${width}]`
                   : 'w-full'
@@ -278,9 +278,9 @@ const AgentSidebar = ({
               asideClassname,
             )}
           >
-            <div className="flex items-center justify-between w-full px-6 pt-6">
-              <div className="flex items-center justify-between gap-2 w-full">
-                <h3 className="font-semibold text-xl">Agents</h3>
+            <div className="flex w-full items-center justify-between px-6 pt-6">
+              <div className="flex w-full items-center justify-between gap-2">
+                <h3 className="text-xl font-semibold">Agents</h3>
                 <FiX
                   className="cursor-pointer"
                   size={24}
@@ -295,7 +295,7 @@ const AgentSidebar = ({
                 />
               </div>
             </div>
-            <div className="flex items-center justify-evenly gap-2 px-6 pb-3 border-b border-stroke-card">
+            <div className="flex items-center justify-evenly gap-2 border-b border-stroke-card px-6 pb-3">
               {/* Search */}
               <div className="relative w-full">
                 <Input
@@ -303,13 +303,13 @@ const AgentSidebar = ({
                   type="search"
                   placeholder="Search"
                   onChange={(e) => setSearch(e.target.value)}
-                  className="!pl-10 w-full bg-input-field"
+                  className="w-full bg-input-field !pl-10"
                 />
-                <div className="absolute top-1/2 left-2 -translate-y-1/2">
+                <div className="absolute left-2 top-1/2 -translate-y-1/2">
                   <SearchIcon className="w-5" color="#B9B9B9" />
                 </div>
               </div>
-              <div className="items-center flex">
+              <div className="flex items-center">
                 {/* Sort button */}
                 <DropdownMenu>
                   <DropdownMenuTrigger>
@@ -318,10 +318,10 @@ const AgentSidebar = ({
                         id="sort-agent-button-sidebar"
                         data-testid="sort-button"
                         variant="ghost"
-                        className="text-xs font-medium p-2 flex items-center gap-1 hover:bg-hover-main"
+                        className="flex items-center gap-1 p-2 text-xs font-medium hover:bg-hover-main"
                         onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                       >
-                        <Icon.SortIcon className="w-5 h-5 text-icon-main" />
+                        <Icon.SortIcon className="h-5 w-5 text-icon-main" />
                       </Button>
                     </TooltipWrapper>
                   </DropdownMenuTrigger>
@@ -331,7 +331,7 @@ const AgentSidebar = ({
                         id="agent-name-asc-item-agentsidebar"
                         key="agent-name-asc"
                         textValue="agent-name-asc"
-                        className={`cursor-pointer flex items-center gap-1 ${
+                        className={`flex cursor-pointer items-center gap-1 ${
                           sort === 'agent-name-asc' ? 'bg-hover-main' : ''
                         }`}
                         onClick={() => setSort('agent-name-asc')}
@@ -342,7 +342,7 @@ const AgentSidebar = ({
                         id="agent-name-desc-item-agentsidebar"
                         key="agent-name-desc"
                         textValue="agent-name-desc"
-                        className={`cursor-pointer flex items-center gap-1 ${
+                        className={`flex cursor-pointer items-center gap-1 ${
                           sort === 'agent-name-desc' ? 'bg-hover-main' : ''
                         }`}
                         onClick={() => setSort('agent-name-desc')}
@@ -353,7 +353,7 @@ const AgentSidebar = ({
                         id="date-created-desc-item-agentsidebar"
                         key="date-created-desc"
                         textValue="date-created-desc"
-                        className={`cursor-pointer flex items-center gap-1 ${
+                        className={`flex cursor-pointer items-center gap-1 ${
                           sort === 'date-created-desc' ? 'bg-hover-main' : ''
                         }`}
                         onClick={() => setSort('date-created-desc')}
@@ -364,7 +364,7 @@ const AgentSidebar = ({
                         id="date-created-asc-item-agentsidebar"
                         key="date-created-asc"
                         textValue="date-created-asc"
-                        className={`cursor-pointer flex items-center gap-1 ${
+                        className={`flex cursor-pointer items-center gap-1 ${
                           sort === 'date-created-asc' ? 'bg-hover-main' : ''
                         }`}
                         onClick={() => setSort('date-created-asc')}
@@ -379,7 +379,7 @@ const AgentSidebar = ({
                   <Button
                     id="add-agent-button-sidebar"
                     variant="ghost"
-                    className="text-xs font-medium p-2 flex items-center gap-1 hover:bg-hover-main"
+                    className="flex items-center gap-1 p-2 text-xs font-medium hover:bg-hover-main"
                     onClick={() =>
                       setModalConfig({
                         modalOpen: true,
@@ -399,17 +399,17 @@ const AgentSidebar = ({
             </div>
             <div className="scrollbar overflow-x-hidden px-6">
               <div className="py-4">
-                <p className="font-medium text-base">Folders</p>
-                <div className="h-full gap-2 mb-4 mt-2 ">
+                <p className="text-base font-medium">Folders</p>
+                <div className="mb-4 mt-2 h-full gap-2">
                   {isFoldersLoading ||
                   (isRefetchingFolders && !isFetchingNextPage) ? (
-                    <div className="w-full grid grid-cols-3 gap-2 items-center justify-center">
+                    <div className="grid w-full grid-cols-3 items-center justify-center gap-2">
                       {Array.from(
                         { length: getNextFolderNumber },
                         (_, index) => (
                           <Skeleton
                             key={`skeleton-${index}`}
-                            className="w-full h-8 rounded-full"
+                            className="h-8 w-full rounded-full"
                           />
                         ),
                       )}
@@ -422,14 +422,14 @@ const AgentSidebar = ({
                           .map((folder) => (
                             <div
                               key={`folder-${folder._id}`}
-                              className="justify-start items-start gap-2 inline-flex"
+                              className="inline-flex items-start justify-start gap-2"
                             >
-                              <div className="flex flex-col justify-start items-start w-full">
+                              <div className="flex w-full flex-col items-start justify-start">
                                 <Button
                                   id="toggle-folder-button-sidebar"
                                   variant="outline"
                                   key={folder._id}
-                                  className="hover:bg-hover-icon cursor-pointer m-1 truncate max-w-56 relative rounded-full border-none py-2 px-4 text-xs font-medium bg-home-card hover:text-text-paragraph"
+                                  className="relative m-1 max-w-56 cursor-pointer truncate rounded-full border-none bg-home-card px-4 py-2 text-xs font-medium hover:bg-hover-icon hover:text-text-paragraph"
                                   onClick={() => {
                                     if (
                                       toggleFolder &&
@@ -443,19 +443,19 @@ const AgentSidebar = ({
                                   }}
                                 >
                                   <div className="flex items-center justify-center gap-2">
-                                    <span className="w-auto relative truncate">
+                                    <span className="relative w-auto truncate">
                                       {folder.folder_name}
                                     </span>{' '}
                                     {toggleFolder &&
                                     toggleFolder._id === folder._id ? (
                                       <MdKeyboardArrowUp
                                         size={18}
-                                        className="text-xxs flex-shrink-0"
+                                        className="flex-shrink-0 text-xxs"
                                       />
                                     ) : (
                                       <MdKeyboardArrowDown
                                         size={18}
-                                        className="text-xxs flex-shrink-0"
+                                        className="flex-shrink-0 text-xxs"
                                       />
                                     )}
                                   </div>
@@ -463,7 +463,7 @@ const AgentSidebar = ({
 
                                 {toggleFolder &&
                                   toggleFolder._id === folder._id && (
-                                    <div className="bg-single-folder rounded-md ml-1 p-2 my-1 w-full justify-start items-start gap-2 inline-flex">
+                                    <div className="my-1 ml-1 inline-flex w-full items-start justify-start gap-2 rounded-md bg-single-folder p-2">
                                       {agentDataMemo.length > 0 &&
                                       !isFolderLoading ? (
                                         <div className="w-fit">
@@ -481,7 +481,7 @@ const AgentSidebar = ({
                                           ))}
                                         </div>
                                       ) : isFolderLoading ? (
-                                        <div className="flex items-center justify-center w-full h-full">
+                                        <div className="flex h-full w-full items-center justify-center">
                                           <Iconify icon="svg-spinners:3-dots-fade" />
                                         </div>
                                       ) : (
@@ -500,7 +500,7 @@ const AgentSidebar = ({
                         </div>
                       )}
                       {isFetchingNextPage && (
-                        <div className="w-full grid grid-cols-3 gap-2 items-center justify-center">
+                        <div className="grid w-full grid-cols-3 items-center justify-center gap-2">
                           {Array.from(
                             {
                               length: Math.min(folderData.length || 6, 6),
@@ -508,7 +508,7 @@ const AgentSidebar = ({
                             (_, index) => (
                               <Skeleton
                                 key={`skeleton-${index}`}
-                                className="w-full h-8 rounded-full"
+                                className="h-8 w-full rounded-full"
                               />
                             ),
                           )}
@@ -521,13 +521,13 @@ const AgentSidebar = ({
                   folderData.length > 6 &&
                   !isRefetchingFolders && (
                     <p
-                      className="text-xs cursor-pointer"
+                      className="cursor-pointer text-xs"
                       onClick={() => {
                         handleNextPage();
                         setShowLess(!showLess);
                       }}
                     >
-                      <span className="flex items-center gap-1 text-text-heading text-xs hover:text-text-heading/80">
+                      <span className="flex items-center gap-1 text-xs text-text-heading hover:text-text-heading/80">
                         {showLess ? 'Show less' : 'Show more'}
                         {showLess ? (
                           <MdKeyboardArrowUp size={15} />
@@ -540,14 +540,14 @@ const AgentSidebar = ({
               </div>
 
               <div className="mt-4">
-                <p className="font-medium text-base">Chat Agents</p>
-                <div className="h-full mb-4 mt-2 ">
+                <p className="text-base font-medium">Chat Agents</p>
+                <div className="mb-4 mt-2 h-full">
                   {isAgentsLoading ? (
-                    <div className="w-full flex items-center justify-center">
+                    <div className="flex w-full items-center justify-center">
                       <AnimatedLoader className="text-text-paragraph" />
                     </div>
                   ) : (
-                    <div className="w-full flex flex-wrap">
+                    <div className="flex w-full flex-wrap">
                       {chatBotAgents && chatBotAgents.length > 0 ? (
                         chatBotAgents.map((agent: IAgent) => (
                           <AgentPill
@@ -576,17 +576,17 @@ const AgentSidebar = ({
               <div className="hidden">
                 <SubHeading
                   level={6}
-                  className="font-semibold text-[#0E1629] cursor-pointer"
+                  className="cursor-pointer font-semibold text-[#0E1629]"
                 >
                   Instruct Agents
                 </SubHeading>
-                <div className="h-full mb-4 mt-2 ">
+                <div className="mb-4 mt-2 h-full">
                   {isAgentsLoading ? (
-                    <div className="w-full flex items-center justify-center">
+                    <div className="flex w-full items-center justify-center">
                       <AnimatedLoader className="text-text-paragraph" />
                     </div>
                   ) : (
-                    <div className="w-full flex flex-wrap">
+                    <div className="flex w-full flex-wrap">
                       {instructBotAgents && instructBotAgents.length > 0 ? (
                         instructBotAgents.map((agent: IAgent) => (
                           <AgentPill

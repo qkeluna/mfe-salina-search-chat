@@ -77,27 +77,27 @@ const ChatHomepage = () => {
   return (
     <div
       className={cn(
-        'grid min-[965px]:grid-cols-[3.5fr_18rem] w-full h-full scrollbar overflow-y-auto',
+        'scrollbar grid h-full w-full overflow-y-auto min-[965px]:grid-cols-[3.5fr_18rem]',
       )}
     >
-      <div className="py-4 px-6 bg-red-500/0 w-full">
+      <div className="w-full bg-red-500/0 px-6 py-4">
         <Outlet context={{ refetchFolder }} />
       </div>
-      <div className="bg-red-300/0 min-[965px]:border-l space-y-4 border-stroke-main px-5 pt-5 min-w-0 mb-5 w-full min-[965px]:mb-0 order-first min-[965px]:order-last">
+      <div className="order-first mb-5 w-full min-w-0 space-y-4 border-stroke-main bg-red-300/0 px-5 pt-5 min-[965px]:order-last min-[965px]:mb-0 min-[965px]:border-l">
         {foldersLoading ? (
-          <div className="flex flex-col space-y-4 w-full">
-            <Skeleton className="w-[80%] h-8 rounded-md" />
-            <Skeleton className="w-[60%] h-8 rounded-md" />
+          <div className="flex w-full flex-col space-y-4">
+            <Skeleton className="h-8 w-[80%] rounded-md" />
+            <Skeleton className="h-8 w-[60%] rounded-md" />
           </div>
         ) : (
           <>
-            <Heading className="font-semibold mb-1 text-text-heading" level={4}>
+            <Heading className="mb-1 font-semibold text-text-heading" level={4}>
               My Collections
             </Heading>
             <Button
               id="create-collection-button-chathome"
               variant="outline"
-              className="bg-input-field py-1 px-4 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+              className="bg-input-field px-4 py-1 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
               icon={
                 <PlusIcon
                   height={14}
@@ -125,10 +125,10 @@ const ChatHomepage = () => {
       {createModalOpen && (
         <Modal
           open={createModalOpen}
-          className="w-[35dvw] h-fit !p-0"
+          className="h-fit w-[35dvw] !p-0"
           onClose={() => setCreateModalOpen(false)}
           children={
-            <div className="flex flex-col p-5 gap-2">
+            <div className="flex flex-col gap-2 p-5">
               <Heading level={4} className="font-semibold">
                 Create Collection
               </Heading>
@@ -144,7 +144,7 @@ const ChatHomepage = () => {
                 rows={5}
                 value={collectionDesc}
                 placeholder="Description (optional)"
-                className="resize-none hidden"
+                className="hidden resize-none"
                 onChange={(e) => setCollectionDesc(e.target.value)}
               />
               <div className="flex items-center justify-end gap-2">

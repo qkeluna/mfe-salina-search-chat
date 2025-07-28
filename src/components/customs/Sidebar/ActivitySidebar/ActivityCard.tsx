@@ -66,7 +66,7 @@ const ActivityCard = ({
         className={cn(
           'w-full',
           isInChatHistory &&
-            'border-2 border-stroke-main rounded-md overflow-hidden',
+            'overflow-hidden rounded-md border-2 border-stroke-main',
         )}
       >
         {/* isInChatHistory && isRequestPending && isLastMessage */}
@@ -74,7 +74,7 @@ const ActivityCard = ({
           <>
             <div
               className={cn(
-                'flex-1 w-full flex gap-6 items-center pt-4',
+                'flex w-full flex-1 items-center gap-6 pt-4',
                 file && file.length > 0 && 'pr-4',
               )}
             >
@@ -128,27 +128,27 @@ const ActivityCard = ({
                 <ActivityLoader />
               )}
             </div>
-            <div className="w-full text-text-paragraph">{children}</div>
+            <div className="w-full px-4 text-text-paragraph">{children}</div>
           </>
         ) : (
           <>
             <div
               className={cn(
-                'w-full flex gap-2',
+                'flex w-full gap-2',
                 isFileProgressBarVisible !== null &&
                   isFileProgressBarVisible &&
-                  'p-2 pr-4 pl-4',
+                  'p-2 pl-4 pr-4',
               )}
             >
               {progressBar === 100 &&
                 isFileProgressBarVisible !== null &&
                 isFileProgressBarVisible && (
-                  <div className="flex items-center gap-2 m-2">
+                  <div className="m-2 flex items-center gap-2">
                     <Icon.CheckCircle
-                      className="text-accent-main size-6"
+                      className="size-6 text-accent-main"
                       fillColor
                     />
-                    <p className="text-icon-main font-semibold text-sm">
+                    <p className="text-sm font-semibold text-icon-main">
                       Document is ready for analysis
                     </p>
                   </div>
@@ -217,17 +217,17 @@ const ActivitySideBarData = ({
       defaultValue={isInChatHistory ? '' : 'item-1'}
     >
       <AccordionItem
-        className="w-full h-fit bg-background-main rounded-md px-4 text-text-paragraph"
+        className="h-fit w-full rounded-md bg-background-main px-4 text-text-paragraph"
         value="item-1"
       >
         <AccordionTrigger
-          className="flex items-center justify-between cursor-pointer"
+          className="flex cursor-pointer items-center justify-between"
           hasChevron
         >
           {isInChatHistory && type === 'tasks' ? (
             <span className="flex items-center gap-2">
-              <Icon.CheckCircle className="text-accent-main size-6" fillColor />
-              <p className="text-icon-main font-semibold text-sm">
+              <Icon.CheckCircle className="size-6 text-accent-main" fillColor />
+              <p className="text-sm font-semibold text-icon-main">
                 Analysis Complete
               </p>
             </span>

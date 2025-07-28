@@ -140,8 +140,12 @@ export const bebotChatroomService = () => {
       });
 
       if (response.data.success) {
-        setChatModels(response.data.data);
-        return response.data.data;
+        const sortModels = response.data.data.sort((a, b) =>
+          a.name.localeCompare(b.name),
+        );
+
+        setChatModels(sortModels);
+        return sortModels;
       }
     } catch (error) {
       console.error(error);

@@ -441,8 +441,8 @@ const TranslateDocument = () => {
   // }
 
   return (
-    <div className="select-none bg-background-main rounded-lg px-4 w-full flex flex-col items-start justify-between h-[calc(100vh-69px)]">
-      <div className={cn('flex justify-between py-4 w-full')}>
+    <div className="flex h-full w-full select-none flex-col items-start justify-between rounded-b-lg bg-background-main px-4">
+      <div className="flex w-full justify-between py-4">
         {!hideTranslatedData && <LanguageDropdownButton />}
 
         {!hideTranslatedData && markdown.length > 0 && (
@@ -454,12 +454,12 @@ const TranslateDocument = () => {
                   className="rounded-full p-0 px-2 hover:bg-hover-main"
                   variant="ghost"
                   icon={
-                    <Icon.CopyWithAi className="w-5 h-5 text-text-paragraph" />
+                    <Icon.CopyWithAi className="h-5 w-5 text-text-paragraph" />
                   }
                   onClick={() => copyText(fullTranslatedMarkdownText || '')}
                 />
               </HoverCardTrigger>
-              <HoverCardContent className="w-fit py-1 px-2" align="center">
+              <HoverCardContent className="w-fit px-2 py-1" align="center">
                 <p>Copy</p>
               </HoverCardContent>
             </HoverCard>
@@ -472,16 +472,16 @@ const TranslateDocument = () => {
                       className="rounded-full p-0 px-2 hover:bg-hover-main"
                       variant="ghost"
                       icon={
-                        <Icon.Download className="w-5 h-5 text-text-paragraph" />
+                        <Icon.Download className="h-5 w-5 text-text-paragraph" />
                       }
                     />
                   </HoverCardTrigger>
-                  <HoverCardContent className="w-fit py-1 px-2" align="center">
+                  <HoverCardContent className="w-fit px-2 py-1" align="center">
                     <p>Download</p>
                   </HoverCardContent>
                 </HoverCard>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className=" px-2">
+              <DropdownMenuContent className="px-2">
                 <DropdownMenuItem
                   id="translated-markdown-download-pdf"
                   key="pdf"
@@ -523,16 +523,16 @@ const TranslateDocument = () => {
       {/* Result */}
       <div
         className={cn(
-          'h-[calc(100vh-90px)] overflow-y-auto scrollbar w-full flex flex-col text-start justify-start px-3 space-y-3 text-text-paragraph',
-          !hideTranslatedData && 'px-10 my-5 h-[calc(100vh-148px)]',
+          'scrollbar flex h-full w-full flex-col justify-start space-y-3 overflow-y-auto px-3 text-start text-text-paragraph',
+          !hideTranslatedData && 'my-5 px-10',
         )}
         ref={parentRef}
       >
         {hideTranslatedData ? (
-          <div className="flex flex-col w-full">
-            <div className="flex items-end justify-between w-full">
+          <div className="flex w-full flex-col">
+            <div className="flex w-full items-end justify-between">
               <div className="flex flex-col gap-2">
-                <h2 className="font-semibold text-2xl">
+                <h2 className="text-2xl font-semibold">
                   {chatLang.translate.heading}
                 </h2>
                 <p className="text-sm">{chatLang.translate.subheading}</p>
@@ -541,7 +541,7 @@ const TranslateDocument = () => {
               <TranslateLanguageButton />
             </div>
 
-            <div className="flex w-full mt-5">
+            <div className="mt-5 flex w-full">
               <LanguageDropdown languageOptions={languageOptionsDocs} />
             </div>
           </div>

@@ -147,7 +147,7 @@ const SendButtonGroup = ({
   return (
     <div id="send-button-group-chat" className="flex items-center">
       {currentProject && isExpanded && (
-        <div className="flex items-center gap-2 px-3 py-1 bg-icon-project border-2 border-icon-library rounded-lg mr-2">
+        <div className="mr-2 flex items-center gap-2 rounded-lg border-2 border-icon-library bg-icon-project px-3 py-1">
           <Icon.FolderLibrary className="h-4 w-4 text-icon-library" />
           <span className="text-sm text-icon-library">
             {currentProject?.name}
@@ -159,7 +159,7 @@ const SendButtonGroup = ({
         <Button
           id="clear-agents-button-chatroom"
           variant="outline"
-          className="h-8 text-xs font-medium rounded-md md:text-sm bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph mr-1"
+          className="focus:stroke-main mr-1 h-8 rounded-md border-stroke-main bg-input-and-foreground-main text-xs font-medium text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph md:text-sm"
           size="sm"
           onClick={() => handleClearAgent()}
           disabled={isClearingAgent || disableMessageBar}
@@ -177,7 +177,7 @@ const SendButtonGroup = ({
             data-testid="context-clear-button-chatroom"
             id="context-clear-button-chatroom"
             className={cn(
-              'bg-transparent hover:bg-hover-button-chat border-0 rounded-md px-2 w-fit',
+              'w-fit rounded-md border-0 bg-transparent px-2 hover:bg-hover-button-chat',
               !isExpanded && 'hidden',
             )}
             variant="ghost"
@@ -220,7 +220,7 @@ const SendButtonGroup = ({
         id="send-button-chat"
         type="button"
         className={cn(
-          'w-8 h-8 rounded-full transition-all duration-300 bg-accent-main hover:bg-accent-main/80 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed flex items-center justify-center ml-2',
+          'ml-2 flex h-8 w-8 items-center justify-center rounded-full bg-accent-main transition-all duration-300 hover:bg-accent-main/80 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
         )}
         onClick={handleSend}
         disabled={
@@ -232,12 +232,12 @@ const SendButtonGroup = ({
       >
         {isCreatingChatroom ? (
           <AnimatedLoader
-            className="max-md:h-[24px] max-md:w-[24px] text-white"
+            className="text-white max-md:h-[24px] max-md:w-[24px]"
             width="16"
             height="16"
           />
         ) : (
-          <Icon.Navigation className="text-white size-4" />
+          <Icon.Navigation className="size-4 text-white" />
         )}
         <p className="sr-only text-xxs">Send</p>
       </button>

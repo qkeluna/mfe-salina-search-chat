@@ -9,6 +9,8 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import useMediaQuery from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
+import { useDocumentMarkdownStore } from '@/zustand/stores/documentMarkdownStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
@@ -28,6 +30,7 @@ interface PDFWindow extends Window {
 const PdfViewer = ({ width }: PdfViewerProps) => {
   const pdfRef = useRef<HTMLIFrameElement>(null);
   const ViewerRef = useRef(null);
+  const { theme } = useTheme(); // Add theme hook
   const {
     showPdfViewer,
     setShowPdfViewer,
@@ -57,6 +60,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     'showMakeWithAiContent',
     'activeIcon',
   ]);
+  const { activePdfTab } = useDocumentMarkdownStore();
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('/document');
 
@@ -145,15 +149,46 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     result = 'hidden';
   }
 
+  // Get the actual theme (resolve 'system' to 'light' or 'dark')
+  const getActualTheme = () => {
+    if (theme === 'system') {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light';
+    }
+    return theme;
+  };
+
+  // Send theme to iframe when it loads or theme changes
+  const sendThemeToIframe = () => {
+    if (pdfRef.current?.contentWindow) {
+      pdfRef.current.contentWindow.postMessage(
+        { type: 'THEME_CHANGE', theme: getActualTheme() },
+        '*',
+      );
+    }
+  };
+
+  // Send theme when iframe loads
+  const handleIframeLoad = () => {
+    // Small delay to ensure iframe is fully loaded
+    setTimeout(sendThemeToIframe, 100);
+  };
+
+  // Send theme when theme changes
+  useEffect(() => {
+    sendThemeToIframe();
+  }, [theme]);
+
   return (
     <motion.div
       ref={ViewerRef}
       className={cn(
-        'relative right-auto h-auto bg-background-main rounded-lg text-text-paragraph',
+        'relative right-auto h-full rounded-lg bg-background-main text-text-paragraph',
         result,
-        (isPortrait || !isDesktopView) &&
-          'z-10 absolute right-0 h-full bg-background-main',
-        isInDocument && 'right-0 bg-background-main rounded-lg',
+        (isPortrait || !isDesktopView) && 'absolute right-0 z-10 h-full',
+        isInDocument && 'right-0 rounded-lg',
+        activePdfTab === 'document' && 'bg-note-card',
         !isDesktopView && isInDocument && 'w-[85%]',
         !showMakeWithAiContent && showPdfViewer && 'w-[98%]',
       )}
@@ -165,8 +200,8 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
         <DocumentMarkdown highlightTextInPDF={highlightTextInPDF} />
       ) : (
         <>
-          <div className="flex items-center justify-between py-2 px-2">
-            <div className="font-[600] text-lg truncate w-[90%]">
+          <div className="flex items-center justify-between px-2 py-2">
+            <div className="w-[90%] truncate text-lg font-[600]">
               {activePdfID?.file?.file_name || ''}
             </div>
 
@@ -190,14 +225,13 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
           </div>
 
           <iframe
-            className="w-full h-[calc(100vh-113px)] !border-0 
-          !outline-0 
-          !bg-background-main scrollbar rounded-md"
+            className="scrollbar h-[calc(100vh-63px)] w-full rounded-md !border-0 !bg-background-main !outline-0"
             title="PDF Viewer"
             ref={pdfRef}
             src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
               activePdfID?.file?.url,
             )}#page=${activePdfID?.page}&pagemode=none`}
+            onLoad={handleIframeLoad}
           />
         </>
       )}

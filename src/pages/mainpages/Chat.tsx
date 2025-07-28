@@ -13,6 +13,7 @@ import ShareButton from '@/components/customs/Chat/ShareButton';
 import ErrorPage from '@/components/customs/Errors/ErrorPage';
 import NewChatBar from '@/components/customs/MessageBar/NewChatBar';
 import UploadCard from '@/components/customs/MyFiles/UploadCard';
+import ChatIconSection from '@/components/customs/Navigation/ChatIconSection';
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import ScrollToBottom from '@/components/customs/ScrollToBottom/ScrollToBottom';
 import ActivitySidebar from '@/components/customs/Sidebar/ActivitySidebar/ActivitySidebar';
@@ -40,6 +41,7 @@ import useGetChatrooms from '@/hooks/useGetChatrooms';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import { useScrollToBottom } from '@/hooks/useScrollToBottom';
 import useUploadFile from '@/hooks/useUploadFile';
+import { SIDEBAR_ICONS } from '@/lib/constants';
 import {
   getActivityIcon,
   isDuplicate,
@@ -475,12 +477,14 @@ const Chat = () => {
       {
         onSuccess: (res: any) => {
           setActivePdfID({ file: res.data[0], page: 1 });
+          setShowPdfViewer(true);
 
           if (!isInDocumentView) {
-            setShowPdfViewer(true);
             setActiveIcon(['pdf']);
             setShowActivitySidebar(false);
             setIsBotTyping(false);
+          } else {
+            setActiveIcon(['chat', 'pdf']);
           }
 
           setShowAgentSidebar(false);
@@ -1187,7 +1191,7 @@ const Chat = () => {
                     <Button
                       variant="link"
                       size="sm"
-                      className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
+                      className="m-0 ml-0.5 mt-2 h-fit p-0 text-left text-xs text-text-paragraph"
                       onClick={() => {
                         setShowMiniQueries(true);
                         setAllMiniQueries({
@@ -1217,7 +1221,7 @@ const Chat = () => {
               icon: getActivityIcon(activityText, prev),
               description: sources ? (
                 <>
-                  <div className="flex-wrap gap-1 flex">
+                  <div className="flex flex-wrap gap-1">
                     {sources.slice(0, 5).map((source) => {
                       return (
                         <ActivityTrackerItem
@@ -1231,7 +1235,7 @@ const Chat = () => {
                   <Button
                     variant="link"
                     size="sm"
-                    className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
+                    className="m-0 ml-0.5 mt-2 h-fit p-0 text-left text-xs text-text-paragraph"
                     onClick={() => {
                       setShowMiniSources(true);
                       setAllMiniSources(sources);
@@ -1339,7 +1343,7 @@ const Chat = () => {
                         <Button
                           variant="link"
                           size="sm"
-                          className="text-left p-0 text-xs m-0 h-fit ml-0.5 text-text-paragraph"
+                          className="m-0 ml-0.5 mt-2 h-fit p-0 text-left text-xs text-text-paragraph"
                           onClick={() => {
                             setShowMiniQueries(true);
                             const allQueries = descriptionElements.map(
@@ -1886,30 +1890,39 @@ const Chat = () => {
   }
 
   return (
-    <div className="w-full overflow-hidden rounded-lg bg-nav-main">
-      <div className="relative flex flex-col items-start w-full border-0 md:flex-row">
+    <div
+      className={cn(
+        'h-full w-full overflow-hidden rounded-lg bg-nav-main',
+        isInDocumentChatView && 'rounded-none',
+      )}
+    >
+      <div className="relative flex h-full w-full flex-col items-start border-0 md:flex-row">
         <ResizablePanelGroup
           id="resizable-panel-chat-main"
           direction="horizontal"
-          className="w-full overflow-x-hidden gap-1"
+          className="h-full w-full gap-1 overflow-x-hidden"
         >
           <ResizablePanel
             id="chat-panel-main"
             minSize={50}
-            className="overflow-x-hidden"
+            className={cn(
+              'relative h-full overflow-x-hidden rounded-lg',
+              isInDocumentChatView && 'rounded-none',
+            )}
             order={1}
           >
-            <div className="flex-1 w-full">
-              <div className="bg-nav-main h-[calc(100vh-69px)] flex flex-col-reverse items-center justify-start rounded-lg relative">
-                <div className="flex flex-col-reverse w-full h-full">
+            <div className="h-full w-full flex-1 rounded-lg">
+              <div className="flex h-full flex-col items-center justify-start bg-nav-main">
+                <div className="flex h-full w-full flex-col">
                   <div
                     ref={chatRef}
-                    className="flex flex-col w-full h-full mx-auto overflow-x-hidden scrollbar"
+                    className="scrollbar flex h-full w-full flex-col bg-background-main"
                   >
                     <div
                       className={cn(
-                        'w-full flex flex-col flex-1 md:pr-0 pt-0 mx-auto bg-background-main',
+                        'mx-auto flex w-full flex-1 flex-col justify-end pt-0 md:pr-0',
                         isInDocumentView && 'w-full max-w-none',
+                        messages.length === 1 && 'h-full',
                       )}
                     >
                       {hasNextPage && !isChatHistoryLoading ? (
@@ -1917,7 +1930,7 @@ const Chat = () => {
                       ) : null}
 
                       {getChatHistoryData.length !== 0 && chatroomIsLoading ? (
-                        <div className="h-[20rem] flex flex-1 justify-center items-center">
+                        <div className="flex h-[20rem] flex-1 items-center justify-center">
                           <AnimatedLoader
                             className="!me-0 aspect-square text-text-paragraph"
                             height={25}
@@ -1925,12 +1938,16 @@ const Chat = () => {
                           />
                         </div>
                       ) : (
-                        <div className="w-full bg-nav-main">
+                        <div
+                          className={cn(
+                            'w-full bg-background-main',
+                            messages.length === 1 && 'h-full',
+                          )}
+                        >
                           <div
                             className={cn(
-                              'w-full bg-nav-main rounded-lg',
-                              messages.length === 1 &&
-                                'h-full bg-background-main',
+                              'w-full bg-background-main',
+                              messages.length === 1 && 'h-full',
                             )}
                           >
                             {messages.filter((item) => item.id !== '0').length >
@@ -1941,23 +1958,22 @@ const Chat = () => {
                               uploadToApp.UploadedFiles.length === 0 &&
                               !isUploadingFile &&
                               chatRoomData ? (
-                              /* @ts-ignore */
                               <>
                                 {setShowActivitySidebar(false)}
-                                <div className="flex flex-col max-w-[600px] mx-auto pt-10 gap-4 max-[1100px]:px-4">
+                                <div className="mx-auto flex max-w-[600px] flex-col gap-4 pt-10 max-[1100px]:px-4">
                                   <div className="flex items-center gap-3">
                                     <Avatar className="h-8 w-8 !border-0">
                                       <AvatarImage src={SalinaLogo} />
-                                      <AvatarFallback className="flex items-center justify-center w-full bg-white border">
+                                      <AvatarFallback className="flex w-full items-center justify-center border bg-white">
                                         {getInitials('Salina')}
                                       </AvatarFallback>
                                     </Avatar>
-                                    <span className="text-text-paragraph text-[0.968rem] leading-7 font-medium">
+                                    <span className="text-[0.968rem] font-medium leading-7 text-text-paragraph">
                                       Salina
                                     </span>
                                   </div>
                                   {/* Message Text */}
-                                  <span className="text-text-paragraph text-[0.968rem] pt-0">
+                                  <span className="pt-0 text-[0.968rem] text-text-paragraph">
                                     {errorMsg ||
                                       'Your previous chat was interrupted. Please enter your message below to continue.'}
                                   </span>
@@ -1972,14 +1988,9 @@ const Chat = () => {
                             ((isInDocumentView &&
                               uploadToApp.uploadedTo === 'transcript-chat') ||
                               uploadToApp.uploadedTo === 'chat') && (
-                              <div
-                                className={cn(
-                                  'flex items-stretch relative w-full snap-mandatory snap-y bg-nav-main min-h-[calc(100vh-140px)]',
-                                  messages.length > 1 && 'pt-4',
-                                )}
-                              >
-                                <div className="flex-grow w-full bg-background-main rounded-t-lg">
-                                  <div className="flex-col max-w-[600px] mx-auto pt-10 max-[1100px]:px-4">
+                              <div className="relative flex w-full snap-y snap-mandatory items-stretch bg-background-main pb-[10rem]">
+                                <div className="w-full flex-grow rounded-t-lg bg-background-main">
+                                  <div className="mx-auto max-w-[600px] flex-col pt-10 max-[1100px]:px-4">
                                     {uploadToApp.UploadedFiles.map((item) => {
                                       return (
                                         <UploadCard
@@ -2021,7 +2032,7 @@ const Chat = () => {
                                 </div>
 
                                 {activeIcon.includes('activity-tracker') && (
-                                  <div className="flex-shrink-0 bg-home-card min-h-[calc(100vh-61px)] w-fit">
+                                  <div className="min-h-[calc(100vh-61px)] w-fit flex-shrink-0 bg-home-card">
                                     <ActivitySidebar
                                       timelineData={timelineData}
                                       sources={undefined}
@@ -2036,14 +2047,14 @@ const Chat = () => {
 
                           <div
                             className={cn(
-                              'flex items-stretch w-full',
+                              'flex w-full items-stretch',
                               activeIcon.includes('activity-tracker') &&
                                 'fixed w-[calc(100%-394px)]',
                             )}
                           >
-                            <div className="flex-grow w-full">
+                            <div className="w-full flex-grow">
                               <div className="w-full">
-                                <div className="flex-col max-w-[600px] mx-auto max-[1100px]:px-4">
+                                <div className="mx-auto max-w-[600px] flex-col max-[1100px]:px-4">
                                   {share.isShareMode ? (
                                     <ShareButton isDeleting={isLoading} />
                                   ) : null}
@@ -2057,35 +2068,37 @@ const Chat = () => {
                       <div ref={bottomRef} />
                     </div>
 
-                    <div className="sticky bottom-0 pb-[5px] mx-auto w-full z-[5] bg-background-main rounded-b-lg">
-                      <NewChatBar
-                        id={
-                          getChatHistoryData && getChatHistoryData.length > 0
-                            ? getChatHistoryData[0]._id
-                            : ''
-                        }
-                        handleQuery={handleQuery}
-                        setMessages={setMessages}
-                        refetch={chatHistoryRefresh}
-                        refetchChatroom={chatRoomRefetch}
-                        messages={messages}
-                        disableMessageBar={
-                          (chatRoomData &&
-                            chatRoomData.data.length !== 0 &&
-                            chatRoomData.data[0].files &&
-                            chatRoomData.data[0].files.length !== 0 &&
-                            !chatRoomData?.data?.[0].files?.some(
-                              (fileItem) => fileItem.progress_bar === 100,
-                            )) ||
-                          isRefetchingChatHistory ||
-                          isRefetchingChatroom ||
-                          chatroomIsLoading ||
-                          isBotTyping ||
-                          isRequestPending ||
-                          uploadToApp.UploadedFiles.length !== 0
-                        }
-                        chatroomData={chatRoomData}
-                      />
+                    <div className="absolute bottom-0 left-[50%] z-[5] translate-x-[-50%] pb-0">
+                      <div className="rounded-2xl bg-background-main p-1">
+                        <NewChatBar
+                          id={
+                            getChatHistoryData && getChatHistoryData.length > 0
+                              ? getChatHistoryData[0]._id
+                              : ''
+                          }
+                          handleQuery={handleQuery}
+                          setMessages={setMessages}
+                          refetch={chatHistoryRefresh}
+                          refetchChatroom={chatRoomRefetch}
+                          messages={messages}
+                          disableMessageBar={
+                            (chatRoomData &&
+                              chatRoomData.data.length !== 0 &&
+                              chatRoomData.data[0].files &&
+                              chatRoomData.data[0].files.length !== 0 &&
+                              !chatRoomData?.data?.[0].files?.some(
+                                (fileItem) => fileItem.progress_bar === 100,
+                              )) ||
+                            isRefetchingChatHistory ||
+                            isRefetchingChatroom ||
+                            chatroomIsLoading ||
+                            isBotTyping ||
+                            isRequestPending ||
+                            uploadToApp.UploadedFiles.length !== 0
+                          }
+                          chatroomData={chatRoomData}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2144,8 +2157,8 @@ const Chat = () => {
                 >
                   <motion.div
                     className={cn(
-                      'w-full h-[calc(100vh-69px)] right-auto relative',
-                      (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
+                      'relative right-auto h-full w-full',
+                      (isPortrait || !isDesktopView) && 'absolute right-0 z-10',
                       isPortrait && 'w-[80%]',
                     )}
                     initial={{ opacity: 0, x: '100%' }}
@@ -2166,8 +2179,8 @@ const Chat = () => {
               ) : (
                 <motion.div
                   className={cn(
-                    'w-[392px] h-[calc(100vh-69px)] right-auto relative',
-                    (isPortrait || !isDesktopView) && 'absolute z-10 right-0',
+                    'relative right-auto h-full w-[392px]',
+                    (isPortrait || !isDesktopView) && 'absolute right-0 z-10',
                     isPortrait && 'w-[80%]',
                   )}
                   initial={{ opacity: 0, x: '100%' }}
@@ -2188,6 +2201,13 @@ const Chat = () => {
             </AnimatePresence>
           )}
         </ResizablePanelGroup>
+
+        {!activeIcon.some((icon) => SIDEBAR_ICONS.includes(icon)) &&
+          !isInDocumentView && (
+            <div className="ml-1 h-full flex-shrink-0 rounded-lg bg-background-main p-2 pt-3">
+              <ChatIconSection />
+            </div>
+          )}
       </div>
 
       <Dialog
@@ -2202,7 +2222,7 @@ const Chat = () => {
               ` (${allMiniSources.length})`}
           </DialogTitle>
           {allMiniSources.length > 0 && (
-            <div className="flex flex-wrap gap-1 w-full">
+            <div className="flex w-full flex-wrap gap-1">
               {allMiniSources.map((source) => {
                 return (
                   <ActivityTrackerItem
@@ -2258,7 +2278,7 @@ const Chat = () => {
                   )}
                   )
                 </DialogTitle>
-                <div className="flex flex-col gap-1 overflow-hidden mt-2">
+                <div className="mt-2 flex flex-col gap-1 overflow-hidden">
                   {Object.entries(allMiniQueries.related_terms || {}).map(
                     ([key, terms], groupIndex) => {
                       const termsList =

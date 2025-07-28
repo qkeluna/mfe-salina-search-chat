@@ -166,26 +166,26 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
   return (
     <div
       className={cn(
-        'bg-background-main rounded-lg w-full space-y-[1rem] px-6 py-4 h-[92dvh] overflow-y-auto scrollbar min-w-0 text-text-paragraph',
-        !isInChat && 'w-full px-0 pt-6 space-y-[0.8rem]',
+        'scrollbar h-full w-full min-w-0 space-y-[1rem] overflow-y-auto rounded-lg bg-background-main px-6 py-4 text-text-paragraph',
+        !isInChat && 'w-full space-y-[0.8rem] px-0 pt-6',
         (isInMakeWithAiVideo || isInSentence) &&
-          'w-full p-0 pt-2 space-y-[0.8rem]',
+          'w-full space-y-[0.8rem] p-0 pt-2',
       )}
     >
       <div
         className={cn(
-          'flex items-center min-w-0 w-full px-6',
+          'flex w-full min-w-0 items-center px-6',
           isInChat && 'h-[2.5rem] px-0',
         )}
       >
         {isInChat ? (
-          <div className="flex items-center justify-between gap-2 w-full">
+          <div className="flex w-full items-center justify-between gap-2">
             <Heading
-              className="font-semibold line-clamp-1 break-before-all "
+              className="line-clamp-1 break-before-all font-semibold"
               level={4}
             >
               {activePdfID?.file?.file_name
-                ? `${activePdfID?.file?.file_name}.${activePdfID?.file?.file_type}`
+                ? `${activePdfID?.file?.file_name}`
                 : 'File Name'}
             </Heading>
 
@@ -194,7 +194,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                 id="new-chat-button-chatdocument"
                 variant="secondary"
                 childClass="flex !gap-1"
-                className="py-1 px-4 h-8 font-semibold text-xs bg-button-new-chat hover:bg-button-new-chat/80"
+                className="h-8 bg-button-new-chat px-4 py-1 text-xs font-semibold hover:bg-button-new-chat/80"
                 size="sm"
                 icon={<PlusIcon height={14} width={14} color="white" />}
                 loading={isCreateChatroomLoading}
@@ -207,9 +207,9 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
             </div>
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-2 w-full">
+          <div className="flex w-full items-center justify-between gap-2">
             <h3
-              className="font-semibold text-xl"
+              className="text-xl font-semibold"
               title={fileName || activePdfID?.file?.file_name}
             >
               Chats with{' '}
@@ -234,12 +234,12 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
 
       <div
         className={cn(
-          'flex items-start justify-between w-full gap-2',
+          'flex w-full items-start justify-between gap-2',
           !isInChat && 'px-6',
         )}
       >
         {isBulkDelete ? (
-          <div className="bg-hover-dropdown flex items-center justify-between gap-2 rounded-md w-full text-text-paragraph">
+          <div className="flex w-full items-center justify-between gap-2 rounded-md bg-hover-dropdown text-text-paragraph">
             <div className="flex items-center gap-2">
               <Button
                 id="close-button-document"
@@ -268,7 +268,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
         ) : (
           <div
             className={cn(
-              'flex justify-between w-full max-[615px]:flex-wrap max-[615px]:gap-3',
+              'flex w-full justify-between max-[615px]:flex-wrap max-[615px]:gap-3',
               !isInChat && 'items-center pb-1',
             )}
           >
@@ -282,7 +282,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                 <Button
                   id="bulk-delete-button-document"
                   variant="outline"
-                  className="bg-input-field hover:bg-hover-main text-xs text-text-paragraph hover:text-text-paragraph border-stroke-main"
+                  className="border-stroke-main bg-input-field text-xs text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
                   icon={<Icon.DeleteIcon className="h-3 w-3" />}
                   onClick={() => setIsBulkDelete(true)}
                 >
@@ -302,10 +302,10 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                     <Button
                       data-testid="sort-button"
                       variant="ghost"
-                      className="text-xs font-medium h-6 p-1 flex items-center gap-1 ml-2 hover:bg-hover-main hover:text-text-paragraph"
+                      className="ml-2 flex h-6 items-center gap-1 p-1 text-xs font-medium hover:bg-hover-main hover:text-text-paragraph"
                       onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                     >
-                      <Icon.SortIcon className="w-5 h-5" />
+                      <Icon.SortIcon className="h-5 w-5" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-auto" align="end">
@@ -314,7 +314,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                         id="agent-name-asc-item-document"
                         key="agent-name-asc"
                         textValue="agent-name-asc"
-                        className={`cursor-pointer flex items-center gap-1 ${
+                        className={`flex cursor-pointer items-center gap-1 ${
                           sort === 'agent-name-asc' ? 'bg-hover-main' : ''
                         }`}
                         onClick={() => {
@@ -328,7 +328,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                         id="agent-name-desc-item-document"
                         key="agent-name-desc"
                         textValue="agent-name-desc"
-                        className={`cursor-pointer flex items-center gap-1 ${
+                        className={`flex cursor-pointer items-center gap-1 ${
                           sort === 'agent-name-desc' ? 'bg-hover-main' : ''
                         }`}
                         onClick={() => {
@@ -342,7 +342,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                         id="date-created-desc-item-document"
                         key="date-created-desc"
                         textValue="date-created-desc"
-                        className={`cursor-pointer flex items-center gap-1 ${
+                        className={`flex cursor-pointer items-center gap-1 ${
                           sort === 'date-created-desc' ? 'bg-hover-main' : ''
                         }`}
                         onClick={() => {
@@ -356,7 +356,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                         id="date-created-asc-item-document"
                         key="date-created-asc"
                         textValue="date-created-asc"
-                        className={`cursor-pointer flex items-center gap-1 ${
+                        className={`flex cursor-pointer items-center gap-1 ${
                           sort === 'date-created-asc' ? 'bg-hover-main' : ''
                         }`}
                         onClick={() => {
@@ -373,7 +373,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                 <Button
                   id="add-chatroom-button-document"
                   variant="ghost"
-                  className="text-xs font-medium h-6 p-1 flex items-center gap-1 hover:bg-hover-main hover:text-text-paragraph"
+                  className="flex h-6 items-center gap-1 p-1 text-xs font-medium hover:bg-hover-main hover:text-text-paragraph"
                   disabled={isCreateChatroomLoading}
                   loading={isCreateChatroomLoading}
                   onClick={() =>

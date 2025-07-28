@@ -52,9 +52,9 @@ const ProjectsDashboard = () => {
 
   return (
     <>
-      <div className="flex items-start justify-between w-full gap-2">
-        <div className="flex justify-between w-full max-[615px]:flex-wrap max-[615px]:gap-3">
-          <div className="w-full flex gap-2">
+      <div className="flex w-full items-start justify-between gap-2">
+        <div className="flex w-full justify-between max-[615px]:flex-wrap max-[615px]:gap-3">
+          <div className="mt-4 flex w-full gap-2">
             <Searchbar className="max-[600px]:w-full" />
             <SortData
               selectTriggerClassName="font-normal min-w-0 bg-input-field text-text-paragraph border-stroke-main"
@@ -66,7 +66,7 @@ const ProjectsDashboard = () => {
             <Button
               id="create-project-button-projects"
               variant="default"
-              className="py-1 px-4 text-white hover:text-white"
+              className="px-4 py-1 text-white hover:text-white"
               icon={<Icon.FolderLibrary className="size-4 text-white" />}
               onClick={() => {
                 setIsCreateProjectModalOpen(true);
@@ -155,7 +155,7 @@ const ProjectsDashboard = () => {
         !isRefetching &&
         !isFetchingNextPage &&
         projects.length === 0 && (
-          <div className="flex items-center justify-center p-2 w-full">
+          <div className="flex w-full items-center justify-center p-2">
             <EmptyDashboard />
           </div>
         )}

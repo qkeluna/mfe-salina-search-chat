@@ -179,8 +179,8 @@ const SourceButtonGroup = ({
             data-testid="add-agents-button-chatroom"
             id="add-agents-button-chatroom"
             variant="ghost"
-            icon={<Icon.Astronaut className="h-6" />}
-            className="text-xs font-medium h-6 p-2 flex items-center gap-1 text-text-paragraph rounded-lg hover:bg-hover-button-chat hover:text-text-paragraph"
+            icon={<Icon.Astronaut className="aspect-square" />}
+            className="text-xs font-medium h-full p-2 flex items-center gap-1 text-text-paragraph rounded-lg hover:bg-hover-button-chat hover:text-text-paragraph"
             disabled={disableMessageBar}
             onClick={() => {
               setShowAgentSidebar(!showAgentSidebar);

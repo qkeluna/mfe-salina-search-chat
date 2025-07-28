@@ -144,10 +144,10 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
   }, [pathname]);
 
   return (
-    <div className="flex h-full gap-4 items-center bg-red-500/0 mb-2">
+    <div className="mb-2 flex h-full items-center gap-4 bg-red-500/0">
       <Button
         variant="ghost"
-        icon={<Icon.Back className="size-4 mt-1" />}
+        icon={<Icon.Back className="mt-1 size-4" />}
         id="back-button-chatroom"
         className=""
         size="sm"
@@ -172,7 +172,7 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
                   id={`transcription-header-route-${link.label}`}
                   key={`transcription-header-key-${link.label}`}
                   className={cn(
-                    'h-full flex items-center relative text-sm whitespace-nowrap',
+                    'relative flex h-full items-center whitespace-nowrap text-sm',
                     isDisabled && 'pointer-events-none opacity-50',
                   )}
                 >
@@ -181,7 +181,7 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
                     key={`learn-nav-outlet-${link.label}`}
                     className={({ isActive }) => {
                       const active = isActive
-                        ? 'text-primary-500 after:content-[""] after:w-full after:h-[.1rem] after:bg-primary-500 after:absolute after:-bottom-[12px] after:left-[0] z-[50] after:rounded-full font-normal'
+                        ? 'z-[50] font-normal text-primary-500 after:absolute after:-bottom-[12px] after:left-[0] after:h-[.1rem] after:w-full after:rounded-full after:bg-primary-500 after:content-[""]'
                         : '';
 
                       return `${active} block hover:text-accent-main`; // style for active route
@@ -212,7 +212,7 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
                   >
                     {link.path === 'makewithai' ? (
                       <span className="flex gap-1">
-                        <Icon.MagicWand className="w-4 h-4" />
+                        <Icon.MagicWand className="h-4 w-4" />
                         {link.label}
                       </span>
                     ) : (

@@ -48,7 +48,6 @@ import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
-import Avatar from '../Chat/Avatar';
 import ProgressBar from '../ProgressBar/ProgressBar';
 import ActivityCardProgress from '../Sidebar/ActivitySidebar/ActivityCardProgress';
 import { ActivityFileCardLoadingLogo } from '../Sidebar/ActivitySidebar/ActivityUploadLoadingLogo';
@@ -1086,25 +1085,25 @@ const UploadCard = ({
 
   if (uploadFrom === 'myFiles') {
     return (
-      <div className="h-[100px] flex flex-col gap-3 p-4 bg-input-and-foreground-main rounded-lg border border-stroke-main">
+      <div className="flex h-[100px] flex-col gap-3 rounded-lg border border-stroke-main bg-input-and-foreground-main p-4">
         <div className="flex flex-col">
           <p
-            className="text-text-paragraph text-xs font-medium truncate"
+            className="truncate text-xs font-medium text-text-paragraph"
             title={upload.title}
           >
             {upload.title}
           </p>
 
-          <span className="text-placeholder-dark text-xxs">
+          <span className="text-xxs text-placeholder-dark">
             {upload.type === 'file'
               ? `${bytesToMB(upload.file.size)}MB`
               : 'Uploading'}
           </span>
 
           {getProgressBarPercentage() < 100 && (
-            <div className="w-full bg-stroke-main rounded-full h-1 mt-1">
+            <div className="mt-1 h-1 w-full rounded-full bg-stroke-main">
               <div
-                className="bg-icon-main h-1 rounded-full transition-all duration-300"
+                className="h-1 rounded-full bg-icon-main transition-all duration-300"
                 style={{ width: `${getProgressBarPercentage()}%` }}
               />
             </div>
@@ -1112,7 +1111,7 @@ const UploadCard = ({
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <span className="text-text-paragraph text-xxs">
+          <span className="text-xxs text-text-paragraph">
             {getDisplayText()}
           </span>
 
@@ -1121,13 +1120,13 @@ const UploadCard = ({
               <Button
                 id={`trash-project-button-${upload.id}`}
                 variant="ghost"
-                className="size-4 p-0 flex items-center justify-center hover:bg-stroke-main"
+                className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
                 onClick={() => {
                   handleAbortUpload();
                   handleFilterUploads();
                 }}
               >
-                <Icon.Trash className="text-placeholder-dark hover:text-icon-main text-base size-full" />
+                <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
               </Button>
             </TooltipWrapper>
           </div>
@@ -1138,15 +1137,12 @@ const UploadCard = ({
 
   if (uploadFrom === 'chat') {
     return (
-      <div className="flex flex-col gap-2">
-        <div className="self-end">
-          <Avatar isFor="user" />
-        </div>
-        <div className="flex items-center justify-between border-2 border-stroke-main rounded-md p-2">
+      <div className="w-full">
+        <div className="flex items-center justify-between rounded-md border-2 border-stroke-main p-2">
           {getProgressBarPercentage() === 100 ? (
-            <span className="flex items-center gap-2 m-2">
-              <Icon.CheckCircle className="text-accent-main size-6" fillColor />
-              <p className="text-icon-main font-semibold text-sm">
+            <span className="m-2 flex items-center gap-2">
+              <Icon.CheckCircle className="size-6 text-accent-main" fillColor />
+              <p className="text-sm font-semibold text-icon-main">
                 Analysis Complete
               </p>
             </span>
@@ -1165,11 +1161,11 @@ const UploadCard = ({
   }
 
   return (
-    <div className="bg-stroke-card w-[31rem] rounded-md p-3 h-[13rem] mb-5">
-      <div className="bg-background-main h-full rounded-md text-center flex flex-col px-3 justify-center items-center text-[14px]">
+    <div className="mb-5 h-[13rem] w-[31rem] rounded-md bg-stroke-card p-3">
+      <div className="flex h-full flex-col items-center justify-center rounded-md bg-background-main px-3 text-center text-[14px]">
         <p>{displayCurrentStatus}</p>
 
-        <div className="flex items-center justify-center w-full gap-4 mx-auto bg-red-500/0">
+        <div className="mx-auto flex w-full items-center justify-center gap-4 bg-red-500/0">
           <ProgressBar
             className="border-none"
             innerClassName={cn(

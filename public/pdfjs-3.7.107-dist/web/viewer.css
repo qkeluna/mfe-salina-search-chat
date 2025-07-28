@@ -775,8 +775,8 @@
 
 @media (-webkit-min-device-pixel-ratio: 1.1), (min-resolution: 1.1dppx) {
   :root {
-    --editorFreeText-editing-cursor: url(images/cursor-editorFreeText.svg) 0 16,
-      text;
+    --editorFreeText-editing-cursor:
+      url(images/cursor-editorFreeText.svg) 0 16, text;
   }
 }
 
@@ -916,7 +916,7 @@
 :root {
   --viewer-container-height: 0;
   --pdfViewer-padding-bottom: 0;
-  --page-margin: 1px auto -8px;
+  --page-margin: 12px auto;
   --page-border: 9px solid transparent;
   --spreadHorizontalWrapped-margin-LR: -3.5px;
   --loading-icon-delay: 400ms;
@@ -954,8 +954,8 @@
   /* Define this variable here and not in :root to avoid to reflow all the UI
      when scaling (see #15929). */
   --scale-factor: 1;
-
   padding-bottom: var(--pdfViewer-padding-bottom);
+  margin-top: 2rem !important;
 }
 
 .pdfViewer .canvasWrapper {
@@ -1089,8 +1089,8 @@
   --toolbar-icon-opacity: 0.7;
   --doorhanger-icon-opacity: 0.9;
 
-  --main-color: rgba(12, 12, 13, 1);
-  --body-bg-color: rgba(212, 212, 215, 1);
+  --main-color: rgba(249, 249, 249, 1);
+  --body-bg-color: rgba(249, 249, 249, 1);
   --progressBar-color: rgba(10, 132, 255, 1);
   --progressBar-bg-color: rgba(221, 221, 222, 1);
   --progressBar-blend-color: rgba(116, 177, 239, 1);
@@ -1098,15 +1098,16 @@
   --scrollbar-bg-color: auto;
   --toolbar-icon-bg-color: rgba(0, 0, 0, 1);
   --toolbar-icon-hover-bg-color: rgba(0, 0, 0, 1);
+  --toolbar-text-color: rgba(51, 51, 51, 1);
 
   --sidebar-narrow-bg-color: rgba(212, 212, 215, 0.9);
   --sidebar-toolbar-bg-color: rgba(245, 246, 247, 1);
-  --toolbar-bg-color: rgba(249, 249, 250, 1);
-  --toolbar-border-color: rgba(184, 184, 184, 1);
+  --toolbar-bg-color: rgba(235, 234, 233, 1);
+  --toolbar-border-color: rgba(245, 245, 245, 1);
   --toolbar-box-shadow: 0 1px 0 var(--toolbar-border-color);
   --toolbar-border-bottom: none;
-  --toolbarSidebar-box-shadow: inset calc(-1px * var(--dir-factor)) 0 0
-      rgba(0, 0, 0, 0.25),
+  --toolbarSidebar-box-shadow:
+    inset calc(-1px * var(--dir-factor)) 0 0 rgba(0, 0, 0, 0.25),
     0 1px 0 rgba(0, 0, 0, 0.15), 0 0 1px rgba(0, 0, 0, 0.1);
   --toolbarSidebar-border-bottom: none;
   --button-hover-color: rgba(221, 222, 223, 1);
@@ -1182,51 +1183,50 @@
   --inline-end: left;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --main-color: rgba(249, 249, 250, 1);
-    --body-bg-color: rgba(42, 42, 46, 1);
-    --progressBar-color: rgba(0, 96, 223, 1);
-    --progressBar-bg-color: rgba(40, 40, 43, 1);
-    --progressBar-blend-color: rgba(20, 68, 133, 1);
-    --scrollbar-color: rgba(121, 121, 123, 1);
-    --scrollbar-bg-color: rgba(35, 35, 39, 1);
-    --toolbar-icon-bg-color: rgba(255, 255, 255, 1);
-    --toolbar-icon-hover-bg-color: rgba(255, 255, 255, 1);
+html.dark {
+  --main-color: rgba(43, 42, 39, 1);
+  --body-bg-color: rgba(43, 42, 39, 1);
+  --progressBar-color: rgba(0, 96, 223, 1);
+  --progressBar-bg-color: rgba(40, 40, 43, 1);
+  --progressBar-blend-color: rgba(20, 68, 133, 1);
+  --scrollbar-color: rgba(121, 121, 123, 1);
+  --scrollbar-bg-color: rgba(35, 35, 39, 1);
+  --toolbar-icon-bg-color: rgba(255, 255, 255, 1);
+  --toolbar-icon-hover-bg-color: rgba(255, 255, 255, 1);
+  --toolbar-text-color: rgba(250, 250, 250, 1);
 
-    --sidebar-narrow-bg-color: rgba(42, 42, 46, 0.9);
-    --sidebar-toolbar-bg-color: rgba(50, 50, 52, 1);
-    --toolbar-bg-color: rgba(56, 56, 61, 1);
-    --toolbar-border-color: rgba(12, 12, 13, 1);
-    --button-hover-color: rgba(102, 102, 103, 1);
-    --toggled-btn-color: rgba(255, 255, 255, 1);
-    --toggled-btn-bg-color: rgba(0, 0, 0, 0.3);
-    --toggled-hover-active-btn-color: rgba(0, 0, 0, 0.4);
-    --dropdown-btn-bg-color: rgba(74, 74, 79, 1);
-    --separator-color: rgba(0, 0, 0, 0.3);
-    --field-color: rgba(250, 250, 250, 1);
-    --field-bg-color: rgba(64, 64, 68, 1);
-    --field-border-color: rgba(115, 115, 115, 1);
-    --treeitem-color: rgba(255, 255, 255, 0.8);
-    --treeitem-bg-color: rgba(255, 255, 255, 0.15);
-    --treeitem-hover-color: rgba(255, 255, 255, 0.9);
-    --treeitem-selected-color: rgba(255, 255, 255, 0.9);
-    --treeitem-selected-bg-color: rgba(255, 255, 255, 0.25);
-    --thumbnail-hover-color: rgba(255, 255, 255, 0.1);
-    --thumbnail-selected-color: rgba(255, 255, 255, 0.2);
-    --doorhanger-bg-color: rgba(74, 74, 79, 1);
-    --doorhanger-border-color: rgba(39, 39, 43, 1);
-    --doorhanger-hover-color: rgba(249, 249, 250, 1);
-    --doorhanger-hover-bg-color: rgba(93, 94, 98, 1);
-    --doorhanger-separator-color: rgba(92, 92, 97, 1);
-    --dialog-button-bg-color: rgba(92, 92, 97, 1);
-    --dialog-button-hover-bg-color: rgba(115, 115, 115, 1);
+  --sidebar-narrow-bg-color: rgba(42, 42, 46, 0.9);
+  --sidebar-toolbar-bg-color: rgba(50, 50, 52, 1);
+  --toolbar-bg-color: rgba(57, 57, 55, 1);
+  --toolbar-border-color: rgba(108, 106, 96, 1);
+  --button-hover-color: rgba(102, 102, 103, 1);
+  --toggled-btn-color: rgba(255, 255, 255, 1);
+  --toggled-btn-bg-color: rgba(0, 0, 0, 0.3);
+  --toggled-hover-active-btn-color: rgba(0, 0, 0, 0.4);
+  --dropdown-btn-bg-color: rgba(74, 74, 79, 1);
+  --separator-color: rgba(0, 0, 0, 0.3);
+  --field-color: rgba(250, 250, 250, 1);
+  --field-bg-color: rgba(64, 64, 68, 1);
+  --field-border-color: rgba(115, 115, 115, 1);
+  --treeitem-color: rgba(255, 255, 255, 0.8);
+  --treeitem-bg-color: rgba(255, 255, 255, 0.15);
+  --treeitem-hover-color: rgba(255, 255, 255, 0.9);
+  --treeitem-selected-color: rgba(255, 255, 255, 0.9);
+  --treeitem-selected-bg-color: rgba(255, 255, 255, 0.25);
+  --thumbnail-hover-color: rgba(255, 255, 255, 0.1);
+  --thumbnail-selected-color: rgba(255, 255, 255, 0.2);
+  --doorhanger-bg-color: rgba(74, 74, 79, 1);
+  --doorhanger-border-color: rgba(39, 39, 43, 1);
+  --doorhanger-hover-color: rgba(249, 249, 250, 1);
+  --doorhanger-hover-bg-color: rgba(93, 94, 98, 1);
+  --doorhanger-separator-color: rgba(92, 92, 97, 1);
+  --dialog-button-bg-color: rgba(92, 92, 97, 1);
+  --dialog-button-hover-bg-color: rgba(115, 115, 115, 1);
 
-    /* This image is used in <input> elements, which unfortunately means that
+  /* This image is used in <input> elements, which unfortunately means that
      * the `mask-image` approach used with all of the other images doesn't work
      * here; hence why we still have two versions of this particular image. */
-    --loading-icon: url(images/loading-dark.svg);
-  }
+  --loading-icon: url(images/loading-dark.svg);
 }
 
 @media screen and (forced-colors: active) {
@@ -1373,7 +1373,8 @@ body {
 }
 
 #viewerContainer {
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   position: absolute;
   inset: 32px 0 0;
   outline: none;
@@ -1441,6 +1442,7 @@ body {
 
 #toolbarContainer {
   width: 100%;
+  padding: 12px 0px !important;
 }
 
 #toolbarSidebar {
@@ -1473,6 +1475,7 @@ body {
 
 #toolbarViewer {
   height: 32px;
+  padding: 0px 10px;
 }
 
 #loadingBar {
@@ -1484,6 +1487,7 @@ body {
   position: absolute;
   inset-inline: 0 var(--progressBar-end-offset);
   height: 4px;
+  top: -20px;
   background-color: var(--progressBar-bg-color);
   border-bottom: 1px solid var(--toolbar-border-color);
   transition-property: inset-inline-start;
@@ -1698,7 +1702,8 @@ body {
 .doorHanger,
 .doorHangerRight {
   border-radius: 2px;
-  box-shadow: 0 1px 5px var(--doorhanger-border-color),
+  box-shadow:
+    0 1px 5px var(--doorhanger-border-color),
     0 0 0 1px var(--doorhanger-border-color);
   border: var(--doorhanger-border-color-whcm);
 }
@@ -1769,6 +1774,7 @@ body {
 #toolbarViewerRight,
 #toolbarSidebarRight {
   float: var(--inline-end);
+  display: none !important;
 }
 
 #toolbarViewerLeft > *,
@@ -1861,7 +1867,7 @@ body {
   padding: 2px 6px 0;
   border: none;
   border-radius: 2px;
-  color: var(--main-color);
+  color: rgba(0, 0, 0) !important;
   font-size: 12px;
   line-height: 14px;
   -webkit-user-select: none;
@@ -1919,7 +1925,7 @@ body {
   width: inherit;
   height: 28px;
   font-size: 12px;
-  color: var(--main-color);
+  color: var(--toolbar-text-color) !important;
   margin: 0;
   padding: 1px 0 2px;
   -webkit-padding-start: 6px;
@@ -1932,8 +1938,8 @@ body {
   color: var(--toggled-btn-color);
 }
 .dropdownToolbarButton > select > option {
-  background: var(--doorhanger-bg-color);
-  color: var(--main-color);
+  background: var(--toolbar-bg-color);
+  color: var(--toolbar-text-color) !important;
 }
 
 .toolbarButtonSpacer {
@@ -1982,6 +1988,20 @@ body {
   -webkit-mask-image: var(--toolbarButton-sidebarToggle-icon);
   mask-image: var(--toolbarButton-sidebarToggle-icon);
   transform: scaleX(var(--dir-factor));
+}
+
+#viewFind::before {
+  -webkit-mask-image: var(--toolbarButton-search-icon);
+  mask-image: var(--toolbarButton-search-icon);
+}
+
+#sidebarToggle,
+#viewFind,
+#sidebarToggle::before,
+#viewFind::before,
+#sidebarToggle::after,
+#viewFind::after {
+  display: none !important;
 }
 
 #secondaryToolbarToggle::before {
@@ -2090,11 +2110,6 @@ a:is(.toolbarButton, .secondaryToolbarButton)[href='#'] {
   -webkit-mask-image: var(--toolbarButton-currentOutlineItem-icon);
   mask-image: var(--toolbarButton-currentOutlineItem-icon);
   transform: scaleX(var(--dir-factor));
-}
-
-#viewFind::before {
-  -webkit-mask-image: var(--toolbarButton-search-icon);
-  mask-image: var(--toolbarButton-search-icon);
 }
 
 .pdfSidebarNotification::after {
@@ -2217,12 +2232,14 @@ a:is(.toolbarButton, .secondaryToolbarButton)[href='#'] {
 }
 
 .toolbarField {
+  /* width: 30px; */
+  max-width: 20px !important;
   padding: 4px 7px;
   margin: 3px 0;
   border-radius: 2px;
   background-color: var(--field-bg-color);
   background-clip: padding-box;
-  border: 1px solid var(--field-border-color);
+  border: 1px solid var(--toolbar-bg-color);
   box-shadow: none;
   color: var(--field-color);
   font-size: 12px;
@@ -2241,11 +2258,12 @@ a:is(.toolbarButton, .secondaryToolbarButton)[href='#'] {
 
 #pageNumber {
   -moz-appearance: textfield; /* hides the spinner in moz */
-  text-align: end;
-  width: 40px;
+  text-align: center;
+  font-size: 12px;
   background-size: 0 0;
   transition-property: none;
 }
+
 #pageNumber.visiblePageIsLoading {
   background-image: var(--loading-icon);
   background-repeat: no-repeat;
@@ -2282,6 +2300,7 @@ a:is(.toolbarButton, .secondaryToolbarButton)[href='#'] {
 #numPages.toolbarLabel {
   -webkit-padding-start: 3px;
   padding-inline-start: 3px;
+  color: var(--toolbar-text-color) !important;
 }
 
 #thumbnailView,

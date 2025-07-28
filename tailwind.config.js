@@ -112,6 +112,8 @@ module.exports = {
         'home-card': 'rgb(var(--color-home-card) / <alpha-value>)',
         'message-bar-files':
           'rgb(var(--color-message-bar-files) / <alpha-value>)',
+        'message-bar-main':
+          'rgb(var(--color-message-bar-main) / <alpha-value>)',
         'language-dropdown-nav':
           'rgb(var(--color-language-dropdown-nav) / <alpha-value>)',
         'single-folder': 'rgb(var(--color-single-folder) / <alpha-value>)',
@@ -177,12 +179,8 @@ module.exports = {
         -0.1px 14px 11.3px -3.3px hsl(var(--shadow-color) / 0.33),
         -0.1px 23.5px 19px -3.9px hsl(var(--shadow-color) / 0.24),
         -0.2px 36.7px 29.7px -4.6px hsl(var(--shadow-color) / 0.15)`,
-        messageBar: `0px 7px 16px 0px rgb(var(--color-shadow-main) / 0.02),
-        0px 30px 30px 0px rgb(var(--color-shadow-main) / 0.02),
-        0px 67px 40px 0px rgb(var(--color-shadow-main) / 0.01)`,
-        messageBarFocused: `0px 7px 16px 0px rgb(var(--color-shadow-main) / 0.04),
-        0px 30px 30px 0px rgb(var(--color-shadow-main) / 0.04),
-        0px 67px 40px 0px rgb(var(--color-shadow-main) / 0.02)`,
+        messageBar: `0px 185px 52px 0px rgb(var(--color-shadow-main) / 0.00), 0px 119px 47px 0px rgb(var(--color-shadow-main) / 0.00), 0px 67px 40px 0px rgb(var(--color-shadow-main) / 0.01), 0px 30px 30px 0px rgb(var(--color-shadow-main) / 0.02), 0px 7px 16px 0px rgb(var(--color-shadow-main) / 0.02)`,
+        messageBarFocused: `0px 31px 9px 0px rgb(var(--color-shadow-main) / 0.00), 0px 20px 8px 0px rgb(var(--color-shadow-main) / 0.01), 0px 11px 7px 0px rgb(var(--color-shadow-main) / 0.02), 0px 5px 5px 0px rgb(var(--color-shadow-main) / 0.03), 0px 1px 3px 0px rgb(var(--color-shadow-main) / 0.04)`,
       },
 
       screens: {

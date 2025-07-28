@@ -26,18 +26,18 @@ const FileCard = ({ file, activityCard, fileStatus }: Props) => {
 
   if (activityCard) {
     return (
-      <div className="flex flex-col w-fit px-4 py-2 my-2 rounded-md bg-background-main transition-all duration-200">
+      <div className="my-2 flex w-fit flex-col rounded-md bg-background-main px-4 py-2 transition-all duration-200">
         <div className="flex items-center justify-start">
           <div className="w-[1.8rem]">
             {videoType[file.file_type || 'video'] || (
               <Icon.File width={30} height={30} className="text-[#3090FB]" />
             )}
           </div>
-          <div className="flex flex-col gap-1 items-start justify-start ml-2 text-text-paragraph">
-            <p className="w-full text-sm flex">
+          <div className="ml-2 flex flex-col items-start justify-start gap-1 text-text-paragraph">
+            <p className="flex w-full text-sm">
               {ellipseText(file.file_name || file.title || '', 50)}
             </p>
-            <div className="p-0 m-0 flex items-center gap-1 text-[.7rem] leading-3">
+            <div className="m-0 flex items-center gap-1 p-0 text-[.7rem] leading-3">
               <span className="text-placeholder-main">
                 {file.file_type && convertMimeToExtension(file.file_type)}
               </span>
@@ -76,7 +76,7 @@ const FileCard = ({ file, activityCard, fileStatus }: Props) => {
   return (
     <div
       className={cn(
-        'flex flex-col w-full px-4 py-2 my-2 border border-solid rounded-md bg-background-main border-stroke-main transition-all duration-200',
+        'my-2 flex w-full flex-col rounded-md border border-solid border-stroke-main bg-background-main px-4 py-2 transition-all duration-200',
         isProgressVisible ? 'min-w-[300px]' : 'min-w-0',
       )}
     >
@@ -88,7 +88,7 @@ const FileCard = ({ file, activityCard, fileStatus }: Props) => {
             <Icon.File width={40} height={40} className="text-[#3090FB]" />
           )}
         </div>
-        <div className="flex flex-col items-start justify-start ml-2 text-text-paragraph">
+        <div className="ml-2 flex flex-col items-start justify-start text-text-paragraph">
           <span className="w-full text-base font-medium">
             {ellipseText(file.file_name || file.title || '', 50)}
           </span>

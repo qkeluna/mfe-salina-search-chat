@@ -318,3 +318,5 @@ export const processGeneratingKeywords = [
   'through',
   'crafting',
 ];
+
+export const SIDEBAR_ICONS = ['activity-tracker', 'files', 'agents', 'notes'];

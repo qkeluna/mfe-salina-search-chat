@@ -1,7 +1,6 @@
 import { shareInitialValues } from '@/lib/static/defaultValues';
 // import { AiFillAlipaySquare } from 'react-icons/ai';
 import { ChatModel } from '@/lib/typings/IBebotChatroom';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { create, StateCreator } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
@@ -104,6 +103,9 @@ export interface MainStoreState {
     pathname: string;
   }) => void;
   resetActiveIcon: () => void;
+
+  isSidebarOpen: boolean;
+  setIsSidebarOpen: (value: boolean) => void;
 
   resetMainStore: () => void;
 }
@@ -241,6 +243,113 @@ const middleWare: StateCreator<MainStoreState> = (set, get) => ({
       activeIcon: state.activeIcon.filter((icon) => icon !== value),
     })),
 
+  // Old toggle active icon logic with handler for 3 active icons in document chat
+  // toggleActiveIcon: ({
+  //   value,
+  //   pathname,
+  // }: {
+  //   value: string;
+  //   pathname: string;
+  // }) =>
+  //   set((state) => {
+  //     const currentActiveIcons = [...state.activeIcon];
+
+  //     // when in TranslateAI or normal chatroom, only 1 icon can be active
+  //     if (
+  //       pathname.includes('document/makewithai') ||
+  //       pathname.includes('document/translate') ||
+  //       pathname === MAIN_ROUTES.CHAT
+  //     ) {
+  //       if (currentActiveIcons.includes(value)) {
+  //         return {
+  //           activeIcon: currentActiveIcons.filter((icon) => icon !== value),
+  //         };
+  //       }
+
+  //       if (get().showPdfViewer && pathname === MAIN_ROUTES.CHAT) {
+  //         set({ showPdfViewer: false });
+  //       }
+  //       return { activeIcon: [value] };
+  //     }
+
+  //     // normal document mode logic chat is always active
+  //     if (value === 'chat') {
+  //       return { activeIcon: currentActiveIcons };
+  //     }
+
+  //     // if pdf, remove activity-tracker and add pdf
+  //     if (value === 'pdf') {
+  //       if (currentActiveIcons.includes('pdf')) {
+  //         set({ showPdfViewer: false });
+  //         return {
+  //           activeIcon: currentActiveIcons.filter((icon) => icon !== 'pdf'),
+  //         };
+  //       }
+
+  //       set({ showPdfViewer: true });
+  //       return {
+  //         activeIcon: [
+  //           ...currentActiveIcons.filter((icon) => icon !== 'activity-tracker'),
+  //           'pdf',
+  //         ],
+  //       };
+  //     }
+
+  //     // handle sidebar icons
+  //     if (SIDEBAR_ICONS.includes(value)) {
+  //       if (currentActiveIcons.includes(value)) {
+  //         // special case if files is selected and in chat, remove pdf together with files
+  //         if (
+  //           value === 'files' &&
+  //           pathname.includes(MAIN_ROUTES.CHAT) &&
+  //           get().showPdfViewer
+  //         ) {
+  //           const filteredIcons = currentActiveIcons.filter(
+  //             (icon) =>
+  //               !SIDEBAR_ICONS.includes(icon) &&
+  //               icon !== 'pdf' &&
+  //               icon !== value,
+  //           );
+
+  //           set({ showPdfViewer: false });
+
+  //           return { activeIcon: [...filteredIcons] };
+  //         }
+
+  //         return {
+  //           activeIcon: currentActiveIcons.filter((icon) => icon !== value),
+  //         };
+  //       }
+
+  //       // special case if activity-tracker is selected, remove PDF
+  //       if (value === 'activity-tracker') {
+  //         const filteredIcons = currentActiveIcons.filter(
+  //           (icon) => !SIDEBAR_ICONS.includes(icon) && icon !== 'pdf',
+  //         );
+
+  //         if (get().showPdfViewer) {
+  //           set({ showPdfViewer: false });
+  //         }
+
+  //         return { activeIcon: [...filteredIcons, value] };
+  //       }
+
+  //       // for other sidebar icons, remove any existing sidebar icon and add the new one
+  //       const filteredIcons = currentActiveIcons.filter(
+  //         (icon) => !SIDEBAR_ICONS.includes(icon),
+  //       );
+  //       return { activeIcon: [...filteredIcons, value] };
+  //     }
+
+  //     // toggle normally for other icons like pip
+  //     if (currentActiveIcons.includes(value)) {
+  //       return {
+  //         activeIcon: currentActiveIcons.filter((icon) => icon !== value),
+  //       };
+  //     }
+  //     return { activeIcon: [...currentActiveIcons, value] };
+  //   }),
+
   toggleActiveIcon: ({
     value,
     pathname,
@@ -250,105 +359,50 @@ const middleWare: StateCreator<MainStoreState> = (set, get) => ({
   }) =>
     set((state) => {
       const currentActiveIcons = [...state.activeIcon];
-      const sidebarIcons = ['activity-tracker', 'files', 'agents', 'notes'];
 
-      // when in TranslateAI or normal chatroom, only 1 icon can be active
-      if (
-        pathname.includes('document/makewithai') ||
-        pathname.includes('document/translate') ||
-        pathname === MAIN_ROUTES.CHAT
-      ) {
-        if (currentActiveIcons.includes(value)) {
-          return {
-            activeIcon: currentActiveIcons.filter((icon) => icon !== value),
-          };
-        }
-
-        if (get().showPdfViewer && pathname === MAIN_ROUTES.CHAT) {
-          set({ showPdfViewer: false });
-        }
-        return { activeIcon: [value] };
-      }
-
-      // normal document mode logic chat is always active
-      if (value === 'chat') {
-        return { activeIcon: currentActiveIcons };
-      }
-
-      // if pdf, remove activity-tracker and add pdf
-      if (value === 'pdf') {
-        if (currentActiveIcons.includes('pdf')) {
-          set({ showPdfViewer: false });
-          return {
-            activeIcon: currentActiveIcons.filter((icon) => icon !== 'pdf'),
-          };
-        }
-
+      if (value === 'pdf' && !get().showPdfViewer) {
         set({ showPdfViewer: true });
-        return {
-          activeIcon: [
-            ...currentActiveIcons.filter((icon) => icon !== 'activity-tracker'),
-            'pdf',
-          ],
-        };
       }
 
-      // handle sidebar icons
-      if (sidebarIcons.includes(value)) {
+      // For document chat routes chat is always active
+      if (pathname.includes('chats/document/chat')) {
         if (currentActiveIcons.includes(value)) {
-          // special case if files is selected and in chat, remove pdf together with files
-          if (
-            value === 'files' &&
-            pathname.includes(MAIN_ROUTES.CHAT) &&
-            get().showPdfViewer
-          ) {
-            const filteredIcons = currentActiveIcons.filter(
-              (icon) =>
-                !sidebarIcons.includes(icon) &&
-                icon !== 'pdf' &&
-                icon !== value,
-            );
-
-            set({ showPdfViewer: false });
-
-            return { activeIcon: [...filteredIcons] };
-          }
-
-          return {
-            activeIcon: currentActiveIcons.filter((icon) => icon !== value),
-          };
-        }
-
-        // special case if activity-tracker is selected, remove PDF
-        if (value === 'activity-tracker') {
+          // Remove the value but keep chat
           const filteredIcons = currentActiveIcons.filter(
-            (icon) => !sidebarIcons.includes(icon) && icon !== 'pdf',
+            (icon) => icon !== value,
           );
-
-          if (get().showPdfViewer) {
+          if (!filteredIcons.includes('chat')) {
+            filteredIcons.push('chat');
+          }
+          if (value === 'pdf' && get().showPdfViewer) {
             set({ showPdfViewer: false });
           }
-
-          return { activeIcon: [...filteredIcons, value] };
+          return { activeIcon: filteredIcons };
         }
 
-        // for other sidebar icons, remove any existing sidebar icon and add the new one
-        const filteredIcons = currentActiveIcons.filter(
-          (icon) => !sidebarIcons.includes(icon),
-        );
-        return { activeIcon: [...filteredIcons, value] };
+        // Add the value and chat
+        const newIcons = [value];
+        if (!newIcons.includes('chat')) {
+          newIcons.push('chat');
+        }
+
+        return { activeIcon: newIcons };
       }
 
-      // toggle normally for other icons like pip
+      // For non-document routes, toggle normally
       if (currentActiveIcons.includes(value)) {
         return {
           activeIcon: currentActiveIcons.filter((icon) => icon !== value),
         };
       }
-      return { activeIcon: [...currentActiveIcons, value] };
+
+      return { activeIcon: [value] };
     }),
 
   resetActiveIcon: () => set({ activeIcon: [] }),
+
+  isSidebarOpen: false,
+  setIsSidebarOpen: (value) => set({ isSidebarOpen: value }),
 
   resetMainStore: () => {
     set({

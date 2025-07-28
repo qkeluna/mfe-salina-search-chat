@@ -1038,9 +1038,8 @@ const TranscriptChat = () => {
       createChatroomLoading ? (
         <div
           className={cn(
-            'h-full flex justify-center items-center',
-            (isInDocumentTranslateAI || isInMakeWithAIVideo) &&
-              'pt-5 h-[calc(100vh-56px)]',
+            'flex h-full items-center justify-center rounded-lg',
+            (isInDocumentTranslateAI || isInMakeWithAIVideo) && 'pt-5',
           )}
         >
           <AnimatedLoader
@@ -1050,9 +1049,9 @@ const TranscriptChat = () => {
           />
         </div>
       ) : (
-        <div className="relative flex flex-col w-full rounded-lg">
-          <div className="bg-background-main h-[calc(100vh-50px)] flex flex-col items-center justify-start relative">
-            <div className="sticky top-0 w-full -ml-6 z-[1]">
+        <div className="relative flex h-full w-full flex-col overflow-hidden">
+          <div className="relative flex h-full flex-col items-center justify-start rounded-lg bg-background-main">
+            <div className="sticky top-0 z-[1] -ml-6 w-full">
               {(isInDocumentTranslateAI || isInMakeWithAIVideo) && (
                 <div className="pl-4">
                   <TooltipWrapper content="Back" side="bottom">
@@ -1083,8 +1082,8 @@ const TranscriptChat = () => {
             </div>
             <div
               className={cn(
-                'w-full flex flex-col py-4 px-8 mb-[100px] h-full overflow-x-hidden scrollbar overflow-y-auto relative',
-                share.isShareMode && 'xl:pb-20 pb-32',
+                'scrollbar relative mb-[100px] flex h-full w-full flex-col overflow-y-auto overflow-x-hidden px-8 py-4',
+                share.isShareMode && 'pb-32 xl:pb-20',
                 isMessageBarFocused && 'mb-[150px]',
               )}
               ref={chatRef}
@@ -1093,7 +1092,7 @@ const TranscriptChat = () => {
                 <div ref={topRef} />
               ) : null}
 
-              <div>
+              <div className="space-y-4">
                 {messages.filter((item) => item.id !== '').length > 0 ? (
                   messages.map((message, index) => (
                     <div key={index}>
@@ -1189,7 +1188,7 @@ const TranscriptChat = () => {
                 ) : !isLoading &&
                   getChatHistoryData.length === 0 &&
                   chatRoomData ? (
-                  <p className="px-4 py-2 mt-2 text-xs text-center bg-red-100 border border-red-200 border-solid rounded-md text-black/70">
+                  <p className="mt-2 rounded-md border border-solid border-red-200 bg-red-100 px-4 py-2 text-center text-xs text-black/70">
                     Your action was interrupted, please try again.
                   </p>
                 ) : null}
@@ -1252,7 +1251,7 @@ const TranscriptChat = () => {
           {share.isShareMode ? (
             <ShareButton />
           ) : (
-            <div className="fixed bottom-5 px-2 w-full pb-2 z-[5] bg-background-main rounded-lg">
+            <div className="fixed bottom-0 z-[5] w-full rounded-lg bg-background-main px-2 pb-2">
               <NewChatBar
                 id={
                   getChatHistoryData && getChatHistoryData.length > 0

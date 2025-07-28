@@ -16,7 +16,6 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { BlockNoteView, useCreateBlockNote } from '@blocknote/react';
 import { debounce } from 'lodash';
 import { MutableRefObject, useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 
 type Props = {
   paragraphArray: MutableRefObject<Map<number, string[]>>;
@@ -46,7 +45,6 @@ const MarkdownBlock = ({
     'isReferenceClicked',
   ]);
   const { setHighlightedBlockId } = useDocumentMarkdownStore();
-  const { pathname } = useLocation();
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const [isEditing, setIsEditing] = useState(false);
@@ -237,23 +235,8 @@ const MarkdownBlock = ({
     };
   }, [tabContentRef, isEditing]);
 
-  useEffect(() => {
-    const container = document.querySelector('.bn-container') as HTMLElement;
-
-    if (container) {
-      const backgroundColor =
-        // eslint-disable-next-line no-nested-ternary
-        theme !== 'light' ? '#2B2A27' : 'white';
-
-      container.style.setProperty(
-        '--bn-colors-editor-background',
-        backgroundColor,
-      );
-    }
-  }, [theme, pathname]);
-
   return (
-    <div className="w-full z-50" ref={editorRef}>
+    <div className="z-50 w-full" ref={editorRef}>
       {!isLoading ? (
         <BlockNoteView
           editor={editor}
@@ -265,7 +248,7 @@ const MarkdownBlock = ({
           onBlur={handleEditorBlur}
         />
       ) : (
-        <div className="bg-red-500/0 w-full flex justify-start items-center">
+        <div className="flex w-full items-center justify-start bg-red-500/0">
           <LazyLoader2 />
         </div>
       )}

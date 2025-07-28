@@ -2,7 +2,6 @@ import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
-import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDownIcon } from 'lucide-react';
 
 const Accordion = AccordionPrimitive.Root;
@@ -66,12 +65,12 @@ const AccordionContent = React.forwardRef<
     ref={ref}
     className={cn(
       'overflow-hidden text-sm',
-      !isInChatHistory &&
-        'data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down',
+      // !isInChatHistory &&
+      'data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down',
     )}
     {...props}
   >
-    {isInChatHistory ? (
+    {/* {isInChatHistory ? (
       <AnimatePresence>
         <motion.div
           key="accordion-motion"
@@ -85,9 +84,9 @@ const AccordionContent = React.forwardRef<
           {children}
         </motion.div>
       </AnimatePresence>
-    ) : (
-      <div className={cn('pb-4 pt-0', className)}>{children}</div>
-    )}
+    ) : ( */}
+    <div className={cn('pb-4 pt-0', className)}>{children}</div>
+    {/* )} */}
   </AccordionPrimitive.Content>
 ));
 AccordionContent.displayName = AccordionPrimitive.Content.displayName;

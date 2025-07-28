@@ -7,12 +7,8 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-unstable-nested-components */
-import SalinaLogo from '@/assets/New Salina Favicon.svg';
 import Icon from '@/assets/icons/Icon';
-import LogoLoader from '@/assets/lottie-files/animation-logo-30x30.json';
 import { Button, Checkbox } from '@/components/ui';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { getInitials } from '@/lib/helpers/getInitials';
 import {
   IChatFeedbackRequestPayload,
   IDeleteChatRequestPayload,
@@ -21,7 +17,6 @@ import {
 import { scrapedLinkSchema } from '@/schema/bebot';
 import '@/styles/CustomTable.css';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
 import { EyeIcon } from 'lucide-react';
@@ -63,13 +58,11 @@ import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { motion } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import LottieReact from '../AnimatedLoader/LottieReact';
+import LazyLoader from '../AnimatedLoader/LazyLoader';
 import CustomCode from '../CustomElements/CustomCode';
-import SuggestedRepliesSkeleton from '../Skeletons/SuggestedRepliesSkeleton';
 import Heading from '../Typography/Heading';
 import { Grid } from '../Wrappers';
 import Action from './Action';
-import AnimatedButton from './AnimatedButton';
 import ExpiringMessage from './ExpiringMessage';
 import ImageModal from './ImageModal';
 import ImagePulseLoader from './ImagePulseLoader';
@@ -142,7 +135,6 @@ interface Props {
 const BotChat = ({
   isShare,
   message,
-  suggestedReplies,
   setMessages,
   handleQuery,
   handleDeleteChat,
@@ -169,14 +161,11 @@ const BotChat = ({
   isDeleting,
   messagePair,
   isRequestPending,
-  isChatHistoryLoading,
   isFetchingChatHistory,
 }: Props) => {
   const { toast } = useToast();
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const fileIdFromParams = searchParams.get('fileId');
-  const chatroomIdFromParams = searchParams.get('rid');
   const selectedMode = searchParams.get('mode');
 
   const { theme } = useTheme();
@@ -227,12 +216,9 @@ const BotChat = ({
   const { uploadToApp } = useUploadStore();
   const { salinaToken } = useAuthStore();
 
-  const { multipleFileId } = useFileStore();
-
   const {
     currentRoomId,
     isSuggestReply,
-    selectedAgent,
     selectedChatIds,
     setSelectedChatIds,
     setReferenceClick,
@@ -250,20 +236,15 @@ const BotChat = ({
       'setIsNotesClicked',
     ]);
   const { videoInfo } = useUploadFile();
-  const {
-    isImageExpired,
-    isDoneGeneratingActivity,
-    isBotTyping: isChatStoreBotTyping,
-  } = useChatStore([
+  const { isImageExpired, isBotTyping: isChatStoreBotTyping } = useChatStore([
     'isImageExpired',
-    'isDoneGeneratingActivity',
     'isBotTyping',
   ]);
 
   const [isImageLoaded, setImageLoaded] = useState(false);
 
   const { pathname } = useLocation();
-  const isInDocumentView = pathname.includes('/document');
+  // const isInDocumentView = pathname.includes('/document');
   const isInTranscriptView = pathname.includes('/transcriptions');
   const isInDocumentTranslateAI =
     pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
@@ -317,7 +298,7 @@ const BotChat = ({
         return {
           title: source.title,
           content: (
-            <p className="text-xs line-clamp-6 leading-5">{source.content}</p>
+            <p className="line-clamp-6 text-xs leading-5">{source.content}</p>
           ),
           websiteName: source.website_name,
           href,
@@ -338,7 +319,7 @@ const BotChat = ({
     return {
       title: footnoteContent.title,
       content: (
-        <p className="text-xs leading-5 flex flex-col gap-1">
+        <p className="flex flex-col gap-1 text-xs leading-5">
           {footnoteContent.cleaned_sentence.map((sentence: string) => (
             <span className="text-xs leading-5">
               {sentence
@@ -403,7 +384,7 @@ const BotChat = ({
           <HoverCardTrigger>{children}</HoverCardTrigger>
           <HoverCardPrimitive.Portal>
             <HoverCardContent className="flex flex-col gap-2 p-4" align="start">
-              <h3 className="text-xs truncate font-medium leading-5">
+              <h3 className="truncate text-xs font-medium leading-5">
                 {content.title}
               </h3>
 
@@ -420,7 +401,7 @@ const BotChat = ({
                 </div>
               )}
 
-              <p className="flex flex-col max-h-[200px] overflow-y-auto scrollbar">
+              <p className="scrollbar flex max-h-[200px] flex-col overflow-y-auto">
                 {content.content}
               </p>
             </HoverCardContent>
@@ -461,11 +442,11 @@ const BotChat = ({
   }, [theme]);
 
   return (
-    <div className="flex items-center justify-center gap-4 relative ">
+    <div className="relative flex items-start justify-center gap-4">
       {share.isShareMode && (
         <Checkbox
           checked={selectedChatIds.includes(id)}
-          className="mt-2"
+          className="absolute -left-10 top-2"
           disabled={isDeleting}
           onCheckedChange={(checked) => {
             if (checked) {
@@ -485,39 +466,29 @@ const BotChat = ({
           }}
         />
       )}
-      <div
-        className={cn(
-          'flex flex-col items-start w-full gap-2',
-          isInDocumentView && 'px-4',
-        )}
-      >
-        <div
-          className={cn(
-            'flex items-center gap-2',
-            !isInDocumentTranslateAI && 'hidden',
-          )}
-        >
+      <div className="flex w-full flex-col items-start gap-2">
+        {/* <div className="flex items-center gap-2">
           {isRequestPending && isLastMessage ? (
-            <div className="w-8 aspect-square">
+            <div className="aspect-square w-8">
               <LottieReact animationData={LogoLoader} />
             </div>
           ) : (
             <Avatar className="h-8 w-8 !border-0">
               <AvatarImage src={SalinaLogo} />
 
-              <AvatarFallback className="flex items-center justify-center bg-[#E05044] text-white w-full border">
+              <AvatarFallback className="flex w-full items-center justify-center border bg-[#E05044] text-white">
                 {getInitials('Salina')}
               </AvatarFallback>
             </Avatar>
           )}
 
-          <span className="text-text-paragraph text-[0.968rem] leading-7 font-medium ">
+          <span className="text-[0.968rem] font-medium leading-7 text-text-paragraph">
             Salina
           </span>
-        </div>
+        </div> */}
 
         <motion.div
-          className="bg-background-main w-full text-left rounded-lg text-[0.968rem] leading-7"
+          className="w-full rounded-lg bg-background-main text-left text-[0.968rem] leading-7"
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           animate={{
             paddingBottom:
@@ -533,16 +504,15 @@ const BotChat = ({
               <ImagePulseLoader />
             ) : (
               <div
-                className="pb-6"
+                className={cn('pb-6', !isInDocumentTranslateAI && 'hidden')} // lazy loader only for document translate AI chat
                 id="lazy-loader-text-chatroom"
                 data-testid="lazy-loader"
               >
-                {/* <LazyLoader parentClassName="bg-transparent" /> */}{' '}
-                {/** comment this out for now since the activity tracker indicates loading state */}
+                <LazyLoader parentClassName="bg-transparent" />
               </div>
             )
           ) : imageUrl === '' && imageErrorMsg ? (
-            <p className="text-xs px-4 py-2 rounded-md bg-red-100 mb-4">
+            <p className="mb-4 rounded-md bg-red-100 px-4 py-2 text-xs">
               {errorLang.generateImageError}
             </p>
           ) : imageUrl !== '' && imageErrorMsg === '' ? (
@@ -582,9 +552,9 @@ const BotChat = ({
                     onLoad={handleImageLoad}
                   />
 
-                  <div className="h-[450px] w-[450px] flex items-center justify-center absolute top-0 gap-2 opacity-0 group-hover:opacity-100">
-                    <EyeIcon className="text-white text-xs" />
-                    <span className="text-white text-xs">Preview</span>
+                  <div className="absolute top-0 flex h-[450px] w-[450px] items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                    <EyeIcon className="text-xs text-white" />
+                    <span className="text-xs text-white">Preview</span>
                   </div>
                 </div>
               )}
@@ -641,7 +611,7 @@ const BotChat = ({
             </>
           ) : (
             <div className="relative">
-              <div id={`bot-message-${index}`}>
+              <div className="space-y-2" id={`bot-message-${index}`}>
                 <ReactMarkdown
                   children={displayFootNote({
                     content: message
@@ -654,7 +624,7 @@ const BotChat = ({
                   components={{
                     h1: ({ children, ...props }) => (
                       <h1
-                        className="text-4xl font-extrabold tracking-tight lg:text-5xl text-text-paragraph"
+                        className="text-4xl font-extrabold tracking-tight text-text-paragraph lg:text-5xl"
                         {...props}
                       >
                         {children}
@@ -662,7 +632,7 @@ const BotChat = ({
                     ),
                     h2: ({ children, ...props }) => (
                       <h2
-                        className="py-1 text-[1.25rem] font-semibold tracking-tight first:mt-0 text-text-paragraph"
+                        className="text-[1.25rem] font-semibold tracking-tight text-text-paragraph first:mt-0"
                         {...props}
                       >
                         {children}
@@ -701,48 +671,36 @@ const BotChat = ({
                       </h6>
                     ),
                     ul: ({ children, ...props }) => (
-                      <ul
-                        className="list-disc ml-5 py-1 text-base text-text-paragraph"
-                        {...props}
-                      >
+                      <ul className="text-default ml-5 list-disc" {...props}>
                         {children}
                       </ul>
                     ),
                     ol: ({ children, ...props }) => (
-                      <ol
-                        className="list-decimal ml-5 py-1 text-base text-text-paragraph"
-                        {...props}
-                      >
+                      <ol className="text-default ml-5 list-decimal" {...props}>
                         {children}
                       </ol>
                     ),
                     li: ({ children, ...props }) => (
-                      <li
-                        className="list-disc ml-5 leading-[26px] text-[base] text-text-paragraph"
-                        {...props}
-                      >
+                      <li className="text-default ml-5 list-disc" {...props}>
                         {children}
                       </li>
                     ),
                     blockquote: ({ children, ...props }) => (
                       <blockquote
-                        className="mt-6 border-l-2 pl-6 italic text-text-paragraph"
+                        className="text-default mt-6 border-l-2 pl-6 italic"
                         {...props}
                       >
                         {children}
                       </blockquote>
                     ),
                     strong: ({ children, ...props }) => (
-                      <strong
-                        className="font-semibold py-1 leading-[26px] text-base text-text-paragraph"
-                        {...props}
-                      >
+                      <strong className="text-default font-semibold" {...props}>
                         {children}
                       </strong>
                     ),
                     p: ({ children, ...props }) => (
                       <p
-                        className="py-1 whitespace-pre-line break-words text-base leading-[26px] text-text-paragraph"
+                        className="text-default whitespace-pre-line break-words"
                         {...props}
                       >
                         {children}
@@ -764,7 +722,7 @@ const BotChat = ({
                         return (
                           <div className="inline-block" id="footnote-file">
                             <div
-                              className="text-[#1462EC] w-fit ml-1.5  flex items-center justify-center hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full"
+                              className="ml-1.5 flex w-fit cursor-pointer items-center justify-center rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60"
                               onClick={() => {
                                 setShowNotes(true);
                                 setShowPip(false);
@@ -939,7 +897,7 @@ const BotChat = ({
                         return (
                           <div
                             className={cn(
-                              'mb-2 text-[#1462EC] w-fit ml-1.5 hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full inline-block',
+                              'mb-2 ml-1.5 inline-block w-fit cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60',
                             )}
                             id="footnote-video"
                             onMouseDown={() => {
@@ -988,7 +946,7 @@ const BotChat = ({
                     },
                     sub: ({ children, ...props }) => (
                       <sub
-                        className="text-[#1462EC] hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#1462EC] px-1 rounded-full"
+                        className="cursor-pointer rounded-full bg-[#B7CBFF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#1462EC] hover:text-[#1462EC]/60"
                         {...props}
                       >
                         {children}
@@ -996,7 +954,7 @@ const BotChat = ({
                     ),
                     sup: ({ children, ...props }) => (
                       <sub
-                        className="text-[#1462EC] hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#B7CBFF] hover:bg-[#1462EC] px-1 rounded-full"
+                        className="cursor-pointer rounded-full bg-[#B7CBFF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#1462EC] hover:text-[#1462EC]/60"
                         {...props}
                       >
                         {children}
@@ -1010,7 +968,7 @@ const BotChat = ({
                     ),
                     th: ({ node, ...props }) => (
                       <th
-                        className="custom-table min-w-[100px] th"
+                        className="custom-table th min-w-[100px]"
                         {...props}
                       />
                     ),
@@ -1030,7 +988,7 @@ const BotChat = ({
                         <CustomCode
                           inline={isInline}
                           chatId={id}
-                          className="scrollbar border-none bg-[#e7ebef] custom-code"
+                          className="scrollbar custom-code border-none bg-[#e7ebef]"
                           {...props}
                         >
                           {children}
@@ -1068,7 +1026,7 @@ const BotChat = ({
                   />
                 )}
               {!isBotTyping && (
-                <span className="text-left text-xxs opacity-40 text-text-paragraph">
+                <span className="text-small text-left">
                   {duration > 7
                     ? DateTime.fromISO(createdDate || '')
                         .plus({ hour: 8 })
@@ -1081,7 +1039,7 @@ const BotChat = ({
                 isChatStoreBotTyping &&
                 !isFetchingChatHistory && (
                   <div
-                    className="w-full h-[100px] absolute bottom-0"
+                    className="absolute bottom-0 h-[100px] w-full"
                     style={{
                       background: gradientStyle.background,
                       backgroundSize: 'cover',
@@ -1091,22 +1049,15 @@ const BotChat = ({
             </div>
           )}
 
-          {isLastMessage &&
-            isDoneGeneratingActivity &&
-            isSuggestReply &&
-            (isChatHistoryLoading || isFetchingChatHistory) && (
-              <SuggestedRepliesSkeleton />
-            )}
-
-          {suggestedReplies && suggestedReplies.length > 0 && (
+          {/* {suggestedReplies && suggestedReplies.length > 0 && (
             <motion.div
               initial={{ x: -100, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               draggable={false}
               dragTransition={{ power: 0.2 }}
-              className="my-4 hidden"
+              className="my-4"
             >
-              <Heading className="font-semibold mb-4" level={6}>
+              <Heading className="mb-4 font-semibold" level={6}>
                 Related
               </Heading>
               <div className="flex flex-col items-start justify-evenly gap-2">
@@ -1164,7 +1115,7 @@ const BotChat = ({
                 ))}
               </div>
             </motion.div>
-          )}
+          )} */}
 
           {platform === 'salina' &&
             !isBotTyping &&
@@ -1182,12 +1133,12 @@ const BotChat = ({
                   animate={{ x: 0, opacity: 1 }}
                   draggable={false}
                   dragTransition={{ power: 0.2 }}
-                  className="w-full py-2 my-4"
+                  className="my-4 w-full py-2"
                 >
-                  <Heading className="font-semibold mb-4" level={6}>
+                  <Heading className="mb-4 font-semibold" level={6}>
                     {chatWithVideo.assistant.actions}
                   </Heading>
-                  <Grid colsStart={2} className="gap-3 w-full slide">
+                  <Grid colsStart={2} className="slide w-full gap-3">
                     {assistantActions?.map((action: any, idx) => (
                       <Action
                         disabled={share.isShareMode}

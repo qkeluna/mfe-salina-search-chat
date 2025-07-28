@@ -15,8 +15,8 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { motion } from 'framer-motion';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import SendButtonGroup from './SendButtonGroup';
 import SourceButtonGroup from './SourceButtonGroup';
@@ -51,14 +51,8 @@ const NewChatBar = ({
 }: ChatBarProps) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  const [isOverflowing, setIsOverflowing] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
 
   const { pathname } = useLocation();
-  // const makewithairoute = pathname.includes('/makewithai');
-  const isInDocumentChatView = pathname.includes(MAIN_ROUTES.DOCUMENT.VIEW);
   const isInDocumentTranslateAI =
     pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
     pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI);
@@ -89,14 +83,12 @@ const NewChatBar = ({
     selectedSearchSource,
     setSelectedSearchSource,
     generateImage,
-    activeIcon,
   } = useMainStore([
     'setShowFilesSidebar',
     'useImageGenerator',
     'selectedSearchSource',
     'setSelectedSearchSource',
     'generateImage',
-    'activeIcon',
   ]);
 
   const [userQuery, setUserQuery] = useState('');
@@ -104,33 +96,17 @@ const NewChatBar = ({
 
   const autoResizeTextarea = () => {
     if (textareaRef.current) {
+      if (userQuery.trim() === '') {
+        textareaRef.current.style.height = 'auto';
+        return;
+      }
+
       textareaRef.current.style.height = 'auto';
       const maxHeight = 80; // Max height for the textarea
       const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
       textareaRef.current.style.height = `${newHeight}px`;
-
-      const isTextOverflowing = textareaRef.current.scrollHeight > maxHeight;
-      textareaRef.current.style.overflowY = isTextOverflowing
-        ? 'auto'
-        : 'hidden';
-      setIsOverflowing(isTextOverflowing);
     }
   };
-
-  // Handle typing state with debounce
-  const handleTyping = useCallback(() => {
-    setIsTyping(true);
-
-    // Clear existing timeout
-    if (typingTimeoutRef.current) {
-      clearTimeout(typingTimeoutRef.current);
-    }
-
-    // Set new timeout to detect when user stops typing
-    typingTimeoutRef.current = setTimeout(() => {
-      setIsTyping(false);
-    }, 300);
-  }, []);
 
   // Main handler for sending messages
   const handleSend = async () => {
@@ -191,10 +167,11 @@ const NewChatBar = ({
     }
 
     setUserQuery('');
-    setIsTyping(false);
+    setIsMessageBarFocused(false);
 
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
+      textareaRef.current.blur();
     }
   };
 
@@ -203,14 +180,11 @@ const NewChatBar = ({
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
-    } else {
-      handleTyping();
     }
   };
 
   const handleQueryChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setUserQuery(e.target.value);
-    handleTyping();
   };
 
   const setUserMessageFromMicFn = (message: string) => {
@@ -228,16 +202,6 @@ const NewChatBar = ({
         setIsMessageBarFocused(false);
       }
     }, 150);
-  };
-
-  // Handle clicking on the collapsed state to expand the chatbar
-  const handleCollapsedClick = () => {
-    setIsMessageBarFocused(true);
-    setTimeout(() => {
-      if (textareaRef.current) {
-        textareaRef.current.focus();
-      }
-    }, 100);
   };
 
   // Handle outside clicks to close the chatbar
@@ -312,6 +276,7 @@ const NewChatBar = ({
 
   return (
     <motion.div
+      onClick={handleFocus}
       ref={containerRef}
       initial={{ opacity: 0, y: 10 }}
       animate={{
@@ -323,114 +288,98 @@ const NewChatBar = ({
         ease: [0.4, 0, 0.2, 1],
       }}
       className={cn(
-        'relative w-full max-w-[706px] border border-stroke-main bg-input-and-foreground-main rounded-2xl shadow-messageBar transition-all duration-300 ease-in-out mx-auto',
-        isMessageBarFocused && 'shadow-messageBarFocused',
-        isInDocumentChatView && activeIcon.length === 2 && 'max-w-[680px]',
-        isInDocumentTranslateAI && 'shadow-none',
+        'relative w-full min-w-[706px] overflow-hidden rounded-2xl border border-stroke-main bg-message-bar-main shadow-messageBar transition-all duration-300 ease-in-out',
+        isMessageBarFocused && 'max-h-[10rem] shadow-messageBarFocused',
+        // isInDocumentChatView && activeIcon.length === 2 && 'min-w-[680px]',
+        isInDocumentTranslateAI && 'min-w-full shadow-none',
       )}
     >
       <div
         className={cn(
-          'transition-all duration-300 ease-in-out',
-          isMessageBarFocused ? 'p-4 space-y-4' : 'px-4 py-3',
+          'h-full p-4 transition-all duration-300 ease-in-out',
+          isMessageBarFocused && 'mb-[2rem] space-y-4',
         )}
       >
-        <div className="flex-1 relative w-full">
-          {/* Collapsed State */}
-          {!isMessageBarFocused ? (
-            <div
-              role="button"
-              tabIndex={0}
-              className="flex items-center justify-between w-full cursor-text"
-              onClick={handleCollapsedClick}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleCollapsedClick();
-                }
-              }}
-            >
-              <div className="flex-1 cursor-text text-sm text-placeholder-main">
-                {homeLang.placeholders.searchBar}
-              </div>
+        <div
+          className="relative flex h-full w-full flex-1 flex-col justify-between"
+          onClick={handleFocus}
+        >
+          {/* Model Selection, Mic, and Send Button */}
+          {/* Voice Input and Send Button */}
 
-              <SendButtonGroup
-                isCreatingChatroom={false}
-                handleSend={handleSend}
-                query={userQuery}
-                fileList={fileList}
-                isExpanded={isMessageBarFocused}
-                disableMessageBar={disableMessageBar ?? false}
-                id={id}
-                refetch={refetch}
-              />
-            </div>
-          ) : (
-            // Expanded state full textarea
-            <>
-              <textarea
-                id="query-bar-textarea-chat"
-                ref={textareaRef}
-                value={userQuery}
-                onChange={handleQueryChange}
-                onKeyDown={handleKeyDown}
-                onFocus={handleFocus}
-                onBlur={handleBlur}
-                placeholder={homeLang.placeholders.searchBar}
-                rows={1}
-                className={cn(
-                  'w-full min-h-[38px] resize-none rounded-md border-0 bg-transparent text-sm text-text-paragraph placeholder-placeholder-main focus:outline-none focus:ring-0 scrollbar',
-                )}
-                style={{
-                  fontFamily: 'Inter, sans-serif',
-                  lineHeight: '1.5',
-                }}
-              />
-
-              {/* Gradient for the textarea to blur last line of text when overflowing */}
-              {isOverflowing && !isTyping && (
-                <div
-                  className="absolute bottom-0 left-0 right-0 h-8 pointer-events-none"
-                  style={{
-                    background:
-                      'linear-gradient(to bottom, transparent 0%, rgb(var(--color-input-and-foreground-main) / 0.8) 70%, rgb(var(--color-input-and-foreground-main)) 100%)',
-                  }}
-                />
+          <div className="flex items-center justify-between">
+            <textarea
+              id="query-bar-textarea-chat"
+              maxLength={54000}
+              ref={textareaRef}
+              value={userQuery}
+              onChange={handleQueryChange}
+              onKeyDown={handleKeyDown}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
+              placeholder={homeLang.placeholders.searchBar}
+              rows={1}
+              className={cn(
+                'scrollbar flex min-h-0 w-full resize-none items-center justify-between overflow-x-hidden rounded-md border-0 bg-transparent text-sm text-text-paragraph placeholder-placeholder-dark focus:outline-none focus:ring-0 focus:ring-offset-0',
+                isMessageBarFocused && 'min-h-[3rem]',
               )}
-            </>
-          )}
-        </div>
-
-        {/* Action Buttons when expanded */}
-        {isMessageBarFocused && (
-          <div className="flex justify-between items-center gap-1 flex-shrink-0 w-full">
-            {/* Search Source, Projects, and File Attachment */}
-            <SourceButtonGroup
-              selectedSearchSource={selectedSearchSource}
-              fileList={fileList}
-              chatroomIdFromParams={chatroomIdFromParams}
-              refetchChatroom={refetchChatroom}
-              disableMessageBar={disableMessageBar ?? false}
-            />
-
-            {/* Model Selection, Mic, and Send Button */}
-            {/* Voice Input and Send Button */}
-            <SendButtonGroup
-              isCreatingChatroom={false}
-              handleSend={handleSend}
-              query={userQuery}
-              fileList={fileList}
-              isExpanded={isMessageBarFocused}
-              disableMessageBar={disableMessageBar ?? false}
-              id={id}
-              refetch={refetch}
-              chatroomData={chatroomData}
-              handleSetUserMessageFromMic={(message) => {
-                setUserMessageFromMicFn(message);
+              style={{
+                fontFamily: 'Inter, sans-serif',
+                lineHeight: '1.5',
               }}
             />
           </div>
+        </div>
+      </div>
+
+      <div
+        className={cn(
+          'absolute bottom-0 right-0 flex h-[2.1rem] w-fit translate-y-[-30%] items-center justify-between px-4',
+          isMessageBarFocused && 'w-full',
         )}
+      >
+        <AnimatePresence>
+          {isMessageBarFocused && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                transition: { delay: 0.1 },
+              }}
+              exit={{ opacity: 0, y: 20, transition: { duration: 0.1 } }}
+              transition={{
+                duration: 0.1,
+                ease: 'easeInOut',
+              }}
+            >
+              <SourceButtonGroup
+                selectedSearchSource={selectedSearchSource}
+                fileList={fileList}
+                chatroomIdFromParams={chatroomIdFromParams}
+                refetchChatroom={refetchChatroom}
+                disableMessageBar={disableMessageBar ?? false}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="flex items-center justify-end">
+          <SendButtonGroup
+            isCreatingChatroom={false}
+            handleSend={handleSend}
+            query={userQuery}
+            fileList={fileList}
+            isExpanded={isMessageBarFocused}
+            disableMessageBar={disableMessageBar ?? false}
+            id={id}
+            refetch={refetch}
+            chatroomData={chatroomData}
+            handleSetUserMessageFromMic={(message) => {
+              setUserMessageFromMicFn(message);
+            }}
+          />
+        </div>
       </div>
     </motion.div>
   );

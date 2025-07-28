@@ -9,60 +9,79 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
-import { TooltipWrapper } from '../customs/Wrappers';
+import TooltipWrapper from '../customs/Wrappers/TooltipWrapper';
 
-export const ModeToggle = () => {
+export const ModeToggleItems = () => {
   const { setTheme } = useTheme();
   const currentTheme = localStorage.getItem('vite-ui-theme');
 
   return (
+    <>
+      <DropdownMenuItem
+        className={cn(
+          'cursor-pointer hover:bg-hover-card',
+          currentTheme === 'light' && 'bg-home-card',
+        )}
+        onClick={() => setTheme('light')}
+      >
+        Light
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        className={cn(
+          'cursor-pointer hover:bg-hover-card',
+          currentTheme === 'dark' && 'bg-home-card',
+        )}
+        onClick={() => setTheme('dark')}
+      >
+        Dark
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        className={cn(
+          'cursor-pointer hover:bg-hover-card',
+          currentTheme === 'system' && 'bg-home-card',
+        )}
+        onClick={() => setTheme('system')}
+      >
+        System
+      </DropdownMenuItem>
+    </>
+  );
+};
+
+export const ModeToggle = ({ disableClick }: { disableClick?: boolean }) => {
+  return (
     <DropdownMenu>
-      <DropdownMenuTrigger>
+      <DropdownMenuTrigger className="flex items-center">
         <TooltipWrapper side="bottom" content="Appearance">
-          <div className="flex flex-col gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative border-none focus-visible:outline-none focus-visible:ring-0 hover:bg-hover-icon"
-            >
-              <span className="relative flex items-center justify-center">
-                <Sun className="absolute h-5 w-5 transition-transform duration-300 text-text-paragraph dark:rotate-90 dark:scale-0" />
-                <Moon className="absolute h-5 w-5 transition-transform duration-300 text-text-paragraph scale-0 dark:rotate-0 dark:scale-100" />
-              </span>
-              <span className="sr-only">Toggle theme</span>
-            </Button>
-          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              'relative border-none hover:bg-hover-icon focus-visible:outline-none focus-visible:ring-0',
+              disableClick && 'pointer-events-none',
+            )}
+          >
+            <span className="relative flex items-center justify-center">
+              <Sun className="absolute h-5 w-5 text-text-paragraph transition-transform duration-300 dark:rotate-90 dark:scale-0" />
+              <Moon className="absolute h-5 w-5 scale-0 text-text-paragraph transition-transform duration-300 dark:rotate-0 dark:scale-100" />
+            </span>
+            <span className="sr-only">Toggle theme</span>
+          </Button>
         </TooltipWrapper>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem
-          className={cn(
-            'cursor-pointer hover:bg-hover-card',
-            currentTheme === 'light' && 'bg-home-card',
-          )}
-          onClick={() => setTheme('light')}
-        >
-          Light
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className={cn(
-            'cursor-pointer hover:bg-hover-card',
-            currentTheme === 'dark' && 'bg-home-card',
-          )}
-          onClick={() => setTheme('dark')}
-        >
-          Dark
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className={cn(
-            'cursor-pointer hover:bg-hover-card',
-            currentTheme === 'system' && 'bg-home-card',
-          )}
-          onClick={() => setTheme('system')}
-        >
-          System
-        </DropdownMenuItem>
+        <ModeToggleItems />
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+};
+
+export const ModeToggleIcon = () => {
+  return (
+    <div className="h-5 w-5">
+      <Sun className="absolute h-5 w-5 text-text-paragraph transition-transform duration-300 dark:rotate-90 dark:scale-0" />
+      <Moon className="absolute h-5 w-5 scale-0 text-text-paragraph transition-transform duration-300 dark:rotate-0 dark:scale-100" />
+      <span className="sr-only">Toggle theme</span>
+    </div>
   );
 };

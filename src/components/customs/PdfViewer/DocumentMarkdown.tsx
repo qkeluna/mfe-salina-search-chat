@@ -6,6 +6,7 @@ import LazyLoader from '@/components/customs/AnimatedLoader/LazyLoader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import getUserTranslateService from '@/dataServices/salina/getTranslate';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
@@ -42,6 +43,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
 
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoadingNextPage, setIsLoadingNextPage] = useState<boolean>(false);
   const [markdown, setMarkdown] = useState<string[]>([]);
 
   const [hasNextPage, setHasNextPage] = useState<boolean>(true);
@@ -57,9 +59,16 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
   });
+  const { theme } = useTheme();
 
   const fetchNextParagraph = async () => {
     if (isSaving || paragraphs.current.has(currentPageIndexRef.current)) return;
+
+    if (markdown.length === 0) {
+      setIsLoading(true);
+    } else {
+      setIsLoadingNextPage(true);
+    }
 
     try {
       const response = await getPDFMarkdown({
@@ -93,6 +102,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
       console.error(error);
     } finally {
       setIsLoading(false);
+      setIsLoadingNextPage(false);
     }
   };
 
@@ -113,6 +123,37 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
 
     setIsSaving(false);
   };
+
+  // Get the actual theme (resolve 'system' to 'light' or 'dark')
+  const getActualTheme = () => {
+    if (theme === 'system') {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light';
+    }
+    return theme;
+  };
+
+  // Send theme to iframe when it loads or theme changes
+  const sendThemeToIframe = () => {
+    if (pdfRef.current?.contentWindow) {
+      pdfRef.current.contentWindow.postMessage(
+        { type: 'THEME_CHANGE', theme: getActualTheme() },
+        '*',
+      );
+    }
+  };
+
+  // Send theme when iframe loads
+  const handleIframeLoad = () => {
+    // Small delay to ensure iframe is fully loaded
+    setTimeout(sendThemeToIframe, 100);
+  };
+
+  // Send theme when theme changes
+  useEffect(() => {
+    sendThemeToIframe();
+  }, [theme]);
 
   // highlight text in the pdf viewer and retain highlights based on markdown input
   useEffect(() => {
@@ -203,23 +244,23 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
   }, [bottomInView, hasNextPage]);
 
   return (
-    <div className="bg-background-main rounded-lg">
+    <div className="rounded-lg bg-background-main">
       <Tabs
         defaultValue={activePdfTab}
         onValueChange={(value) => setActivePdfTab(value as 'pdf' | 'document')}
       >
-        <div className="flex items-center justify-between px-4 border-b border-stroke-card">
-          <div className="font-medium text-sm truncate w-[90%]">
+        <div className="flex items-center justify-between border-b border-stroke-card bg-background-main px-4">
+          <div className="w-[90%] truncate text-sm font-medium">
             {activePdfID?.file?.file_name || ''}
           </div>
 
-          <TabsList className="bg-transparent h-fit px-0 m-0">
+          <TabsList className="m-0 h-fit bg-transparent px-0">
             <TabsTrigger
               id="document-tab-pdfviewer"
               value="document"
               disabled={isUploadingFile || !isSlowProcessDone}
               className={cn(
-                'relative text-sm font-normal bg-transparent focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:shadow-none data-[state=inactive]:shadow-none data-[state=active]:bg-transparent data-[state=inactive]:hover:text-accent-main data-[state=inactive]:text-text-paragraph',
+                'relative bg-transparent text-sm font-normal focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:bg-transparent data-[state=inactive]:text-text-paragraph data-[state=active]:shadow-none data-[state=inactive]:shadow-none data-[state=inactive]:hover:text-accent-main',
                 activePdfTab === 'document' &&
                   'data-[state=active]:text-accent-main',
               )}
@@ -229,7 +270,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
                 className={cn(
                   'hidden',
                   activePdfTab === 'document' &&
-                    'block absolute bottom-[-5px] left-0 w-full h-[.1rem] bg-accent-main',
+                    'absolute bottom-[-5px] left-0 block h-[.1rem] w-full bg-accent-main',
                 )}
               />
             </TabsTrigger>
@@ -237,7 +278,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
               id="pdf-tab-pdfviewer"
               value="pdf"
               className={cn(
-                'relative text-sm font-normal bg-transparent focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:shadow-none data-[state=inactive]:shadow-none data-[state=active]:bg-transparent data-[state=inactive]:hover:text-accent-main data-[state=inactive]:text-text-paragraph',
+                'relative bg-transparent text-sm font-normal focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:bg-transparent data-[state=inactive]:text-text-paragraph data-[state=active]:shadow-none data-[state=inactive]:shadow-none data-[state=inactive]:hover:text-accent-main',
                 activePdfTab === 'pdf' &&
                   'data-[state=active]:text-accent-main',
               )}
@@ -247,25 +288,30 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
                 className={cn(
                   'hidden',
                   activePdfTab === 'pdf' &&
-                    'block absolute bottom-[-5px] left-0 w-full h-[.1rem] bg-accent-main',
+                    'absolute bottom-[-5px] left-0 block h-[.1rem] w-full bg-accent-main',
                 )}
               />
             </TabsTrigger>
           </TabsList>
         </div>
-        <TabsContent className="mt-0" value="document" ref={tabContentRef}>
+        <TabsContent
+          className="mt-0 bg-note-card"
+          value="document"
+          ref={tabContentRef}
+        >
           <div
-            className="h-[calc(100vh-97px)] w-full overflow-y-auto scrollbar rounded-lg pt-2"
+            id="markdown-block-container"
+            className="scrollbar h-[calc(100vh-58px)] w-full overflow-y-auto bg-note-card pt-2"
             ref={blockRefs}
           >
             {isSaving || isLoading ? (
-              <div className="bg-red-500/0 w-full flex justify-start items-center">
+              <div className="flex w-full items-center justify-start px-2">
                 <LazyLoader />
               </div>
             ) : (
               <Suspense
                 fallback={
-                  <div className="bg-red-500/0 w-full flex justify-start items-center">
+                  <div className="flex w-full items-center justify-start px-2">
                     <LazyLoader />
                   </div>
                 }
@@ -289,16 +335,23 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
             )}
 
             {markdown.length !== 0 && <div ref={bottomRef} className="h-1" />}
+
+            {isLoadingNextPage && (
+              <div className="flex w-full items-center justify-center px-2 pb-2">
+                <LazyLoader />
+              </div>
+            )}
           </div>
         </TabsContent>
         <TabsContent value="pdf" className="mt-1">
           <iframe
-            className="w-full h-[calc(100vh-102px)] !border-0 !outline-0 !bg-background-main scrollbar rounded-b-lg"
+            className="scrollbar h-[calc(100vh-63px)] w-full rounded-b-lg !border-0 !bg-background-main !outline-0"
             title="PDF Viewer"
             ref={pdfRef}
             src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
               activePdfID?.file?.url,
             )}#page=${activePdfID?.page}&pagemode=none`}
+            onLoad={handleIframeLoad}
           />
         </TabsContent>
       </Tabs>

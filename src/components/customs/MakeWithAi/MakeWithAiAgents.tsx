@@ -1,4 +1,5 @@
 /* eslint-disable no-underscore-dangle */
+import MakeWithAiAgentSkeleton from '@/components/customs/Skeletons/MakeWithAiAgentSkeleton';
 import { Button } from '@/components/ui';
 import {
   Accordion,
@@ -21,7 +22,6 @@ import { FaAngleDown } from 'react-icons/fa';
 import { MdKeyboardArrowDown } from 'react-icons/md';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import MakeWithAiAgentSkeleton from '@/components/customs/Skeletons/MakeWithAiAgentSkeleton';
 import CustomAICard from './CustomAICard';
 import InstructBotObjectives from './InstructBotObjectives';
 
@@ -68,12 +68,17 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
     setIsAgentsLoading,
   } = useMakeWithAiStore();
   const { inputValues, setInputValues, setPrompts } = useInstructBotStore();
-  const { setShowPdfViewer, setShowDocumentChat, setShowMakeWithAiContent } =
-    useMainStore([
-      'setShowPdfViewer',
-      'setShowDocumentChat',
-      'setShowMakeWithAiContent',
-    ]);
+  const {
+    setShowPdfViewer,
+    setShowDocumentChat,
+    setShowMakeWithAiContent,
+    setActiveIcon,
+  } = useMainStore([
+    'setShowPdfViewer',
+    'setShowDocumentChat',
+    'setShowMakeWithAiContent',
+    'setActiveIcon',
+  ]);
 
   const { mutateAsync: getAgentsMutation, isLoading: getAgentsIsLoading } =
     useMutation(getAgentsDao);
@@ -233,7 +238,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                 <FaAngleDown />
                 {category?.category_name}
               </AccordionTrigger>
-              <AccordionContent className="flex flex-col pl-4 pr-2.5 gap-[10px]">
+              <AccordionContent className="flex flex-col gap-[10px] pl-4 pr-2.5">
                 <AnimatePresence>
                   {category?.agents.filter((agent: IAgent) =>
                     filteredFavoriteAgents.some(
@@ -256,7 +261,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                             value={openAccordionId!}
                           >
                             <AccordionItem
-                              className="!border-0 "
+                              className="!border-0"
                               value={agent._id}
                             >
                               <AccordionTrigger className="p-0">
@@ -279,7 +284,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                                 </motion.div>
                               </AccordionTrigger>
 
-                              <AccordionContent className="flex flex-col gap-y-4 pl-4 pr-2.5 mt-4">
+                              <AccordionContent className="mt-4 flex flex-col gap-y-4 pl-4 pr-2.5">
                                 <InstructBotObjectives
                                   objectiveInput={
                                     getMappedPromptVariables(agent) || []
@@ -318,7 +323,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                               className="w-full"
                               style={{ height: `2.5rem` }}
                             >
-                              <Skeleton className="w-full h-full rounded-md" />
+                              <Skeleton className="h-full w-full rounded-md" />
                             </div>
                           );
                         })}
@@ -348,7 +353,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                         }}
                         variant="ghost"
                         disabled={isFetchingNextPage}
-                        className={cn('px-1.5 duration-500 transition-all')}
+                        className={cn('px-1.5 transition-all duration-500')}
                       >
                         <span className="flex items-center gap-1">
                           Show more
@@ -396,7 +401,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
 
               {category.category_name}
             </AccordionTrigger>
-            <AccordionContent className="flex flex-col pl-4 pr-2.5 gap-[10px]">
+            <AccordionContent className="flex flex-col gap-[10px] pl-4 pr-2.5">
               <AnimatePresence>
                 {category?.agents?.length > 0 ? (
                   <>
@@ -409,7 +414,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                         // onChange={(id) => setOpenAccordionId(id)}
                       >
                         <AccordionItem
-                          className="!border-0 "
+                          className="!border-0"
                           value={agent?._id!}
                         >
                           <AccordionTrigger className="p-0">
@@ -432,7 +437,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                             </motion.div>
                           </AccordionTrigger>
 
-                          <AccordionContent className="flex flex-col gap-y-4 pl-4 pr-2.5 mt-4">
+                          <AccordionContent className="mt-4 flex flex-col gap-y-4 pl-4 pr-2.5">
                             <InstructBotObjectives
                               objectiveInput={
                                 getMappedPromptVariables(agent) || []
@@ -448,6 +453,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                               }
                               onClick={() => {
                                 setShowPdfViewer(false);
+                                setActiveIcon([]);
                                 setShowDocumentChat(false);
                                 setShowMakeWithAiContent(true);
                                 handleQuery({
@@ -474,7 +480,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                             className="w-full"
                             style={{ height: `2.5rem` }}
                           >
-                            <Skeleton className="w-full h-full rounded-md" />
+                            <Skeleton className="h-full w-full rounded-md" />
                           </div>
                         );
                       })}
@@ -498,7 +504,7 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                     }}
                     variant="ghost"
                     disabled={isFetchingNextPage}
-                    className={cn('px-1.5 duration-500 transition-all')}
+                    className={cn('px-1.5 transition-all duration-500')}
                   >
                     <span className="flex items-center gap-1">
                       Show more

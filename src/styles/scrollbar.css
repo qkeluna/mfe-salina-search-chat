@@ -1,6 +1,6 @@
 .scrollbar {
   overflow-y: auto;
-  scrollbar-gutter: stable overlay; 
+  scrollbar-gutter: stable both-edges; 
 }
 
 .scrollbar-hide::-webkit-scrollbar {

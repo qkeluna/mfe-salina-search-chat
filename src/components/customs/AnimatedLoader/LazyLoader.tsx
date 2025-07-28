@@ -9,13 +9,13 @@ const LazyLoader = ({ parentClassName }: Props) => {
   return (
     <div
       className={cn(
-        'w-full bg-background-main rounded-[7px] flex flex-col',
-        parentClassName
+        'flex w-full flex-col rounded-[7px] bg-transparent',
+        parentClassName,
       )}
     >
-      <div className="w-full flex flex-row p-[10px] gap-[0px]">
+      <div className="flex w-full flex-row gap-[0px] p-[10px]">
         <div className="flex flex-1 flex-col items-start gap-[5px]">
-          <div className="w-full flex flex-1 items-center justify-between">
+          <div className="flex w-full flex-1 items-center justify-between">
             {/* <span className="text-[14px] text-left font-semibold font-inter select-none cursor-pointer">
               Reading...
             </span> */}
@@ -27,7 +27,7 @@ const LazyLoader = ({ parentClassName }: Props) => {
             transition={{
               delay: 2,
             }}
-            className="text-[12px] text-left font-inter overflow-y-hidden break-all hyphens-auto w-full flex flex-col gap-[10px]"
+            className="font-inter flex w-full flex-col gap-[10px] overflow-y-hidden hyphens-auto break-all text-left text-[12px]"
           >
             <motion.div
               initial={{ width: '40%' }}

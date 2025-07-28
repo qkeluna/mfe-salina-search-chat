@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { markDownElements } from '@/hooks/useMarkDown';
+import { IProject } from '@/lib/typings/IProject';
 import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
@@ -16,7 +17,6 @@ import { MoreVertical } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { useNavigate } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-import { IProject } from '@/lib/typings/IProject';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 const ProjectCard = ({ project }: { project: IProject }) => {
@@ -38,7 +38,7 @@ const ProjectCard = ({ project }: { project: IProject }) => {
     <div
       key={project.id}
       className={cn(
-        'p-4 bg-card-main transition-all rounded-md cursor-pointer relative overflow-hidden group text-text-paragraph duration-500 shadow-sm border border-stroke-main hover:bg-single-folder',
+        'group relative cursor-pointer overflow-hidden rounded-md border border-stroke-main bg-card-main p-4 text-text-paragraph shadow-sm transition-all duration-500 hover:bg-single-folder',
       )}
       onClick={() =>
         navigate(`${MAIN_ROUTES.PROJECTS.DASHBOARD}/${project.id}`)
@@ -48,7 +48,7 @@ const ProjectCard = ({ project }: { project: IProject }) => {
         <div className="mb-2">
           <div>
             <div className="flex items-center justify-between gap-4">
-              <p className="font-medium bg-red-500/0 w-full text-sm truncate">
+              <p className="w-full truncate bg-red-500/0 text-sm font-medium">
                 {project.name}
               </p>
 
@@ -60,12 +60,12 @@ const ProjectCard = ({ project }: { project: IProject }) => {
                       className="cursor-pointer"
                       id="more-options-button-project-card"
                     >
-                      <MoreVertical className="h-4 font-normal cursor-pointer text-icon-main" />
+                      <MoreVertical className="h-4 cursor-pointer font-normal text-icon-main" />
                     </DropdownMenuTrigger>
                   </TooltipWrapper>
 
                   <DropdownMenuContent
-                    className="w-auto p-1 bg-background-main rounded-md shadow-sm"
+                    className="w-auto rounded-md bg-background-main p-1 shadow-sm"
                     align="start"
                   >
                     <DropdownMenuGroup>
@@ -73,7 +73,7 @@ const ProjectCard = ({ project }: { project: IProject }) => {
                         id="edit-button-project-card"
                         key="edit-project-card"
                         textValue="Edit"
-                        className="flex items-center gap-1 cursor-pointer"
+                        className="flex cursor-pointer items-center gap-1"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedProject(project);
@@ -98,7 +98,7 @@ const ProjectCard = ({ project }: { project: IProject }) => {
                         id="delete-button-project-card"
                         key="delete-project-card"
                         textValue="delete"
-                        className="flex items-center gap-1 cursor-pointer"
+                        className="flex cursor-pointer items-center gap-1"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedProject(project);
@@ -126,8 +126,8 @@ const ProjectCard = ({ project }: { project: IProject }) => {
           </div>
         </div>
 
-        <div className="flex items-center justify-between w-full">
-          <span className="flex items-center justify-center gap-1 font-medium text-xxs text-placeholder-dark">
+        <div className="flex w-full items-center justify-between">
+          <span className="flex items-center justify-center gap-1 text-xxs font-medium text-placeholder-dark">
             <Icon.ClockOutlined
               width={12}
               height={13}
