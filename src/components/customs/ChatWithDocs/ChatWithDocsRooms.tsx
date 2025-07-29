@@ -17,7 +17,7 @@ const ChatWithDocsRooms = ({ chatRoomData, chatRoomRefetch }: Props) => {
 
   return (
     <div className="relative h-full w-full rounded-lg p-0">
-      <div className="flex h-[52px] w-full select-none items-center justify-between rounded-t-lg border-b border-hover-main bg-background-main text-text-paragraph">
+      <div className="flex h-[37px] w-full select-none items-center justify-between rounded-t-lg border-b border-hover-main bg-background-main text-text-paragraph">
         <ChatWithDocumentHeader
           chatRoomData={chatRoomData}
           chatRoomRefetch={chatRoomRefetch}
