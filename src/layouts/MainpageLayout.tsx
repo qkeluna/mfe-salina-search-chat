@@ -20,6 +20,7 @@ import {
   AlertDialogHeader,
 } from '@/components/ui/alert-dialog';
 import { Toaster } from '@/components/ui/toaster';
+import { CONFIG } from '@/config/config';
 import useIdleTimeout from '@/hooks/useIdleTimeout';
 import { mainLang } from '@/lib/lang/mainLang';
 import { ILayout } from '@/lib/typings/ILayout';
@@ -134,6 +135,10 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                     <a href={MAIN_ROUTES.HOME} className="flex-shrink-0">
                       <Icon.SalinaLogoWithName className="h-[1.5rem] flex-shrink-0" />
                     </a>
+
+                    <p className="text-text-paragraph text-xxs opacity-50">
+                      {CONFIG.APP_VERSION.replace('-alpha', '')}
+                    </p>
                   </div>
                 )}
               </div>

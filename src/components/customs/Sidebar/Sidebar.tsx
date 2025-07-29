@@ -59,7 +59,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       key: 'home',
       label: 'New Chat',
       onClick: () => {
-        window.location.href = `${window.location.origin}/chats`;
+        window.location.href = `${window.location.origin}/home`;
       },
       icon: <Icon.PlusWithCircle className="text-icon-main" />,
       route: '/home',
