@@ -147,7 +147,7 @@ const Results = ({
 
   if (botResponse.isFetching) {
     return (
-      <div className="w-full h-[calc(100vh-108px)] overflow-auto scrollbar flex flex-col gap-2 px-4 max-w-[600px] mx-auto">
+      <div className="scrollbar mx-auto flex h-[calc(100vh-108px)] w-full max-w-[600px] flex-col gap-2 overflow-auto px-4">
         <LazyLoader parentClassName="bg-input-and-foreground-main" />
       </div>
     );
@@ -156,16 +156,16 @@ const Results = ({
   return (
     <div
       ref={parentRef}
-      className="h-[calc(100vh-108px)] w-full overflow-auto scrollbar flex flex-col gap-2 px-4"
+      className="scrollbar flex h-[calc(100vh-108px)] w-full flex-col gap-2 overflow-auto px-4"
     >
-      <div className={cn('w-full max-w-[600px] mx-auto h-full items-start')}>
+      <div className={cn('mx-auto h-full w-full max-w-[600px] items-start')}>
         {botResponse.botJoinedTextResponse.length > 0 ||
         messages.length > 0 ||
         isChatHistoryRefetching ||
         (botResponse.botJoinedTextResponse !== '' && botResponse.isTyping) ? (
-          <div className="flex flex-col justify-start h-full">
-            <Flex className="bg-input-foreground pl-0.5 pb-1 pr-4 rounded-md w-full">
-              <div className="w-full pb-2 text-sm break-words truncate">
+          <div className="flex h-full flex-col justify-start">
+            <Flex className="bg-input-foreground w-full rounded-md pb-1 pl-0.5 pr-4">
+              <div className="w-full truncate break-words pb-2 text-sm">
                 <ReactMarkdown
                   children={displayFootNote({
                     content: botResponse.botJoinedTextResponse || messages,
@@ -178,12 +178,12 @@ const Results = ({
                 />
               </div>
             </Flex>
-            <div className="flex gap-4 mb-6">
+            <div className="mb-6 flex gap-4">
               <HoverCard>
                 <HoverCardTrigger asChild>
                   <Button
                     id="regenerate-button-results"
-                    className="p-0 px-2 rounded-full hover:bg-hover-main"
+                    className="rounded-full p-0 px-2 hover:bg-hover-main"
                     onClick={() => {
                       handleClearContext({
                         file_id: fileId!,
@@ -197,7 +197,7 @@ const Results = ({
                     icon={
                       <Icon.Reload
                         className={cn(
-                          'w-5 h-5',
+                          'h-5 w-5',
                           theme === 'light'
                             ? 'text-[#01010B]'
                             : 'text-icon-main',
@@ -212,7 +212,7 @@ const Results = ({
                     }
                   />
                 </HoverCardTrigger>
-                <HoverCardContent className="px-2 py-1 w-fit" align="center">
+                <HoverCardContent className="w-fit px-2 py-1" align="center">
                   <p>Regenerate</p>
                 </HoverCardContent>
               </HoverCard>
@@ -220,12 +220,12 @@ const Results = ({
                 <HoverCardTrigger asChild>
                   <Button
                     id="copy-button-results"
-                    className="p-0 px-2 rounded-full hover:bg-hover-main"
+                    className="rounded-full p-0 px-2 hover:bg-hover-main"
                     variant="ghost"
                     icon={
                       <Icon.CopyWithAi
                         className={cn(
-                          'w-5 h-5',
+                          'h-5 w-5',
                           theme === 'light'
                             ? 'text-[#01010B]'
                             : 'text-icon-main',
@@ -242,7 +242,7 @@ const Results = ({
                     }
                   />
                 </HoverCardTrigger>
-                <HoverCardContent className="px-2 py-1 w-fit" align="center">
+                <HoverCardContent className="w-fit px-2 py-1" align="center">
                   <p>Copy</p>
                 </HoverCardContent>
               </HoverCard>
@@ -259,15 +259,15 @@ const Results = ({
                     />
                   </div>
                 </HoverCardTrigger>
-                <HoverCardContent className="px-2 py-1 w-fit" align="center">
+                <HoverCardContent className="w-fit px-2 py-1" align="center">
                   Paste to note
                 </HoverCardContent>
               </HoverCard>
             </div>
           </div>
         ) : (
-          <div className="flex flex-col justify-start w-full h-full pt-6 text-start">
-            <h1 className="font-semibold text-[40px] leading-[1.2] break-words">
+          <div className="flex h-full w-full flex-col justify-start pt-6 text-start">
+            <h1 className="break-words text-[40px] font-semibold leading-[1.2]">
               What do you want to{' '}
               <span className="inline-block">do today?</span>
             </h1>

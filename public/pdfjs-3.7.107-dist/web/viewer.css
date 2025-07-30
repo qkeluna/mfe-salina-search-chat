@@ -1442,7 +1442,7 @@ body {
 
 #toolbarContainer {
   width: 100%;
-  padding: 12px 0px !important;
+  padding: 0px !important;
 }
 
 #toolbarSidebar {
@@ -1467,7 +1467,7 @@ body {
 .secondaryToolbar,
 .editorParamsToolbar {
   position: relative;
-  height: 32px;
+  height: 37px;
   background-color: var(--toolbar-bg-color);
   box-shadow: var(--toolbar-box-shadow);
   border-bottom: var(--toolbar-border-bottom);

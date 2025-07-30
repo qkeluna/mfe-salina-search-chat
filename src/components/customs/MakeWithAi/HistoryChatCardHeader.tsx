@@ -73,18 +73,18 @@ const HistoryChatCardHeader = ({
 
   return (
     <Flex variant="betweenCentered">
-      <Flex className="gap-2 items-center">
+      <Flex className="items-center gap-2">
         <LuClock className="size-3" />
         <p className="text-xxs leading-[1.6]">
           {formatTimeAgoCompact(chat.date_created)}
         </p>
       </Flex>
-      <Flex variant="endCentered">
+      <Flex variant="endCentered" className="w-fit">
         <TooltipWrapper content={isEditClicked ? 'Save' : 'Edit'} side="bottom">
           <Button
             id="edit-button-historychat"
             variant="ghost"
-            className="rounded-full py-0 px-2.5"
+            className="rounded-full px-2.5 py-0"
             onClick={onClickEdit}
             icon={
               isEditClicked ? (
@@ -106,8 +106,8 @@ const HistoryChatCardHeader = ({
               copyText(isEditClicked ? cardContent : innerText || '')
             }
             variant="ghost"
-            className="rounded-full py-0 px-2.5"
-            icon={<Icon.CopyWithAi className="w-4 h-4" />}
+            className="rounded-full px-2.5 py-0"
+            icon={<Icon.CopyWithAi className="h-4 w-4" />}
           />
         </TooltipWrapper>
 
@@ -116,8 +116,8 @@ const HistoryChatCardHeader = ({
             id="delete-button-historychat"
             variant="ghost"
             disabled={isDeleteLoading}
-            className="rounded-full py-0 px-2.5"
-            icon={<Icon.DeleteOutlined className="w-4 h-4" />}
+            className="rounded-full px-2.5 py-0"
+            icon={<Icon.DeleteOutlined className="h-4 w-4" />}
             onClick={() => {
               handleDeleteChat({ chat_id: chat._id });
             }}

@@ -58,7 +58,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
   return (
     <div
       className={cn(
-        'h-[calc(100vh-68px)] rounded-lg pt-6',
+        'h-[calc(100vh-50px)] rounded-lg pt-6',
         !showMakeWithAiContent && 'z-0 opacity-10',
       )}
     >
