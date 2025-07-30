@@ -120,14 +120,14 @@ const MainpageLayout = ({ className, children }: ILayout) => {
               <div
                 className={cn(
                   'mb-1 mt-3 flex items-center gap-3',
-                  isSidebarOpen && 'w-[200px] pl-4',
+                  isSidebarOpen && 'w-[200px] pl-[.9rem]',
                 )}
               >
                 <Button
                   variant="ghost"
                   className="w-fit p-0 hover:bg-transparent"
                   onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                  icon={<Icon.SidebarToggle className="text-text-paragraph" />}
+                  icon={<Icon.SidebarToggle className="text-text-paragraph size-[1.2rem]" />}
                 />
 
                 {isSidebarOpen && (
