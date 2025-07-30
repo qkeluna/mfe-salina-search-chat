@@ -150,7 +150,7 @@ const ChatParent = () => {
 
         if (isInChat && !isBotTyping) {
           setShowPdfViewer(true);
-          setActiveIcon(['pdf']);
+          setActiveIcon(['pdf', 'chat']);
           setShowActivitySidebar(false);
         }
       },

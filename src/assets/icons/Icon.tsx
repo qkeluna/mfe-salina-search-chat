@@ -42,6 +42,7 @@ import File2 from './File2';
 import Folder from './Folder';
 import Folder2 from './Folder2';
 import FolderLibrary from './FolderLibrary';
+import FullscreenIcon from './FullscreenIcon';
 import { GlobalSearch } from './GlobalSearch';
 import InfoCircleFilled from './InfoCircleFilled';
 import Like from './Like';
@@ -145,6 +146,7 @@ const Icon = {
   Folder,
   Folder2,
   FolderLibrary,
+  FullscreenIcon,
   GlobalSearch,
   InfoCircleFilled,
   Like,

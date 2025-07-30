@@ -1,10 +1,14 @@
+/* eslint-disable no-lonely-if */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable consistent-return */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-underscore-dangle */
+import Icon from '@/assets/icons/Icon';
 import LazyLoader from '@/components/customs/AnimatedLoader/LazyLoader';
+import { Button, Input } from '@/components/ui';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import getUserTranslateService from '@/dataServices/salina/getTranslate';
+import usePDFjsHandler from '@/hooks/usePDFjsHandler';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -28,11 +32,13 @@ interface Props {
 }
 
 const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
-  const { activePdfID, querySentence, isReferenceClicked } = useMainStore([
-    'activePdfID',
-    'querySentence',
-    'isReferenceClicked',
-  ]);
+  const { activePdfID, querySentence, isReferenceClicked, setActivePdfID } =
+    useMainStore([
+      'activePdfID',
+      'querySentence',
+      'isReferenceClicked',
+      'setActivePdfID',
+    ]);
   const { user } = useAuthStore();
   const { isUploadingFile } = useChatStore(['isUploadingFile']);
   const { isSlowProcessDone } = useChatroomStore();
@@ -40,6 +46,12 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
     useDocumentMarkdownStore();
 
   const { getPDFMarkdown, updatePDFMarkdown } = getUserTranslateService();
+  const {
+    handleIframeLoad,
+    handleDownload,
+    handleFullscreen,
+    sendThemeToIframe,
+  } = usePDFjsHandler();
 
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -124,35 +136,9 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
     setIsSaving(false);
   };
 
-  // Get the actual theme (resolve 'system' to 'light' or 'dark')
-  const getActualTheme = () => {
-    if (theme === 'system') {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light';
-    }
-    return theme;
-  };
-
-  // Send theme to iframe when it loads or theme changes
-  const sendThemeToIframe = () => {
-    if (pdfRef.current?.contentWindow) {
-      pdfRef.current.contentWindow.postMessage(
-        { type: 'THEME_CHANGE', theme: getActualTheme() },
-        '*',
-      );
-    }
-  };
-
-  // Send theme when iframe loads
-  const handleIframeLoad = () => {
-    // Small delay to ensure iframe is fully loaded
-    setTimeout(sendThemeToIframe, 100);
-  };
-
   // Send theme when theme changes
   useEffect(() => {
-    sendThemeToIframe();
+    sendThemeToIframe(pdfRef);
   }, [theme]);
 
   // highlight text in the pdf viewer and retain highlights based on markdown input
@@ -343,16 +329,61 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
             )}
           </div>
         </TabsContent>
-        <TabsContent value="pdf" className="mt-1">
+        <TabsContent value="pdf" className="relative mt-0">
           <iframe
-            className="scrollbar h-[calc(100vh-63px)] w-full rounded-b-lg !border-0 !bg-background-main !outline-0"
+            className="scrollbar h-[calc(100vh-53px)] w-full rounded-b-lg !border-0 !bg-background-main !outline-0"
             title="PDF Viewer"
             ref={pdfRef}
             src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
               activePdfID?.file?.url,
             )}#page=${activePdfID?.page}&pagemode=none`}
-            onLoad={handleIframeLoad}
+            onLoad={() => handleIframeLoad(pdfRef)}
           />
+
+          {/* Left Side Buttons */}
+          <div className="absolute left-3 top-[6px] flex items-center justify-center gap-2">
+            <Input
+              id="page-input-pdfviewer"
+              min={1}
+              max={activePdfID?.totalPages || 1}
+              className="h-6 w-8 bg-input-and-foreground-main p-0 text-center text-sm text-text-paragraph"
+              value={activePdfID?.page || 1}
+              onChange={(e) => {
+                setActivePdfID({
+                  ...activePdfID,
+                  page: parseInt(e.target.value, 10),
+                });
+              }}
+            />
+            <p className="text-sm text-text-paragraph">
+              <span className="font-semibold">/</span>{' '}
+              {activePdfID?.totalPages || 1}
+            </p>
+          </div>
+
+          {/* Right Side Buttons */}
+          <div className="absolute right-3 top-[2px] flex items-center justify-center gap-1">
+            <Button
+              id="download-button-pdfviewer"
+              className="flex h-8 items-center justify-center rounded-md p-0 px-2 hover:bg-hover-main"
+              variant="ghost"
+              icon={<Icon.Download className="h-5 w-5 text-text-paragraph" />}
+              onClick={() => {
+                handleDownload(pdfRef);
+              }}
+            />
+            <Button
+              id="fullscreen-button-pdfviewer"
+              className="flex h-8 items-center justify-center rounded-md p-0 px-2 hover:bg-hover-main"
+              variant="ghost"
+              icon={
+                <Icon.FullscreenIcon className="h-5 w-5 text-text-paragraph" />
+              }
+              onClick={() => {
+                handleFullscreen(pdfRef);
+              }}
+            />
+          </div>
         </TabsContent>
       </Tabs>
     </div>

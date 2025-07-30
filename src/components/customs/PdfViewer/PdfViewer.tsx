@@ -7,7 +7,10 @@
 /* eslint-disable react/self-closing-comp */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
+import Icon from '@/assets/icons/Icon';
+import { Button, Input } from '@/components/ui';
 import useMediaQuery from '@/hooks/useMediaQuery';
+import usePDFjsHandler from '@/hooks/usePDFjsHandler';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useDocumentMarkdownStore } from '@/zustand/stores/documentMarkdownStore';
@@ -30,7 +33,7 @@ interface PDFWindow extends Window {
 const PdfViewer = ({ width }: PdfViewerProps) => {
   const pdfRef = useRef<HTMLIFrameElement>(null);
   const ViewerRef = useRef(null);
-  const { theme } = useTheme(); // Add theme hook
+  const { theme } = useTheme();
   const {
     showPdfViewer,
     setShowPdfViewer,
@@ -66,6 +69,13 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
 
   const isPortrait = useMediaQuery('(orientation: portrait');
   const isDesktopView = useMediaQuery('(min-width: 1024px)');
+
+  const {
+    handleIframeLoad,
+    sendThemeToIframe,
+    handleDownload,
+    handleFullscreen,
+  } = usePDFjsHandler();
 
   useEffect(() => {
     if (ViewerRef && ViewerRef.current) {
@@ -149,35 +159,9 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     result = 'hidden';
   }
 
-  // Get the actual theme (resolve 'system' to 'light' or 'dark')
-  const getActualTheme = () => {
-    if (theme === 'system') {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light';
-    }
-    return theme;
-  };
-
-  // Send theme to iframe when it loads or theme changes
-  const sendThemeToIframe = () => {
-    if (pdfRef.current?.contentWindow) {
-      pdfRef.current.contentWindow.postMessage(
-        { type: 'THEME_CHANGE', theme: getActualTheme() },
-        '*',
-      );
-    }
-  };
-
-  // Send theme when iframe loads
-  const handleIframeLoad = () => {
-    // Small delay to ensure iframe is fully loaded
-    setTimeout(sendThemeToIframe, 100);
-  };
-
   // Send theme when theme changes
   useEffect(() => {
-    sendThemeToIframe();
+    sendThemeToIframe(pdfRef);
   }, [theme]);
 
   return (
@@ -224,15 +208,62 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
             />
           </div>
 
-          <iframe
-            className="scrollbar h-[calc(100vh-63px)] w-full rounded-md !border-0 !bg-background-main !outline-0"
-            title="PDF Viewer"
-            ref={pdfRef}
-            src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
-              activePdfID?.file?.url,
-            )}#page=${activePdfID?.page}&pagemode=none`}
-            onLoad={handleIframeLoad}
-          />
+          <div className="relative">
+            <iframe
+              className="scrollbar h-[calc(100vh-63px)] w-full rounded-md !border-0 !bg-background-main !outline-0"
+              title="PDF Viewer"
+              ref={pdfRef}
+              src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
+                activePdfID?.file?.url,
+              )}#page=${activePdfID?.page}&pagemode=none`}
+              onLoad={() => handleIframeLoad(pdfRef)}
+            />
+
+            {/* Left Side Buttons */}
+            <div className="absolute left-3 top-[6px] flex items-center justify-center gap-2">
+              <Input
+                id="page-input-pdfviewer"
+                min={1}
+                max={activePdfID?.totalPages || 1}
+                className="h-6 w-8 bg-input-and-foreground-main p-0 text-center text-sm text-text-paragraph"
+                value={activePdfID?.page || 1}
+                onChange={(e) => {
+                  setActivePdfID({
+                    ...activePdfID,
+                    page: parseInt(e.target.value, 10),
+                  });
+                }}
+              />
+              <p className="text-sm text-text-paragraph">
+                <span className="font-semibold">/</span>{' '}
+                {activePdfID?.totalPages || 1}
+              </p>
+            </div>
+
+            {/* Right Side Buttons */}
+            <div className="absolute right-3 top-[2px] flex items-center justify-center gap-1">
+              <Button
+                id="download-button-pdfviewer"
+                className="flex h-8 items-center justify-center rounded-md p-0 px-2 hover:bg-hover-main"
+                variant="ghost"
+                icon={<Icon.Download className="h-5 w-5 text-text-paragraph" />}
+                onClick={() => {
+                  handleDownload(pdfRef);
+                }}
+              />
+              <Button
+                id="fullscreen-button-pdfviewer"
+                className="flex h-8 items-center justify-center rounded-md p-0 px-2 hover:bg-hover-main"
+                variant="ghost"
+                icon={
+                  <Icon.FullscreenIcon className="h-5 w-5 text-text-paragraph" />
+                }
+                onClick={() => {
+                  handleFullscreen(pdfRef);
+                }}
+              />
+            </div>
+          </div>
         </>
       )}
     </motion.div>

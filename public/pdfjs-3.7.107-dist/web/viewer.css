@@ -916,7 +916,7 @@
 :root {
   --viewer-container-height: 0;
   --pdfViewer-padding-bottom: 0;
-  --page-margin: 12px auto;
+  --page-margin: 1px auto;
   --page-border: 9px solid transparent;
   --spreadHorizontalWrapped-margin-LR: -3.5px;
   --loading-icon-delay: 400ms;
@@ -1376,7 +1376,7 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   position: absolute;
-  inset: 32px 0 0;
+  inset: 24px 0 0;
   outline: none;
   scrollbar-color: transparent;
   scrollbar-width: thin;
@@ -1475,7 +1475,7 @@ body {
 
 #toolbarViewer {
   height: 32px;
-  padding: 0px 10px;
+  padding: 2px 8px;
 }
 
 #loadingBar {
@@ -2262,6 +2262,7 @@ a:is(.toolbarButton, .secondaryToolbarButton)[href='#'] {
   font-size: 12px;
   background-size: 0 0;
   transition-property: none;
+  display: none !important;
 }
 
 #pageNumber.visiblePageIsLoading {
@@ -2273,9 +2274,11 @@ a:is(.toolbarButton, .secondaryToolbarButton)[href='#'] {
      consequently we use background-size. */
   transition-property: background-size;
   transition-delay: var(--loading-icon-delay);
+  display: none !important;
 }
 #pageNumber::-webkit-inner-spin-button {
   -webkit-appearance: none;
+  display: none !important;
 }
 
 .toolbarField:focus {
@@ -2295,12 +2298,14 @@ a:is(.toolbarButton, .secondaryToolbarButton)[href='#'] {
   -moz-user-select: none;
   user-select: none;
   cursor: default;
+  display: none !important;
 }
 
 #numPages.toolbarLabel {
   -webkit-padding-start: 3px;
   padding-inline-start: 3px;
   color: var(--toolbar-text-color) !important;
+  display: none !important;
 }
 
 #thumbnailView,
