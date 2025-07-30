@@ -78,17 +78,6 @@ const ProjectCard = ({ project }: { project: IProject }) => {
                           e.stopPropagation();
                           setSelectedProject(project);
                           setIsCreateProjectModalOpen(true);
-
-                          // setModalConfig({
-                          //   modalOpen: true,
-                          //   modalChildren: (
-                          //     <EditProjectCard
-                          //       projectId={id}
-                          //       projectTitle={title}
-                          //     />
-                          //   ),
-                          //   modalClass: 'w-[min(90%,30rem)] p-0 overflow',
-                          // });
                         }}
                       >
                         Edit

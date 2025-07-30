@@ -1,14 +1,16 @@
 /* eslint-disable no-lonely-if */
+/* eslint-disable no-lonely-if */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable consistent-return */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-underscore-dangle */
-import Icon from '@/assets/icons/Icon';
 import LazyLoader from '@/components/customs/AnimatedLoader/LazyLoader';
-import { Button, Input } from '@/components/ui';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from '@/components/ui/use-toast';
 import getUserTranslateService from '@/dataServices/salina/getTranslate';
 import usePDFjsHandler from '@/hooks/usePDFjsHandler';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -21,6 +23,8 @@ import {
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
+import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import CustomPDFToolbar from './CustomPDFToolbar';
 import MarkdownBlock from './MarkdownBlock';
 
 interface PDFWindow extends Window {
@@ -32,13 +36,11 @@ interface Props {
 }
 
 const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
-  const { activePdfID, querySentence, isReferenceClicked, setActivePdfID } =
-    useMainStore([
-      'activePdfID',
-      'querySentence',
-      'isReferenceClicked',
-      'setActivePdfID',
-    ]);
+  const { activePdfID, querySentence, isReferenceClicked } = useMainStore([
+    'activePdfID',
+    'querySentence',
+    'isReferenceClicked',
+  ]);
   const { user } = useAuthStore();
   const { isUploadingFile } = useChatStore(['isUploadingFile']);
   const { isSlowProcessDone } = useChatroomStore();
@@ -46,12 +48,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
     useDocumentMarkdownStore();
 
   const { getPDFMarkdown, updatePDFMarkdown } = getUserTranslateService();
-  const {
-    handleIframeLoad,
-    handleDownload,
-    handleFullscreen,
-    sendThemeToIframe,
-  } = usePDFjsHandler();
+  const { handleIframeLoad, sendThemeToIframe } = usePDFjsHandler();
 
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -110,8 +107,13 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
       setHasNextPage(
         currentPageIndexRef.current <= response.metadata.total_pages,
       );
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: toastLang.error,
+        description: error.response?.data.message || errorLang.tryAgain,
+        duration: 3000,
+      });
     } finally {
       setIsLoading(false);
       setIsLoadingNextPage(false);
@@ -138,6 +140,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
 
   // Send theme when theme changes
   useEffect(() => {
+    sendThemeToIframe(pdfRef);
     sendThemeToIframe(pdfRef);
   }, [theme]);
 
@@ -175,7 +178,6 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
 
   useEffect(() => {
     previousPdfIDRef.current = activePdfID;
-    // setIsReferenceClicked(false);
   }, [activePdfID]);
 
   // scroll to highlighted markdown block
@@ -281,18 +283,25 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
           </TabsList>
         </div>
         <TabsContent
-          className="mt-0 bg-note-card"
+          className="mt-0 bg-background-main"
           value="document"
           ref={tabContentRef}
         >
           <div
             id="markdown-block-container"
-            className="scrollbar h-[calc(100vh-58px)] w-full overflow-y-auto bg-note-card pt-2"
+            className={cn(
+              'scrollbar h-[calc(100vh-58px)] w-full overflow-y-auto bg-background-main pt-2',
+              theme === 'light' && 'bg-note-card',
+            )}
             ref={blockRefs}
           >
             {isSaving || isLoading ? (
-              <div className="flex w-full items-center justify-start px-2">
-                <LazyLoader />
+              <div className="flex h-full w-full items-center justify-center px-2">
+                <AnimatedLoader
+                  className="text-text-paragraph"
+                  height={24}
+                  width={24}
+                />
               </div>
             ) : (
               <Suspense
@@ -340,50 +349,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
             onLoad={() => handleIframeLoad(pdfRef)}
           />
 
-          {/* Left Side Buttons */}
-          <div className="absolute left-3 top-[6px] flex items-center justify-center gap-2">
-            <Input
-              id="page-input-pdfviewer"
-              min={1}
-              max={activePdfID?.totalPages || 1}
-              className="h-6 w-8 bg-input-and-foreground-main p-0 text-center text-sm text-text-paragraph"
-              value={activePdfID?.page || 1}
-              onChange={(e) => {
-                setActivePdfID({
-                  ...activePdfID,
-                  page: parseInt(e.target.value, 10),
-                });
-              }}
-            />
-            <p className="text-sm text-text-paragraph">
-              <span className="font-semibold">/</span>{' '}
-              {activePdfID?.totalPages || 1}
-            </p>
-          </div>
-
-          {/* Right Side Buttons */}
-          <div className="absolute right-3 top-[2px] flex items-center justify-center gap-1">
-            <Button
-              id="download-button-pdfviewer"
-              className="flex h-8 items-center justify-center rounded-md p-0 px-2 hover:bg-hover-main"
-              variant="ghost"
-              icon={<Icon.Download className="h-5 w-5 text-text-paragraph" />}
-              onClick={() => {
-                handleDownload(pdfRef);
-              }}
-            />
-            <Button
-              id="fullscreen-button-pdfviewer"
-              className="flex h-8 items-center justify-center rounded-md p-0 px-2 hover:bg-hover-main"
-              variant="ghost"
-              icon={
-                <Icon.FullscreenIcon className="h-5 w-5 text-text-paragraph" />
-              }
-              onClick={() => {
-                handleFullscreen(pdfRef);
-              }}
-            />
-          </div>
+          <CustomPDFToolbar pdfRef={pdfRef} />
         </TabsContent>
       </Tabs>
     </div>

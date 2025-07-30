@@ -166,7 +166,7 @@ const ChatParent = () => {
     sizeContainer: 'max' | 'min';
   }): number => {
     if (sizeContainer === 'min') {
-      return 35;
+      return 36;
     }
 
     if (sizeContainer === 'max') {

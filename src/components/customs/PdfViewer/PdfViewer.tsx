@@ -7,8 +7,6 @@
 /* eslint-disable react/self-closing-comp */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import Icon from '@/assets/icons/Icon';
-import { Button, Input } from '@/components/ui';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import usePDFjsHandler from '@/hooks/usePDFjsHandler';
 import { cn } from '@/lib/utils';
@@ -20,6 +18,7 @@ import { gsap } from 'gsap';
 import { useEffect, useRef } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useLocation } from 'react-router-dom';
+import CustomPDFToolbar from './CustomPDFToolbar';
 import DocumentMarkdown from './DocumentMarkdown';
 
 interface PdfViewerProps {
@@ -70,12 +69,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
   const isPortrait = useMediaQuery('(orientation: portrait');
   const isDesktopView = useMediaQuery('(min-width: 1024px)');
 
-  const {
-    handleIframeLoad,
-    sendThemeToIframe,
-    handleDownload,
-    handleFullscreen,
-  } = usePDFjsHandler();
+  const { handleIframeLoad, sendThemeToIframe } = usePDFjsHandler();
 
   useEffect(() => {
     if (ViewerRef && ViewerRef.current) {
@@ -162,6 +156,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
   // Send theme when theme changes
   useEffect(() => {
     sendThemeToIframe(pdfRef);
+    sendThemeToIframe(pdfRef);
   }, [theme]);
 
   return (
@@ -172,7 +167,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
         result,
         (isPortrait || !isDesktopView) && 'absolute right-0 z-10 h-full',
         isInDocument && 'right-0 rounded-lg',
-        activePdfTab === 'document' && 'bg-note-card',
+        activePdfTab === 'document' && theme === 'light' && 'bg-note-card',
         !isDesktopView && isInDocument && 'w-[85%]',
         !showMakeWithAiContent && showPdfViewer && 'w-[98%]',
       )}
@@ -210,7 +205,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
 
           <div className="relative">
             <iframe
-              className="scrollbar h-[calc(100vh-63px)] w-full rounded-md !border-0 !bg-background-main !outline-0"
+              className="scrollbar h-[calc(100vh-60px)] w-full rounded-b-md !border-0 !bg-background-main !outline-0"
               title="PDF Viewer"
               ref={pdfRef}
               src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
@@ -219,50 +214,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
               onLoad={() => handleIframeLoad(pdfRef)}
             />
 
-            {/* Left Side Buttons */}
-            <div className="absolute left-3 top-[6px] flex items-center justify-center gap-2">
-              <Input
-                id="page-input-pdfviewer"
-                min={1}
-                max={activePdfID?.totalPages || 1}
-                className="h-6 w-8 bg-input-and-foreground-main p-0 text-center text-sm text-text-paragraph"
-                value={activePdfID?.page || 1}
-                onChange={(e) => {
-                  setActivePdfID({
-                    ...activePdfID,
-                    page: parseInt(e.target.value, 10),
-                  });
-                }}
-              />
-              <p className="text-sm text-text-paragraph">
-                <span className="font-semibold">/</span>{' '}
-                {activePdfID?.totalPages || 1}
-              </p>
-            </div>
-
-            {/* Right Side Buttons */}
-            <div className="absolute right-3 top-[2px] flex items-center justify-center gap-1">
-              <Button
-                id="download-button-pdfviewer"
-                className="flex h-8 items-center justify-center rounded-md p-0 px-2 hover:bg-hover-main"
-                variant="ghost"
-                icon={<Icon.Download className="h-5 w-5 text-text-paragraph" />}
-                onClick={() => {
-                  handleDownload(pdfRef);
-                }}
-              />
-              <Button
-                id="fullscreen-button-pdfviewer"
-                className="flex h-8 items-center justify-center rounded-md p-0 px-2 hover:bg-hover-main"
-                variant="ghost"
-                icon={
-                  <Icon.FullscreenIcon className="h-5 w-5 text-text-paragraph" />
-                }
-                onClick={() => {
-                  handleFullscreen(pdfRef);
-                }}
-              />
-            </div>
+            <CustomPDFToolbar pdfRef={pdfRef} />
           </div>
         </>
       )}

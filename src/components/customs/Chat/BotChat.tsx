@@ -297,9 +297,7 @@ const BotChat = ({
       if (source) {
         return {
           title: source.title,
-          content: (
-            <p className="line-clamp-6 text-xs leading-5">{source.content}</p>
-          ),
+          content: <p className="text-xs leading-5">{source.content}</p>,
           websiteName: source.website_name,
           href,
         };
@@ -343,7 +341,7 @@ const BotChat = ({
     children,
   }: ReferenceProps) => {
     const commonClassName =
-      'text-[#1462EC] hover:text-[#1462EC]/60 ml-1.5 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full';
+      'text-[#1462EC] ml-1.5 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-[#DFDFDF]/80 px-1 rounded-full';
 
     return isExternalLink ? (
       <a
@@ -380,28 +378,33 @@ const BotChat = ({
 
     return (
       <div className="inline-block">
-        <HoverCard openDelay={1} closeDelay={0.5}>
+        <HoverCard openDelay={1} closeDelay={1}>
           <HoverCardTrigger>{children}</HoverCardTrigger>
           <HoverCardPrimitive.Portal>
-            <HoverCardContent className="flex flex-col gap-2 p-4" align="start">
-              <h3 className="truncate text-xs font-medium leading-5">
-                {content.title}
-              </h3>
+            <HoverCardContent
+              className="flex flex-col gap-2 p-4 px-2"
+              align="start"
+            >
+              <div className="flex flex-col gap-2 px-1">
+                <h3 className="truncate text-sm font-bold leading-5">
+                  {content.title}
+                </h3>
 
-              {content.websiteName && (
-                <div className="flex items-center gap-1">
-                  {renderAvatar(
-                    content.href || '',
-                    content.websiteName,
-                    salinaToken.access_token,
-                  )}
-                  <span className="mx-1 text-xs font-normal">
-                    {content.websiteName}
-                  </span>
-                </div>
-              )}
+                {content.websiteName && (
+                  <div className="flex items-center gap-1">
+                    {renderAvatar(
+                      content.href || '',
+                      content.websiteName,
+                      salinaToken.access_token,
+                    )}
+                    <span className="text-xs font-normal">
+                      {content.websiteName}
+                    </span>
+                  </div>
+                )}
+              </div>
 
-              <p className="scrollbar flex max-h-[200px] flex-col overflow-y-auto">
+              <p className="scrollbar flex max-h-[120px] w-full flex-col overflow-y-auto">
                 {content.content}
               </p>
             </HoverCardContent>

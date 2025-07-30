@@ -3,6 +3,7 @@
 /* eslint-disable consistent-return */
 import Icon from '@/assets/icons/Icon';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -59,6 +60,8 @@ const ChatIconSection = () => {
   const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');
 
+  const { theme } = useTheme();
+
   const VIDEOCONTAINERS: IContainer[] = [
     {
       icon: (
@@ -94,7 +97,7 @@ const ChatIconSection = () => {
         (isInTranslateAI && isBotTyping) ||
         isUploadingFile ||
         uploadToApp.UploadedFiles.length !== 0,
-      hidden: !isInDocument,
+      hidden: !isInTranslateAI,
       active: !isInTranslateAI,
     },
     {
@@ -194,61 +197,6 @@ const ChatIconSection = () => {
   }, [isInDocument, isInTranslateAI, setActiveIcon]);
 
   return (
-    // <div
-    //   className={cn(
-    //     'flex h-full flex-col space-y-3 p-1 py-3',
-    //     className,
-    //     !isInChatRoute && !isInDocument && 'hidden',
-    //   )}
-    // >
-    //   {VIDEOCONTAINERS.map((container: IContainer) => (
-    //     <TooltipProvider key={`${container.type}-key-for-chatwithvidSec`}>
-    //       <Tooltip delayDuration={1}>
-    //         <TooltipTrigger
-    //           className={cn(
-    //             '',
-    //             container.hidden && 'hidden',
-    //             container.disabled && 'cursor-default',
-    //           )}
-    //         >
-    //           <Button
-    //             id={`${container.type}-button-${
-    //               isInDocument ? 'document' : 'chat'
-    //             }`}
-    //             disabled={container.disabled || disabled}
-    //             onClick={() => {
-    //               // Handle notes separately since it uses transcribeStore
-    //               if (container.type === 'notes') {
-    //                 const isNotesActive = activeIcon.includes('notes');
-    //                 setShowNotes(!isNotesActive);
-    //               }
-
-    //               toggleActiveIcon({
-    //                 value: container.type,
-    //                 pathname,
-    //               });
-    //             }}
-    //             icon={container.icon}
-    //             variant="ghost"
-    //             childClass="gap-0"
-    //             className={cn(
-    //               'p-0 px-1 hover:bg-hover-main',
-    //               activeIcon.includes(container.type) &&
-    //                 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
-    //               container.active && 'bg-[#F9DCDA] hover:bg-[#F9DCDA]',
-    //             )}
-    //           />
-    //         </TooltipTrigger>
-    //         {!container.disabled && (
-    //           <TooltipContent className="capitalize" side={tooltipView}>
-    //             <p>Open {container.isFor}</p>
-    //           </TooltipContent>
-    //         )}
-    //       </Tooltip>
-    //     </TooltipProvider>
-    //   ))}
-    // </div>
-
     <div
       className={cn(
         'mt-3 flex h-full w-full flex-1 cursor-default flex-col items-center justify-between gap-4',
@@ -276,6 +224,10 @@ const ChatIconSection = () => {
                   activeIcon.includes(item.type) &&
                     isInDocument &&
                     'rounded-md bg-[#F9DCDA] hover:bg-[#F9DCDA]',
+                  activeIcon.includes(item.type) &&
+                    isInDocument &&
+                    theme === 'dark' &&
+                    'bg-card-main hover:bg-card-main',
                   item.hidden && 'hidden',
                   item.disabled && 'cursor-default',
                 )}

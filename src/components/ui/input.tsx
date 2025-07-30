@@ -27,11 +27,11 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     ref,
   ) => {
     return (
-      <div className="bg-red-500/0 relative">
+      <div className="relative bg-red-500/0">
         <input
           type={type}
           className={cn(
-            'flex h-9 w-full rounded-md border duration-300 transition border-stroke-main bg-transparent px-3 py-1 text-sm shadow-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-placeholder-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-placeholder-main disabled:cursor-not-allowed disabled:opacity-50 placeholder:placeholder-main',
+            'placeholder:placeholder-main flex h-9 w-full rounded-md border border-stroke-main bg-transparent px-3 py-1 text-sm shadow-sm transition duration-300 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-placeholder-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-placeholder-main disabled:cursor-not-allowed disabled:opacity-50',
             className,
             icon && searchTextOffset,
             isAgent && 'pr-11',

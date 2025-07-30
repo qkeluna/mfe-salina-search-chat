@@ -800,6 +800,7 @@ const Chat = () => {
         xhr.responseText.includes('image_url')
       ) {
         queryClient.invalidateQueries(['chat_history']);
+        queryClient.invalidateQueries(['infinite_projects']);
         setIsDoneGeneratingActivity(true);
         setChatStoreBotTyping(false);
         await chatHistoryRefresh();

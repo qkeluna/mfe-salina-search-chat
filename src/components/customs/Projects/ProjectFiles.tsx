@@ -95,24 +95,24 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
           <div
             key={`project-file-${file._id}`}
             className={cn(
-              'flex flex-col gap-4 p-4 cursor-pointer bg-input-and-foreground-main rounded-lg border border-stroke-main transition-all duration-300 hover:bg-background-main hover:shadow-lg',
+              'flex cursor-pointer flex-col gap-4 rounded-lg border border-stroke-main bg-input-and-foreground-main p-4 transition-all duration-300 hover:bg-background-main hover:shadow-lg',
               selectedFileId === file._id && 'bg-background-main shadow-lg',
             )}
           >
             <div className="flex flex-col gap-1">
               <p
-                className="text-text-paragraph text-xs font-medium truncate"
+                className="truncate text-xs font-medium text-text-paragraph"
                 title={file.file_name}
               >
                 {file.file_name}
               </p>
-              <span className="text-placeholder-dark text-xxs">
+              <span className="text-xxs text-placeholder-dark">
                 {bytesToMB(Number(file.file_size))}MB
               </span>
             </div>
 
             <div className="flex items-center justify-between gap-2">
-              <span className="text-text-paragraph text-xxs">
+              <span className="text-xxs text-text-paragraph">
                 {file.file_type?.toUpperCase()}
               </span>
 
@@ -120,7 +120,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
                 <Button
                   id={`trash-project-button-${file._id}`}
                   variant="ghost"
-                  className="size-4 p-0 flex items-center justify-center hover:bg-stroke-main"
+                  className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
                   onClick={(e) => {
                     e.stopPropagation();
                     handleRemoveFile(file._id);
@@ -132,7 +132,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
                     isUpdateProjectLoading && selectedFileId === file._id
                   }
                 >
-                  <Icon.Trash className="text-placeholder-dark hover:text-icon-main text-base size-full" />
+                  <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
                 </Button>
               </TooltipWrapper>
             </div>
@@ -147,7 +147,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
         <div
           key={`project-file-${file._id}`}
           className={cn(
-            'h-[100px] flex flex-col gap-4 p-4 cursor-pointer bg-input-and-foreground-main rounded-lg border border-stroke-main transition-all duration-300 hover:bg-background-main hover:shadow-lg',
+            'flex h-[100px] cursor-pointer flex-col gap-4 rounded-lg border border-stroke-main bg-input-and-foreground-main p-4 transition-all duration-300 hover:bg-background-main hover:shadow-lg',
             selectedFileId === file._id && 'bg-background-main shadow-lg',
           )}
           onClick={() =>
@@ -160,18 +160,18 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
         >
           <div className="flex flex-col gap-1">
             <p
-              className="text-text-paragraph text-xs font-medium truncate"
+              className="truncate text-xs font-medium text-text-paragraph"
               title={file.file_name}
             >
               {file.file_name}
             </p>
-            <span className="text-placeholder-dark text-xxs">
+            <span className="text-xxs text-placeholder-dark">
               {bytesToMB(Number(file.file_size))}MB
             </span>
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <span className="text-text-paragraph text-xxs">
+            <span className="text-xxs text-text-paragraph">
               {file.file_type?.toUpperCase()}
             </span>
 
@@ -179,7 +179,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
               <Button
                 id={`trash-project-button-${file._id}`}
                 variant="ghost"
-                className="size-4 p-0 flex items-center justify-center hover:bg-stroke-main"
+                className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleRemoveFile(file._id);
@@ -187,7 +187,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
                 disabled={isUpdateProjectLoading && selectedFileId === file._id}
                 loading={isUpdateProjectLoading && selectedFileId === file._id}
               >
-                <Icon.Trash className="text-placeholder-dark hover:text-icon-main text-base size-full" />
+                <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
               </Button>
             </TooltipWrapper>
           </div>
@@ -195,7 +195,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
       ))}
     </div>
   ) : (
-    <div className="flex items-center justify-center w-full">
+    <div className="flex w-full items-center justify-center">
       <EmptyDashboard type="files" />
     </div>
   );

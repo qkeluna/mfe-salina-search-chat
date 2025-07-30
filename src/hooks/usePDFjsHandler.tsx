@@ -2,6 +2,7 @@
 /* eslint-disable no-lonely-if */
 import { useTheme } from '@/providers/ThemeProvider';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { useState } from 'react';
 
 interface PDFWindow extends Window {
   PDFViewerApplication: any;
@@ -13,6 +14,8 @@ const usePDFjsHandler = () => {
     'activePdfID',
     'setActivePdfID',
   ]);
+
+  const [zoomLevel, setZoomLevel] = useState<number>(75);
 
   const getActualTheme = () => {
     if (theme === 'system') {
@@ -55,6 +58,22 @@ const usePDFjsHandler = () => {
     return null;
   };
 
+  // Set specific zoom level and update zoom level state
+  const setZoom = (
+    pdfRef: React.RefObject<HTMLIFrameElement> | null,
+    zoomPercentage: number,
+  ) => {
+    if (!pdfRef?.current?.contentWindow) return;
+
+    const pdfWindow = pdfRef.current.contentWindow as PDFWindow;
+    if (pdfWindow.PDFViewerApplication?.pdfViewer) {
+      const scaleValue = zoomPercentage / 100;
+      pdfWindow.PDFViewerApplication.pdfViewer.currentScaleValue = scaleValue;
+
+      setZoomLevel(zoomPercentage);
+    }
+  };
+
   // Send theme when iframe loads
   const handleIframeLoad = (
     pdfRef: React.RefObject<HTMLIFrameElement> | null,
@@ -70,6 +89,8 @@ const usePDFjsHandler = () => {
           totalPages,
         });
       }
+
+      setZoom(pdfRef, zoomLevel);
     }, 500);
   };
 
@@ -120,12 +141,30 @@ const usePDFjsHandler = () => {
     }
   };
 
+  // Zoom in by 25% and max 400%
+  const handleZoomIn = (pdfRef: React.RefObject<HTMLIFrameElement> | null) => {
+    const currentZoom = zoomLevel;
+    const newZoom = Math.min(currentZoom + 25, 400);
+    setZoom(pdfRef, newZoom);
+  };
+
+  // Zoom out by 25% and min 50%
+  const handleZoomOut = (pdfRef: React.RefObject<HTMLIFrameElement> | null) => {
+    const currentZoom = zoomLevel;
+    const newZoom = Math.max(currentZoom - 25, 50);
+    setZoom(pdfRef, newZoom);
+  };
+
   return {
     sendThemeToIframe,
     handleIframeLoad,
     handleDownload,
     handleFullscreen,
     getTotalPages,
+    handleZoomIn,
+    handleZoomOut,
+    setZoom,
+    zoomLevel,
   };
 };
 

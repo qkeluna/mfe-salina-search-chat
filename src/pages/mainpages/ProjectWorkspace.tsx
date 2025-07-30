@@ -22,6 +22,7 @@ import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { SlashIcon } from '@radix-ui/react-icons';
 import { motion } from 'framer-motion';
@@ -47,6 +48,11 @@ const ProjectWorkspace = () => {
     'selectedProject',
     'refetchSingleProject',
     'setRefetchSingleProject',
+  ]);
+
+  const { setActiveIcon, setShowPdfViewer } = useMainStore([
+    'setActiveIcon',
+    'setShowPdfViewer',
   ]);
 
   const { getProjects, updateProjectRooms } = projectHistoryService();
@@ -190,6 +196,8 @@ const ProjectWorkspace = () => {
                 selectedChatroomId === chatroom._id && 'bg-hover-icon',
               )}
               onClick={() => {
+                setActiveIcon([]);
+                setShowPdfViewer(false);
                 navigate(`${MAIN_ROUTES.CHAT}?search=true&rid=${chatroom._id}`);
               }}
             >
