@@ -24,7 +24,7 @@ const ChatWithDocsRooms = ({ chatRoomData, chatRoomRefetch }: Props) => {
         />
       </div>
 
-      <div className="h-[calc(100vh-68px)]">
+      <div className="h-[calc(100vh-50px)]">
         {isInChat && !chatroomIdFromParams ? (
           <ChatWithDocumentChatrooms />
         ) : (

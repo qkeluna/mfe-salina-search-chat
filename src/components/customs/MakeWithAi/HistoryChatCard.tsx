@@ -1,22 +1,22 @@
 /* eslint-disable no-underscore-dangle */
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/use-toast';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
+import { markDownElements } from '@/hooks/useMarkDown';
+import { displayFootNote } from '@/lib/helpers/stringHelpers';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
 import {
   IChat,
   IUpdateChatRequestPayload,
 } from '@/lib/typings/IBebotChatHistory';
-import { markDownElements } from '@/hooks/useMarkDown';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { useRef, useState } from 'react';
-import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
-import { useMutation } from 'react-query';
-import { toast } from '@/components/ui/use-toast';
-import { toastLang } from '@/lib/lang/toastLang';
-import { errorLang } from '@/lib/lang/errorLang';
-import { Textarea } from '@/components/ui/textarea';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
-import { displayFootNote } from '@/lib/helpers/stringHelpers';
-import HistoryChatCardHeader from './HistoryChatCardHeader';
+import { useRef, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import { useMutation } from 'react-query';
+import remarkGfm from 'remark-gfm';
 import { Flex } from '../Wrappers';
+import HistoryChatCardHeader from './HistoryChatCardHeader';
 
 interface Props {
   chat: IChat;
@@ -60,7 +60,7 @@ const HistoryChatCard = ({ chat, refetch }: Props) => {
   };
 
   return (
-    <Flex className="border-stroke-card border w-full p-2 flex-col px-4 rounded-md">
+    <Flex className="w-full flex-col rounded-md border border-stroke-card p-2 px-4">
       <HistoryChatCardHeader
         chat={chat}
         onClickEditButton={handleOnClickEditButton}
@@ -70,14 +70,14 @@ const HistoryChatCard = ({ chat, refetch }: Props) => {
       />
       <div
         ref={parentRef}
-        className="text-sm pb-2 break-words truncate w-full overflow-x-scroll"
+        className="w-full overflow-x-scroll truncate break-words pb-2 text-sm"
       >
         {isEdit ? (
           <div>
             <Textarea
               placeholder="Type anything..."
               id={`edit-instruct-chat-${chat._id}`}
-              className="scrollbar bg-white w-full focus-visible:ring-transparent  h-56 resize-none"
+              className="scrollbar h-56 w-full resize-none bg-white focus-visible:ring-transparent"
               defaultValue={cardContent}
               onChange={(e) => setCardContent(e.target.value)}
               onKeyDown={(e: any) => {
