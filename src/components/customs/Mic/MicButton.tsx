@@ -37,7 +37,7 @@ const MicButton = ({
       <div
         id={id}
         className={cn(
-          'pointer-events-none border-0 p-1 md:p-2 rounded-full transition duration-200',
+          'pointer-events-none rounded-full border-0 p-1 transition duration-200 md:p-2',
           loaderClassName,
         )}
       >
@@ -54,7 +54,7 @@ const MicButton = ({
         <BlinkingMic
           id={id}
           className={cn(
-            'bg-accent-main hover:bg-accent-main/80 border-0 p-1 md:p-2 rounded-full transition duration-200',
+            'rounded-full border-0 bg-accent-main p-1 transition duration-200 hover:bg-accent-main/80 md:p-2',
             stopClassName,
           )}
           height={height}
@@ -67,7 +67,7 @@ const MicButton = ({
         <Button
           id={id}
           className={cn(
-            'px-2 opacity-40 hover:opacity-100 hover:bg-hover-button-chat transition duration-200',
+            'px-2 opacity-40 transition duration-200 hover:bg-hover-button-chat hover:opacity-100',
             playClassName,
           )}
           variant="ghost"

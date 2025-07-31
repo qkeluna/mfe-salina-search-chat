@@ -75,6 +75,7 @@
     "embla-carousel-react": "^8.0.0-rc18",
     "framer-motion": "^11.0.8",
     "gsap": "^3.12.2",
+    "html-react-parser": "^5.2.6",
     "idb-keyval": "^6.2.1",
     "jwt-decode": "^4.0.0",
     "jwt-encode": "^1.0.1",

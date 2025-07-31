@@ -105,6 +105,7 @@ export const chatroomModelSchema = z.object({
   _id: z.string(),
   provider_image_url: z.string().nullable(),
   provider: z.string().nullable(),
+  svg_text: z.string().nullable(),
 });
 
 export const chatroomSchema = z.object({

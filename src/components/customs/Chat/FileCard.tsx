@@ -26,7 +26,7 @@ const FileCard = ({ file, activityCard, fileStatus }: Props) => {
 
   if (activityCard) {
     return (
-      <div className="my-2 flex w-fit flex-col rounded-md bg-background-main px-4 py-2 transition-all duration-200">
+      <div className="mb-2 flex w-fit flex-col rounded-md bg-background-main px-4 py-2 transition-all duration-200">
         <div className="flex items-center justify-start">
           <div className="w-[1.8rem]">
             {videoType[file.file_type || 'video'] || (
@@ -38,7 +38,7 @@ const FileCard = ({ file, activityCard, fileStatus }: Props) => {
               {ellipseText(file.file_name || file.title || '', 50)}
             </p>
             <div className="m-0 flex items-center gap-1 p-0 text-[.7rem] leading-3">
-              <span className="text-placeholder-main">
+              <span className="uppercase text-placeholder-main">
                 {file.file_type && convertMimeToExtension(file.file_type)}
               </span>
               <span className="text-placeholder-main">
@@ -76,7 +76,7 @@ const FileCard = ({ file, activityCard, fileStatus }: Props) => {
   return (
     <div
       className={cn(
-        'my-2 flex w-full flex-col rounded-md border border-solid border-stroke-main bg-background-main px-4 py-2 transition-all duration-200',
+        'mb-2 flex w-full flex-col rounded-md border border-solid border-stroke-main bg-background-main px-4 py-2 transition-all duration-200',
         isProgressVisible ? 'min-w-[300px]' : 'min-w-0',
       )}
     >
