@@ -278,8 +278,10 @@ const BotChat = ({
   const { getURL } = bebotUploadService();
 
   const recoverFootNotes = () => {
-    if (scrapedLinks?.length && scrapedLinks) return scrapedLinks;
-    if (sourceContent && sourceContent.length) return sourceContent;
+    const result = [];
+    if (scrapedLinks?.length && scrapedLinks) result.push(...scrapedLinks);
+    if (sourceContent && sourceContent.length) result.push(...sourceContent);
+    if (result.length) return result;
 
     return initialFootnotes || [];
   };
