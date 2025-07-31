@@ -1,4 +1,5 @@
 /* eslint-disable no-underscore-dangle */
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useLocation } from 'react-router-dom';
 
@@ -27,6 +28,7 @@ const useMoveTime = () => {
     'showVideo',
     'videoJSPlayerRef',
   ]);
+  const { setActiveIcon } = useMainStore(['setActiveIcon']);
   const { pathname } = useLocation();
 
   const handleMoveTime = ({ time, isPlaying }: Props) => {
@@ -37,6 +39,7 @@ const useMoveTime = () => {
       setShowPip(false);
     } else {
       setShowPip(true);
+      setActiveIcon(['pip']);
     }
 
     let newTime = time;

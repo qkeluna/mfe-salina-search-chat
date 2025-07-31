@@ -6,7 +6,6 @@
 /* eslint-disable import/no-named-as-default */
 /* eslint-disable consistent-return */
 /* eslint-disable no-underscore-dangle */
-import Icon from '@/assets/icons/Icon';
 import { Button, Input } from '@/components/ui';
 import {
   DropdownMenu,
@@ -32,7 +31,7 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { modalConfigInitial, useMainStore } from '@/zustand/stores/mainStore';
 import { Icon as Iconify } from '@iconify/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { PlusIcon, SearchIcon } from 'lucide-react';
+import { ArrowUpWideNarrow, PlusIcon, SearchIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { MdKeyboardArrowDown, MdKeyboardArrowUp } from 'react-icons/md';
@@ -278,11 +277,11 @@ const AgentSidebar = ({
               asideClassname,
             )}
           >
-            <div className="flex w-full items-center justify-between px-6 pt-6">
-              <div className="flex w-full items-center justify-between gap-2">
+            <div className="flex w-full items-center justify-between px-3 pt-6">
+              <div className="flex w-full items-center justify-between">
                 <h3 className="text-xl font-semibold">Agents</h3>
                 <FiX
-                  className="cursor-pointer"
+                  className="cursor-pointer mr-2"
                   size={24}
                   onClick={() => {
                     setShowAgentSidebar(false);
@@ -295,7 +294,7 @@ const AgentSidebar = ({
                 />
               </div>
             </div>
-            <div className="flex items-center justify-evenly gap-2 border-b border-stroke-card px-6 pb-3">
+            <div className="flex items-center justify-evenly gap-2 border-b border-stroke-card px-3 pb-3">
               {/* Search */}
               <div className="relative w-full">
                 <Input
@@ -310,6 +309,28 @@ const AgentSidebar = ({
                 </div>
               </div>
               <div className="flex items-center">
+
+              <TooltipWrapper side="bottom" content="New Agent">
+                  <Button
+                    id="add-agent-button-sidebar"
+                    variant="ghost"
+                    className="flex items-center gap-1 p-2 text-xs font-medium hover:bg-hover-main"
+                    onClick={() =>
+                      setModalConfig({
+                        modalOpen: true,
+                        modalChildren: <CreateAgentModalContent />,
+                        modalClass: modalConfigInitial.modalClass,
+                      })
+                    }
+                  >
+                    <PlusIcon
+                      width={20}
+                      height={20}
+                      className="text-icon-main"
+                    />
+                  </Button>
+                </TooltipWrapper>
+
                 {/* Sort button */}
                 <DropdownMenu>
                   <DropdownMenuTrigger>
@@ -321,7 +342,8 @@ const AgentSidebar = ({
                         className="flex items-center gap-1 p-2 text-xs font-medium hover:bg-hover-main"
                         onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                       >
-                        <Icon.SortIcon className="h-5 w-5 text-icon-main" />
+                        {/* <Icon.SortIcon className="h-5 w-5 text-icon-main" /> */}
+                        <ArrowUpWideNarrow className="size-5 text-icon-main" />
                       </Button>
                     </TooltipWrapper>
                   </DropdownMenuTrigger>
@@ -375,26 +397,7 @@ const AgentSidebar = ({
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                <TooltipWrapper side="bottom" content="New Agent">
-                  <Button
-                    id="add-agent-button-sidebar"
-                    variant="ghost"
-                    className="flex items-center gap-1 p-2 text-xs font-medium hover:bg-hover-main"
-                    onClick={() =>
-                      setModalConfig({
-                        modalOpen: true,
-                        modalChildren: <CreateAgentModalContent />,
-                        modalClass: modalConfigInitial.modalClass,
-                      })
-                    }
-                  >
-                    <PlusIcon
-                      width={20}
-                      height={20}
-                      className="text-icon-main"
-                    />
-                  </Button>
-                </TooltipWrapper>
+              
               </div>
             </div>
             <div className="scrollbar overflow-x-hidden px-6">

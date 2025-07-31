@@ -31,7 +31,6 @@ import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useRef } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 import { useLocation } from 'react-router-dom';
@@ -53,14 +52,16 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     setIsInactiveModalOpen,
     isSidebarOpen,
     setIsSidebarOpen,
+    activeIcon,
   } = useMainStore([
     'isInactiveModalOpen',
     'setIsInactiveModalOpen',
     'isSidebarOpen',
     'setIsSidebarOpen',
+    "activeIcon"
   ]);
-  const { showPip } = videoPlayerStore(['showPip']);
   const { theme } = useTheme();
+
 
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
@@ -77,6 +78,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     setIsInactiveModalOpen(true);
   });
+
 
   return (
     <>
@@ -97,7 +99,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
         >
           {/* Navigation section */}
           {(isLearn || isInVideoChat || isInChatPage || isTranscription) &&
-            showPip && <PictureInPicture parentRef={parentRef} />}
+            activeIcon.includes('pip') && <PictureInPicture parentRef={parentRef} />}
 
           <div>
             <NotificationBanner />

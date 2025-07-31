@@ -921,7 +921,7 @@ const BotChat = ({
                               setTimeout(() => {
                                 setShowPip(true);
                                 setShowPdfViewer(false);
-                                setActiveIcon(['video']);
+                                setActiveIcon(['pip']);
                                 setIsVideoPlaying(true);
 
                                 jumpTime({

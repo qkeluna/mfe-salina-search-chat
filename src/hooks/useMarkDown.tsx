@@ -165,11 +165,13 @@ export const markDownElements: any = ({
         setActivePdfID,
         activePdfID,
         setShowMakeWithAiContent,
+        setActiveIcon,
       } = useMainStore([
         'setShowPdfViewer',
         'setActivePdfID',
         'activePdfID',
         'setShowMakeWithAiContent',
+        "setActiveIcon"
       ]);
       const { getURL } = bebotUploadService();
 
@@ -202,6 +204,7 @@ export const markDownElements: any = ({
                 if (showVideo === true) {
                   setShowPip(false);
                 } else {
+                  setActiveIcon(['pip']);
                   setShowPip(true);
                 }
                 setIsVideoPlaying(true);

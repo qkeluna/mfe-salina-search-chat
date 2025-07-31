@@ -9,6 +9,10 @@ import {
   userVideoInfoService,
   useUploadVideoFileService,
 } from '@/dataServices/salina';
+import { useAudioStreamService } from '@/dataServices/salina/audioStream';
+import useCreateVideoChatService, {
+  CreateChatRoomPayload,
+} from '@/dataServices/salina/createVideoChat';
 import { TRANSCRIPT_YT } from '@/lib/constants';
 import {
   extractServerErrorMessage,
@@ -16,6 +20,7 @@ import {
   getVideoId,
   redirectToHome,
 } from '@/lib/helpers/stringHelpers';
+import { chatLang } from '@/lib/lang/chatLang';
 import { chatWithVideo } from '@/lib/lang/chatWithVideoLang';
 import { ITranscribeSchema } from '@/lib/typings/ISalina';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
@@ -31,11 +36,6 @@ import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useAudioStreamService } from '@/dataServices/salina/audioStream';
-import useCreateVideoChatService, {
-  CreateChatRoomPayload,
-} from '@/dataServices/salina/createVideoChat';
-import { chatLang } from '@/lib/lang/chatLang';
 import useWebSocketHook from './useWebsocket';
 
 export type CreateFileIdAndRoomIdProps = {
@@ -65,7 +65,7 @@ const useUploadFile = () => {
   const isInHomeCard = pathname === '/home';
   const navigate = useNavigate();
   const { singleFile } = useFileStore();
-  const { setOpenUploadVideoModal } = useMainStore(['setOpenUploadVideoModal']);
+  const { setOpenUploadVideoModal, setActiveIcon } = useMainStore(['setOpenUploadVideoModal',"setActiveIcon"]);
   const { useLinkProcess } = useLinkProcessService();
   const { useUploadVideoFile } = useUploadVideoFileService();
 
@@ -139,6 +139,7 @@ const useUploadFile = () => {
       const audioUrl = response.data.audio_stream_url;
       if (hasPIP) {
         setShowPip(true);
+        setActiveIcon(['pip']);
       }
 
       if (forVideo) {
@@ -171,6 +172,7 @@ const useUploadFile = () => {
     try {
       if (hasPIP) {
         setShowPip(true);
+        setActiveIcon(['pip']);
       }
     } catch (error) {
       const { message } = extractServerErrorMessage(error);
@@ -408,6 +410,7 @@ const useUploadFile = () => {
         if (transcription.file_type === TRANSCRIPT_YT && hasVideoLink) {
           if (hasPIP) {
             setShowPip(true);
+            setActiveIcon(['pip']);
           }
 
           const urlHostName = getHostname(transcription.video_source);
