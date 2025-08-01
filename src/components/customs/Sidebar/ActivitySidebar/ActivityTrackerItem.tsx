@@ -88,7 +88,7 @@ const ActivityTrackerItem = ({
         remarkPlugins={[remarkGfm]}
         components={{
           p: ({ children, ...props }) => (
-            <p className="text-xs font-normal text-placeholder-dark" {...props}>
+            <p className="text-xs font-normal text-text-paragraph" {...props}>
               {children}
             </p>
           ),
@@ -102,7 +102,7 @@ const ActivityTrackerItem = ({
               <CustomCode
                 inline={isInline}
                 chatId={rid || ''}
-                className="scrollbar border-none bg-[#e7ebef] custom-code"
+                className="scrollbar custom-code border-none bg-[#e7ebef]"
                 {...props}
               >
                 {children}
@@ -136,7 +136,7 @@ const ActivityTrackerItem = ({
             alt={`${website_name} favicon`}
           />
         </AvatarImage>
-        <AvatarFallback className="flex items-center justify-center w-full bg-white border">
+        <AvatarFallback className="flex w-full items-center justify-center border bg-white">
           {getInitials(website_name || '')}
         </AvatarFallback>
       </Avatar>
@@ -170,28 +170,28 @@ const ActivityTrackerItem = ({
 
   if (file) {
     return (
-      <div className="flex items-center justify-between w-full">
-        <div className="flex items-center gap-2 p-2 min-w-0 flex-1">
+      <div className="flex w-full items-center justify-between">
+        <div className="flex min-w-0 flex-1 items-center gap-2 p-2">
           <div
             className={cn(
-              'w-[1.3rem] h-4 flex items-center mt-0',
+              'mt-0 flex h-4 w-[1.3rem] items-center',
               file.file_type === 'audio' && 'w-[1rem]',
             )}
           >
             <div className="[&>*]:!mt-0">
               {videoType[file.file_type || 'video'] || (
-                <Icon.File className="text-[#3090FB] size-4" />
+                <Icon.File className="size-4 text-[#3090FB]" />
               )}
             </div>
           </div>
 
-          <p className=" min-w-0 truncate">{file.file_name}</p>
+          <p className="min-w-0 truncate">{file.file_name}</p>
         </div>
 
         {file.score && (
           <p
             className={cn(
-              'text-xs font-normal shrink-0 px-2',
+              'shrink-0 px-2 text-xs font-normal',
               getScoreColor(file.score),
             )}
           >
@@ -207,15 +207,15 @@ const ActivityTrackerItem = ({
       <Badge
         key={`query-${query.index}`}
         className={cn(
-          'mt-1 rounded-md hover:bg-hover-main/60 border-stroke-main w-full max-w-full',
+          'mt-1 w-full max-w-full rounded-md border-stroke-main hover:bg-hover-main/60',
           // isMiniQuery ? 'max-w-full' : 'max-w-[225px]',
         )}
         variant="outline"
       >
-        <div className="flex items-center gap-3 w-full">
+        <div className="flex w-full items-center gap-3">
           <SearchIcon
             size={16}
-            className="text-placeholder-dark flex-shrink-0"
+            className="flex-shrink-0 text-placeholder-dark"
           />
 
           {isTruncated ? (
@@ -224,7 +224,7 @@ const ActivityTrackerItem = ({
                 <p
                   ref={textRef}
                   className={cn(
-                    'text-xs font-normal text-placeholder-dark',
+                    'text-xs font-normal leading-[22px] text-text-paragraph',
                     !isModalOpen && 'line-clamp-3',
                   )}
                 >
@@ -236,7 +236,7 @@ const ActivityTrackerItem = ({
               </HoverCardContent>
             </HoverCard>
           ) : (
-            <div className="flex flex-col overflow-x-auto gap-4">
+            <div className="flex flex-col gap-4 overflow-x-auto">
               {renderMarkdown()}
             </div>
           )}
@@ -253,17 +253,17 @@ const ActivityTrackerItem = ({
         <SourceCard
           children={
             <a
-              className="flex flex-col items-start justify-start gap-2 w-full"
+              className="flex w-full flex-col items-start justify-start gap-2"
               href={source.links}
               target="_blank"
               rel="noreferrer"
             >
               <span className="text-sm font-medium">{source.title}</span>
-              <span className="font-normal text-xs flex items-center gap-1">
+              <span className="flex items-center gap-1 text-xs font-normal">
                 {renderAvatar(url, source.website_name || '')}
                 {source.website_name}
               </span>
-              <p className="line-clamp-4 text-xs leading-[1.6] w-full font-normal">
+              <p className="line-clamp-4 w-full text-xs font-normal leading-[1.6]">
                 {source.content}
               </p>
             </a>
@@ -276,7 +276,7 @@ const ActivityTrackerItem = ({
       <HoverCard key={`scrape-links-${url}`}>
         <HoverCardTrigger>
           <Badge
-            className="rounded-full cursor-pointer hover:bg-hover-main/60 border-stroke-main"
+            className="cursor-pointer rounded-full border-stroke-main hover:bg-hover-main/60"
             variant="outline"
             onClick={() => window.open(url, '_blank')}
           >
@@ -296,7 +296,7 @@ const ActivityTrackerItem = ({
                 {source.website_name}
               </span>
             </div>
-            <p className="text-xs line-clamp-6 leading-5">{source.content}</p>
+            <p className="line-clamp-6 text-xs leading-5">{source.content}</p>
           </HoverCardContent>
         ) : url && source.website_name && !source.title && !source.content ? (
           <HoverCardContent className="flex flex-col gap-2 p-4">
@@ -309,7 +309,7 @@ const ActivityTrackerItem = ({
                 {source.website_name}
               </span>
             </div>
-            <p className="text-xs line-clamp-6 leading-5">{source.url}</p>
+            <p className="line-clamp-6 text-xs leading-5">{source.url}</p>
           </HoverCardContent>
         ) : null}
       </HoverCard>

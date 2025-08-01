@@ -174,7 +174,7 @@ const TranscriptNotes = () => {
                     setShowPdfViewer(false);
                   }
                 }}
-                className="m-0 cursor-pointer p-0 mr-2"
+                className="m-0 mr-2 cursor-pointer p-0"
               >
                 <FiX size={24} />
               </p>
@@ -185,8 +185,7 @@ const TranscriptNotes = () => {
                 <Searchbar className="w-full" />
               </div>
               <div className="flex items-center">
-
-              <TooltipWrapper side="bottom" content="New Note">
+                <TooltipWrapper side="bottom" content="New Note">
                   <div className="rounded-md p-2 hover:bg-hover-main">
                     <p
                       className={cn(
@@ -211,8 +210,6 @@ const TranscriptNotes = () => {
                   // @ts-ignore
                   sortChildren={<NoteSortComponent />}
                 />
-
-               
               </div>
             </div>
           </div>

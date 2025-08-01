@@ -90,7 +90,7 @@ export const TimelineLayout = ({
           return (
             <TimelineItem
               key={`timeline-item-${index}`}
-              className="pb-0 w-full"
+              className="w-full pb-0"
             >
               {isProcessing && !isFirstItem && (
                 <AnimatedLoader
@@ -118,11 +118,11 @@ export const TimelineLayout = ({
                 }`}
               >
                 {(isFirstItem || index >= items.length - 2) && (
-                  <span className="size-4 -mt-1">{item.icon}</span>
+                  <span className="-mt-1 size-4">{item.icon}</span>
                 )}
                 <TimelineTitle
                   className={cn(
-                    'flex flex-col w-full',
+                    'flex w-full flex-col',
                     !isProcessing &&
                       !(isFirstItem || index >= items.length - 2) &&
                       'ml-8',
@@ -130,33 +130,39 @@ export const TimelineLayout = ({
                 >
                   {isTimeline && getDisplayTime ? (
                     <p
-                      className={cn('text-[#858585] text-xxs', match && 'my-1')}
+                      className={cn(
+                        'text-[10px] leading-[22px] text-[#858585]',
+                        match && 'my-1',
+                      )}
                     >
                       {match ? (
-                        <p className="text-xs bg-hover-main text-text-paragraph w-fit rounded-md px-2 py-1 capitalize">
+                        <p className="w-fit rounded-md bg-hover-main px-2 py-1 capitalize text-text-paragraph">
                           {isDoneGeneratingActivity
                             ? `Thought for ${getDisplayTime(index)}s`
                             : `Thinking ${getDisplayTime(index)}s`}
                         </p>
                       ) : (
-                        getDisplayTime(index)
+                        `${getDisplayTime(index)}s`
                       )}
                     </p>
                   ) : (
                     <p
-                      className={cn('text-[#858585] text-xxs', match && 'my-1')}
+                      className={cn(
+                        'text-[10px] text-[#858585]',
+                        match && 'my-1',
+                      )}
                     >
                       {match ? (
-                        <div className="text-[.6rem] bg-hover-main text-text-paragraph w-fit rounded-md px-2 py-1 flex items-center gap-1">
+                        <div className="flex w-fit items-center gap-1 rounded-md bg-hover-main px-2 py-1 text-[.6rem] text-text-paragraph">
                           <Sparkle className="size-3" />
 
-                          <p className="capitalize ">
+                          <p className="capitalize">
                             Thought for{' '}
-                            {activities?.[index]?.duration ?? '0.00'}s
+                            {activities?.[index]?.duration ?? '0.0000'}s
                           </p>
                         </div>
                       ) : (
-                        activities?.[index]?.duration ?? '0.00'
+                        `${activities?.[index]?.duration ?? '0.0000'}s`
                       )}
                     </p>
                   )}
@@ -171,16 +177,13 @@ export const TimelineLayout = ({
                         spanRefs.current[index] = el;
                       }}
                       className={cn(
-                        'truncate w-full text-xs max-w-[250px]',
+                        'w-full max-w-[250px] truncate text-xs leading-[22px]',
                         isInChatHistory && 'max-w-none text-wrap',
                       )}
                     >
                       {match ? (
                         <div className="flex flex-col gap-2">
-                          {/* <p className="text-xs bg-hover-main text-text-paragraph w-fit rounded-md px-2 py-1 capitalize">
-                            Thinking
-                          </p> */}
-                          <p className="text-xs">
+                          <p className="text-xs leading-[22px]">
                             {match[1].replace(/\s*\[END OF THINKING\]/g, '')}
                           </p>
                         </div>
@@ -191,7 +194,12 @@ export const TimelineLayout = ({
                   </TooltipWrapper>
                 </TimelineTitle>
               </TimelineHeader>
-              <div className={`text-xs ${isTimeline ? 'ml-8' : 'ml-4'}`}>
+              <div
+                className={cn(
+                  'ml-4 text-xs leading-[22px]',
+                  isTimeline && 'ml-8',
+                )}
+              >
                 {item.description && item.description}
               </div>
             </TimelineItem>

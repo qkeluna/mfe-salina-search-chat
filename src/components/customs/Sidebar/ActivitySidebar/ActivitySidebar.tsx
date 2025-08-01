@@ -353,9 +353,9 @@ const ActivitySidebar = ({
       index === timelineData.length - 1 &&
       containsKeywords(timelineData[index].title, processDoneKeywords)
     ) {
-      return totalDuration.toFixed(2);
+      return totalDuration.toFixed(4);
     }
-    return timers[index]?.toFixed(2) || '0.00';
+    return timers[index]?.toFixed(4) || '0.0000';
   };
 
   const handleUpdateActivityMetadata = async () => {
