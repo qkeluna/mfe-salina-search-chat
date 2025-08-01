@@ -99,6 +99,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       return;
     }
 
+    // console.log('ActiveNoteCard - Saving note with content:', currentContent);
+
     setIsSaving(true);
     setIsProcessing(true);
 
@@ -142,14 +144,14 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     }
   }, MOUSE_MOVE_DEBOUNCE);
 
-  const handleMouseMove = () => {
-    const now = Date.now();
-    // Only trigger if enough time has passed since last mouse move
-    if (now - lastMouseMoveRef.current >= MOUSE_MOVE_DEBOUNCE) {
-      lastMouseMoveRef.current = now;
-      debouncedSave(NewTitle, currentContent);
-    }
-  };
+  // const handleMouseMove = () => {
+  //   const now = Date.now();
+  //   // Only trigger if enough time has passed since last mouse move
+  //   if (now - lastMouseMoveRef.current >= MOUSE_MOVE_DEBOUNCE) {
+  //     lastMouseMoveRef.current = now;
+  //     debouncedSave(NewTitle, currentContent);
+  //   }
+  // };
 
   // Cleanup debounce on unmount
   useEffect(() => {
@@ -168,6 +170,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   const textareaRef = useRef(null);
 
   const handleContentChange = (newContent: string) => {
+    console.log('ActiveNoteCard - Received new content:', newContent);
     setCurrentContent(newContent);
   };
 
@@ -256,7 +259,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         (makewithairoute || isInDocument) && 'bg-background-main px-2 py-2',
         chatroute && 'bg-background-main',
       )}
-      onMouseMove={handleMouseMove}
+      // onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
       {isNotesLoading && !isSaving ? (

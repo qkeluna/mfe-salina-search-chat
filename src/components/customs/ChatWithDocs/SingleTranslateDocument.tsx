@@ -2,18 +2,18 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-import { BlockNoteView, useCreateBlockNote } from '@blocknote/react';
-import { MutableRefObject, useEffect, useRef, useState } from 'react';
-import { useTheme } from '@/providers/ThemeProvider';
-import { toastLang } from '@/lib/lang/toastLang';
-import { errorLang } from '@/lib/lang/errorLang';
-import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
-import { toast } from '@/components/ui/use-toast';
-import { UpdatedTranslatedMarkdownText } from '@/zustand/stores/translateStore';
-import { debounce } from 'lodash';
 import LazyLoader2 from '@/components/customs/AnimatedLoader/LazyLoader2';
+import { toast } from '@/components/ui/use-toast';
+import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
+import { useTheme } from '@/providers/ThemeProvider';
 import '@/styles/CustomBlockNoteStyle.css';
-import EditorToolbars from '../PdfViewer/EditorToolbars';
+import { UpdatedTranslatedMarkdownText } from '@/zustand/stores/translateStore';
+import { BlockNoteView } from '@blocknote/mantine';
+import { useCreateBlockNote } from '@blocknote/react';
+import { debounce } from 'lodash';
+import { MutableRefObject, useEffect, useRef, useState } from 'react';
 
 type Props = {
   translatedParagraphArray: MutableRefObject<Map<number, string[]>>;
@@ -41,9 +41,11 @@ const SingleTranslateDocument = ({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState(false);
   const [, setEditInfo] = useState(translatedParagraph);
-  const [selectedText, setSelectedText] = useState('');
+  const [, setSelectedText] = useState('');
   const [originalSplits, setOriginalSplits] = useState<string[]>([]);
   const editorRef = useRef<HTMLDivElement>(null);
+  const [isEditorReady, setIsEditorReady] = useState(false);
+  const [isRefetching, setIsRefetching] = useState(false);
 
   const { theme } = useTheme();
 
@@ -140,16 +142,38 @@ const SingleTranslateDocument = ({
   useEffect(() => {
     async function loadInitialHTML() {
       setIsLoading(true);
-
       try {
-        const blocks = await editor.tryParseMarkdownToBlocks(
-          translatedParagraph.replace('-----', ''),
+        const raw = translatedParagraph.replace('-----', '').trim();
+        if (!raw) return;
+
+        setIsRefetching(true);
+        const blocks = await editor.tryParseMarkdownToBlocks(raw);
+        const hasContent = blocks.some(
+          (block) =>
+            Array.isArray(block.content) &&
+            block.content.some((node: any) => node?.text?.trim()),
         );
 
-        editor.replaceBlocks(editor.document, blocks);
+        if (!hasContent) {
+          setTimeout(async () => {
+            setIsRefetching(true);
+            const retryBlocks = await editor.tryParseMarkdownToBlocks(raw);
+            const retryHasContent = retryBlocks.some(
+              (block) =>
+                Array.isArray(block.content) &&
+                block.content.some((node: any) => node?.text?.trim()),
+            );
+            if (retryHasContent) {
+              editor.replaceBlocks(editor.document, retryBlocks);
+              setIsEditorReady(true);
+            }
+          }, 100);
+        } else {
+          editor.replaceBlocks(editor.document, blocks);
+          setIsEditorReady(true);
+        }
       } catch (error) {
         const { message } = extractServerErrorMessage(error);
-
         toast({
           variant: 'destructive',
           title: toastLang.error,
@@ -157,8 +181,10 @@ const SingleTranslateDocument = ({
         });
       } finally {
         setIsLoading(false);
+        setIsRefetching(false);
       }
     }
+
     loadInitialHTML();
   }, [translatedParagraph]);
 
@@ -184,7 +210,7 @@ const SingleTranslateDocument = ({
 
   return (
     <div className="w-full" ref={editorRef}>
-      {!isLoading ? (
+      {/* {!isLoading && isEditorReady ? (
         <BlockNoteView
           editor={editor}
           editable
@@ -194,13 +220,31 @@ const SingleTranslateDocument = ({
           onFocus={handleEditorFocus}
           onBlur={handleEditorBlur}
         >
-          <EditorToolbars isTranslate selectedText={selectedText}/>
+          <EditorToolbars isTranslate selectedText={selectedText} />
         </BlockNoteView>
       ) : (
-        <div className="bg-red-500/0 w-full flex justify-start items-center">
+        <div className="flex w-full items-center justify-start bg-red-500/0">
           <LazyLoader2 />
         </div>
-      )}
+      )} */}
+      {isEditorReady ? (
+        <>
+          <BlockNoteView
+            editor={editor}
+            editable
+            theme={theme === 'light' ? 'light' : 'dark'}
+            formattingToolbar={false}
+            sideMenu={false}
+            onFocus={handleEditorFocus}
+            onBlur={handleEditorBlur}
+          />
+          {isRefetching && isLoading ? (
+            <div className="flex w-full items-center justify-start">
+              <LazyLoader2 />
+            </div>
+          ) : null}
+        </>
+      ) : null}
     </div>
   );
 };

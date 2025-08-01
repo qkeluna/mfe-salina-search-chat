@@ -13,7 +13,8 @@ import {
   useDocumentMarkdownStore,
 } from '@/zustand/stores/documentMarkdownStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { BlockNoteView, useCreateBlockNote } from '@blocknote/react';
+import { BlockNoteView } from '@blocknote/mantine';
+import { useCreateBlockNote } from '@blocknote/react';
 import { debounce } from 'lodash';
 import { MutableRefObject, useEffect, useRef, useState } from 'react';
 
@@ -46,6 +47,7 @@ const MarkdownBlock = ({
   ]);
   const { setHighlightedBlockId } = useDocumentMarkdownStore();
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isRefetching, setIsRefetching] = useState(false);
 
   const [isEditing, setIsEditing] = useState(false);
   const [, setEditInfo] = useState(paragraph);
@@ -53,6 +55,7 @@ const MarkdownBlock = ({
   const clickedAddButton = useRef(false);
   const clickedDragHandleButton = useRef(false);
   const editorRef = useRef<HTMLDivElement>(null);
+  const [isEditorReady, setIsEditorReady] = useState(false);
 
   const { theme } = useTheme();
 
@@ -180,15 +183,58 @@ const MarkdownBlock = ({
   };
 
   useEffect(() => {
+    let isMounted = true;
+
     async function loadInitialHTML() {
       setIsLoading(true);
-
       try {
-        const blocks = await editor.tryParseMarkdownToBlocks(
-          paragraph.replace('-----', ''),
+        const raw = paragraph.replace('-----', '').trim();
+
+        if (!raw) {
+          setIsLoading(false);
+          return;
+        }
+
+        setIsRefetching(true);
+        const blocks = await editor.tryParseMarkdownToBlocks(raw);
+
+        // check for content
+        const hasText = blocks.some(
+          (block) =>
+            Array.isArray(block.content) &&
+            block.content.some((node: any) => node?.text?.trim()),
         );
 
-        editor.replaceBlocks(editor.document, blocks);
+        if (!hasText) {
+          setTimeout(async () => {
+            try {
+              setIsRefetching(true);
+              const retryBlocks = await editor.tryParseMarkdownToBlocks(raw);
+              const retryHasText = retryBlocks.some(
+                (block) =>
+                  Array.isArray(block.content) &&
+                  block.content.some((node: any) => node?.text?.trim()),
+              );
+
+              if (retryHasText) {
+                editor.replaceBlocks(editor.document, retryBlocks);
+                setIsEditorReady(true);
+              }
+            } catch (retryError) {
+              const { message } = extractServerErrorMessage(retryError);
+              toast({
+                variant: 'destructive',
+                title: toastLang.error,
+                description: message || errorLang.verifyError,
+              });
+            } finally {
+              if (isMounted) setIsRefetching(false);
+            }
+          }, 100);
+        } else {
+          editor.replaceBlocks(editor.document, blocks);
+          setIsEditorReady(true);
+        }
 
         if (querySentence && isReferenceClicked && !isMarkdownLoading) {
           highlightText();
@@ -202,10 +248,18 @@ const MarkdownBlock = ({
           description: message || errorLang.verifyError,
         });
       } finally {
-        setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+          setIsRefetching(false);
+        }
       }
     }
+
     loadInitialHTML();
+
+    return () => {
+      isMounted = false;
+    };
   }, [
     paragraph,
     querySentence,
@@ -237,7 +291,7 @@ const MarkdownBlock = ({
 
   return (
     <div className="z-50 w-full" ref={editorRef}>
-      {!isLoading ? (
+      {/* {!isLoading && isEditorReady ? (
         <BlockNoteView
           editor={editor}
           editable
@@ -251,7 +305,26 @@ const MarkdownBlock = ({
         <div className="flex w-full items-center justify-start bg-red-500/0">
           <LazyLoader2 />
         </div>
-      )}
+      )} */}
+
+      {isEditorReady ? (
+        <>
+          <BlockNoteView
+            editor={editor}
+            editable
+            theme={theme === 'light' ? 'light' : 'dark'}
+            formattingToolbar={false}
+            sideMenu={false}
+            onFocus={handleEditorFocus}
+            onBlur={handleEditorBlur}
+          />
+          {isRefetching && isLoading ? (
+            <div className="flex w-full items-center justify-start">
+              <LazyLoader2 />
+            </div>
+          ) : null}
+        </>
+      ) : null}
     </div>
   );
 };
