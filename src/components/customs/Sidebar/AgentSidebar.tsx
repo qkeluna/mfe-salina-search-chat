@@ -281,7 +281,7 @@ const AgentSidebar = ({
               <div className="flex w-full items-center justify-between">
                 <h3 className="text-xl font-semibold">Agents</h3>
                 <FiX
-                  className="cursor-pointer mr-2"
+                  className="mr-2 cursor-pointer"
                   size={24}
                   onClick={() => {
                     setShowAgentSidebar(false);
@@ -309,8 +309,7 @@ const AgentSidebar = ({
                 </div>
               </div>
               <div className="flex items-center">
-
-              <TooltipWrapper side="bottom" content="New Agent">
+                <TooltipWrapper side="bottom" content="New Agent">
                   <Button
                     id="add-agent-button-sidebar"
                     variant="ghost"
@@ -396,8 +395,6 @@ const AgentSidebar = ({
                     </DropdownMenuGroup>
                   </DropdownMenuContent>
                 </DropdownMenu>
-
-              
               </div>
             </div>
             <div className="scrollbar overflow-x-hidden px-6">

@@ -202,6 +202,7 @@ const Chat = () => {
     setOpenRedirectModal,
     setActivityHeader,
     setActivityProgress,
+    setUpdatingChatId,
   } = useChatStore([
     'setChat',
     'chat',
@@ -221,6 +222,7 @@ const Chat = () => {
     'setOpenRedirectModal',
     'setActivityHeader',
     'setActivityProgress',
+    'setUpdatingChatId',
   ]);
 
   const { setShowPip, setResetPlayerState } = videoPlayerStore([
@@ -896,12 +898,38 @@ const Chat = () => {
 
   // Function to handle chat feedback
   const handleChatFeedback = (payload: IChatFeedbackRequestPayload) => {
+    setUpdatingChatId(payload.chat_id);
+    setMessages((prev) =>
+      prev.map((message) =>
+        message.id === payload.chat_id
+          ? { ...message, feedback: payload.feedback }
+          : message,
+      ),
+    );
+
     chatFeedbackMutation(payload, {
       onSuccess: () => {
-        queryClient.invalidateQueries(['chat_history']);
-        chatHistoryRefresh();
+        // Skipping chat history refetch to avoid duplicate network calls
+        // queryClient.invalidateQueries(['chat_history']);
+        // chatHistoryRefresh();
+        setUpdatingChatId(null);
       },
       onError: (error: any) => {
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === payload.chat_id
+              ? {
+                  ...message,
+                  feedback:
+                    message.feedback === payload.feedback
+                      ? null
+                      : message.feedback,
+                }
+              : message,
+          ),
+        );
+        setUpdatingChatId(null);
+
         toast({
           variant: 'destructive',
           title: toastLang.error,

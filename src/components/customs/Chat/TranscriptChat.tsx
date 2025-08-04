@@ -90,7 +90,8 @@ const TranscriptChat = () => {
   });
 
   const { mutateAsync: deleteChatMutation } = useMutation(deleteChat);
-  const { mutateAsync: chatFeedbackMutation } = useMutation(chatFeedback);
+  const { mutateAsync: chatFeedbackMutation, isLoading: isLoadingFeedback } =
+    useMutation(chatFeedback);
   const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
   const {
     mutateAsync: autoGenerateChatroomNameMutation,
@@ -127,6 +128,7 @@ const TranscriptChat = () => {
     setIsUploadingFile,
     setIsDoneGeneratingActivity,
     isMessageBarFocused,
+    setUpdatingChatId,
   } = useChatStore([
     'setIsUploadingFile',
     'isVideoAttaching',
@@ -140,6 +142,7 @@ const TranscriptChat = () => {
     'setChat',
     'setIsDoneGeneratingActivity',
     'isMessageBarFocused',
+    'setUpdatingChatId',
   ]);
 
   const {
@@ -636,12 +639,39 @@ const TranscriptChat = () => {
   };
 
   const handleChatFeedback = (payload: IChatFeedbackRequestPayload) => {
+    setUpdatingChatId(payload.chat_id);
+
+    setMessages((prev) =>
+      prev.map((message) =>
+        message.id === payload.chat_id
+          ? { ...message, feedback: payload.feedback }
+          : message,
+      ),
+    );
+
     chatFeedbackMutation(payload, {
       onSuccess: () => {
-        queryClient.invalidateQueries(['chat_history']);
-        chatHistoryRefresh();
+        // Skipping chat history refetch to avoid duplicate network calls
+        // queryClient.invalidateQueries(['chat_history']);
+        // chatHistoryRefresh();
+        setUpdatingChatId(null);
       },
       onError: (error: any) => {
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === payload.chat_id
+              ? {
+                  ...message,
+                  feedback:
+                    message.feedback === payload.feedback
+                      ? null
+                      : message.feedback,
+                }
+              : message,
+          ),
+        );
+        setUpdatingChatId(null);
+
         toast({
           variant: 'destructive',
           title: toastLang.error,
@@ -1115,6 +1145,9 @@ const TranscriptChat = () => {
                               pairIndex={index}
                               isBotTyping={isBotTyping}
                               inTranscriptChat
+                              isLoadingFeedback={
+                                isLoadingFeedback || isFetchingChatHistory
+                              }
                               // @ts-ignore
                               // isMultiple={
                               //   chatRoomData?.data[0].files.length > 1
@@ -1164,6 +1197,9 @@ const TranscriptChat = () => {
                           initialFootnotes={initialFootnotes}
                           isChatHistoryLoading={isLoading}
                           isFetchingChatHistory={isFetchingChatHistory}
+                          isLoadingFeedback={
+                            isLoadingFeedback || isFetchingChatHistory
+                          }
                         />
                       )}
 

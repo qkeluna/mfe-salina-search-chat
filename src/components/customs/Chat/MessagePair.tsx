@@ -123,6 +123,9 @@ const MessagePair = ({
                       isBotTyping={isBotTyping}
                       isDeleting={isDeleting}
                       messagePair={messagePair}
+                      isLoadingFeedback={
+                        isLoadingFeedback || isFetchingChatHistory
+                      }
                     />
 
                     {/* activity tracker */}
@@ -187,7 +190,9 @@ const MessagePair = ({
                     files={assistantMessage.file || []}
                     isSummary={assistantMessage.isSummary}
                     sourceContent={assistantMessage.sources}
-                    isLoadingFeedback={isLoadingFeedback}
+                    isLoadingFeedback={
+                      isLoadingFeedback || isFetchingChatHistory
+                    }
                     isLastMessage={
                       isLastMessage &&
                       assistantIndex === assistantMessages.length - 1

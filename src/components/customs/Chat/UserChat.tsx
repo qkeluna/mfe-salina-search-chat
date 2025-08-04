@@ -45,6 +45,7 @@ interface Props {
     assistant: MessageType[];
   }[];
   isFileAttachmentQuery?: boolean;
+  isLoadingFeedback?: boolean;
 }
 
 const UserChat = ({
@@ -61,6 +62,7 @@ const UserChat = ({
   isBotTyping,
   isDeleting,
   messagePair,
+  isLoadingFeedback,
 }: Props) => {
   const { user, salinaToken } = useAuthStore();
   const currentRef = useRef<HTMLDivElement>(null);
@@ -314,6 +316,7 @@ const UserChat = ({
                 isAssistant={false}
                 feedback={feedback}
                 handleChatFeedback={handleChatFeedback}
+                isLoadingFeedback={isLoadingFeedback}
                 index={pairIndex ? pairIndex - 1 : 0}
                 isBotTyping={isBotTyping}
                 isDeleting={isDeleting}

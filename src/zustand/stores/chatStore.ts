@@ -76,6 +76,9 @@ export interface ChatStore {
   openRedirectModal: boolean;
   setOpenRedirectModal: (value: boolean) => void;
 
+  updatingChatId: string | null;
+  setUpdatingChatId: (value: string | null) => void;
+
   // Activity Card States
 
   activityHeaderTitle: string;
@@ -175,6 +178,9 @@ const chatStore = create<ChatStore>()((set) => {
 
     openRedirectModal: false,
     setOpenRedirectModal: (value: boolean) => set({ openRedirectModal: value }),
+
+    updatingChatId: null,
+    setUpdatingChatId: (value: string | null) => set({ updatingChatId: value }),
 
     activityHeaderTitle: '',
     setActivityHeader: (value: string) => set({ activityHeaderTitle: value }),

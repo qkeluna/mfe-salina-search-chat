@@ -34,12 +34,12 @@ interface Props {
   index?: number;
   isBotTyping?: boolean;
   isSummary?: boolean;
-  isLoadingAction?: boolean;
   isDeleting?: boolean;
   messagePair?: {
     user: MessageType[];
     assistant: MessageType[];
   }[];
+  isLoadingFeedback?: boolean;
 }
 
 const MessageActions = ({
@@ -53,9 +53,9 @@ const MessageActions = ({
   index,
   isBotTyping,
   isSummary,
-  isLoadingAction,
   isDeleting,
   messagePair,
+  isLoadingFeedback,
 }: Props) => {
   const { setShare, share } = useMainStore(['setShare', 'share']);
   const { isLoading, isSharing } = useChatStore(['isLoading', 'isSharing']);
@@ -110,16 +110,15 @@ const MessageActions = ({
               className={cn(
                 'flex size-5 items-center justify-center p-0 hover:bg-stroke-main',
                 agent && 'hidden',
-                isLoadingAction && 'pointer-events-none',
+                isLoadingFeedback && 'pointer-events-none',
               )}
               onClick={() => {
-                if (!feedback) {
-                  handleChatFeedback({ chat_id: chatId, feedback: true });
-                } else {
-                  handleChatFeedback({ chat_id: chatId, feedback: null });
-                }
+                handleChatFeedback({
+                  chat_id: chatId,
+                  feedback: feedback === true ? null : true,
+                });
               }}
-              disabled={isLoading}
+              disabled={isLoading || isLoadingFeedback}
             >
               <Icon.Like
                 isLiked={feedback!}
@@ -138,16 +137,15 @@ const MessageActions = ({
               className={cn(
                 'flex size-5 items-center justify-center p-0 hover:bg-stroke-main',
                 agent && 'hidden',
-                isLoadingAction && 'pointer-events-none',
+                isLoadingFeedback && 'pointer-events-none',
               )}
               onClick={() => {
-                if (feedback === null || feedback) {
-                  handleChatFeedback({ chat_id: chatId, feedback: false });
-                } else {
-                  handleChatFeedback({ chat_id: chatId, feedback: null });
-                }
+                handleChatFeedback({
+                  chat_id: chatId,
+                  feedback: feedback === false ? null : false,
+                });
               }}
-              disabled={isLoading}
+              disabled={isLoading || isLoadingFeedback}
             >
               <Icon.Dislike
                 className={cn(
