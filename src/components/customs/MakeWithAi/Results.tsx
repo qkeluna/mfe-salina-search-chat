@@ -13,8 +13,10 @@ import { useContextClearService } from '@/dataServices/bebot/contextClear';
 import { useHandleMakeWithAIQuery } from '@/hooks/useHandleMakeWithAIQuery';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { useScrollToBottom } from '@/hooks/useScrollToBottom';
-import { copyText } from '@/lib/helpers/copyText';
-import { displayFootNote } from '@/lib/helpers/stringHelpers';
+import {
+  displayFootNote,
+  getCleanInnerText,
+} from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IChat } from '@/lib/typings/IBebotChatHistory';
@@ -164,8 +166,11 @@ const Results = ({
         isChatHistoryRefetching ||
         (botResponse.botJoinedTextResponse !== '' && botResponse.isTyping) ? (
           <div className="flex h-full flex-col justify-start">
-            <Flex className="bg-input-foreground w-full rounded-md pb-1 pl-0.5 pr-4">
-              <div className="w-full truncate break-words pb-2 text-sm">
+            <Flex className="bg-input-foreground w-full rounded-md pb-1">
+              <div
+                className="w-full space-y-2 truncate break-words pb-2 text-sm"
+                id={`results-markdown-${chat?._id}`}
+              >
                 <ReactMarkdown
                   children={displayFootNote({
                     content: botResponse.botJoinedTextResponse || messages,
@@ -232,9 +237,7 @@ const Results = ({
                         )}
                       />
                     }
-                    onClick={() =>
-                      copyText(parentRef?.current?.innerText || '')
-                    }
+                    onClick={() => getCleanInnerText(parentRef)}
                     disabled={
                       botResponse.isTyping ||
                       isChatHistoryRefetching ||

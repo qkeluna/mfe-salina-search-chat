@@ -1,5 +1,4 @@
 import { useAxios } from '@/hooks/useAxios';
-import { transformPayload } from '@/lib/transformPayload';
 import {
   IBuboyAbortUploadRequestPayload,
   IBuboyAbortUploadResponsePayload,
@@ -26,12 +25,9 @@ export const buboyFileUploadService = () => {
    * @returns {Promise<IBuboyUploadUrlResponsePayload>} The response containing the upload URL.
    */
   const getUploadUrl = async (payload?: IBuboyUploadUrlRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
     const response = await GET<IBuboyUploadUrlResponsePayload>({
       url: BUBOY.FILES.UPLOAD_URL,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };
@@ -44,12 +40,9 @@ export const buboyFileUploadService = () => {
   const completeUpload = async (
     payload?: IBuboyCompleteUploadRequestPayload,
   ) => {
-    const transformedPayload = transformPayload(payload);
     const response = await POST<IBuboyCompleteUploadResponsePayload>({
       url: BUBOY.FILES.COMPLETE_UPLOAD,
-      params: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
     return response.data;
   };
@@ -60,12 +53,9 @@ export const buboyFileUploadService = () => {
    * @returns {Promise<IBuboyPresignedUrlResponsePayload>} The response containing the presigned URL.
    */
   const getPresignedUrl = async (payload: IBuboyPresignedUrlRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
     const response = await GET<IBuboyPresignedUrlResponsePayload>({
       url: BUBOY.FILES.PRESIGNED_URL,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };
@@ -76,12 +66,9 @@ export const buboyFileUploadService = () => {
    * @returns {Promise<IBuboyAbortUploadResponsePayload>} The response confirming the upload abortion.
    */
   const abortUpload = async (payload: IBuboyAbortUploadRequestPayload) => {
-    const transformedPayload = transformPayload(payload);
     const response = await POST<IBuboyAbortUploadResponsePayload>({
       url: BUBOY.FILES.ABORT_UPLOAD,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };

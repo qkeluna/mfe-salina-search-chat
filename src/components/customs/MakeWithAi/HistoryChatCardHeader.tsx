@@ -5,7 +5,7 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
-import { copyText } from '@/lib/helpers/copyText';
+import { copyCleanInnerText } from '@/lib/helpers/copyText';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import {
@@ -24,7 +24,7 @@ interface Props {
   chat: IChat;
   onClickEditButton: () => void;
   refetch?: () => void;
-  innerText: string;
+  parentRef: React.RefObject<HTMLDivElement>;
   cardContent: string;
 }
 
@@ -32,7 +32,7 @@ const HistoryChatCardHeader = ({
   chat,
   onClickEditButton,
   refetch,
-  innerText,
+  parentRef,
   cardContent,
 }: Props) => {
   const { deleteChat } = chatHistoryService();
@@ -102,9 +102,7 @@ const HistoryChatCardHeader = ({
         <TooltipWrapper content="Copy" side="bottom">
           <Button
             id="copy-button-historychat"
-            onClick={() =>
-              copyText(isEditClicked ? cardContent : innerText || '')
-            }
+            onClick={() => copyCleanInnerText(parentRef)}
             variant="ghost"
             className="rounded-full px-2.5 py-0"
             icon={<Icon.CopyWithAi className="h-4 w-4" />}

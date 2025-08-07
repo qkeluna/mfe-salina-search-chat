@@ -76,29 +76,29 @@ const CustomAICard = ({
     <div
       id={`${titleId}-card`}
       className={cn(
-        'p-3 cursor-pointer flex items-center gap-4 rounded-md duration-300 w-full border border-stroke-card hover:bg-hover-main',
-        selectedAgent?.agent_name === title && 'bg-hover-card rounded-md',
+        'flex w-full cursor-pointer items-center gap-4 rounded-md border border-stroke-card p-3 duration-300 hover:bg-hover-main',
+        selectedAgent?.agent_name === title && 'rounded-md bg-hover-card',
       )}
       onClick={onClick}
     >
-      <Avatar className="self-start mt-1 size-4">
+      <Avatar className="mt-1 size-4 self-start">
         <AvatarImage
           src={getImageUrl(avatar || '', salinaToken.access_token)}
           alt="avatar"
         />
-        <AvatarFallback className="flex items-center justify-center w-full bg-white border border-black/30">
+        <AvatarFallback className="flex w-full items-center justify-center border border-black/30 bg-white">
           <Icon.AgentDefaultIcon className="size-6" />
         </AvatarFallback>
       </Avatar>
-      <div className="flex flex-col justify-between w-full gap-1">
-        <div className="flex items-center justify-between flex-1">
-          <p className="text-base font-semibold line-clamp-1 text-start">
+      <div className="flex w-full flex-col justify-between gap-1">
+        <div className="flex flex-1 items-center justify-between">
+          <p className="line-clamp-1 text-start text-base font-semibold">
             {title || 'Default Title'}
           </p>
           {favorite ? (
             <FaStar
               id={`${titleId}-favorite-icon`}
-              className="size-4 text-yellow-300 cursor-pointer"
+              className="size-4 cursor-pointer text-yellow-300"
               onClick={(e) => {
                 e.stopPropagation();
                 toggleFavorite();
@@ -107,7 +107,7 @@ const CustomAICard = ({
           ) : (
             <FaRegStar
               id={`${titleId}-favorite-icon`}
-              className="size-4 text-gray-500 cursor-pointer"
+              className="size-4 cursor-pointer text-gray-500"
               onClick={(e) => {
                 e.stopPropagation();
                 toggleFavorite();
@@ -117,7 +117,7 @@ const CustomAICard = ({
         </div>
         <HoverCard>
           <HoverCardTrigger asChild>
-            <p className="text-xxs line-clamp-3 text-start leading-[1.6]">
+            <p className="line-clamp-3 text-start text-xxs leading-[1.6]">
               {description ||
                 'Generate concise summaries of text by analyzing key elements, topics, and structure'}
             </p>

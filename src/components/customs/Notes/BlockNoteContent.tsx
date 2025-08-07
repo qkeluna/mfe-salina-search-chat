@@ -167,7 +167,7 @@ const BlockNoteContent = ({
       theme={theme === 'light' ? 'light' : 'dark'}
       onBlur={toggleOnBlur}
       onChange={onChange}
-      className={cn('w-full h-full', isTagsModalOpen && 'hidden')}
+      className={cn('h-full w-full', isTagsModalOpen && 'hidden')}
       sideMenu={false}
     >
       <SideMenuController
@@ -177,7 +177,7 @@ const BlockNoteContent = ({
               <div
                 ref={addButtonRef}
                 onMouseDown={handleAddButtonMouseDown}
-                className="flex justify-center items-center"
+                className="flex items-center justify-center"
                 {...props}
               >
                 <AddBlockButton {...props} />
@@ -188,7 +188,7 @@ const BlockNoteContent = ({
               <div
                 ref={dragHandleButtonRef}
                 onMouseDown={handleDragHandleButtonMouseDown}
-                className="flex justify-center items-center"
+                className="flex items-center justify-center"
                 {...props}
               >
                 <DragHandleButton {...props} />

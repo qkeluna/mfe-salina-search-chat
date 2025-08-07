@@ -19,6 +19,10 @@ type SummaryStoreType = {
   setIsTagsModalOpen: (value: boolean) => void;
   isLoading: boolean;
   setIsLoading: (value: boolean) => void;
+
+  // Insert notes in Project Knowledge Section
+  selectedNotesForProject: any[];
+  setSelectedNotesForProject: (value: any) => void;
 };
 
 export const useNotesStore = create<SummaryStoreType>((set) => ({
@@ -42,4 +46,9 @@ export const useNotesStore = create<SummaryStoreType>((set) => ({
   setIsTagsModalOpen: (value: boolean) => set({ isTagsModalOpen: value }),
   isLoading: true,
   setIsLoading: (value: boolean) => set({ isLoading: value }),
+
+  // Insert notes in Project Knowledge Section
+  selectedNotesForProject: [],
+  setSelectedNotesForProject: (value: any) =>
+    set({ selectedNotesForProject: value }),
 }));

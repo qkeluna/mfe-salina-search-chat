@@ -1,5 +1,4 @@
 /* eslint-disable no-underscore-dangle */
-import MakeWithAiAgentSkeleton from '@/components/customs/Skeletons/MakeWithAiAgentSkeleton';
 import { Button } from '@/components/ui';
 import {
   Accordion,
@@ -7,21 +6,24 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/use-toast';
 import { makeWithAiService } from '@/dataServices/buboy/makewithai';
 import { useHandleMakeWithAIQuery } from '@/hooks/useHandleMakeWithAIQuery';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
 import { IAgent } from '@/lib/typings/IAgentHomepage';
 import { IMakeWithAIAgent } from '@/lib/typings/IMakeWithAI';
-import { cn } from '@/lib/utils';
 import useInstructBotStore from '@/zustand/stores/instructBotStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { Agent, useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FaAngleDown } from 'react-icons/fa';
 import { MdKeyboardArrowDown } from 'react-icons/md';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
+import MakeWithAiAgentSkeleton from '../Skeletons/MakeWithAiAgentSkeleton';
 import CustomAICard from './CustomAICard';
 import InstructBotObjectives from './InstructBotObjectives';
 
@@ -41,15 +43,17 @@ interface Props {
 const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
-  const { getAgentsDao } = makeWithAiService();
+  const { getAgents, getAgentsDao } = makeWithAiService();
   const { handleQuery } = useHandleMakeWithAIQuery();
 
   const [openAccordionId, setOpenAccordionId] = useState<string>('');
-  const [currentCategoryName, setCurrentCategoryName] = useState('');
-
   const [agentsData, setAgentsData] = useState<IMakeWithAIAgent[]>([]);
-  const [isFetchingNextPage, setIsFetchingNextPage] = useState<boolean>(false);
-  const [, setCategoryPages] = useState<{ [key: string]: number }>({});
+  const [categoryPages, setCategoryPages] = useState<{ [key: string]: number }>(
+    {},
+  );
+  const [loadingCategories, setLoadingCategories] = useState<Set<string>>(
+    new Set(),
+  );
 
   const isVideo =
     pathname.includes('transcriptions') || pathname.includes('transcription');
@@ -80,85 +84,120 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
     'setActiveIcon',
   ]);
 
-  const { mutateAsync: getAgentsMutation, isLoading: getAgentsIsLoading } =
-    useMutation(getAgentsDao);
+  // Main API payload for initial load
+  const mainApiPayload = useMemo(
+    () => ({
+      type: isVideo ? 'video' : 'documents',
+      limit: isFavorite ? 20 : 5,
+      sort: sort || 'agent-name-asc',
+      ...(searchQuery && { search: searchQuery }),
+    }),
+    [isVideo, searchQuery, sort, isFavorite],
+  );
 
-  const fetchAgentsData = async (categoryName: string, page = 1) => {
-    const finalCategoryName =
-      sort === 'agent-name-desc' || searchQuery ? '' : categoryName;
-    try {
-      const payload = {
-        type: isVideo ? 'video' : 'documents',
-        ...(searchQuery && { search: searchQuery }),
-        limit: 5,
-        ...(finalCategoryName && { category_name: finalCategoryName }),
-        page,
-        sort: sort || 'agent-name-asc',
-      };
+  // Main infinite query for initial load and tab switching
+  const {
+    data: agentsQueryData,
+    isLoading: getAgentsIsLoading,
+    error,
+  } = getAgents({
+    payload: mainApiPayload,
+    enabled: true,
+  });
 
-      const response = await getAgentsMutation(payload);
+  // Mutation for category-specific pagination
+  const { mutateAsync: getAgentsMutation } = useMutation(getAgentsDao);
 
-      if (response) {
-        if (
-          categoryName !== '' &&
-          sort !== 'agent-name-desc' &&
-          searchQuery === ''
-        ) {
-          setAgentsData((prev) => {
-            // Find the index of the category that matches the categoryName
-            const index = prev.findIndex(
-              (data) => data.category_name.trim() === categoryName.trim(),
-            );
+  // Transform main query data and merge with category-specific data
+  const mainAgentsData = useMemo(() => {
+    if (!agentsQueryData?.pages) return [];
 
-            // If the category exists in the existing data
-            if (index !== -1) {
-              // Update the existing data at the found index
-              const updatedData = [...prev];
-              updatedData[index] = {
-                ...updatedData[index],
-                agents: [
-                  ...updatedData[index].agents,
-                  ...(response.data as unknown as IAgent[]),
-                ],
-                count: updatedData[index].count + response.data.length,
-              };
-
-              return updatedData;
-            }
-
-            // If the category does not exist, return the previous state unchanged
-            return prev;
-          });
-        } else {
-          const newAgentsData = response.data.map((categoryData) => ({
-            agents: categoryData.agents,
-            category_name: categoryData.category_name,
-            total: categoryData.total,
-            count: categoryData.count,
-          }));
-          setAgentsData(newAgentsData);
-        }
-
-        setCategoryPages((prev) => ({
-          ...prev,
-          [categoryName]: page,
-        }));
+    const allAgents: IMakeWithAIAgent[] = [];
+    agentsQueryData.pages.forEach((page) => {
+      if (page?.data) {
+        allAgents.push(...page.data);
       }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsFetchingNextPage(false);
-    }
-  };
-
-  const handleNextPage = (categoryName: string) => {
-    setIsFetchingNextPage(true);
-    setCategoryPages((prev) => {
-      const nextPage = (prev[categoryName] || 1) + 1;
-      fetchAgentsData(categoryName, nextPage);
-      return { ...prev, [categoryName]: nextPage };
     });
-  };
+
+    return allAgents;
+  }, [agentsQueryData]);
+
+  // Category-specific load more handler
+  const handleLoadMore = useCallback(
+    async (categoryName: string) => {
+      setLoadingCategories((prev) => new Set(prev).add(categoryName));
+
+      try {
+        const currentPage = categoryPages[categoryName] || 1;
+        const nextPage = currentPage + 1;
+
+        const payload = {
+          type: isVideo ? 'video' : 'documents',
+          limit: 5,
+          page: nextPage,
+          sort: sort || 'agent-name-asc',
+          category_name: categoryName,
+          ...(searchQuery && { search: searchQuery }),
+        };
+
+        const response = await getAgentsMutation(payload);
+
+        if (response?.data && Array.isArray(response.data)) {
+          setAgentsData((prevData) => {
+            const updatedData = prevData.map((category) => {
+              if (category.category_name === categoryName) {
+                const updatedCategory = {
+                  ...category,
+                  agents: [...category.agents, ...response.data] as IAgent[],
+                  count: category.count + response.data.length,
+                };
+                return updatedCategory;
+              }
+
+              return category;
+            });
+
+            return [...updatedData];
+          });
+
+          setCategoryPages((prev) => ({
+            ...prev,
+            [categoryName]: nextPage,
+          }));
+        }
+      } catch (err: any) {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description: err.response?.data.message || errorLang.tryAgain,
+          duration: 3000,
+        });
+      } finally {
+        setLoadingCategories((prev) => {
+          const newSet = new Set(prev);
+          newSet.delete(categoryName);
+          return newSet;
+        });
+      }
+    },
+    [categoryPages, isVideo, searchQuery, sort, getAgentsMutation],
+  );
+
+  // Filter agents based on favorites when isFavorite is true
+  const displayAgents = useMemo(() => {
+    if (!isFavorite) return agentsData;
+
+    return agentsData
+      .map((category) => ({
+        ...category,
+        agents: category.agents.filter((agent: IAgent) =>
+          favoriteAgents.some(
+            (favAgent: Agent) => favAgent.label === agent?.agent_name,
+          ),
+        ),
+      }))
+      .filter((category) => category.agents.length > 0);
+  }, [agentsData, isFavorite, favoriteAgents]);
 
   const inputs = useMemo(() => {
     if (Array.isArray(selectedAgent?.prompt_variables)) {
@@ -184,10 +223,6 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
     return [];
   };
 
-  const filteredFavoriteAgents = useMemo(() => {
-    return favoriteAgents;
-  }, [favoriteAgents, searchQuery, sort]);
-
   const variants = {
     hidden: { opacity: 0, x: -100 },
     visible: {
@@ -206,139 +241,171 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
     setSelectedAgent(agent);
     setMode(agent._id);
     setIsCardClicked(true);
-    setOpenAccordionId((prevId) => (prevId === agent._id ? '' : agent._id)); // Toggle open state
+    setOpenAccordionId((prevId) => (prevId === agent._id ? '' : agent._id));
   };
 
+  // Initialize agents data when main data loads
+  useEffect(() => {
+    if (mainAgentsData.length > 0) {
+      setAgentsData(mainAgentsData);
+    }
+  }, [mainAgentsData]);
+
+  // Reset state when search or sort changes
+  useEffect(() => {
+    setCategoryPages({});
+    setLoadingCategories(new Set());
+    setAgentsData(mainAgentsData);
+  }, [searchQuery, sort, mainAgentsData]);
+
+  // Update loading state
+  useEffect(() => {
+    setIsAgentsLoading(getAgentsIsLoading);
+  }, [getAgentsIsLoading, setIsAgentsLoading]);
+
+  // Update prompts when inputs change
   useEffect(() => {
     setPrompts(inputs);
     setInputValues(inputs.map(() => ''));
-  }, [inputs]);
+  }, [inputs, setPrompts, setInputValues]);
 
-  useEffect(() => {
-    if (!isFetchingNextPage) {
-      fetchAgentsData(currentCategoryName, 1);
-    }
-  }, [searchQuery, sort, currentCategoryName]);
-
-  useEffect(() => {
-    if (getAgentsIsLoading) {
-      setIsAgentsLoading(true);
-    } else {
-      setIsAgentsLoading(false);
-    }
-  }, [getAgentsIsLoading]);
-
-  if (isFavorite && !getAgentsIsLoading) {
+  // Loading state
+  if (getAgentsIsLoading && displayAgents.length === 0) {
     return (
-      <div>
-        {agentsData.map((category) => (
-          <Accordion type="single" defaultValue="item-1" collapsible>
+      <div className="flex flex-col gap-4">
+        {Array.from({ length: 4 }).map((_, idx) => {
+          return (
+            <div
+              key={`myAgentFolder-skeleton-key-${Math.random() + idx}`}
+              className="w-full"
+            >
+              <MakeWithAiAgentSkeleton />
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center p-8 text-center">
+        <p className="mb-4 text-red-500">Failed to load agents</p>
+        <Button
+          onClick={() => window.location.reload()}
+          variant="outline"
+          size="sm"
+        >
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+  // Empty state for Favorite agents
+  if (displayAgents.length === 0 && isFavorite) {
+    return <EmptyDashboard className="-mt-5" />;
+  }
+
+  return (
+    <div>
+      {displayAgents.map((category) => {
+        const isCategoryLoading = loadingCategories.has(category.category_name);
+
+        return (
+          <Accordion
+            type="single"
+            defaultValue="item-1"
+            collapsible
+            key={category.category_name}
+          >
             <AccordionItem className="!border-0" value="item-1">
               <AccordionTrigger className="justify-start gap-2 px-0 pt-0 font-semibold">
                 <FaAngleDown />
-                {category?.category_name}
+
+                {category?.category_name || 'All'}
               </AccordionTrigger>
               <AccordionContent className="flex flex-col gap-[10px] pl-4 pr-2.5">
                 <AnimatePresence>
-                  {category?.agents.filter((agent: IAgent) =>
-                    filteredFavoriteAgents.some(
-                      (favAgent: Agent) => favAgent.label === agent?.agent_name,
-                    ),
-                  ).length > 0 ? (
-                    <>
-                      {category?.agents
-                        .filter((agent: IAgent) =>
-                          filteredFavoriteAgents.some(
-                            (favAgent: Agent) =>
-                              favAgent.label === agent?.agent_name,
-                          ),
-                        )
-                        .map((agent: IAgent) => (
-                          <Accordion
-                            type="single"
-                            collapsible
+                  {category?.agents.map((agent: IAgent) => (
+                    <Accordion
+                      type="single"
+                      collapsible
+                      key={agent?._id}
+                      value={openAccordionId || ''}
+                    >
+                      <AccordionItem className="!border-0" value={agent._id}>
+                        <AccordionTrigger className="p-0">
+                          <motion.div
                             key={agent?._id}
-                            value={openAccordionId!}
+                            initial="hidden"
+                            animate="visible"
+                            exit="exit"
+                            variants={variants}
+                            className="w-full"
                           >
-                            <AccordionItem
-                              className="!border-0"
-                              value={agent._id}
-                            >
-                              <AccordionTrigger className="p-0">
-                                <motion.div
-                                  key={agent?._id}
-                                  initial="hidden"
-                                  animate="visible"
-                                  exit="exit"
-                                  variants={variants}
-                                  className="w-full"
-                                >
-                                  <CustomAICard
-                                    key={agent?._id}
-                                    description={agent?.agent_description}
-                                    title={agent?.agent_name}
-                                    value={agent?.agent_name}
-                                    avatar={agent?.avatar!}
-                                    onClick={() => handleCardClick(agent)}
-                                  />
-                                </motion.div>
-                              </AccordionTrigger>
+                            <CustomAICard
+                              key={agent?._id}
+                              description={agent?.agent_description}
+                              title={agent?.agent_name}
+                              value={agent?.agent_name}
+                              avatar={agent?.avatar!}
+                              onClick={() => handleCardClick(agent)}
+                            />
+                          </motion.div>
+                        </AccordionTrigger>
 
-                              <AccordionContent className="mt-4 flex flex-col gap-y-4 pl-4 pr-2.5">
-                                <InstructBotObjectives
-                                  objectiveInput={
-                                    getMappedPromptVariables(agent) || []
-                                  }
-                                />
-                                <Button
-                                  variant="secondary"
-                                  size="sm"
-                                  className="w-[78px]"
-                                  disabled={
-                                    inputValues.some((value) => !value) ||
-                                    botResponse.isTyping
-                                  }
-                                  onClick={() => {
-                                    handleQuery({
-                                      fileId: fileId!,
-                                      transcribedId: transcribedId!,
-                                      chatHistoryRefetch,
-                                    });
-                                    setIsGenerateClicked(true);
-                                  }}
-                                >
-                                  Generate
-                                </Button>
-                                <hr className="border-stroke-card" />
-                              </AccordionContent>
-                            </AccordionItem>
-                          </Accordion>
-                        ))}
+                        <AccordionContent className="mt-4 flex flex-col gap-y-4 pl-4 pr-2.5">
+                          <InstructBotObjectives
+                            objectiveInput={
+                              getMappedPromptVariables(agent) || []
+                            }
+                          />
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            className="w-[78px]"
+                            disabled={
+                              inputValues.some((value) => !value) ||
+                              botResponse.isTyping
+                            }
+                            onClick={() => {
+                              setShowPdfViewer(false);
+                              setActiveIcon([]);
+                              setShowDocumentChat(false);
+                              setShowMakeWithAiContent(true);
+                              handleQuery({
+                                fileId: fileId!,
+                                transcribedId: transcribedId!,
+                                chatHistoryRefetch,
+                              });
+                              setIsGenerateClicked(true);
+                            }}
+                          >
+                            Generate
+                          </Button>
+                          <hr className="border-stroke-card" />
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+                  ))}
 
-                      {isFetchingNextPage &&
-                        Array.from({ length: 1 }).map((_, idx) => {
-                          return (
-                            <div
-                              key={`myAgentFolder-skeleton-key-${Math.random() + idx} `}
-                              className="w-full"
-                              style={{ height: `2.5rem` }}
-                            >
-                              <Skeleton className="h-full w-full rounded-md" />
-                            </div>
-                          );
-                        })}
-                    </>
-                  ) : (
-                    <div>No {category?.category_name} agents found.</div>
+                  {isCategoryLoading && (
+                    <div
+                      key={`myAgentFolder-skeleton-key-${Math.random()}`}
+                      className="w-full"
+                    >
+                      <MakeWithAiAgentSkeleton />
+                    </div>
                   )}
                 </AnimatePresence>
-                {category?.count !== category?.total &&
-                  category?.total! > 5 &&
-                  category?.agents.filter((agent: IAgent) =>
-                    filteredFavoriteAgents.some(
-                      (favAgent: Agent) => favAgent.label === agent?.agent_name,
-                    ),
-                  ).length > 0 && (
+
+                {/* Category-specific Show More Button */}
+                {!isFavorite &&
+                  category?.count < category?.total &&
+                  category?.total > 5 &&
+                  !isCategoryLoading && (
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -347,13 +414,10 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
                     >
                       <Button
                         id="makewithai-show-more-button"
-                        onClick={() => {
-                          setCurrentCategoryName(category.category_name);
-                          handleNextPage(category.category_name);
-                        }}
+                        onClick={() => handleLoadMore(category.category_name)}
                         variant="ghost"
-                        disabled={isFetchingNextPage}
-                        className={cn('px-1.5 transition-all duration-500')}
+                        disabled={isCategoryLoading}
+                        className="px-1.5 transition-all duration-500"
                       >
                         <span className="flex items-center gap-1">
                           Show more
@@ -365,158 +429,8 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
               </AccordionContent>
             </AccordionItem>
           </Accordion>
-        ))}
-      </div>
-    );
-  }
-
-  if (getAgentsIsLoading && !isFetchingNextPage) {
-    return (
-      <div className="space-y-3">
-        {Array.from({ length: 4 }).map((_, idx) => {
-          return (
-            <div
-              key={`myAgentFolder-skeleton-key-${Math.random() + idx} `}
-              className="w-full"
-            >
-              <MakeWithAiAgentSkeleton />
-            </div>
-          );
-        })}
-      </div>
-    );
-  }
-  return (
-    <div>
-      {agentsData.map((category) => (
-        <Accordion
-          type="single"
-          defaultValue="item-1"
-          collapsible
-          key={category.category_name}
-        >
-          <AccordionItem className="!border-0" value="item-1">
-            <AccordionTrigger className="justify-start gap-2 px-0 pt-0 font-semibold">
-              <FaAngleDown />
-
-              {category.category_name}
-            </AccordionTrigger>
-            <AccordionContent className="flex flex-col gap-[10px] pl-4 pr-2.5">
-              <AnimatePresence>
-                {category?.agents?.length > 0 ? (
-                  <>
-                    {category?.agents.map((agent: IAgent) => (
-                      <Accordion
-                        type="single"
-                        collapsible
-                        key={agent?._id!}
-                        value={openAccordionId!}
-                        // onChange={(id) => setOpenAccordionId(id)}
-                      >
-                        <AccordionItem
-                          className="!border-0"
-                          value={agent?._id!}
-                        >
-                          <AccordionTrigger className="p-0">
-                            <motion.div
-                              key={agent?._id}
-                              initial="hidden"
-                              animate="visible"
-                              exit="exit"
-                              variants={variants}
-                              className="w-full"
-                            >
-                              <CustomAICard
-                                key={agent?._id}
-                                description={agent?.agent_description}
-                                title={agent?.agent_name}
-                                value={agent?.agent_name}
-                                avatar={agent?.avatar!}
-                                onClick={() => handleCardClick(agent)}
-                              />
-                            </motion.div>
-                          </AccordionTrigger>
-
-                          <AccordionContent className="mt-4 flex flex-col gap-y-4 pl-4 pr-2.5">
-                            <InstructBotObjectives
-                              objectiveInput={
-                                getMappedPromptVariables(agent) || []
-                              }
-                            />
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              className="w-[78px]"
-                              disabled={
-                                inputValues.some((value) => !value) ||
-                                botResponse.isTyping
-                              }
-                              onClick={() => {
-                                setShowPdfViewer(false);
-                                setActiveIcon([]);
-                                setShowDocumentChat(false);
-                                setShowMakeWithAiContent(true);
-                                handleQuery({
-                                  fileId: fileId!,
-                                  transcribedId: transcribedId!,
-                                  chatHistoryRefetch,
-                                });
-                                setIsGenerateClicked(true);
-                              }}
-                            >
-                              Generate
-                            </Button>
-                            <hr className="border-stroke-card" />
-                          </AccordionContent>
-                        </AccordionItem>
-                      </Accordion>
-                    ))}
-
-                    {isFetchingNextPage &&
-                      Array.from({ length: 1 }).map((_, idx) => {
-                        return (
-                          <div
-                            key={`myAgentFolder-skeleton-key-${Math.random() + idx} `}
-                            className="w-full"
-                            style={{ height: `2.5rem` }}
-                          >
-                            <Skeleton className="h-full w-full rounded-md" />
-                          </div>
-                        );
-                      })}
-                  </>
-                ) : (
-                  <div>No {category?.category_name} agents found.</div>
-                )}
-              </AnimatePresence>
-              {category?.count !== category?.total && category?.total! > 5 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{ duration: 0.5 }}
-                >
-                  <Button
-                    id="makewithai-show-more-button"
-                    onClick={() => {
-                      setCurrentCategoryName(category.category_name);
-                      handleNextPage(category.category_name);
-                    }}
-                    variant="ghost"
-                    disabled={isFetchingNextPage}
-                    className={cn('px-1.5 transition-all duration-500')}
-                  >
-                    <span className="flex items-center gap-1">
-                      Show more
-                      <MdKeyboardArrowDown size={15} />
-                    </span>
-                  </Button>
-                </motion.div>
-              )}
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-      ))}
+        );
+      })}
     </div>
   );
 };

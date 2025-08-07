@@ -21,7 +21,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { InfoIcon, PlusIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import UploadCard from '../MyFiles/UploadCard';
-import UploadCardUI from '../MyFiles/UploadCardUI';
 import Heading from '../Typography/Heading';
 import UploadVideo from '../UploadVideo/UploadVideo';
 import { TooltipWrapper } from '../Wrappers';
@@ -30,7 +29,10 @@ import ProjectInstructionsModal from './ProjectInstructionsModal';
 
 const ProjectKnowledge = () => {
   const { setModalConfig } = useMainStore(['setModalConfig']);
-  const { selectedProject } = useProjectStore(['selectedProject']);
+  const { selectedProject, setOpenNotesModal } = useProjectStore([
+    'selectedProject',
+    'setOpenNotesModal',
+  ]);
   const { setAddMyFilesModalOpen } = useMyFilesStore();
   const { uploadToApp, uploadFiles } = useUploadStore();
   const { user } = useAuthStore();
@@ -80,7 +82,7 @@ const ProjectKnowledge = () => {
   return (
     <AnimatePresence mode="popLayout">
       <motion.div
-        className="flex flex-col space-y-4 p-6 min-w-0 w-full order-last"
+        className="order-last flex w-full min-w-0 flex-col space-y-4 p-6"
         initial={{ opacity: 0, x: '100%' }}
         animate={{ opacity: 1, x: '0%' }}
         exit={{ opacity: 0, x: '100%' }}
@@ -94,7 +96,7 @@ const ProjectKnowledge = () => {
         <div className="flex items-center justify-between">
           <Heading
             level={4}
-            className="font-semibold text-base text-text-paragraph"
+            className="text-base font-semibold text-text-paragraph"
           >
             Project Knowledge
           </Heading>
@@ -104,7 +106,7 @@ const ProjectKnowledge = () => {
               <Button
                 id="add-files-button-projects"
                 variant="default"
-                className="py-1 px-2 rounded-lg text-white font-medium text-sm hover:text-white focus:outline-none focus:ring-0 focus-visible:ring-transparent"
+                className="rounded-lg px-2 py-1 text-sm font-medium text-white hover:text-white focus:outline-none focus:ring-0 focus-visible:ring-transparent"
                 disabled={uploadToApp.UploadedFiles.length > 0}
                 icon={
                   <PlusIcon width={16} height={16} className="text-white" />
@@ -121,7 +123,7 @@ const ProjectKnowledge = () => {
                   onClick={() => {
                     setAddMyFilesModalOpen(true);
                   }}
-                  className="gap-2 cursor-pointer"
+                  className="cursor-pointer gap-2"
                 >
                   <Icon.Folder2 className="size-5" />
                   {homeLang.searchBar.myFilesLabel}
@@ -138,7 +140,7 @@ const ProjectKnowledge = () => {
                       modalClass: 'w-full max-w-[570px]',
                     });
                   }}
-                  className="gap-2 cursor-pointer"
+                  className="cursor-pointer gap-2"
                 >
                   <Icon.File
                     width={20}
@@ -159,10 +161,21 @@ const ProjectKnowledge = () => {
                       modalClass: 'w-full max-w-[570px]',
                     });
                   }}
-                  className="gap-2 cursor-pointer"
+                  className="cursor-pointer gap-2"
                 >
                   <Icon.Playlist width={20} height={20} color="#050505" />
                   {homeLang.searchBar.videoLabel}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  data-testid="add-notes-button-projects"
+                  id="add-notes-button-projects"
+                  onClick={() => {
+                    setOpenNotesModal(true);
+                  }}
+                  className="cursor-pointer gap-2"
+                >
+                  <Icon.Note className="size-5 text-icon-main" />
+                  {homeLang.searchBar.noteLabel}
                 </DropdownMenuItem>
               </DropdownMenuGroup>
             </DropdownMenuContent>
@@ -174,7 +187,7 @@ const ProjectKnowledge = () => {
             <Button
               id="set-instructions-button-projects"
               variant="outline"
-              className="py-1 px-2 rounded-lg bg-input-and-foreground-main text-text-paragraph font-medium text-sm hover:bg-input-and-foreground-main/60 hover:text-text-paragraph"
+              className="rounded-lg bg-input-and-foreground-main px-2 py-1 text-sm font-medium text-text-paragraph hover:bg-input-and-foreground-main/60 hover:text-text-paragraph"
               onClick={() =>
                 setModalConfig({
                   modalOpen: true,
@@ -195,27 +208,25 @@ const ProjectKnowledge = () => {
             </TooltipWrapper>
           </div>
 
-          <span className="text-text-paragraph text-xxs">Optional</span>
+          <span className="text-xxs text-text-paragraph">Optional</span>
         </div>
 
         <div className="flex flex-col gap-2">
           <Progress
             value={currentCapacity}
-            className="relative w-full h-2"
+            className="relative h-2 w-full"
             indicatorColor={getProgressBarColor()}
           />
-          <span className="text-text-paragraph text-xxs">
+          <span className="text-xxs text-text-paragraph">
             {currentCapacity.toFixed(2)}% of project capacity used
           </span>
         </div>
-
-        {/* <UploadFileList /> */}
 
         {(uploadToApp.UploadedFiles.length !== 0 &&
           uploadToApp.uploadedTo === 'myFiles') ||
         filteredUploadFiles.length > 0 ? (
           <div className="grid grid-cols-2 gap-4">
-            {/* Render uploaded documents */}
+            {/* Render uploaded files */}
             {uploadToApp.UploadedFiles.map((item) => {
               return (
                 <UploadCard
@@ -231,17 +242,6 @@ const ProjectKnowledge = () => {
                 />
               );
             })}
-
-            {/* Render uploaded videos or audios */}
-            {filteredUploadFiles.map((file) => (
-              <UploadCardUI
-                key={file.id}
-                upload={file}
-                // callBackFunc={invalidateFiles}
-                uploadFrom="myFiles"
-                selectedProject={selectedProject || undefined}
-              />
-            ))}
 
             {selectedProject && (
               <ProjectFiles selectedProject={selectedProject} inMasonry />

@@ -31,7 +31,7 @@ export const getFileTypeIcon = (file: File) => {
   if (fileName.endsWith('.pdf'))
     return <Icon.File color="#3090FB" width={40} height={40} />;
   if (fileName.endsWith('.mp3') || fileName.endsWith('.wav'))
-    return <Icon.Audio3 className="w-10 h-10 text-orange-500" />;
+    return <Icon.Audio3 className="h-10 w-10 text-orange-500" />;
   if (fileName.match(/\.(mp4|mov)$/))
     return <Icon.Playlist width={40} height={38} color="#E05044" />;
   if (fileName.match(/\.(doc|docx|txt)$/))
@@ -50,14 +50,14 @@ export const getFileExtension = (fileName: string): string => {
 export const getFileTypeIcons = (fileName: string) => {
   const extension = getFileExtension(fileName).toLowerCase();
   if (extension === 'pdf')
-    return <Icon.File color="#3090FB" width={40} height={40} />;
+    return <Icon.File className="text-[#3090FB]" width={40} height={40} />;
   if (extension === 'mp3' || extension === 'wav')
-    return <Icon.Audio3 className="w-10 h-10 text-orange-500" />;
+    return <Icon.Audio3 className="h-10 w-10 text-orange-500" />;
   if (supportedFormats.includes(extension))
     return <Icon.Playlist width={40} height={40} color="#E05044" />;
   if (['doc', 'docx', 'txt'].includes(extension))
-    return <Icon.File color="#3090FB" width={40} height={40} />;
-  return <Icon.File color="#3090FB" width={40} height={40} />; // Default icon for unknown file types
+    return <Icon.File className="text-[#3090FB]" width={40} height={40} />;
+  return <Icon.File className="text-[#3090FB]" width={40} height={40} />; // Default icon for unknown file types
 };
 
 export const getFileTypeIconForAttachment = (type: string) => {
@@ -72,7 +72,7 @@ export const getFileTypeIconForAttachment = (type: string) => {
   if (audioFile.includes(type)) return <Icon.Audio3 className="w-full" />;
 
   if (videoFile.includes(type))
-    return <Icon.Video className="aspect-square w-full text-[#5000FF] " />;
+    return <Icon.Video className="aspect-square w-full text-[#5000FF]" />;
 
-  return <Icon.Unknown className="w-full aspect-auto fill-slate-900" />;
+  return <Icon.Unknown className="aspect-auto w-full fill-slate-900" />;
 };

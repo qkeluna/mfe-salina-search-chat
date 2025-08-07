@@ -23,10 +23,7 @@ const History = ({ chat, isChatHistoryLoading, chatHistoryRefetch }: Props) => {
   const containerRef = useRef(null);
 
   return (
-    <Flex
-      ref={containerRef}
-      className="h-[calc(100vh-108px)] break-words pl-4 pr-3"
-    >
+    <Flex ref={containerRef} className="break-words pl-4 pr-3">
       {isChatHistoryLoading ? (
         <div className="w-full bg-red-500/0">
           <LazyLoader />

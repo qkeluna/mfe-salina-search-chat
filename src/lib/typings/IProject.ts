@@ -79,6 +79,12 @@ export interface IUpdateProjectFilesRequestPayload {
   remove_files?: string[];
 }
 
+export interface IUpdateProjectNotesRequestPayload {
+  id: string;
+  add_notes?: string[];
+  remove_notes?: string[];
+}
+
 export interface IUpdateProjectRoomsRequestPayload {
   id: string;
   add_chat_rooms?: string[];

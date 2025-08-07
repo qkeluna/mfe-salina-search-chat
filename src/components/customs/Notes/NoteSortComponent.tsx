@@ -11,6 +11,8 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
+import { notesLang } from '@/lib/lang/notesLang';
+import { cn } from '@/lib/utils';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -47,51 +49,18 @@ const NoteSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
     }
   }, [searchParams, refetchFiles]);
 
-  // Array of sorting options available for notes
-  const notesSortlang = [
-    {
-      key: 'title-asc',
-      textValue: 'Title',
-      value: 'title-asc',
-      label: 'A-Z',
-    },
-    {
-      key: 'title-desc',
-      textValue: 'Title',
-      value: 'title-desc',
-      label: 'Z-A',
-    },
-    {
-      key: 'date-created-desc',
-      textValue: 'Date Created',
-      value: 'date-created-desc',
-      label: 'Latest',
-    },
-    {
-      key: 'date-created-asc',
-      textValue: 'Date Created',
-      value: 'date-created-asc',
-      label: 'Oldest',
-    },
-    {
-      key: 'date-updated-desc',
-      textValue: 'Date Updated',
-      value: 'date-updated-desc',
-      label: 'Last Updated',
-    },
-  ];
-
   return (
     <DropdownMenuContent className="w-auto">
       <DropdownMenuGroup>
-        {notesSortlang.map((item) => (
+        {notesLang.sort.map((item) => (
           <DropdownMenuItem
             id={`${item.value}-item-sort-notes`}
             key={item.value}
             textValue={item.value}
-            className={`cursor-pointer ${
-              activeSort === item.value ? 'bg-hover-main' : ''
-            }`}
+            className={cn(
+              'cursor-pointer',
+              activeSort === item.value && 'bg-hover-main',
+            )}
             onClick={() => {
               if (refetchFiles) {
                 refetchFiles();

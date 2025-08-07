@@ -5,6 +5,7 @@ import {
   IGetProjectRequestPayload,
   IGetProjectResponsePayload,
   IUpdateProjectFilesRequestPayload,
+  IUpdateProjectNotesRequestPayload,
   IUpdateProjectRequestPayload,
   IUpdateProjectRoomsRequestPayload,
 } from '@/lib/typings/IProject';
@@ -127,7 +128,7 @@ export const projectHistoryService = () => {
   };
 
   /**
-   * Update the files of a project
+   * Insert or remove files from a project
    * @param payload - The payload for updating the files of a project
    * @param payload.id - The id of the project
    * @param payload.add_files - The files to be added to the project
@@ -146,7 +147,26 @@ export const projectHistoryService = () => {
   };
 
   /**
-   * Update the chat rooms of a project
+   * Insert or remove notes from a project
+   * @param payload - The payload for updating the notes of a project
+   * @param payload.id - The id of the project
+   * @param payload.add_notes - The notes to be added to the project
+   * @param payload.remove_notes - The notes to be removed from the project
+   * @returns The updated project object
+   */
+  const updateProjectNotes = async (
+    payload: IUpdateProjectNotesRequestPayload,
+  ) => {
+    const response = await PUT({
+      url: BEBOT.PROJECTS.UPDATE_NOTES,
+      data: payload,
+    });
+
+    return response.data;
+  };
+
+  /**
+   * Insert or remove chat rooms from a project
    * @param payload - The payload for updating the chat rooms of a project
    * @param payload.id - The id of the project
    * @param payload.add_chat_rooms - The chat rooms to be added to the project
@@ -186,6 +206,7 @@ export const projectHistoryService = () => {
     getSingleProject,
     updateProject,
     updateProjectFiles,
+    updateProjectNotes,
     updateProjectRooms,
     deleteProject,
   };

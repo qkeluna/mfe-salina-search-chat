@@ -111,3 +111,30 @@ export const formatTimeAgoCompact = (baseDate: string | Date): string => {
   const years = differenceInYears(now, zonedDate);
   return `${years} ${years === 1 ? 'year' : 'years'} ago`;
 };
+
+// Display the date and time in 00:00:00 AM MM/DD/YYYY
+export const formatDateTime = (
+  input: string | Date,
+  timeZone?: string,
+): string => {
+  if (!input) return '';
+
+  const dateTime = typeof input === 'string' ? new Date(input) : input;
+
+  const time: string = dateTime.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+    timeZone,
+  });
+
+  const formattedDate: string = dateTime.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone,
+  });
+
+  return `${time} ${formattedDate}`;
+};

@@ -1,7 +1,6 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-restricted-syntax */
-import { IWordSegments } from '@/zustand/stores/videoStore';
 import {
   AUDIO_FILES,
   EXTENSION_NAME_REGEX,
@@ -431,7 +430,7 @@ export const getTotalPercentage = (parameters: number[]) => {
   const percentage = parameters.reduce((accumulator, value) => {
     return accumulator + value / parameters.length;
   }, 0);
-  return Math.floor(percentage);
+  return Math.min(Math.floor(percentage), 100); // max 100%
 };
 
 export const getActiveSortName = ({
@@ -796,31 +795,32 @@ export const isInMobileDevice = () => {
   return mobileDevices.some((device) => userAgent.match(device));
 };
 
-export const getActiveWordSegment = ({
-  time,
-  wordSegments,
-}: {
-  time: number;
-  wordSegments: IWordSegments[];
-}) => {
-  for (const segment of wordSegments) {
-    const start = timestampToSeconds(segment.timestamp_start);
-    const end = timestampToSeconds(segment.timestamp_end);
+/**
+ * Get the clean inner text of a div element
+ * @param parentRef - The ref object of the div element
+ * @returns The clean inner text of the div element
+ */
+export const getCleanInnerText = (
+  parentRef: React.RefObject<HTMLDivElement>,
+) => {
+  const original = parentRef?.current;
+  if (!original)
+    return {
+      content: '',
+      status: false,
+    };
 
-    // If the time matches the current segment
-    if (time >= start && time <= end) {
-      return segment;
+  const clone = original.cloneNode(true) as HTMLElement;
+
+  // Remove <a> tags with the footnote numbers to avoid copy text with href and footnote numbers
+  clone.querySelectorAll('a').forEach((a) => {
+    if (/^\d+$/.test(a.textContent || '')) {
+      a.remove();
     }
-  }
+  });
 
-  // If no match, return the next segment where the start time is in the future
-  // for (const segment of wordSegments) {
-  //   const start = timestampToSeconds(segment.timestamp_start);
-  //   if (time < start) {
-  //     return segment;
-  //   }
-  // }
-
-  // If there are no future segments, return an empty string
-  return null;
+  return {
+    content: clone.innerText,
+    status: true,
+  };
 };

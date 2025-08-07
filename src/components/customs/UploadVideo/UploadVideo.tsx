@@ -1,8 +1,8 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import { modalLang } from '@/lib/lang/modalLang';
-import { useEffect, useState } from 'react';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
+import { useEffect, useState } from 'react';
 import Heading from '../Typography/Heading';
 import FromComputer from './FromComputer';
 
@@ -29,14 +29,14 @@ const UploadVideo = ({
   }, []);
 
   return (
-    <div className="w-full py-4 px-4 pb-6 sm:px-6 xs:px-10 min-w-0">
+    <div className="xs:px-10 w-full min-w-0 px-4 py-4 pb-6 sm:px-6">
       {/* HEADINGS */}
       <div className="text-center">
-        <Heading level={3} className="text-center font-bold mb-2 text-[#000]">
+        <Heading level={3} className="mb-2 text-center font-bold text-[#000]">
           {modalLang.uploadFiles.heading}
         </Heading>
-        <div className="mt-4 mb-6">
-          <p className="text-sm text-[#697586CC] font-normal !m-0">
+        <div className="mb-6 mt-4">
+          <p className="!m-0 text-sm font-normal text-[#697586CC]">
             {modalLang.uploadFiles.subHeading}
           </p>
         </div>

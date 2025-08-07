@@ -66,7 +66,6 @@ const FromComputer = ({
     resetState,
     isVerifyingLink,
     setUploadToApp,
-    addUploadFile,
     uploadToApp,
     addUploadedFile,
   } = useUploadStore();
@@ -294,24 +293,19 @@ const FromComputer = ({
               };
             }
 
-            if (uploadFrom === 'myFiles') {
-              addUploadFile(upload);
-              resetState();
-              closeModal();
-              setLoading(true);
-            } else {
-              const uploadedFileProps = await convertFilesToUploadedFileProps([
-                upload.upload.file,
-              ]);
+            const uploadedFileProps = await convertFilesToUploadedFileProps([
+              upload.upload.file,
+            ]);
 
-              setUploadToApp({
-                UploadedFiles: uploadedFileProps,
-                uploadedTo: 'chat',
-                currentChatRoomId: chatroomIdFromParams || '',
-              });
-
-              setUploadVideoModalOpen(false);
-            }
+            setUploadToApp({
+              UploadedFiles: uploadedFileProps,
+              uploadedTo: uploadFrom || 'chat',
+              currentChatRoomId: chatroomIdFromParams || '',
+            });
+            resetState();
+            closeModal();
+            setLoading(true);
+            setUploadVideoModalOpen(false);
           },
         },
       );
@@ -348,7 +342,7 @@ const FromComputer = ({
         <div
           id="from-computer-div"
           className={cn(
-            'w-full mb-2 cursor-pointer rounded-lg border p-4 transition-colors hover:border-primary-500 border-stroke-card group',
+            'group mb-2 w-full cursor-pointer rounded-lg border border-stroke-card p-4 transition-colors hover:border-primary-500',
             dragging && 'border-primary-500',
             uploadFrom === 'chat' && 'p-1',
           )}

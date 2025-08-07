@@ -11,6 +11,7 @@ import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { toastLang } from '@/lib/lang/toastLang';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import { useLocation } from 'react-router-dom';
 import useMoveTime from './useMoveTime';
 
 interface Props {
@@ -23,6 +24,8 @@ interface Props {
   customH2?: any;
   customH3?: any;
   customH4?: any;
+  customH5?: any;
+  customH6?: any;
   customTable?: any;
   customTh?: any;
   customTd?: any;
@@ -30,6 +33,7 @@ interface Props {
   customCode?: string;
   customPre?: string;
   customUl?: string;
+  customStrong?: string;
 }
 
 export type ChildrenProps = {
@@ -38,6 +42,30 @@ export type ChildrenProps = {
   href?: string | undefined;
 };
 
+/**
+ * Creates markdown elements with customizable styles.
+ * Accepts various customization options for different HTML elements.
+ *
+ * @param {Object} params - The customization parameters.
+ * @param {string} [params.id] - An optional identifier.
+ * @param {string} [params.customP] - Custom styles for paragraph elements.
+ * @param {string} [params.customA] - Custom styles for anchor elements.
+ * @param {string} [params.customH1] - Custom styles for H1 elements.
+ * @param {string} [params.customeOl] - Custom styles for ordered lists.
+ * @param {string} [params.customLi] - Custom styles for list items.
+ * @param {string} [params.customH2] - Custom styles for H2 elements.
+ * @param {string} [params.customH3] - Custom styles for H3 elements.
+ * @param {string} [params.customH4] - Custom styles for H4 elements.
+ * @param {string} [params.customH5] - Custom styles for H5 elements.
+ * @param {string} [params.customH6] - Custom styles for H6 elements.
+ * @param {string} [params.customPre] - Custom styles for preformatted text.
+ * @param {string} [params.customCode] - Custom styles for code elements.
+ * @param {string} [params.customUl] - Custom styles for unordered lists.
+ * @param {string} [params.customTable] - Custom styles for tables.
+ * @param {string} [params.customTh] - Custom styles for table header cells.
+ * @param {string} [params.customTd] - Custom styles for table data cells.
+ * @param {string} [params.customStrong] - Custom styles for strong elements.
+ */
 export const markDownElements: any = ({
   id,
   customP,
@@ -48,13 +76,19 @@ export const markDownElements: any = ({
   customH2,
   customH3,
   customH4,
+  customH5,
+  customH6,
   customPre,
   customCode,
   customUl,
   customTable,
   customTh,
   customTd,
+  customStrong,
 }: Props) => {
+  const { pathname } = useLocation();
+  const isMakeWithAi = pathname.includes('makewithai');
+
   return {
     pre: ({ children, ...props }: ChildrenProps) => {
       return (
@@ -62,7 +96,6 @@ export const markDownElements: any = ({
           className={cn('relative text-text-paragraph', customPre)}
           {...props}
         >
-          {/* <CustomPreTag customPre={cn('', customPre)} children={children} /> */}
           {children}
         </pre>
       );
@@ -71,30 +104,23 @@ export const markDownElements: any = ({
       return (
         <p
           className={cn(
-            'whitespace-pre-line break-words text-sm leading-[1.8] my-2 text-text-paragraph',
+            'my-2 whitespace-pre-line break-words text-sm leading-[1.8] text-text-paragraph',
             customP,
+            isMakeWithAi && 'text-default my-0',
           )}
           {...props}
         >
           {children}
         </p>
-        // <p
-        //   className={cn(
-        //     'mb-2 line whitespace-wrap break-words text-[14px] font-normal leading-relaxed',
-        //     customP,
-        //   )}
-        //   {...props}
-        // >
-        //   {children}
-        // </p>
       );
     },
     li: ({ children, ...props }: ChildrenProps) => {
       return (
         <li
           className={cn(
-            'ml-3 text-[14px] whitespace-normal mt-4 text-text-paragraph',
+            'ml-3 mt-4 whitespace-normal text-[14px] text-text-paragraph',
             customLi,
+            isMakeWithAi && 'text-default ml-5 list-disc whitespace-normal',
           )}
           {...props}
         >
@@ -104,7 +130,11 @@ export const markDownElements: any = ({
     },
     ul: ({ children, ...props }: ChildrenProps) => (
       <ul
-        className={cn('list-disc ml-5 mt-4 mb-2 text-text-paragraph', customUl)}
+        className={cn(
+          'mb-2 ml-5 mt-4 list-disc text-text-paragraph',
+          customUl,
+          isMakeWithAi && 'text-default ml-5 list-disc whitespace-normal',
+        )}
         {...props}
       >
         {children}
@@ -113,8 +143,9 @@ export const markDownElements: any = ({
     ol: ({ children, ...props }: ChildrenProps) => (
       <ol
         className={cn(
-          'list-decimal ml-5 mt-4 mb-2 text-text-paragraph',
+          'ml-5 list-decimal whitespace-normal text-text-paragraph',
           customeOl,
+          isMakeWithAi && 'text-default ml-5 list-decimal',
         )}
         {...props}
       >
@@ -123,21 +154,39 @@ export const markDownElements: any = ({
     ),
     h1: ({ children, ...props }: ChildrenProps) => {
       return (
-        <h1 className={cn('my-1 text-text-paragraph', customH1)} {...props}>
+        <h1
+          className={cn(
+            'text-4xl font-extrabold tracking-tight text-text-paragraph lg:text-5xl',
+            customH1,
+          )}
+          {...props}
+        >
           {children}
         </h1>
       );
     },
     h2: ({ children, ...props }: ChildrenProps) => {
       return (
-        <h2 className={cn('my-1 text-text-paragraph', customH2)} {...props}>
+        <h2
+          className={cn(
+            'text-[1.25rem] font-semibold tracking-tight text-text-paragraph first:mt-0',
+            customH2,
+          )}
+          {...props}
+        >
           {children}
         </h2>
       );
     },
     h3: ({ children, ...props }: ChildrenProps) => {
       return (
-        <h3 className={cn('my-1 text-text-paragraph', customH3)} {...props}>
+        <h3
+          className={cn(
+            'text-xl font-semibold tracking-tight text-text-paragraph',
+            customH3,
+          )}
+          {...props}
+        >
           {children}
         </h3>
       );
@@ -145,16 +194,41 @@ export const markDownElements: any = ({
     h4: ({ children, ...props }: ChildrenProps) => {
       return (
         <h4
-          className={cn('mb-6 leading-[1.5rem] text-text-paragraph', customH4)}
+          className={cn(
+            'text-lg font-semibold tracking-tight text-text-paragraph',
+            customH4,
+          )}
           {...props}
         >
           {children}
         </h4>
       );
     },
+    h5: ({ children, ...props }: ChildrenProps) => (
+      <h5
+        className={cn(
+          'text-lg font-semibold tracking-tight text-text-paragraph',
+          customH5,
+        )}
+        {...props}
+      >
+        {children}
+      </h5>
+    ),
+    h6: ({ children, ...props }: ChildrenProps) => (
+      <h6
+        className={cn(
+          'text-base font-semibold tracking-tight text-text-paragraph',
+          customH6,
+        )}
+        {...props}
+      >
+        {children}
+      </h6>
+    ),
     a: ({ children, ...props }: ChildrenProps) => {
       const { href } = props;
-      const { handleMoveTime } = useMoveTime();
+      const { jumpTime } = useMoveTime();
       const { setIsVideoPlaying, setShowPip, showVideo } = videoPlayerStore([
         'setIsVideoPlaying',
         'setShowPip',
@@ -171,7 +245,7 @@ export const markDownElements: any = ({
         'setActivePdfID',
         'activePdfID',
         'setShowMakeWithAiContent',
-        "setActiveIcon"
+        'setActiveIcon',
       ]);
       const { getURL } = bebotUploadService();
 
@@ -180,26 +254,13 @@ export const markDownElements: any = ({
         return (
           <div
             className={cn(
-              'ml-1 mb-2 text-[#27286D] w-fit hover:text-white font-medium text-xs cursor-pointer bg-gray-500 hover:bg-primary-500/60 px-1 rounded-full inline-block',
+              'mb-2 ml-1 inline-block w-fit cursor-pointer rounded-full bg-gray-500 px-1 text-xs font-medium text-[#27286D] hover:bg-primary-500/60 hover:text-white',
             )}
             id="footnote-video"
             onMouseDown={() => {
               setIsVideoPlaying(false);
-              // setVideoPlayer({
-              //   ...videoPlayer,
-              //   videoIsPlaying: false,
-              // });
             }}
             onMouseUp={async () => {
-              // const searchParamsUrl = new URLSearchParams(href);
-              // const processIdFormUrl = searchParamsUrl.get('file_id');
-              // if (processIdFormUrl !== videoDetails?._id) {
-              //   await videoInfo({
-              //     processId: processIdFormUrl!,
-              //     stopProcess: true,
-              //   });
-              // }
-
               setTimeout(() => {
                 if (showVideo === true) {
                   setShowPip(false);
@@ -208,13 +269,9 @@ export const markDownElements: any = ({
                   setShowPip(true);
                 }
                 setIsVideoPlaying(true);
-                // setVideoPlayer({
-                //   ...videoPlayer,
-                //   videoIsPlaying: true,
-                // });
 
-                handleMoveTime({ time: Number(timeStart[0]), isPlaying: true });
-              }, 200);
+                jumpTime({ time: Number(timeStart[0]), playVideo: true });
+              }, 100);
             }}
             {...props}
           >
@@ -247,7 +304,6 @@ export const markDownElements: any = ({
 
           setShowPdfViewer(true);
           setShowMakeWithAiContent(false);
-
           try {
             const response = await getURL(params);
             setActivePdfID({ file: response.data[0], page });
@@ -266,17 +322,12 @@ export const markDownElements: any = ({
         return (
           <div className="inline-block" id="footnote-file">
             <div
-              className="text-[#1462EC] hover:text-[#1462EC]/60 w-fit ml-1.5  flex items-center justify-center font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full"
+              className="ml-1.5 cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#DFDFDF]/80"
               onMouseDown={() => {
                 setIsVideoPlaying(false);
-                // setVideoPlayer({
-                //   ...videoPlayer,
-                //   videoIsPlaying: false,
-                // });
               }}
               onMouseUp={() => handleReferenceClick(href)}
               // @ts-ignore
-              // disabled={isClickDisabled}
               {...props}
             >
               {children}
@@ -285,10 +336,40 @@ export const markDownElements: any = ({
         );
       }
 
+      if (href?.includes('salina')) {
+        const timeStart = extractTimestampStart([href]);
+        return (
+          <div
+            className={cn(
+              'mb-2 ml-1.5 inline-block w-fit cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60',
+            )}
+            id="footnote-video"
+            onMouseDown={() => {
+              setIsVideoPlaying(false);
+            }}
+            onMouseUp={async () => {
+              setTimeout(() => {
+                setShowPip(true);
+                setShowPdfViewer(false);
+                setIsVideoPlaying(true);
+
+                jumpTime({
+                  time: Number(timeStart[0]),
+                  playVideo: true,
+                });
+              }, 200);
+            }}
+            {...props}
+          >
+            {children}
+          </div>
+        );
+      }
+
       return (
         <a
           className={cn(
-            'mb-2 text-[#1462EC] hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full',
+            'ml-1.5 cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#DFDFDF]/80',
             customA,
           )}
           target="_blank"
@@ -298,9 +379,21 @@ export const markDownElements: any = ({
         </a>
       );
     },
+    strong: ({ children, ...props }: ChildrenProps) => (
+      <strong
+        className={cn(
+          'text-xs !font-semibold',
+          customStrong,
+          isMakeWithAi && 'text-default !font-semibold',
+        )}
+        {...props}
+      >
+        {children}
+      </strong>
+    ),
     sup: ({ children, ...props }: ChildrenProps) => (
       <sub
-        className="text-[#1462EC] hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full"
+        className="cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60"
         {...props}
       >
         {children}
@@ -308,7 +401,7 @@ export const markDownElements: any = ({
     ),
     sub: ({ children, ...props }: ChildrenProps) => (
       <sub
-        className="text-[#1462EC] hover:text-[#1462EC]/60 font-medium text-xs cursor-pointer bg-[#DFDFDF] hover:bg-hover-icon px-1 rounded-full"
+        className="cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60"
         {...props}
       >
         {children}
@@ -325,7 +418,7 @@ export const markDownElements: any = ({
           inline={isInline}
           chatId={id}
           className={cn(
-            'scrollbar border-none bg-[#e7ebef] custom-code',
+            'scrollbar custom-code border-none bg-[#e7ebef]',
             customCode,
           )}
           {...props}
@@ -335,7 +428,10 @@ export const markDownElements: any = ({
       );
     },
     blockquote: ({ children, ...props }: ChildrenProps) => (
-      <blockquote className="pl-6 mt-6 italic border-l-2 " {...props}>
+      <blockquote
+        className="text-default mt-6 border-l-2 pl-6 italic"
+        {...props}
+      >
         {children}
       </blockquote>
     ),

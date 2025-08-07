@@ -1,11 +1,19 @@
+import AddNotesModal from '@/components/customs/Notes/AddNotesModal';
 import ProjectKnowledge from '@/components/customs/Projects/ProjectKnowledge';
 import Heading from '@/components/customs/Typography/Heading';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { Outlet, useLocation, useParams } from 'react-router-dom';
 
 const ProjectsHomepage = () => {
   const location = useLocation();
   const { id } = useParams();
+
+  const { openNotesModal, setOpenNotesModal } = useProjectStore([
+    'openNotesModal',
+    'setOpenNotesModal',
+  ]);
 
   const isWorkspace = location.pathname.includes('/chats/projects/') && id;
 
@@ -36,6 +44,17 @@ const ProjectsHomepage = () => {
       </div>
 
       {isWorkspace && <ProjectKnowledge />}
+
+      <Dialog
+        open={openNotesModal}
+        onOpenChange={(open) => {
+          setOpenNotesModal(open);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] max-w-6xl border-stroke-card px-0 pb-0">
+          <AddNotesModal />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

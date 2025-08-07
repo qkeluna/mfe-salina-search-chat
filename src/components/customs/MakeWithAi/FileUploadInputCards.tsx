@@ -137,13 +137,13 @@ const FileUploadInputCards = ({ item, index }: Props) => {
       {progressBar !== 100 && videoFileTypeChecker(item?.name) ? (
         <div
           key={`upload-file-card-${item.name}`}
-          className="flex flex-col gap-1 p-2 border border-stroke-card bg-white mt-2 rounded-md max-w-[300px]"
+          className="mt-2 flex max-w-[300px] flex-col gap-1 rounded-md border border-stroke-card bg-input-and-foreground-main p-2"
         >
           <div className="flex items-start gap-2">
             <span>{getFileTypeIcons(item.name)}</span>
 
-            <div className="relative flex flex-col w-full text-xs font-semibold">
-              <p className="break-all line-clamp-1">
+            <div className="relative flex w-full flex-col text-xs font-semibold">
+              <p className="line-clamp-1 break-all">
                 {removeFileExtension(item.name)}
               </p>
 
@@ -161,11 +161,11 @@ const FileUploadInputCards = ({ item, index }: Props) => {
 
           {isFileUploadProgressError ? (
             <div className="flex items-center justify-between">
-              <div className="flex gap-1.5 ml-1">
+              <div className="ml-1 flex gap-1.5">
                 <div className="text-xs text-red-500">Upload Failed</div>
                 <HoverCard>
                   <HoverCardTrigger asChild>
-                    <div className="w-4 h-4 p-0 m-0 ">
+                    <div className="m-0 h-4 w-4 p-0">
                       <Icon.InfoCircleFilled
                         height={16}
                         width={16}
@@ -174,14 +174,14 @@ const FileUploadInputCards = ({ item, index }: Props) => {
                       />
                     </div>
                   </HoverCardTrigger>
-                  <HoverCardContent className="px-2 py-1 w-80" align="start">
+                  <HoverCardContent className="w-80 px-2 py-1" align="start">
                     {videoStatusMessage || fileErrorMessage}
                   </HoverCardContent>
                 </HoverCard>
               </div>
               <div
                 className={cn(
-                  'text-xs cursor-pointer text-red-500 underline',
+                  'cursor-pointer text-xs text-red-500 underline',
                   isFileDeleting && 'pointer-events-none opacity-50',
                 )}
                 onClick={() => {
@@ -196,7 +196,7 @@ const FileUploadInputCards = ({ item, index }: Props) => {
               </div>
             </div>
           ) : (
-            <div className="flex flex-col w-full">
+            <div className="flex w-full flex-col">
               <div className="flex items-center justify-between px-1">
                 <ProgressBar
                   className="border-none"
@@ -217,15 +217,15 @@ const FileUploadInputCards = ({ item, index }: Props) => {
       ) : (
         <div
           key={`upload-file-card-${item.name}`}
-          className="flex flex-col gap-1 p-2 border border-stroke-card bg-background-main border-stroke-card text-text-paragraph mt-2 rounded-md max-w-[300px]"
+          className="mt-2 flex max-w-[300px] flex-col gap-1 rounded-md border border-stroke-card bg-background-main p-2"
           onMouseEnter={() => setHandleHover(true)}
           onMouseLeave={() => setHandleHover(false)}
         >
           <div className="flex items-start gap-2">
             <span>{getFileTypeIcons(item.name)}</span>
 
-            <div className="relative flex flex-col w-full text-xs font-semibold">
-              <p className="break-all line-clamp-1">
+            <div className="relative flex w-full flex-col text-xs font-semibold">
+              <p className="line-clamp-1 break-all">
                 {removeFileExtension(item.name)}
               </p>
 
@@ -242,9 +242,9 @@ const FileUploadInputCards = ({ item, index }: Props) => {
 
             <div
               className={cn(
-                'cursor-pointer ',
+                'cursor-pointer',
                 isFileDeleting && 'pointer-events-none opacity-50',
-                handleHover && 'bg-gray-200 duration-300 rounded-full',
+                handleHover && 'rounded-full bg-gray-200 duration-300',
               )}
               onClick={() => {
                 if (videoFileTypeChecker(item?.name)) {

@@ -139,10 +139,13 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
           setRefetchSingleProject(true);
           queryClient.invalidateQueries('infinite_projects');
 
+          const description =
+            selectedFiles.length > 1 ? 'Files have been' : 'File has been';
+
           toast({
             variant: 'success',
             title: toastLang.success,
-            description: 'Files have been added to the project',
+            description: `${description} added to the project`,
             duration: 3000,
           });
         },
@@ -194,18 +197,18 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
   }, [tabs]);
 
   return (
-    <div className="w-full pt-4 max-h-[85vh]">
+    <div className="max-h-[85vh] w-full pt-4">
       <div className="sticky top-0 z-50 space-y-6 bg-background-main text-text-paragraph">
         {/* HEADINGS */}
         <div className="flex gap-6 px-8">
-          <h1 className="text-start font-semibold text-[24px]">
+          <h1 className="text-start text-[24px] font-semibold">
             Select a file
           </h1>
           <Searchbar />
           <br />
         </div>
         {/* Tabs */}
-        <div className="relative px-8 border-b border-stroke-card">
+        <div className="relative border-b border-stroke-card px-8">
           <div className="flex gap-8 pt-2">
             {tabs.map((tab, index) => (
               <button
@@ -213,7 +216,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
                 ref={(el) => {
                   tabRefs.current[index] = el;
                 }}
-                className={`cursor-pointer pb-2 px-2 text-sm ${
+                className={`cursor-pointer px-2 pb-2 text-sm ${
                   activeTab === tab.id ? 'text-primary-500' : ''
                 }`}
                 onClick={() => setActiveTab(tab.id)}
@@ -225,7 +228,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
 
           {tabWidths.length > 0 && (
             <motion.div
-              className="absolute bottom-0 left-4 h-0.5 bg-primary-500 mx-4"
+              className="absolute bottom-0 left-4 mx-4 h-0.5 bg-primary-500"
               initial={{ width: tabWidths[getTabIndex()], x: 0 }}
               animate={{
                 width: tabWidths[getTabIndex()],
@@ -243,7 +246,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
             <DropdownSort
               buttonClassName="border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
               buttonChildClass="flex-row-reverse gap-1"
-              icon={<CaretDownIcon className="w-4 h-4 ml-auto opacity-50" />}
+              icon={<CaretDownIcon className="ml-auto h-4 w-4 opacity-50" />}
               name={
                 getActiveSortName({
                   menuItems: myFilesLang.fileTypes,
@@ -257,7 +260,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
           <div>
             <DropdownSort
               icon={
-                <Icon.SortIcon className="w-[16px] h-[16px] flex-shrink-0 mr-auto" />
+                <Icon.SortIcon className="mr-auto h-[16px] w-[16px] flex-shrink-0" />
               }
               innerChildClass="mr-auto block"
               disabled={!singleFile.hasFiles}
@@ -274,13 +277,13 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
         </div>
       </div>
       {/* Folders */}
-      <div className="px-8 mt-4 h-[55vh] overflow-scroll overflow-x-hidden scrollbar">
+      <div className="scrollbar mt-4 h-[55vh] overflow-scroll overflow-x-hidden px-8">
         {folderId ? (
-          <div className="space-y-4 ">
+          <div className="space-y-4">
             <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
-                icon={<Icon.Back className="w-4 h-4" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
+                icon={<Icon.Back className="h-4 w-4" />} // <ArrowDownHalfTriangle className="w-[1.3rem] rotate-90" />
                 id="my-files-modal-back-button"
                 className=""
                 size="sm"
@@ -294,7 +297,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
                   );
                 }}
               />
-              <p className="truncate max-w-[20rem] text-lg font-semibold cursor-default bg-red-500/0 ">
+              <p className="max-w-[20rem] cursor-default truncate bg-red-500/0 text-lg font-semibold">
                 {folder.folderName}
               </p>
             </div>
@@ -312,10 +315,10 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
       </div>
 
       {selectedFiles.length > 0 && (
-        <div className="fixed bottom-0 flex justify-between w-full px-8 py-4 bg-background-main border-t border-stroke-card text-text-paragraph">
+        <div className="fixed bottom-0 flex w-full justify-between border-t border-stroke-card bg-background-main px-8 py-4 text-text-paragraph">
           <div className="flex items-center gap-2 font-semibold">
             <button onClick={() => setSelectedFiles([])}>
-              <Icon.Close className="size-4 " />
+              <Icon.Close className="size-4" />
             </button>
             <p>
               {selectedFiles.length}{' '}
@@ -326,7 +329,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
             <Button
               size="sm"
               variant="outline"
-              className="bg-background-main text-text-paragraph border-stroke-card hover:bg-hover-main hover:text-text-paragraph"
+              className="border-stroke-card bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
               onClick={() => setSelectedFiles([])}
             >
               Cancel

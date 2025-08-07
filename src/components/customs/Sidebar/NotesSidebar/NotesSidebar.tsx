@@ -132,7 +132,7 @@ const TranscriptNotes = () => {
       )}
     >
       {isNotesClicked ? (
-        <div className="h-full">
+        <div className="flex h-full flex-col gap-4">
           <TooltipWrapper
             side="right"
             content={isProcessing ? 'Note is Saving...' : 'Back'}
@@ -148,7 +148,7 @@ const TranscriptNotes = () => {
               <Icon.Back className="size-4 text-icon-main" />
             </Button>
           </TooltipWrapper>
-          <div className="h-full pl-4">
+          <div className="min-h-0 flex-1 pl-4">
             <ActiveNoteCard noteid={activeNoteId} />
           </div>
         </div>
@@ -213,7 +213,7 @@ const TranscriptNotes = () => {
               </div>
             </div>
           </div>
-          <div className="scrollbar h-full border-t border-stroke-card px-6 pb-2 pt-6">
+          <div className="scrollbar h-[calc(100vh-130px)] border-t border-stroke-card px-6 pb-2 pt-6">
             <AllNotes />
           </div>
         </div>

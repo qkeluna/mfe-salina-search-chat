@@ -4,6 +4,7 @@ import {
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
 import { myFilesLang } from '@/lib/lang/myFilesLang';
+import { cn } from '@/lib/utils';
 import { useSearchParams } from 'react-router-dom';
 
 type FilesSortComponentPrps = {
@@ -22,9 +23,10 @@ const FilesSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
             id={`${item.value}-button-files-sort`}
             key={item.value}
             textValue={item.value}
-            className={`cursor-pointer ${
-              activeSort === item.value ? 'bg-home-card' : ''
-            }`}
+            className={cn(
+              'cursor-pointer',
+              activeSort === item.value && 'bg-home-card',
+            )}
             onClick={() => {
               if (refetchFiles) {
                 refetchFiles();
@@ -35,37 +37,13 @@ const FilesSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
                   prevParams.set('sort', item.value);
                   return prevParams;
                 },
-                { replace: true }
+                { replace: true },
               );
             }}
           >
             {item.label}
           </DropdownMenuItem>
         ))}
-        {/* for submemu */}
-
-        {/* <DropdownMenuSub>
-          <DropdownMenuSubTrigger>Top</DropdownMenuSubTrigger>
-          <DropdownMenuPortal>
-            <DropdownMenuSubContent>
-              {TOP_SORT_ITEM.map((item) => (
-                <DropdownMenuItem
-                  key={item.value}
-                  textValue={item.value}
-                  className={`cursor-pointer ${
-                    activeSort === item.value ? 'bg-[#f1f5f9]' : ''
-                  }`}
-                  onClick={() => {
-                    // setSortLabel(item.label);
-                    setSearchParams({ sort: item.value });
-                  }}
-                >
-                  {item.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuPortal>
-        </DropdownMenuSub> */}
       </DropdownMenuGroup>
     </DropdownMenuContent>
   );

@@ -193,7 +193,7 @@ const NewChatBar = ({
 
   const handleFocus = () => {
     setIsMessageBarFocused(true);
-    textareaRef.current?.focus();
+    // textareaRef.current?.focus();
   };
 
   const handleBlur = () => {

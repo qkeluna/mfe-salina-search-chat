@@ -5,6 +5,7 @@ import { emptyDashboardLang } from '@/lib/lang/emptyDashboardLang';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
+import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { useLocation, useParams } from 'react-router-dom';
 
@@ -12,14 +13,16 @@ interface Props {
   create?: () => void;
   isLoading?: boolean;
   type?: 'chat' | 'files';
+  className?: string;
 }
 
-const EmptyDashboard = ({ create, isLoading, type }: Props) => {
+const EmptyDashboard = ({ create, isLoading, type, className }: Props) => {
   const location = useLocation();
   const { setAddToChatroomOpen } = useChatDashboardStore();
   const { setIsCreateProjectModalOpen } = useProjectStore([
     'setIsCreateProjectModalOpen',
   ]);
+  const { setCurrentTab } = useMakeWithAiStore();
   const currentPath = location.pathname;
 
   const { collection, id } = useParams();
@@ -41,12 +44,14 @@ const EmptyDashboard = ({ create, isLoading, type }: Props) => {
         return type === 'chat'
           ? emptyDashboardLang.Page.Chats
           : emptyDashboardLang.Page.Files;
+      case '/chats/document/makewithai':
+        return emptyDashboardLang.Page.MakeWithAi;
       default:
         return {
           heading: 'No items found',
           label: 'You don’t have any items yet, start creating some.',
           cta: '',
-          icon: <Icon.Folder className="text-[#050505] stroke-[#050505]" />,
+          icon: <Icon.Folder className="stroke-[#050505] text-[#050505]" />,
         };
     }
   };
@@ -54,9 +59,14 @@ const EmptyDashboard = ({ create, isLoading, type }: Props) => {
   const emptyMessage = getEmptyMessage();
 
   return (
-    <div className="flex items-center justify-center flex-col gap-4 w-full h-full mt-16 text-text-paragraph">
-      <div className="p-7 rounded-full bg-[#ECECEC]">{emptyMessage.icon}</div>
-      <div className="flex flex-col gap-2 items-center">
+    <div
+      className={cn(
+        'mt-16 flex h-full w-full flex-col items-center justify-center gap-4 text-text-paragraph',
+        className,
+      )}
+    >
+      <div className="rounded-full bg-[#ECECEC] p-7">{emptyMessage.icon}</div>
+      <div className="flex flex-col items-center gap-2">
         <p
           className={cn(
             'font-semibold',
@@ -97,13 +107,17 @@ const EmptyDashboard = ({ create, isLoading, type }: Props) => {
                   new CustomEvent('trigger-add-files-dropdown'),
                 );
               }
+              // Set the active tab to All to view all agents
+              else if (currentPath === '/chats/document/makewithai') {
+                setCurrentTab('all');
+              }
               // Redirect to home if on any other route
               else {
                 window.location.href = MAIN_ROUTES.HOME;
               }
             }}
             className={cn(
-              'text-primary-500 font-semibold underline cursor-pointer text-center',
+              'cursor-pointer text-center font-semibold text-primary-500 underline',
               isLoading && 'pointer-events-none opacity-50',
             )}
           >

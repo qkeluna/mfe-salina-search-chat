@@ -45,6 +45,7 @@ import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { fetchFile, toBlobURL } from '@ffmpeg/util';
 import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -254,7 +255,6 @@ const UploadCard = ({
         response.presigned_url,
         setchunckParts,
       ).then((value) => {
-        console.log('Chunking upload response', value);
         settotalChunkSize(value);
         setfileuploadstatus((prev) => ({
           ...prev,
@@ -402,13 +402,13 @@ const UploadCard = ({
       });
 
       // deleteFileAttachment(index);
-    } catch (error) {
-      // const { message } = extractServerErrorMessage(error);
-      // toast({
-      //   variant: "destructive",
-      //   title: toastLang.error,
-      //   description: message,
-      // });
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: toastLang.error,
+        description: error.response?.data?.message || errorLang.tryAgain,
+        duration: 3000,
+      });
     }
   };
 
@@ -778,14 +778,6 @@ const UploadCard = ({
     ]);
   };
 
-  // Get display text for the progress bar for project uploads
-  const getDisplayText = () => {
-    if (getProgressBarPercentage() < 100) {
-      return `${getProgressBarPercentage()}%`;
-    }
-    return 'Adding to project...';
-  };
-
   // * handle situations after upload
   const handleFinishedUpload = async () => {
     if (isUploaded) {
@@ -1068,9 +1060,6 @@ const UploadCard = ({
 
   useEffect(() => {
     crossOriginIsolationCheckerWorker.onmessage = (event) => {
-      console.log({ crossOriginIsolated: event.data });
-      console.log({ event });
-
       if (!event.data) {
         toast({
           variant: 'destructive',
@@ -1084,52 +1073,86 @@ const UploadCard = ({
   }, []);
 
   if (uploadFrom === 'myFiles') {
+    const isUploading = getProgressBarPercentage() < 100;
+    const title = isUploading ? displayCurrentStatus : upload.title;
+
     return (
       <div className="flex h-[100px] flex-col gap-3 rounded-lg border border-stroke-main bg-input-and-foreground-main p-4">
-        <div className="flex flex-col">
-          <p
-            className="truncate text-xs font-medium text-text-paragraph"
-            title={upload.title}
+        <div className={cn('flex flex-col', !isUploaded && 'gap-4')}>
+          <div
+            className={cn(
+              'relative max-h-8 overflow-hidden',
+              !isUploaded && 'max-h-9 min-h-9',
+            )}
           >
-            {upload.title}
-          </p>
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={title}
+                initial={{ y: 8, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -8, opacity: 0 }}
+                transition={{ duration: 0.35 }}
+                className="line-clamp-2 w-full text-xs font-medium leading-tight text-text-paragraph"
+                title={title}
+              >
+                {title}
+              </motion.p>
+            </AnimatePresence>
+          </div>
 
-          <span className="text-xxs text-placeholder-dark">
-            {upload.type === 'file'
-              ? `${bytesToMB(upload.file.size)}MB`
-              : 'Uploading'}
-          </span>
+          {upload.type === 'file' && isUploaded && (
+            <span className="text-xxs text-placeholder-dark">
+              {`${bytesToMB(upload.file.size)}MB`}
+            </span>
+          )}
 
-          {getProgressBarPercentage() < 100 && (
-            <div className="mt-1 h-1 w-full rounded-full bg-stroke-main">
-              <div
-                className="h-1 rounded-full bg-icon-main transition-all duration-300"
-                style={{ width: `${getProgressBarPercentage()}%` }}
-              />
+          {!isUploaded ? (
+            <div className="flex items-center gap-2">
+              <div className="h-1 flex-1 rounded-full bg-stroke-main">
+                <div
+                  className="h-1 rounded-full bg-icon-main transition-all duration-300"
+                  style={{
+                    width: `${Math.min(getProgressBarPercentage(), 100)}%`,
+                  }}
+                />
+              </div>
+              <p className="whitespace-nowrap text-xxs text-text-paragraph">
+                {`${Math.min(getProgressBarPercentage(), 100)}%`}
+              </p>
+              <TooltipWrapper side="bottom" content="Delete">
+                <Button
+                  id={`trash-project-button-${upload.id}`}
+                  variant="ghost"
+                  className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
+                  onClick={() => {
+                    handleAbortUpload();
+                    handleFilterUploads();
+                  }}
+                >
+                  <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
+                </Button>
+              </TooltipWrapper>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xxs text-text-paragraph">
+                Adding to project...
+              </p>
+              <TooltipWrapper side="bottom" content="Delete">
+                <Button
+                  id={`trash-project-button-${upload.id}`}
+                  variant="ghost"
+                  className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
+                  onClick={() => {
+                    handleAbortUpload();
+                    handleFilterUploads();
+                  }}
+                >
+                  <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
+                </Button>
+              </TooltipWrapper>
             </div>
           )}
-        </div>
-
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xxs text-text-paragraph">
-            {getDisplayText()}
-          </span>
-
-          <div className="flex items-center gap-1">
-            <TooltipWrapper side="bottom" content="Delete">
-              <Button
-                id={`trash-project-button-${upload.id}`}
-                variant="ghost"
-                className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
-                onClick={() => {
-                  handleAbortUpload();
-                  handleFilterUploads();
-                }}
-              >
-                <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
-              </Button>
-            </TooltipWrapper>
-          </div>
         </div>
       </div>
     );

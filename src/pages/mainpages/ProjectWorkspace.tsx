@@ -91,10 +91,15 @@ const ProjectWorkspace = () => {
           setRefetchSingleProject(true);
           queryClient.invalidateQueries('infinite_projects');
 
+          const description =
+            selectedProject.chat_rooms.length > 1
+              ? 'Chatrooms have been'
+              : 'Chatroom has been';
+
           toast({
             variant: 'success',
             title: toastLang.success,
-            description: 'File has been removed from the project',
+            description: `${description} removed from the project`,
             duration: 3000,
           });
         },

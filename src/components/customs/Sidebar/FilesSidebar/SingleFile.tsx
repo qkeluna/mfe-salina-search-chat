@@ -5,7 +5,6 @@
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import { Badge } from '@/components/ui/badge';
-import { useTheme } from '@/providers/ThemeProvider';
 import { toast } from '@/components/ui/use-toast';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { uploadProgressService } from '@/dataServices/bebot/uploadProgress';
@@ -20,7 +19,9 @@ import { chatLang } from '@/lib/lang/chatLang';
 import { UPLOAD_LANG } from '@/lib/lang/uploadLang';
 import { videoType } from '@/lib/static/videoType';
 import { IFilesSideBar } from '@/lib/typings/IFile';
-import { cn } from '@/lib/utils';
+import { cn, formatDateTime } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -31,7 +32,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { MdErrorOutline } from 'react-icons/md';
 import { useMutation } from 'react-query';
 import { useLocation } from 'react-router-dom';
-import { useWebSocket } from '@/providers/WebsocketProvider';
 import ProgressBar from '../../ProgressBar/ProgressBar';
 import FileCheckbox from './FileCheckbox';
 
@@ -315,7 +315,7 @@ const SingleFile = ({
       />
       <div
         className={cn(
-          'min-w-0 p-2 border rounded-md w-full cursor-pointer flex gap-2 items-center hover:bg-none',
+          'hover:bg-none flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border p-2',
           (disableClickFile || isLoadingApiUrl) && 'pointer-events-none',
           theme !== 'light' && 'border-stroke-card',
         )}
@@ -331,12 +331,12 @@ const SingleFile = ({
         }}
       >
         {/* <FaRegFileAlt className="w-6 h-6 text-[#3090FB]" /> */}
-        <div className="bg-red-500/0 w-full min-w-0">
+        <div className="w-full min-w-0 bg-red-500/0">
           <div>
             <div className="flex items-center gap-2">
               <div
                 className={cn(
-                  'aspect-square flex-shrink-0 bg-red-500/0 flex justify-center items-center h-full',
+                  'flex aspect-square h-full flex-shrink-0 items-center justify-center bg-red-500/0',
                   !FILE_TYPES.includes(item?.file_type!)
                     ? 'w-[32px]'
                     : 'mx-1 w-[24px]',
@@ -353,15 +353,15 @@ const SingleFile = ({
                     />
                   ) : null) ||
                   (item?.file_type === 'note' && (
-                    <Icon.Note className="size-6  text-[#3090FB]" />
+                    <Icon.Note className="size-6 text-[#3090FB]" />
                   ))}
               </div>
 
               <div className="w-full min-w-0">
-                <div className="flex justify-between items-center">
+                <div className="flex items-center justify-between">
                   <p
                     className={cn(
-                      'truncate font-semibold text-sm w-full bg-red-400/0',
+                      'w-full truncate bg-red-400/0 text-sm font-semibold',
                     )}
                     title={item?.file_name}
                     onClick={() => {
@@ -376,7 +376,7 @@ const SingleFile = ({
                     {item?.file_name}
                   </p>
                   {uploadError && (
-                    <MdErrorOutline className="text-primary-500 w-5 h-5" />
+                    <MdErrorOutline className="h-5 w-5 text-primary-500" />
                   )}
                 </div>
                 <div className="flex items-center gap-1 text-xxs text-placeholder-main">
@@ -384,7 +384,7 @@ const SingleFile = ({
                     className={cn(
                       'uppercase',
                       item?.file_type === 'note' &&
-                        'text-text-paragraph capitalize',
+                        'capitalize text-text-paragraph',
                     )}
                   >
                     {item.file_type}
@@ -394,15 +394,12 @@ const SingleFile = ({
                       {item?.file_size && `• ${bytesToMB(item?.file_size)}MB`}
                     </p>
                   ) : (
-                    <p>
-                      • {dateCreated.toLocaleTimeString()}{' '}
-                      {dateCreated.toLocaleDateString()}
-                    </p>
+                    <p>• {formatDateTime(dateCreated)}</p>
                   )}
                 </div>
                 {itemStatus !== 'Done' && item.file_type === 'note' && (
                   <>
-                    {item.status !== 'Error' && (
+                    {itemStatus !== 'Error' && (
                       <ProgressBar
                         className="border-none"
                         innerClassName={cn(
@@ -421,17 +418,17 @@ const SingleFile = ({
                 {itemStatus === 'Done' &&
                   item.file_type === 'note' &&
                   item.date_updated &&
-                  item.date_updated_in_milvus &&
+                  item.date_created &&
                   !isUpdateDismissed &&
                   Date.parse(item.date_updated) >
-                    Date.parse(item.date_updated_in_milvus) && (
-                    <div className="w-full flex flex-col text-[10px]">
+                    Date.parse(item.date_created) && (
+                    <div className="flex w-full flex-col text-[10px]">
                       <span>There’s a new version of this note</span>
-                      <div className="w-full flex gap-[5px] flex-wrap pt-[4px]">
+                      <div className="flex w-full flex-wrap gap-[5px] pt-[4px]">
                         <button
                           id="update-button-singlefile"
                           type="button"
-                          className="font-semibold text-[11px] text-[#e05044] hover:underline"
+                          className="text-[11px] font-semibold text-[#e05044] hover:underline"
                           onClick={() => {
                             updateNoteReference('notes', item._id);
                           }}
@@ -441,7 +438,7 @@ const SingleFile = ({
                         <button
                           id="dismiss-button-singlefile"
                           type="button"
-                          className="font-semibold text-[11px] text-[#71717a] hover:underline"
+                          className="text-[11px] font-semibold text-[#71717a] hover:underline"
                           onClick={() => {
                             setisUpdateDismissed(true);
                           }}
@@ -454,14 +451,14 @@ const SingleFile = ({
                 {itemStatus === 'Error' &&
                   item.file_type === 'note' &&
                   item.date_updated &&
-                  item.date_updated_in_milvus &&
+                  item.date_created &&
                   Date.parse(item.date_updated) >
-                    Date.parse(item.date_updated_in_milvus) && (
-                    <div className="w-full flex flex-col text-[10px]">
-                      <div className="w-full flex gap-[5px] flex-wrap pt-[0px]">
+                    Date.parse(item.date_created) && (
+                    <div className="flex w-full flex-col text-[10px]">
+                      <div className="flex w-full flex-wrap gap-[5px] pt-[0px]">
                         <button
                           type="button"
-                          className="font-semibold text-[11px] text-[#e05044] hover:underline"
+                          className="text-[11px] font-semibold text-[#e05044] hover:underline"
                           onClick={() => {
                             triggerFileProcessReference({
                               type: 'notes',
@@ -480,10 +477,10 @@ const SingleFile = ({
 
             {!FILE_TYPES.includes(item?.file_type!) &&
               item?.file_type !== 'note' && (
-                <div className="grid grid-cols-2 justify-center gap-2 mt-1">
+                <div className="mt-1 grid grid-cols-2 justify-center gap-2">
                   <Badge
                     variant="secondary"
-                    className="bg-message-bar-files hover:bg-message-bar-files/70 cursor-pointer font-medium text-xs text-text-paragraph justify-center py-2"
+                    className="cursor-pointer justify-center bg-message-bar-files py-2 text-xs font-medium text-text-paragraph hover:bg-message-bar-files/70"
                     onClick={(e) => {
                       e.stopPropagation();
 
@@ -495,7 +492,7 @@ const SingleFile = ({
                   <Badge
                     variant="secondary"
                     className={cn(
-                      'bg-message-bar-files hover:bg-message-bar-files/70 cursor-pointer font-medium text-xs text-text-paragraph justify-center py-2',
+                      'cursor-pointer justify-center bg-message-bar-files py-2 text-xs font-medium text-text-paragraph hover:bg-message-bar-files/70',
                       (uploadToApp.UploadedFiles.length !== 0 || isBotTyping) &&
                         'pointer-events-none opacity-50',
                     )}

@@ -9,6 +9,7 @@ import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IContextClearRequestPayload } from '@/lib/typings/IBebotContextClear';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -69,6 +70,8 @@ const SendButtonGroup = ({
   const { clearContext } = useContextClearService();
   const { mutateAsync: clearContextMutation, isLoading: isClearingContext } =
     useMutation(clearContext);
+
+  const { theme } = useTheme();
 
   // Remove selected agent
   const handleClearAgent = () => {
@@ -197,6 +200,7 @@ const SendButtonGroup = ({
               width={16}
               className={cn(
                 'text-placeholder-dark',
+                theme !== 'light' && 'text-[#FFFFFF]',
                 isClearingContext && 'hidden',
               )}
             />

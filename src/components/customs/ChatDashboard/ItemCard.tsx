@@ -135,9 +135,9 @@ const ItemCard = ({
   return (
     <div
       className={cn(
-        'p-4 bg-card-main transition-all rounded-md cursor-pointer relative overflow-hidden group text-text-paragraph duration-500 shadow-sm outline-transparent hover:bg-input-and-foreground-main hover:outline hover:outline-1 hover:outline-stroke-card hover:shadow-lg',
+        'group relative cursor-pointer overflow-hidden rounded-md bg-card-main p-4 text-text-paragraph shadow-sm outline-transparent transition-all duration-500 hover:bg-input-and-foreground-main hover:shadow-lg hover:outline hover:outline-1 hover:outline-stroke-card',
         (isSelectedForBulkDelete || isItemSelected) &&
-          'bg-input-and-foreground-main outline outline-1 outline-stroke-card shadow-lg',
+          'bg-input-and-foreground-main shadow-lg outline outline-1 outline-stroke-card',
       )}
       onClick={() => {
         if (fromModal) {
@@ -151,7 +151,7 @@ const ItemCard = ({
         <div className="mb-2">
           <div>
             <div className="flex items-center justify-between gap-4">
-              <p className="font-semibold bg-red-500/0 w-full text-base truncate">
+              <p className="w-full truncate bg-red-500/0 text-base font-semibold">
                 {typeof name === 'string' ? name : name.conversation_name}
               </p>
 
@@ -161,7 +161,7 @@ const ItemCard = ({
                   <TooltipWrapper content="View Attachments">
                     <Button
                       id="view-attachments-button-item-card"
-                      className="p-[.1rem] h-min w-fit bg-red-500/0 rounded-full hover:bg-hover-main"
+                      className="h-min w-fit rounded-full bg-red-500/0 p-[.1rem] hover:bg-hover-main"
                       variant="ghost"
                       icon={<Icon.Attachment className="w-[1.5rem]" />}
                       onClick={(e) => {
@@ -192,7 +192,7 @@ const ItemCard = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between w-full">
+        <div className="flex w-full items-center justify-between">
           <span className="flex items-center justify-center gap-1 text-xxs text-[#71717A]">
             <Icon.ClockOutlined
               width={12}
@@ -211,12 +211,12 @@ const ItemCard = ({
                     className="cursor-pointer"
                     id="more-options-button-item-card"
                   >
-                    <MoreVertical className="h-4 font-normal rotate-90 cursor-pointer text-[#71717A]" />
+                    <MoreVertical className="h-4 rotate-90 cursor-pointer font-normal text-[#71717A]" />
                   </DropdownMenuTrigger>
                 </TooltipWrapper>
 
                 <DropdownMenuContent
-                  className="w-auto p-1 bg-background-main rounded-md shadow-sm"
+                  className="w-auto rounded-md bg-background-main p-1 shadow-sm"
                   align="start"
                 >
                   <DropdownMenuGroup>
@@ -224,7 +224,7 @@ const ItemCard = ({
                       id="edit-button-item-card"
                       key="edit-item-card"
                       textValue="Edit"
-                      className="flex items-center gap-1 cursor-pointer"
+                      className="flex cursor-pointer items-center gap-1"
                       onClick={(e) => {
                         e.stopPropagation();
 
@@ -244,7 +244,7 @@ const ItemCard = ({
                       id="delete-button-item-card"
                       key="delete-item-card"
                       textValue="delete"
-                      className="flex items-center gap-1 cursor-pointer"
+                      className="flex cursor-pointer items-center gap-1"
                       onClick={(e) => {
                         e.stopPropagation();
 
@@ -264,7 +264,7 @@ const ItemCard = ({
                         id="remove-from-folder-button-item-card"
                         key="remove-from-folder-item-card"
                         textValue="remove from folder"
-                        className="flex items-center gap-1 cursor-pointer"
+                        className="flex cursor-pointer items-center gap-1"
                         onClick={(e) => {
                           e.stopPropagation();
 
@@ -286,7 +286,7 @@ const ItemCard = ({
                       id="add-to-bookmark-button-item-card"
                       key="add-to-bookmark-collection"
                       textValue="add to collection"
-                      className="flex items-center gap-1 cursor-pointer"
+                      className="flex cursor-pointer items-center gap-1"
                       onClick={(e) => {
                         e.stopPropagation();
 
@@ -316,7 +316,7 @@ const ItemCard = ({
         </div>
       </div>
 
-      <div className="absolute aspect-square w-[2rem] rotate-45 bg-primary-500 transition-all opacity-0 group-hover:opacity-[1] left-0 top-0 -translate-x-1/2 -translate-y-1/2" />
+      <div className="absolute left-0 top-0 aspect-square w-[2rem] -translate-x-1/2 -translate-y-1/2 rotate-45 bg-primary-500 opacity-0 transition-all group-hover:opacity-[1]" />
     </div>
   );
 };

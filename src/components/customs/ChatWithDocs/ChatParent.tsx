@@ -331,7 +331,7 @@ const ChatParent = () => {
                 ) : (
                   <motion.div
                     className={cn(
-                      'relative right-auto order-last h-full w-[350px]',
+                      'relative right-auto order-last h-full w-[392px]',
                       (isPortrait || !isDesktopView) && 'absolute right-0 z-10',
                       !isInChat && 'order-2',
                     )}
@@ -383,7 +383,7 @@ const ChatParent = () => {
                 ) : (
                   <motion.div
                     className={cn(
-                      'order-last w-[350px]',
+                      'order-last w-[392px]',
                       showPdfViewer && 'order-2',
                     )}
                     initial={{ opacity: 0, x: '100%' }}
@@ -407,7 +407,7 @@ const ChatParent = () => {
                 fileSidebarData={chatRoomData.pages[0]}
                 refetch={chatRoomRefetch}
                 parentClassname={cn(
-                  'order-last w-[350px]',
+                  'order-last w-[392px]',
                   !isInChat && 'order-2',
                 )}
               />

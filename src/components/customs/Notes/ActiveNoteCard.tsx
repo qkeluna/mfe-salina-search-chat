@@ -237,17 +237,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     }
   };
 
-  // useEffect(() => {
-  //   if (textareaRef) {
-  //     if (textareaRef.current) {
-  //       textareaRef.current.style.height = '0px';
-  //       const { scrollHeight } = textareaRef.current;
-  //       textareaRef.current.style.height = `${scrollHeight}px`;
-  //       textareaRef.current.style.resize = 'none';
-  //     }
-  //   }
-  // }, [NewTitle]);
-
   useEffect(() => {
     if (selectedNote) {
       setNewTitle(selectedNote.title);
@@ -263,8 +252,8 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
       layoutScroll
       onPan={handlePan}
       className={cn(
-        'w-full pr-4 py-4 h-full flex flex-col overflow-y-scroll scrollbar bg-input-and-foreground-main',
-        (makewithairoute || isInDocument) && 'px-2 py-2 bg-background-main',
+        'scrollbar flex h-full w-full flex-col overflow-y-scroll bg-input-and-foreground-main py-4 pr-4',
+        (makewithairoute || isInDocument) && 'bg-background-main px-2 py-2',
         chatroute && 'bg-background-main',
       )}
       onMouseMove={handleMouseMove}
@@ -293,7 +282,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           {/* Note title and tags */}
           <div
             className={cn(
-              'font-semibold text-[32px] flex items-center flex-col gap-4 pl-[10px] pr-[10px] ',
+              'flex flex-col items-center gap-4 pl-[10px] pr-[10px] text-[32px] font-semibold',
               makewithairoute && 'p-0',
             )}
           >
@@ -302,7 +291,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               ref={textareaRef}
               className={`break-words ${
                 !isEdit && ''
-              } w-full max-w-[600px] min-h-24 h-full cursor-text scrollbar outline-none resize-none bg-transparent`}
+              } scrollbar h-full min-h-24 w-full max-w-[600px] cursor-text resize-none bg-transparent outline-none`}
               placeholder="Untitled Note"
               value={NewTitle}
               onClick={() => setIsEdit(true)}
@@ -326,7 +315,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               <div
                 className={
                   chatroute
-                    ? 'w-full flex items-left max-w-[600px]'
+                    ? 'items-left flex w-full max-w-[600px]'
                     : 'w-[600px]'
                 }
               >
@@ -342,10 +331,10 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           </div>
 
           {/* Note content and image */}
-          <div className="flex items-center justify-center mt-4 mb-4">
+          <div className="mb-4 mt-4 flex items-center justify-center">
             {/* If Image Exists */}
             {selectedNote?.images && selectedNote?.images?.length !== 0 && (
-              <div className="rounded-md w-full flex justify-center">
+              <div className="flex w-full justify-center rounded-md">
                 <img
                   src={
                     // selectedNote?.images[0]
@@ -355,7 +344,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                     )
                   }
                   alt="img"
-                  className="rounded-md object-contain w-full max-w-[600px]"
+                  className="w-full max-w-[600px] rounded-md object-contain"
                 />
               </div>
             )}
@@ -363,7 +352,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             {/* All text functionality for content is handled by BlockNoteContent */}
           </div>
           <div className="flex w-full justify-center">
-            <div className="font-[500] w-full max-w-[700px]">
+            <div className="w-full max-w-[700px] font-medium">
               {contentArray !== null && (
                 <BlockNoteContent
                   key={selectedNote?.content}
@@ -379,7 +368,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               )}
               {!contentArray && (
                 <div
-                  className="w-full min-h-[50px]  rounded-md text-[14px] p-2 gap-2 border-2 flex items-center justify-center cursor-pointer"
+                  className="flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-md border p-2 text-[14px]"
                   onClick={() => handleCreateNewContent(1)}
                 >
                   <IoMdAdd />

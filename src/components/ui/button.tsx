@@ -80,7 +80,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             <Flex variant="centered" className={cn('flex gap-2', childClass)}>
               {loading && (
                 <AnimatedLoader
-                  className="!me-0 flex-shrink-0"
+                  className={cn('!me-0 flex-shrink-0', loaderColor)}
                   color={loaderColor}
                   height={loaderHeight}
                   width={loaderWidth}

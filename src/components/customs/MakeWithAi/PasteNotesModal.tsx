@@ -1,4 +1,5 @@
 /* eslint-disable no-underscore-dangle */
+import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import {
   DropdownMenu,
@@ -8,9 +9,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import Icon from '@/assets/icons/Icon';
-import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { cn } from '@/lib/utils';
+import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import NotesDropdownContent from './NotesDropdownContent';
 
 interface Props {
@@ -38,12 +38,12 @@ const PasteNotesModal = ({
           className="rounded-full p-0 px-2 hover:bg-hover-main"
           variant="ghost"
           disabled={botResponse.isTyping || refetching || isClearingContext}
-          icon={<Icon.NoteWithAi className={cn('w-5 h-5', iconColor)} />}
+          icon={<Icon.NoteWithAi className={cn('h-5 w-5', iconColor)} />}
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-36 h-8 items-center">
+      <DropdownMenuContent className="h-8 w-36 items-center">
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="rounded-md text-sm font-medium h-full relative">
+          <DropdownMenuSubTrigger className="relative h-full rounded-md text-sm font-medium">
             Paste to note
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>

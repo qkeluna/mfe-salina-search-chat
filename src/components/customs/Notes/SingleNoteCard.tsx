@@ -20,6 +20,9 @@ import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { toastLang } from '@/lib/lang/toastLang';
+import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
@@ -40,24 +43,31 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
     'setActiveNoteId',
   ]);
   const { salinaToken } = useAuthStore();
-  const { setSelectedNote, setSelectedNoteToMove, selectedNote } =
-    useNotesStore();
+  const {
+    setSelectedNote,
+    setSelectedNoteToMove,
+    selectedNote,
+    setSelectedNotesForProject,
+    selectedNotesForProject,
+  } = useNotesStore();
   const { pathname } = useLocation();
   const makewithairoute =
-    pathname.includes('makewithai') || pathname.includes('chat');
-  const documentroute = pathname.includes('document');
-  const isInSentenceRoute = pathname.includes('sentence');
+    pathname.includes('makewithai') || pathname.includes(MAIN_ROUTES.CHAT);
+  const documentroute = pathname.includes(MAIN_ROUTES.DOCUMENT.VIEW);
+  const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
   const { setModalConfig } = useMainStore(['setModalConfig']);
   const { folderIdPath, noteId } = useParams();
   const [isHover, setIsHover] = useState(false);
   const navigate = useNavigate();
+
+  const { theme } = useTheme();
 
   /**
    * Handles the selection of a note and navigates to the note's detail page.
    */
   const handleSelected = () => {
     setSelectedNote(item);
-    if (makewithairoute || documentroute || isInSentenceRoute) {
+    if (makewithairoute || documentroute) {
       setIsNotesClicked(true);
       setActiveNoteId(item?._id);
     } else {
@@ -109,24 +119,36 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
 
   return (
     <div
-      className={`group/parent duration-300 hover:cursor-pointer hover:bg-hover-card hover:shadow-lg ${
+      className={cn(
+        'group/parent rounded-md duration-300 hover:cursor-pointer hover:bg-hover-card hover:shadow-lg',
         selectedNote?._id === item._id &&
-        !makewithairoute &&
-        !documentroute &&
-        noteId
+          !makewithairoute &&
+          !documentroute &&
+          noteId
           ? 'bg-hover-card shadow-shadow-main/15'
-          : 'bg-input-and-foreground-main'
-      } rounded-md`}
+          : 'bg-input-and-foreground-main',
+      )}
       key={item._id}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
     >
       <div
-        className="flex h-[100px] w-full justify-between gap-[10px] overflow-hidden rounded-t-md border border-stroke-card p-4"
+        className={cn(
+          'flex h-[100px] w-full justify-between gap-[10px] overflow-hidden rounded-t-md border border-stroke-card p-4',
+          selectedNotesForProject.includes(item) && 'border-primary-500',
+        )}
         onClick={() => {
-          if (makewithairoute || documentroute || isInSentenceRoute) {
+          if (makewithairoute || documentroute) {
             setIsNotesClicked(true);
             setActiveNoteId(item?._id);
+          } else if (isInProjectRoute) {
+            if (selectedNotesForProject.includes(item)) {
+              setSelectedNotesForProject(
+                selectedNotesForProject.filter((note) => note._id !== item._id),
+              );
+            } else {
+              setSelectedNotesForProject([...selectedNotesForProject, item]);
+            }
           } else {
             handleSelected();
           }
@@ -161,7 +183,17 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           </div>
         )}
       </div>
-      <div className="flex min-h-[33px] items-center justify-between rounded-b-md border-x border-b border-stroke-card bg-note-card p-2 px-4">
+      <div
+        className={cn(
+          'flex min-h-[33px] items-center justify-between rounded-b-md border-x border-b border-stroke-card bg-background-main p-2 px-4',
+          theme === 'light' && 'bg-[#FBFAF9]',
+          selectedNotesForProject.includes(item) &&
+            'border-primary-500 bg-[#FFF6F5]',
+          selectedNotesForProject.includes(item) &&
+            theme !== 'light' &&
+            'bg-hover-main',
+        )}
+      >
         <div className="flex items-center gap-2">
           {item?.article_url === '' ? (
             <Icon.SalinaFavicon className="h-5 w-5 rounded-full text-[#939393] group-hover/parent:text-accent-main" />

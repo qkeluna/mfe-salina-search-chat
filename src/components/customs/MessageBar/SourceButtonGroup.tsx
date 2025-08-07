@@ -146,7 +146,7 @@ const SourceButtonGroup = ({
   return (
     <div
       id="source-button-group-chat"
-      className="flex items-center flex-shrink-0"
+      className="flex flex-shrink-0 items-center"
     >
       {/* Search Source Button */}
       <Popover>
@@ -163,11 +163,11 @@ const SourceButtonGroup = ({
               }
               size="sm"
               variant="ghost"
-              className="text-text-paragraph rounded-lg h-8 w-8 p-0 hover:bg-hover-button-chat flex-shrink-0"
+              className="h-8 w-8 flex-shrink-0 rounded-lg p-0 text-text-paragraph hover:bg-hover-button-chat"
             />
           </PopoverTrigger>
         </TooltipWrapper>
-        <PopoverContent className="p-4 w-auto" align="start">
+        <PopoverContent className="w-auto p-4" align="start">
           <SearchContent />
         </PopoverContent>
       </Popover>
@@ -180,7 +180,7 @@ const SourceButtonGroup = ({
             id="add-agents-button-chatroom"
             variant="ghost"
             icon={<Icon.Astronaut className="aspect-square" />}
-            className="text-xs font-medium h-full p-2 flex items-center gap-1 text-text-paragraph rounded-lg hover:bg-hover-button-chat hover:text-text-paragraph"
+            className="flex h-full items-center gap-1 rounded-lg p-2 text-xs font-medium text-text-paragraph hover:bg-hover-button-chat hover:text-text-paragraph"
             disabled={disableMessageBar}
             onClick={() => {
               setShowAgentSidebar(!showAgentSidebar);
@@ -200,9 +200,9 @@ const SourceButtonGroup = ({
             <Button
               id="attachments-button-chat"
               variant="ghost"
-              icon={<Icon.Plus className="text-text-paragraph size-[18px]" />}
+              icon={<Icon.Plus className="size-[18px] text-text-paragraph" />}
               size="sm"
-              className="text-text-paragraph rounded-lg px-[6px] hover:bg-hover-button-chat flex-shrink-0 focus-visible:ring-0 focus-visible:ring-transparent focus-visible:outline-none focus:ring-0 focus:outline-none"
+              className="flex-shrink-0 rounded-lg px-[6px] text-text-paragraph hover:bg-hover-button-chat focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent"
               disabled={fileList.length > 3 || disableMessageBar}
             />
           </TooltipWrapper>
@@ -218,7 +218,7 @@ const SourceButtonGroup = ({
               }}
               disabled={fileList.length > 3}
               className={cn(
-                'gap-2 cursor-pointer',
+                'cursor-pointer gap-2',
                 isInProjectRoute && 'hidden',
               )}
             >
@@ -235,7 +235,7 @@ const SourceButtonGroup = ({
                 }
               }}
               disabled={fileList.length > 3}
-              className="gap-2 cursor-pointer hover:bg-hover-button-chat"
+              className="cursor-pointer gap-2 hover:bg-hover-button-chat"
             >
               <Icon.File width={20} height={20} color="#050505" />
               {homeLang.searchBar.fileLabel}
@@ -249,7 +249,7 @@ const SourceButtonGroup = ({
                   setUploadVideoModalOpen(true);
                 }
               }}
-              className="gap-2 cursor-pointer hover:bg-hover-button-chat"
+              className="cursor-pointer gap-2 hover:bg-hover-button-chat"
             >
               <Icon.Playlist width={20} height={20} color="#050505" />
               {homeLang.searchBar.videoLabel}
@@ -269,7 +269,7 @@ const SourceButtonGroup = ({
                 variant="ghost"
                 icon={<Icon.ThreeVerticalDots className="w-[1rem] rotate-90" />}
                 size="sm"
-                className="h-full p-2 text-text-paragraph rounded-md hover:bg-hover-button-chat hover:text-text-paragraph flex-shrink-0"
+                className="h-full flex-shrink-0 rounded-md p-2 text-text-paragraph hover:bg-hover-button-chat hover:text-text-paragraph"
                 disabled={disableMessageBar}
               />
             </TooltipWrapper>
@@ -298,7 +298,7 @@ const SourceButtonGroup = ({
                     }}
                     disabled={disableMessageBar}
                   />
-                  <span className="text-sm font-medium truncate">
+                  <span className="truncate text-sm font-medium">
                     Suggested Replies
                   </span>
                 </Flex>
@@ -313,7 +313,7 @@ const SourceButtonGroup = ({
                   });
                 }}
                 disabled={disableMessageBar}
-                className="gap-2 cursor-pointer"
+                className="cursor-pointer gap-2"
               >
                 <div className="flex items-center gap-2">
                   {isShareLoading ? (
@@ -340,7 +340,7 @@ const SourceButtonGroup = ({
           setAddMyFilesModalOpen(open);
         }}
       >
-        <DialogContent className="max-w-6xl px-0 pb-0 max-h-[90vh] border-stroke-card">
+        <DialogContent className="max-h-[90vh] max-w-6xl border-stroke-card px-0 pb-0">
           <AddMyFilesModal refetch={refetchChatroom} />
         </DialogContent>
       </Dialog>

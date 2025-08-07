@@ -1,5 +1,4 @@
 import { useAxios } from '@/hooks/useAxios';
-import { transformPayload } from '@/lib/transformPayload';
 import {
   IProcessReferencePayload,
   IUploadProgressRequestPayload,
@@ -29,13 +28,9 @@ export const uploadProgressService = () => {
   };
 
   const getNoteProgressDao = async (payload?: IProcessReferencePayload) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await GET<any>({
       url: BEBOT.UPLOAD.PROGRESS_REFERENCE,
-      params: {
-        token: transformedPayload,
-      },
+      params: payload,
     });
     return response.data;
   };
@@ -70,13 +65,9 @@ export const uploadProgressService = () => {
   const triggerFileProcessReferenceDao = async (
     payload?: IProcessReferencePayload,
   ) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST<any>({
       url: BEBOT.UPLOAD.PROCESS_REFERENCE,
-      params: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
     return response.data;
   };
@@ -103,13 +94,9 @@ export const uploadProgressService = () => {
   const updateFileProcessReferenceDao = async (
     payload?: IProcessReferencePayload,
   ) => {
-    const transformedPayload = transformPayload(payload);
-
     const response = await POST<any>({
       url: BEBOT.UPLOAD.PROCESS_REFERENCE,
-      params: {
-        token: transformedPayload,
-      },
+      data: payload,
     });
     return response.data;
   };

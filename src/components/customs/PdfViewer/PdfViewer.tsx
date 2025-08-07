@@ -156,7 +156,6 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
   // Send theme when theme changes
   useEffect(() => {
     sendThemeToIframe(pdfRef);
-    sendThemeToIframe(pdfRef);
   }, [theme]);
 
   return (

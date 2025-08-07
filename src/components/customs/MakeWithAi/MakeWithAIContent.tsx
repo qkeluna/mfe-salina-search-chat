@@ -55,16 +55,20 @@ const MakeWithAIContent = ({
   return (
     <div
       className={cn(
-        'h-full bg-background-main',
-        !showMakeWithAiContent && 'border-l-[2px] border-stroke-card',
+        'h-[calc(100vh-50px)] overflow-hidden bg-background-main',
+        !showMakeWithAiContent && 'border-l-[2px] border-hover-main',
       )}
       style={{
         transition: 'transform 0.3s',
         transform: `translateX(${parentX}px)`,
       }}
     >
-      <div className="flex h-full items-center justify-between rounded-br-lg bg-input-and-foreground-main">
-        <Tabs defaultValue="results" value={activeTab} className="w-full">
+      <div className="flex h-full items-center justify-between bg-background-main">
+        <Tabs
+          defaultValue="results"
+          value={activeTab || 'results'}
+          className="w-full"
+        >
           <div className="flex items-center justify-between border-b border-hover-main">
             <TabsList className="m-0 h-fit bg-transparent px-4">
               <TabsTrigger
@@ -121,12 +125,12 @@ const MakeWithAIContent = ({
           <TabsContent value="history">
             <div
               ref={containerRef}
-              className="scrollbar flex h-full w-full flex-col gap-4 overflow-auto whitespace-pre-line break-words"
+              className="scrollbar flex h-[calc(100vh-108px)] w-full flex-col gap-4 overflow-y-auto overflow-x-hidden whitespace-pre-line break-words px-4"
             >
               {getChatHistoryData.length === 0 &&
                 !getChatHistoryDataLoading && (
                   <div className="flex w-full items-center justify-center">
-                    <p className="text-sm text-textPrimary-400">
+                    <p className="text-sm text-placeholder-dark">
                       No History Available
                     </p>
                   </div>

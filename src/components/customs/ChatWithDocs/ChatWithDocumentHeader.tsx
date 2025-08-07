@@ -147,10 +147,9 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
     <div className="mb-2 flex h-full items-center gap-4 bg-red-500/0">
       <Button
         variant="ghost"
-        icon={<Icon.Back className="mt-1 size-4" />}
+        icon={<Icon.Back className="mt-1 size-4 text-icon-main" />}
         id="back-button-chatroom"
-        className=""
-        size="sm"
+        className="m-1 w-fit hover:bg-hover-main"
         onClick={() => {
           window.location.href = MAIN_ROUTES.FILES;
         }}

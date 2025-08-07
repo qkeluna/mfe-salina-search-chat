@@ -3,13 +3,13 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import Icon from '@/assets/icons/Icon';
 import { IFolder } from '@/lib/typings/IBebotFolder';
-import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
-import { useFolderStore } from '@/zustand/stores/folderStore';
-import { useNotesStore } from '@/zustand/stores/notesStore';
-import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { cn } from '@/lib/utils';
-import FolderMenus from './FolderMenus';
+import { useFolderStore } from '@/zustand/stores/folderStore';
+import useMyFilesStore from '@/zustand/stores/myFilesStore';
+import { useNotesStore } from '@/zustand/stores/notesStore';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import DropdownSort from '../DropdownSort/DropdownSort';
+import FolderMenus from './FolderMenus';
 
 const SingleFolder = ({
   folder_name,
@@ -28,7 +28,14 @@ const SingleFolder = ({
   const handleViewFolder = () => {
     setFolder({ folderName: '' });
     if (folder_type === 'notes' || folderType === 'notes') {
-      navigate(`${pathname}/folders/${_id}`);
+      // navigate(`${pathname}/folders/${_id}`);
+      setSearchParams(
+        (prev) => {
+          prev.set('fid', _id);
+          return prev;
+        },
+        { replace: true },
+      );
       setNotes([]);
       return;
     }
@@ -38,7 +45,7 @@ const SingleFolder = ({
   return (
     <div
       className={cn(
-        'flex items-center justify-between py-1 pl-4 duration-300 rounded-md cursor-pointer bg-single-folder hover:bg-hover-dropdown',
+        'flex cursor-pointer items-center justify-between rounded-md bg-single-folder py-1 pl-4 duration-300 hover:bg-hover-dropdown',
         addMyFilesModalOpen && 'py-2.5',
       )}
       onClick={() => {
@@ -56,7 +63,7 @@ const SingleFolder = ({
       }}
     >
       <p
-        className="truncate cursor-pointer text-text-paragraph"
+        className="cursor-pointer truncate text-text-paragraph"
         title={folder_name}
       >
         {folder_name}

@@ -60,24 +60,24 @@ const HistoryChatCard = ({ chat, refetch }: Props) => {
   };
 
   return (
-    <Flex className="w-full flex-col rounded-md border border-stroke-card p-2 px-4">
+    <Flex className="min-h-fit w-full flex-col rounded-md border border-stroke-card p-2 px-4">
       <HistoryChatCardHeader
         chat={chat}
         onClickEditButton={handleOnClickEditButton}
         refetch={refetch}
-        innerText={parentRef?.current?.innerText || ''}
+        parentRef={parentRef}
         cardContent={cardContent}
       />
       <div
         ref={parentRef}
-        className="w-full overflow-x-scroll truncate break-words pb-2 text-sm"
+        className="max-h-full w-full overflow-x-scroll truncate break-words pb-2 text-sm"
       >
         {isEdit ? (
           <div>
             <Textarea
               placeholder="Type anything..."
               id={`edit-instruct-chat-${chat._id}`}
-              className="scrollbar h-56 w-full resize-none bg-white focus-visible:ring-transparent"
+              className="scrollbar h-56 w-full resize-none bg-input-field focus-visible:ring-transparent"
               defaultValue={cardContent}
               onChange={(e) => setCardContent(e.target.value)}
               onKeyDown={(e: any) => {
@@ -106,16 +106,18 @@ const HistoryChatCard = ({ chat, refetch }: Props) => {
             />
           </div>
         ) : (
-          <ReactMarkdown
-            children={displayFootNote({
-              content: cardContent as string,
-              sources: chat.sources || [],
-            })}
-            remarkPlugins={[remarkGfm]}
-            components={markDownElements({
-              id: chat?._id,
-            })}
-          />
+          <div className="space-y-2" id={`history-markdown-${chat?._id}`}>
+            <ReactMarkdown
+              children={displayFootNote({
+                content: cardContent as string,
+                sources: chat.sources || [],
+              })}
+              remarkPlugins={[remarkGfm]}
+              components={markDownElements({
+                id: chat?._id,
+              })}
+            />
+          </div>
         )}
       </div>
     </Flex>

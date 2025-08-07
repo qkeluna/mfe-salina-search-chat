@@ -1,5 +1,13 @@
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable react/button-has-type */
+import Icon from '@/assets/icons/Icon';
+import { Button, Checkbox } from '@/components/ui';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,21 +15,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Button, Checkbox } from '@/components/ui';
-import Icon from '@/assets/icons/Icon';
-import { useEffect, useRef, useState } from 'react';
-import { IoIosArrowDown } from 'react-icons/io';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-import { FaAngleDown } from 'react-icons/fa6';
 import { AnimatePresence, motion } from 'framer-motion';
-import SearchBar from './SearchBar';
+import { useEffect, useRef, useState } from 'react';
+import { FaAngleDown } from 'react-icons/fa6';
+import { IoIosArrowDown } from 'react-icons/io';
 import Description from './AddAgentsModalComponent/Description';
 import TryItOut from './AddAgentsModalComponent/TryItOut';
+import SearchBar from './SearchBar';
 
 const AddAgentsModal = () => {
   const tabs = [
@@ -54,10 +54,10 @@ const AddAgentsModal = () => {
 
   const getTabIndex = () => tabs.findIndex((tab) => tab.id === activeTab);
   return (
-    <div className="space-y-4 h-full">
-      <h1 className="font-bold text-2xl">Add agent</h1>
-      <div className="flex w-full border border-borderColor-400 rounded-md">
-        <div className="border-r border-borderColor-400 w-[340px] ">
+    <div className="h-full space-y-4">
+      <h1 className="text-2xl font-bold">Add agent</h1>
+      <div className="flex w-full rounded-md border border-borderColor-400">
+        <div className="w-[340px] border-r border-borderColor-400">
           <div className="flex items-center justify-center p-4">
             <SearchBar className="max-w-[268px]" />
             <DropdownMenu>
@@ -65,10 +65,10 @@ const AddAgentsModal = () => {
                 <Button
                   id="dropdown-button-makewithai"
                   variant="ghost"
-                  className="text-xs font-medium h-6 p-1 flex items-center gap-1 ml-2"
+                  className="ml-2 flex h-6 items-center gap-1 p-1 text-xs font-medium"
                   onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                 >
-                  <Icon.SortIcon className="w-6 h-6" />
+                  <Icon.SortIcon className="h-6 w-6" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-auto" align="end">
@@ -77,7 +77,7 @@ const AddAgentsModal = () => {
                     id="agent-name-asc-item-makewithai"
                     key="agent-name-asc"
                     textValue="agent-name-asc"
-                    className={`cursor-pointer flex items-center gap-1 ${
+                    className={`flex cursor-pointer items-center gap-1 ${
                       sort === 'agent-name-asc' ? 'bg-gray-200' : ''
                     }`}
                     onClick={() => setSort('agent-name-asc')}
@@ -88,7 +88,7 @@ const AddAgentsModal = () => {
                     id="agent-name-desc-item-makewithai"
                     key="agent-name-desc"
                     textValue="agent-name-desc"
-                    className={`cursor-pointer flex items-center gap-1 ${
+                    className={`flex cursor-pointer items-center gap-1 ${
                       sort === 'agent-name-desc' ? 'bg-gray-200' : ''
                     }`}
                     onClick={() => setSort('agent-name-desc')}
@@ -98,7 +98,7 @@ const AddAgentsModal = () => {
                   <DropdownMenuItem
                     key="date-created-desc"
                     textValue="date-created-desc"
-                    className={`cursor-pointer flex items-center gap-1 ${
+                    className={`flex cursor-pointer items-center gap-1 ${
                       sort === 'date-created-desc' ? 'bg-gray-200' : ''
                     }`}
                     onClick={() => setSort('date-created-desc')}
@@ -108,7 +108,7 @@ const AddAgentsModal = () => {
                   <DropdownMenuItem
                     key="date-created-asc"
                     textValue="date-created-asc"
-                    className={`cursor-pointer flex items-center gap-1 ${
+                    className={`flex cursor-pointer items-center gap-1 ${
                       sort === 'date-created-asc' ? 'bg-gray-200' : ''
                     }`}
                     onClick={() => setSort('date-created-asc')}
@@ -124,15 +124,15 @@ const AddAgentsModal = () => {
               <Accordion
                 type="multiple"
                 defaultValue={categories.map((category) => category.id)}
-                className="h-[calc(100vh-380px)] scrollbar"
+                className="scrollbar h-[calc(100vh-380px)]"
               >
                 {categories.map((category) => (
                   <AccordionItem
                     key={category.id}
-                    className="!border-0 mx-4"
+                    className="mx-4 !border-0"
                     value={category.id}
                   >
-                    <AccordionTrigger className="font-semibold justify-start gap-2">
+                    <AccordionTrigger className="justify-start gap-2 font-semibold">
                       <FaAngleDown />
                       {category.label}
                     </AccordionTrigger>
@@ -165,7 +165,7 @@ const AddAgentsModal = () => {
             </div>
           </div>
         </div>
-        <div className="flex flex-col w-full">
+        <div className="flex w-full flex-col">
           <div className="relative border-b border-borderColor-400">
             <div className="flex gap-8 px-4 pt-2">
               {tabs.map((tab, index) => (
@@ -174,7 +174,7 @@ const AddAgentsModal = () => {
                   ref={(el) => {
                     tabRefs.current[index] = el;
                   }}
-                  className={`cursor-pointer pb-2 px-2 text-sm ${activeTab === tab.id ? 'text-primary-500' : ''}`}
+                  className={`cursor-pointer px-2 pb-2 text-sm ${activeTab === tab.id ? 'text-primary-500' : ''}`}
                   onClick={() => setActiveTab(tab.id)}
                 >
                   {tab.label}
@@ -184,7 +184,7 @@ const AddAgentsModal = () => {
 
             {tabWidths.length > 0 && (
               <motion.div
-                className="absolute bottom-0 left-0 h-0.5 bg-primary-500 mx-4"
+                className="absolute bottom-0 left-0 mx-4 h-0.5 bg-primary-500"
                 initial={{ width: tabWidths[getTabIndex()], x: 0 }}
                 animate={{
                   width: tabWidths[getTabIndex()],

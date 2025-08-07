@@ -7,8 +7,8 @@ const TryItOut = () => {
   const [activeTab, setActiveTab] = useState('results');
   return (
     <div className="flex bg-gray-200">
-      <div className="p-4 flex-1">
-        <div className="space-y-5 h-[calc(100vh-320px)] scrollbar">
+      <div className="flex-1 p-4">
+        <div className="scrollbar h-[calc(100vh-320px)] space-y-5">
           <p>Choose the Desired Tone</p>
           <Input className="bg-white" placeholder="Search..." />
           <p>Choose the Desired Tone</p>
@@ -27,19 +27,19 @@ const TryItOut = () => {
           <Input className="bg-white" placeholder="Search..." />
         </div>
       </div>
-      <div className="flex-1 p-4 bg-white">
+      <div className="flex-1 bg-white p-4">
         <Tabs defaultValue="results" className="w-full">
           <div className="flex items-center justify-between">
-            <TabsList className="bg-gray-200 px-2 h-12">
+            <TabsList className="h-12 bg-gray-200 px-2">
               <TabsTrigger
                 id="results-tab-makewithai"
                 onClick={() => setActiveTab('results')}
                 value="results"
-                className="shadow-lg gap-1 py-1.5 data-[state=inactive]:text-[#71717A] data-[state=inactive]:shadow-none "
+                className="gap-1 py-1.5 shadow-lg data-[state=inactive]:text-[#71717A] data-[state=inactive]:shadow-none"
               >
-                <span className="bg-gray-200 rounded-full p-1">
+                <span className="rounded-full bg-gray-200 p-1">
                   <Icon.Result
-                    className={`w-4 h-4${activeTab === 'results' ? 'text-primary-500 stroke-primary-500' : 'text-textPrimary-400 stroke-textPrimary-400'}`}
+                    className={`w-4 h-4${activeTab === 'results' ? 'stroke-primary-500 text-primary-500' : 'stroke-textPrimary-400 text-textPrimary-400'}`}
                   />
                 </span>
                 Results
@@ -48,11 +48,11 @@ const TryItOut = () => {
                 id="history-tab-makewithai"
                 onClick={() => setActiveTab('history')}
                 value="history"
-                className="data-[state=inactive]:text-textPrimary-400 data-[state=inactive]:stroke-textPrimary-400 data-[state=inactive]:shadow-none gap-1 py-1.5 shadow-lg"
+                className="gap-1 py-1.5 shadow-lg data-[state=inactive]:stroke-textPrimary-400 data-[state=inactive]:text-textPrimary-400 data-[state=inactive]:shadow-none"
               >
-                <span className="bg-gray-200 rounded-full p-1">
+                <span className="rounded-full bg-gray-200 p-1">
                   <Icon.WorkHistory
-                    className={`w-4 h-4 ${activeTab === 'history' ? 'text-primary-500 stroke-primary-500' : 'text-textPrimary-400 stroke-textPrimary-400'}`}
+                    className={`h-4 w-4 ${activeTab === 'history' ? 'stroke-primary-500 text-primary-500' : 'stroke-textPrimary-400 text-textPrimary-400'}`}
                   />
                 </span>
                 History

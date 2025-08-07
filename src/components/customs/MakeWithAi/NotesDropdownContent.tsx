@@ -1,17 +1,8 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
-import {
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuSubContent,
-} from '@/components/ui/dropdown-menu';
-import { useNotes } from '@/dataServices/salina/getNotes';
-import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
-import MarkdownIt from 'markdown-it';
 import Icon from '@/assets/icons/Icon';
+import Searchbar from '@/components/customs/Searchbar/Searchbar';
 import {
   ContextMenuGroup,
   ContextMenuItem,
@@ -19,12 +10,24 @@ import {
   ContextMenuSeparator,
   ContextMenuSubContent,
 } from '@/components/ui/context-menu';
+import {
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuSubContent,
+} from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/use-toast';
+import { useNotes } from '@/dataServices/salina/getNotes';
+import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import AllNotes from '@/components/customs/Notes/AllNotes';
-import Searchbar from '@/components/customs/Searchbar/Searchbar';
+import MarkdownIt from 'markdown-it';
+import { useState } from 'react';
+import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import AllNotes from '../Notes/AllNotes';
 
 type Props = {
   content: string;
@@ -36,23 +39,19 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
   const md = new MarkdownIt();
   const { setContent } = useMakeWithAiStore();
   const { createNote } = useNotes();
-  const {
-    setShowNotes,
-    setActiveNoteId,
-    setIsNotesClicked,
-    setShowChatroom,
-    setShowTranscriptWithCC,
-  } = transcribeStore([
-    'setShowNotes',
+  const { setActiveIcon } = useMainStore(['setActiveIcon']);
+  const { setActiveNoteId, setIsNotesClicked, setShowNotes } = transcribeStore([
     'setActiveNoteId',
     'setIsNotesClicked',
-    'setShowChatroom',
-    'setShowTranscriptWithCC',
+    'setShowNotes',
   ]);
-  const { setShowVideo } = videoPlayerStore(['setShowVideo']);
+
+  const [isCreateNoteLoading, setIsCreateNoteLoading] = useState(false);
 
   const handleCreateNewNote = async () => {
     setContent('');
+    setIsCreateNoteLoading(true);
+
     const payload = {
       title: '',
       content: md.render(content) || 'Write Something Here',
@@ -65,40 +64,46 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
       const res = await createNote(payload);
       setActiveNoteId(res.data._id);
       setIsNotesClicked(true);
+      setActiveIcon(['notes']);
       setShowNotes(true);
-      setShowVideo(false);
-      setShowTranscriptWithCC(false);
-      setShowChatroom(false);
 
       toast({
         variant: 'success',
         title: toastLang.success,
         description: 'New note successfully created!',
+        duration: 3000,
       });
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: toastLang.error,
+        description: error.response.data.message || errorLang.tryAgain,
+        duration: 3000,
+      });
+    } finally {
+      setIsCreateNoteLoading(false);
     }
   };
 
   if (contextMenu) {
     return (
       <ContextMenuSubContent className="w-52">
-        <ContextMenuGroup className="space-y-3.5 mb-2">
+        <ContextMenuGroup className="mb-2 space-y-3.5">
           <ContextMenuLabel>
-            <Searchbar className="w-full relative font-normal" />
+            <Searchbar className="relative w-full font-normal" />
           </ContextMenuLabel>
           <ContextMenuItem
             id="new-note-item-context"
             onClick={() => {
-              handleCreateNewNote();
+              if (!isCreateNoteLoading) handleCreateNewNote();
             }}
-            className="bg-gray-200 cursor-pointer mx-2 text-xs rounded-md font-medium text-secondary-500"
+            className="mx-2 cursor-pointer rounded-md bg-nav-main text-xs font-medium text-text-paragraph hover:bg-hover-main"
           >
-            <Icon.Plus color="black" className="w-4 h-4 mr-2" /> New Note
+            <Icon.Plus color="black" className="mr-2 h-4 w-4" /> New Note
           </ContextMenuItem>
         </ContextMenuGroup>
         <ContextMenuSeparator />
-        <div className="max-h-[350px] h-full min-h-fit scrollbar rounded-md focus:bg-transparent px-2">
+        <div className="scrollbar h-full max-h-[250px] overflow-y-auto rounded-md px-2 focus:bg-transparent">
           <AllNotes
             isContextMenu
             isPasteToNotes
@@ -111,24 +116,23 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
 
   if (isTranslate) {
     return (
-      <div className="w-52 px-0 overflow-hidden">
-        <div className="space-y-3.5 mb-2">
+      <div className="w-52 overflow-hidden px-0">
+        <div className="mb-2 space-y-3.5">
           <div>
-            <Searchbar className="w-full relative font-normal" />
+            <Searchbar className="relative w-full font-normal" />
           </div>
           <div
             id="new-note-item-notes"
             onClick={() => {
-              handleCreateNewNote();
+              if (!isCreateNoteLoading) handleCreateNewNote();
             }}
-            className="bg-gray-200 hover:bg-gray-400 duration-300 cursor-pointer mx-2 text-xs rounded-md font-medium text-secondary-500"
+            className="mx-2 cursor-pointer rounded-md bg-nav-main text-xs font-medium text-text-paragraph hover:bg-hover-main"
           >
-            {' '}
-            <Icon.Plus color="black" className="w-4 h-4 mr-2" /> New Note
+            <Icon.Plus color="black" className="mr-2 h-4 w-4" /> New Note
           </div>
         </div>
-        <hr className="bg-gray-500" />
-        <div className="max-h-[350px] h-full scrollbar min-h-fit rounded-md focus:bg-transparent pl-1">
+        <hr className="bg-stroke-card" />
+        <div className="scrollbar h-full max-h-[250px] overflow-y-auto rounded-md pl-1 focus:bg-transparent">
           <AllNotes
             isPasteToNotes
             contents={md.render(content)}
@@ -140,25 +144,39 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
   }
 
   return (
-    <DropdownMenuSubContent className="w-52 ml-4 px-0 overflow-hidden">
-      <DropdownMenuGroup className="space-y-3.5 mb-2">
+    <DropdownMenuSubContent className="ml-4 w-52 overflow-hidden px-0">
+      <DropdownMenuGroup className="mb-2 space-y-3.5">
         <DropdownMenuLabel>
-          <Searchbar className="w-full relative font-normal" />
+          <Searchbar className="relative w-full font-normal" />
         </DropdownMenuLabel>
         <DropdownMenuItem
           id="new-note-item-notes"
-          onClick={() => {
-            handleCreateNewNote();
+          onClick={(e) => {
+            e.preventDefault();
+            if (!isCreateNoteLoading) handleCreateNewNote();
           }}
-          className="bg-gray-200 hover:bg-gray-400 duration-300 cursor-pointer mx-2 text-xs rounded-md font-medium text-secondary-500"
+          className="mx-2 cursor-pointer rounded-md bg-nav-main text-xs font-medium text-text-paragraph hover:bg-hover-main"
+          disabled={isCreateNoteLoading}
         >
-          {' '}
-          <Icon.Plus color="black" className="w-4 h-4 mr-2" /> New Note
+          {isCreateNoteLoading ? (
+            <div className="flex items-center gap-2">
+              <AnimatedLoader className="text-text-paragraph" />
+              <p className="text-text-paragraph">Creating note...</p>
+            </div>
+          ) : (
+            <>
+              <Icon.Plus color="black" className="mr-2 h-4 w-4" /> New Note
+            </>
+          )}
         </DropdownMenuItem>
       </DropdownMenuGroup>
-      <DropdownMenuSeparator className="bg-gray-500" />
-      <div className="max-h-[350px] h-full scrollbar min-h-fit rounded-md focus:bg-transparent pl-1">
-        <AllNotes isPasteToNotes contents={md.render(content)} />
+      <DropdownMenuSeparator className="bg-stroke-card" />
+      <div className="scrollbar h-full max-h-[250px] overflow-y-auto rounded-md pl-1 focus:bg-transparent">
+        <AllNotes
+          isPasteToNotes
+          contents={md.render(content)}
+          disabled={isCreateNoteLoading}
+        />
       </div>
     </DropdownMenuSubContent>
   );

@@ -283,14 +283,17 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
           </TabsList>
         </div>
         <TabsContent
-          className="mt-0 bg-background-main"
+          className={cn(
+            'mt-0 bg-[#161616]',
+            theme === 'light' && 'bg-note-card',
+          )}
           value="document"
           ref={tabContentRef}
         >
           <div
             id="markdown-block-container"
             className={cn(
-              'scrollbar h-[calc(100vh-58px)] w-full overflow-y-auto bg-background-main pt-2',
+              'scrollbar h-[calc(100vh-50px)] w-full overflow-y-auto bg-[#161616] pt-2',
               theme === 'light' && 'bg-note-card',
             )}
             ref={blockRefs}

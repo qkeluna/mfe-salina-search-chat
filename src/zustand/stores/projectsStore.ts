@@ -19,6 +19,9 @@ export interface ProjectStoreState {
 
   refetchSingleProject: boolean;
   setRefetchSingleProject: (value: boolean) => void;
+
+  openNotesModal: boolean;
+  setOpenNotesModal: (value: boolean) => void;
 }
 
 const projectStore = create<ProjectStoreState>()((set, get) => {
@@ -46,6 +49,9 @@ const projectStore = create<ProjectStoreState>()((set, get) => {
     refetchSingleProject: false,
     setRefetchSingleProject: (value: boolean) =>
       set({ refetchSingleProject: value }),
+
+    openNotesModal: false,
+    setOpenNotesModal: (value: boolean) => set({ openNotesModal: value }),
   };
 });
 

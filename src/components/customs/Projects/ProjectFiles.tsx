@@ -154,7 +154,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
             setModalConfig({
               modalOpen: true,
               modalChildren: <SelectedFileModal selectedFile={file} />,
-              modalClass: 'w-[min(90%,39.2rem)] p-0 overflow',
+              modalClass: 'w-[min(90%,43rem)] p-0 overflow-hidden',
             })
           }
         >
@@ -186,6 +186,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
                 }}
                 disabled={isUpdateProjectLoading && selectedFileId === file._id}
                 loading={isUpdateProjectLoading && selectedFileId === file._id}
+                loaderColor="text-icon-main"
               >
                 <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
               </Button>

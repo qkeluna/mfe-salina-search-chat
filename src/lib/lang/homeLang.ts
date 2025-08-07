@@ -11,6 +11,7 @@ export const homeLang = {
     myFilesLabel: 'My Files',
     fileLabel: 'File',
     videoLabel: 'Video/Audio',
+    noteLabel: 'Notes',
   },
   agents: {
     firstHeading: 'Explore Agents',

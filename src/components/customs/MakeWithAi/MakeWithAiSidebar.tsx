@@ -13,6 +13,7 @@ import { IChat } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
+import { ArrowUpWideNarrow } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import AddAgentsModal from './AddAgentsModal';
 import MakeWithAiAgents from './MakeWithAiAgents';
@@ -28,7 +29,7 @@ interface Props {
  * Handles chat history refetching and manages state for sorting and displaying agents.
  *
  * @param {Function} chatHistoryRefetch - Function to refetch chat history.
- * @param {IChat} chat - The  current chat object containing content and sources.
+ * @param {IChat} chat - The current chat object containing content and sources.
  */
 const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
@@ -43,6 +44,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
     setMessages,
     setSources,
     isAgentsLoading,
+    currentTab,
   } = useMakeWithAiStore();
   const { setModalConfig } = useMainStore(['setModalConfig']);
 
@@ -68,7 +70,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
         </h1>
 
         <Tabs
-          defaultValue="all"
+          value={currentTab || 'all'}
           className="flex min-h-0 w-full flex-1 flex-col gap-4"
           onValueChange={setCurrentTab}
         >
@@ -122,7 +124,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
                   onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                   disabled={botResponse.isTyping}
                 >
-                  <Icon.SortIcon className="h-6 w-6 text-icon-main" />
+                  <ArrowUpWideNarrow className="size-5 text-icon-main hover:text-icon-main" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-auto" align="end">
@@ -131,9 +133,10 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
                     id="agent-name-asc-item-makewithai"
                     key="agent-name-asc"
                     textValue="agent-name-asc"
-                    className={`flex cursor-pointer items-center gap-1 ${
-                      sort === 'agent-name-asc' ? 'bg-slate-100' : ''
-                    }`}
+                    className={cn(
+                      'flex cursor-pointer items-center gap-1',
+                      sort === 'agent-name-asc' && 'bg-hover-main',
+                    )}
                     onClick={() => setSort('agent-name-asc')}
                   >
                     A - Z
@@ -142,9 +145,10 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
                     id="agent-name-desc-item-makewithai"
                     key="agent-name-desc"
                     textValue="agent-name-desc"
-                    className={`flex cursor-pointer items-center gap-1 ${
-                      sort === 'agent-name-desc' ? 'bg-slate-100' : ''
-                    }`}
+                    className={cn(
+                      'flex cursor-pointer items-center gap-1',
+                      sort === 'agent-name-desc' && 'bg-hover-main',
+                    )}
                     onClick={() => setSort('agent-name-desc')}
                   >
                     Z - A

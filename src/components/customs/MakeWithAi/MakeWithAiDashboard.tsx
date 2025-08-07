@@ -138,9 +138,8 @@ const MakeWithAiDashboard = () => {
       </div>
       <div
         className={cn(
-          'z-0 h-[calc(100vh-50px)]',
-          !showMakeWithAiContent &&
-            'relative z-10 bg-input-and-foreground-main',
+          'z-0 h-full',
+          !showMakeWithAiContent && 'relative z-10 bg-background-main',
         )}
       >
         <MakeWithAIContent

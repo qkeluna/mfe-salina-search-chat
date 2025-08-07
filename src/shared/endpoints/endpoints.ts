@@ -87,10 +87,10 @@ export const BUBOY = {
   },
 
   FILES: {
-    UPLOAD_URL: `${CONFIG.BUBOY_API_URL}/file/upload_url`,
-    COMPLETE_UPLOAD: `${CONFIG.BUBOY_API_URL}/file/complete_upload`,
-    PRESIGNED_URL: `${CONFIG.BUBOY_API_URL}/file/get_file_presigned_url`,
-    ABORT_UPLOAD: `${CONFIG.BUBOY_API_URL}/file/abort_upload`,
+    UPLOAD_URL: `${CONFIG.BUBOY_API_URL_V2}/files/upload_url`,
+    COMPLETE_UPLOAD: `${CONFIG.BUBOY_API_URL_V2}/files/complete-upload`,
+    PRESIGNED_URL: `${CONFIG.BUBOY_API_URL_V2}/files/presigned-url`,
+    ABORT_UPLOAD: `${CONFIG.BUBOY_API_URL_V2}/files/abort-upload`,
   },
 
   MAKEWITHAI: {
@@ -107,9 +107,9 @@ export const BEBOT = {
       `${CONFIG.BEBOT_API_URL_V2}/upload/progress_bar/${fileId}`,
     UPDATE: `${CONFIG.BEBOT_API_URL_V2}/upload/update`,
     GET_URL: `${CONFIG.BEBOT_API_URL_V2}/upload/url`,
-    PROCESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/process_reference`,
-    UPDATE_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/update_reference`,
-    PROGRESS_REFERENCE: `${CONFIG.BEBOT_API_URL}/queue/progress`,
+    PROCESS_REFERENCE: `${CONFIG.BEBOT_API_URL_V2}/queue/process-reference`,
+    UPDATE_REFERENCE: `${CONFIG.BEBOT_API_URL_V2}/queue/update`,
+    PROGRESS_REFERENCE: `${CONFIG.BEBOT_API_URL_V2}/queue/progress`,
     VIDEO_FILES: `${CONFIG.BEBOT_API_URL_V2}/upload/transcription/create`,
   },
   GET: {
@@ -167,6 +167,7 @@ export const BEBOT = {
     DELETE: `${CONFIG.BEBOT_API_URL_V2}/project/delete`,
     PUT: `${CONFIG.BEBOT_API_URL_V2}/project/update`,
     UPDATE_FILES: `${CONFIG.BEBOT_API_URL_V2}/project/update/files`,
+    UPDATE_NOTES: `${CONFIG.BEBOT_API_URL_V2}/project/update/notes`,
     UPDATE_ROOMS: `${CONFIG.BEBOT_API_URL_V2}/project/update/chat-rooms`,
   },
   SUMMARIZER: {

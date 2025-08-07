@@ -33,6 +33,7 @@ export const useHandleMakeWithAIQuery = () => {
     chatRoomId,
     setIsGenerateClicked,
     setMessages,
+    setActiveTab,
   } = useMakeWithAiStore();
   const { socket } = useWebSocket();
   const { fileAttachment, s3url } = useInstructBotFileStore();
@@ -69,6 +70,7 @@ export const useHandleMakeWithAIQuery = () => {
     setBotResponse({ isTyping: true, isFetching: true });
     socket.emit('join_room', chatRoomId);
     setMessages(''); // Clear messages
+    setActiveTab('results');
 
     const formData = new FormData(); // Create form data to send with the request
 

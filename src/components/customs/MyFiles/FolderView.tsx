@@ -13,8 +13,8 @@ import { useEffect, useMemo } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useParams, useSearchParams } from 'react-router-dom';
-import SingleFile from './SingleFile';
 import FilesLoader from '../AnimatedLoader/FilesLoader';
+import SingleFile from './SingleFile';
 
 const FolderView = () => {
   const { modalConfig } = useMainStore(['modalConfig']);
@@ -137,7 +137,7 @@ const FolderView = () => {
       return (
         <div className="grid grid-cols-4 gap-4">
           {Array.from({ length: 4 }, (_, index) => (
-            <Skeleton key={`skeleton-${index}`} className="w-full h-[15rem]" />
+            <Skeleton key={`skeleton-${index}`} className="h-[15rem] w-full" />
           ))}
         </div>
       );
@@ -152,7 +152,7 @@ const FolderView = () => {
 
   if (!getFilesData?.length && !isFolderDataLoading) {
     return (
-      <div className="bg-red-600/0 flex justify-center items-center h-[10rem] text-[1.1rem] ltter">
+      <div className="ltter flex h-[10rem] items-center justify-center bg-red-600/0 text-[1.1rem]">
         Empty Folder
       </div>
     );

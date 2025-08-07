@@ -2,21 +2,50 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { userVideoInfoService } from '@/dataServices/salina';
+import usePDFjsHandler from '@/hooks/usePDFjsHandler';
 import { FILE_TYPES } from '@/lib/constants';
 import { bytesToMB } from '@/lib/helpers/numberFormat';
 import { IFolderFile } from '@/lib/typings/IBebotFolder';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MdErrorOutline } from 'react-icons/md';
 import { useMutation } from 'react-query';
+import ActiveNoteCard from '../Notes/ActiveNoteCard';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 import Heading from '../Typography/Heading';
 
 interface Props {
   selectedFile: IFolderFile;
 }
+
+const ErrorMessage = ({
+  file_type,
+  message,
+}: {
+  file_type: string;
+  message?: string;
+}) => {
+  let missingFile: string;
+
+  if (file_type === 'note') {
+    missingFile = 'note';
+  } else if (file_type === 'video' || file_type === 'audio') {
+    missingFile = 'process';
+  } else {
+    missingFile = 'file';
+  }
+
+  return (
+    <p className="flex items-center gap-2 rounded-md bg-accent-main/25 p-2 text-xs font-semibold text-accent-main">
+      <MdErrorOutline size={16} />
+      {message ||
+        `Failed to load ${file_type} due to missing ${missingFile} ID`}
+    </p>
+  );
+};
 
 const SelectedFileModal = ({ selectedFile }: Props) => {
   const { setActivePdfID, activePdfID } = useMainStore([
@@ -35,66 +64,70 @@ const SelectedFileModal = ({ selectedFile }: Props) => {
   const { mutateAsync: getUrlMutation } = useMutation(getURL);
   const { getUserVideoInfo } = userVideoInfoService();
   const { mutateAsync: getVideoInfoMutation } = useMutation(getUserVideoInfo);
+  const { handleIframeLoad, sendThemeToIframe } = usePDFjsHandler();
+  const { theme } = useTheme();
 
-  // Render functions to display pdf and video
+  const pdfRef = useRef<HTMLIFrameElement>(null);
+
+  // Render functions to display pdf, video, and note
   const renderPdfViewer = () => {
     if (!selectedFile._id) {
-      return (
-        <p className="bg-accent-main/25 text-accent-main font-semibold text-xs flex items-center gap-2 p-2 rounded-md">
-          <MdErrorOutline size={16} />
-          Failed to load file due to missing file ID
-        </p>
-      );
+      return <ErrorMessage file_type={selectedFile.file_type || ''} />;
     }
 
     if (isLoadingFile) {
-      return <Skeleton className="w-full h-full rounded-md" />;
+      return <Skeleton className="h-full w-full rounded-md" />;
     }
 
     if (loadedFileId === selectedFile._id && activePdfID?.file?.url) {
       return (
         <iframe
-          className="w-full h-[calc(100vh-220px)] !border-0 !outline-0 !bg-background-main scrollbar rounded-md"
+          ref={pdfRef}
+          className="scrollbar h-[calc(100vh-220px)] w-full rounded-md !border-0 !bg-background-main !outline-0"
           title="PDF Viewer"
           src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
             activePdfID.file.url,
           )}#page=${activePdfID.page}&pagemode=none`}
+          onLoad={() => handleIframeLoad(pdfRef)}
         />
       );
     }
 
-    return <Skeleton className="w-full h-full rounded-md" />;
+    return <Skeleton className="h-full w-full rounded-md" />;
   };
 
   const renderVideoPlayer = () => {
     if (!selectedFile.process_id) {
-      return (
-        <p className="bg-accent-main/25 text-accent-main font-semibold text-xs flex items-center gap-2 p-2 rounded-md">
-          <MdErrorOutline size={16} />
-          Failed to load {selectedFile.file_type} due to missing process ID
-        </p>
-      );
+      return <ErrorMessage file_type={selectedFile.file_type || ''} />;
     }
 
     if (isLoadingVideo) {
-      return <Skeleton className="w-full h-full rounded-md" />;
+      return <Skeleton className="h-full w-full rounded-md" />;
     }
 
     if (loadedVideoId === selectedFile.process_id) {
       return <VideoUploadPlayer key={selectedFile.process_id} />;
     }
 
-    return <Skeleton className="w-full h-full rounded-md" />;
+    return <Skeleton className="h-full w-full rounded-md" />;
   };
 
+  const renderNoteViewer = () => {
+    if (!selectedFile._id) {
+      return <ErrorMessage file_type="note" />;
+    }
+
+    return (
+      <div className="h-[calc(100vh-220px)] w-full overflow-hidden rounded-md bg-background-main">
+        <ActiveNoteCard noteid={selectedFile._id} close={() => {}} />
+      </div>
+    );
+  };
+
+  // Display file based on file type
   const displayFile = (file_type: string | undefined) => {
     if (!file_type) {
-      return (
-        <p className="bg-accent-main/25 text-accent-main font-semibold text-xs flex items-center gap-2 p-2 rounded-md">
-          <MdErrorOutline size={16} />
-          Failed to load file due to missing file type
-        </p>
-      );
+      return <ErrorMessage file_type="file" />;
     }
 
     if (FILE_TYPES.includes(file_type)) {
@@ -105,11 +138,12 @@ const SelectedFileModal = ({ selectedFile }: Props) => {
       return renderVideoPlayer();
     }
 
+    if (file_type === 'note') {
+      return renderNoteViewer();
+    }
+
     return (
-      <p className="bg-accent-main/25 text-accent-main font-semibold text-xs flex items-center gap-2 p-2 rounded-md">
-        <MdErrorOutline size={16} />
-        Unsupported file type
-      </p>
+      <ErrorMessage file_type={file_type} message="Unsupported file type" />
     );
   };
 
@@ -195,19 +229,34 @@ const SelectedFileModal = ({ selectedFile }: Props) => {
     setIsLoadingVideo(false);
   }, [selectedFile._id, setVideoLink]);
 
-  return (
-    <div className="flex flex-col p-4 gap-4 w-full">
-      <Heading level={4} className="font-semibold text-xl max-w-[90%]">
-        {selectedFile.file_name}
-      </Heading>
+  // Send theme when theme changes
+  useEffect(() => {
+    if (pdfRef.current) {
+      sendThemeToIframe(pdfRef);
+    }
+  }, [theme, pdfRef]);
 
-      <p className="text-placeholder-dark text-xs">
-        <span className="uppercase">{selectedFile.file_type} • </span>
-        {bytesToMB(Number(selectedFile.file_size))}MB
-      </p>
+  return (
+    <div className="flex w-full flex-col gap-4 bg-input-and-foreground-main p-4">
+      {selectedFile.file_type !== 'note' && (
+        <>
+          <Heading level={4} className="max-w-[90%] text-xl font-semibold">
+            {selectedFile.file_name}
+          </Heading>
+
+          <p className="text-xs text-placeholder-dark">
+            <span className="uppercase">{selectedFile.file_type} • </span>
+            {bytesToMB(Number(selectedFile.file_size))}MB
+          </p>
+        </>
+      )}
 
       <div
-        className={cn('w-full h-[calc(100vh-220px)]', isVideo && 'h-[350px]')}
+        className={cn(
+          'h-[calc(100vh-220px)] w-full',
+          isVideo && 'h-[350px]',
+          selectedFile.file_type === 'note' && 'h-[calc(100vh-180px)]',
+        )}
       >
         {displayFile(selectedFile.file_type)}
       </div>

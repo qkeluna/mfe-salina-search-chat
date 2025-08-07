@@ -43,6 +43,9 @@ interface Props {
   contents?: string;
   isContextMenu?: boolean;
   isTranslate?: boolean;
+  isInModal?: boolean;
+  folderId?: string;
+  disabled?: boolean;
 }
 
 const AllNotes = ({
@@ -50,11 +53,14 @@ const AllNotes = ({
   contents,
   isContextMenu,
   isTranslate,
+  isInModal,
+  folderId,
+  disabled,
 }: Props) => {
   const { createNote, getInfiniteNotes } = useNotes();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithairoute = pathname.includes('makewithairoute');
   const chatroute = pathname.includes('chats');
   const documentroute = pathname.includes('document');
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
@@ -91,9 +97,10 @@ const AllNotes = ({
   } = getInfiniteNotes({
     keyName: 'all_notes',
     payload: {
-      ...(searchQuery && { search: searchQuery }),
       sort: sortTitle || 'date-updated-desc',
       limit: 12,
+      ...(searchQuery && { search: searchQuery }),
+      ...(folderId && { folder_id: folderId }),
     },
     isEnabled: !noteId,
   });
@@ -131,15 +138,8 @@ const AllNotes = ({
     });
   };
 
-  // useEffect(() => {
-  //   if (!noteId) {
-  //     fetchNextPage();
-  //   }
-  // }, [searchQuery, sortQuery, pageQuery, sortTitle]);
-
   useEffect(() => {
     if (inView && hasNextPage && !isFetchingNextPage && !isLoading) {
-      // console.log('fetch');
       fetchNextPage();
     }
   }, [inView, hasNextPage, isFetchingNextPage, isLoading]);
@@ -164,7 +164,7 @@ const AllNotes = ({
       <div className="h-full">
         {makewithairoute && isPasteToNotes && (
           <div className="-mt-6 flex w-full flex-col gap-2">
-            {Array.from({ length: notes.length }, (_, index) => (
+            {Array.from({ length: 5 }, (_, index) => (
               <Skeleton
                 progressAnimate
                 className="h-10 w-full"
@@ -178,6 +178,7 @@ const AllNotes = ({
           className={cn(
             'grid grid-cols-[repeat(auto-fit,minmax(392px,1fr))] gap-4',
             (chatroute || documentroute) && 'grid-cols-1',
+            isInModal && 'grid-cols-[repeat(auto-fill,minmax(392px,1fr))]',
           )}
         >
           {Array.from({ length: 5 }, (_, index) => (
@@ -204,6 +205,9 @@ const AllNotes = ({
               //   ? 'grid-cols-1 hover:overflow-y-auto scrollbar'
               //   : 'grid-cols-[repeat(auto-fill,minmax(392px,1fr))]',
               isPasteToNotes && 'flex flex-col gap-1 pb-0',
+              isPasteToNotes && disabled && 'pointer-events-none opacity-50',
+              isInModal &&
+                'grid-cols-[repeat(auto-fill,minmax(392px,1fr))] text-text-paragraph',
             )}
           >
             {/* @ts-ignore */}
