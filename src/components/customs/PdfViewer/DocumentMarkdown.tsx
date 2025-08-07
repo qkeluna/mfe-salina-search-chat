@@ -141,7 +141,6 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
   // Send theme when theme changes
   useEffect(() => {
     sendThemeToIframe(pdfRef);
-    sendThemeToIframe(pdfRef);
   }, [theme]);
 
   // highlight text in the pdf viewer and retain highlights based on markdown input

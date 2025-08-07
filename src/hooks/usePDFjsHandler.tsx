@@ -43,19 +43,55 @@ const usePDFjsHandler = () => {
   // Gets the total number of pages in the document
   const getTotalPages = (
     pdfRef: React.RefObject<HTMLIFrameElement> | null,
-  ): number | null => {
-    if (!pdfRef) return null;
+  ): Promise<number | null> => {
+    if (!pdfRef) return Promise.resolve(null);
 
-    if (pdfRef.current?.contentWindow) {
-      const pdfWindow = pdfRef.current.contentWindow as PDFWindow;
+    return new Promise((resolve) => {
+      if (pdfRef.current?.contentWindow) {
+        const pdfWindow = pdfRef.current.contentWindow as PDFWindow;
 
-      // Use PDF.js built-in pagesCount property
-      if (pdfWindow.PDFViewerApplication) {
-        return pdfWindow.PDFViewerApplication.pagesCount || 0;
+        // Check if PDFViewerApplication exists and pagesCount is already available
+        if (pdfWindow.PDFViewerApplication?.pagesCount) {
+          resolve(pdfWindow.PDFViewerApplication.pagesCount);
+          return;
+        }
+
+        // Listen for the documentloaded event when PDF is fully loaded
+        const handleDocumentLoaded = () => {
+          if (pdfWindow.PDFViewerApplication?.pagesCount) {
+            resolve(pdfWindow.PDFViewerApplication.pagesCount);
+          } else {
+            if (pdfWindow.PDFViewerApplication?.pdfDocument?.numPages) {
+              resolve(pdfWindow.PDFViewerApplication.pdfDocument.numPages);
+            } else {
+              resolve(null);
+            }
+          }
+        };
+
+        // Listen for the documentloaded event
+        if (pdfWindow.PDFViewerApplication?.eventBus) {
+          pdfWindow.PDFViewerApplication.eventBus.on(
+            'documentloaded',
+            handleDocumentLoaded,
+          );
+        } else {
+          // Fallback: poll for the pagesCount to be available
+          const pollForPagesCount = () => {
+            if (pdfWindow.PDFViewerApplication?.pagesCount) {
+              resolve(pdfWindow.PDFViewerApplication.pagesCount);
+            } else if (pdfWindow.PDFViewerApplication?.pdfDocument?.numPages) {
+              resolve(pdfWindow.PDFViewerApplication.pdfDocument.numPages);
+            } else {
+              setTimeout(pollForPagesCount, 100);
+            }
+          };
+          pollForPagesCount();
+        }
+      } else {
+        resolve(null);
       }
-    }
-
-    return null;
+    });
   };
 
   // Set specific zoom level and update zoom level state
@@ -74,24 +110,28 @@ const usePDFjsHandler = () => {
     }
   };
 
-  // Send theme when iframe loads
-  const handleIframeLoad = (
+  // Updated handleIframeLoad function
+  const handleIframeLoad = async (
     pdfRef: React.RefObject<HTMLIFrameElement> | null,
   ) => {
     // Small delay to ensure iframe is fully loaded
-    setTimeout(() => sendThemeToIframe(pdfRef), 100);
+    setTimeout(async () => {
+      sendThemeToIframe(pdfRef);
 
-    setTimeout(() => {
-      const totalPages = getTotalPages(pdfRef);
-      if (totalPages) {
-        setActivePdfID({
-          ...activePdfID,
-          totalPages,
-        });
+      try {
+        const totalPages = await getTotalPages(pdfRef);
+        if (totalPages) {
+          setActivePdfID({
+            ...activePdfID,
+            totalPages,
+          });
+        }
+
+        setZoom(pdfRef, zoomLevel);
+      } catch (error) {
+        console.error('Error getting total pages:', error);
       }
-
-      setZoom(pdfRef, zoomLevel);
-    }, 500);
+    }, 100);
   };
 
   // Downloads the document using PDF.js built-in download functionality or fallback to browser's native download API

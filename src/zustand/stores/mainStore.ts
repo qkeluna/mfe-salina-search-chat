@@ -390,10 +390,15 @@ const middleWare: StateCreator<MainStoreState> = (set, get) => ({
       }
 
       // For non-document routes, toggle normally
+
       if (currentActiveIcons.includes(value)) {
         return {
           activeIcon: currentActiveIcons.filter((icon) => icon !== value),
         };
+      }
+
+      if (value !== 'pdf' && get().showPdfViewer) {
+        set({ showPdfViewer: false });
       }
 
       return { activeIcon: [value] };

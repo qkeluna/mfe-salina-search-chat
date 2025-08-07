@@ -794,7 +794,10 @@ const BotChat = ({
                             setShowPdfViewer(true);
                             setActiveIcon(['pdf']);
                             if (activePdfTab === 'pdf') {
-                              setActivePdfID({ file: activePdfID.file, page });
+                              setActivePdfID({
+                                ...activePdfID,
+                                page,
+                              });
                             }
 
                             setQuerySentence(
@@ -838,7 +841,21 @@ const BotChat = ({
 
                           try {
                             const response = await getURL(params);
-                            setActivePdfID({ file: response.data[0], page });
+
+                            if (
+                              activePdfID &&
+                              activePdfID.file._id === response.data[0]._id
+                            ) {
+                              setActivePdfID({
+                                ...activePdfID,
+                                page,
+                              });
+                            } else {
+                              setActivePdfID({
+                                file: response.data[0],
+                                page,
+                              });
+                            }
 
                             setQuerySentence(
                               queryParams?.cleaned_sentence

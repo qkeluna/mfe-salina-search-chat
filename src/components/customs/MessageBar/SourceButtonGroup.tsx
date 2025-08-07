@@ -75,13 +75,13 @@ const SourceButtonGroup = ({
   const {
     showAgentSidebar,
     setShowAgentSidebar,
-    setActiveIcon,
+    toggleActiveIcon,
     setShare,
     share,
   } = useMainStore([
     'showAgentSidebar',
     'setShowAgentSidebar',
-    'setActiveIcon',
+    'toggleActiveIcon',
     'setShare',
     'share',
   ]);
@@ -183,8 +183,11 @@ const SourceButtonGroup = ({
             className="flex h-full items-center gap-1 rounded-lg p-2 text-xs font-medium text-text-paragraph hover:bg-hover-button-chat hover:text-text-paragraph"
             disabled={disableMessageBar}
             onClick={() => {
+              toggleActiveIcon({
+                value: 'agents',
+                pathname,
+              });
               setShowAgentSidebar(!showAgentSidebar);
-              setActiveIcon(showAgentSidebar ? ['agents'] : []);
             }}
           />
         </TooltipWrapper>
