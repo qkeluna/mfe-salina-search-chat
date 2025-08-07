@@ -8,7 +8,8 @@ import { projectHistoryService } from '@/dataServices/bebot/project';
 import { bytesToMB } from '@/lib/helpers/numberFormat';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
-import { IProject } from '@/lib/typings/IProject';
+import { IFolderFile } from '@/lib/typings/IBebotFolder';
+import { INoteObject, IProject } from '@/lib/typings/IProject';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
@@ -23,6 +24,11 @@ interface Props {
   inMasonry?: boolean;
 }
 
+// Unified item type for both files and notes
+type ProjectItem =
+  | (IFolderFile & { itemType: 'file' })
+  | (INoteObject & { itemType: 'note' });
+
 const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
   const queryClient = useQueryClient();
   const { setRefetchSingleProject } = useProjectStore([
@@ -30,23 +36,28 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
   ]);
   const { setModalConfig } = useMainStore(['setModalConfig']);
 
-  const { updateProjectFiles } = projectHistoryService();
-  const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
+  const { updateProjectFiles, updateProjectNotes } = projectHistoryService();
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
   const {
-    mutateAsync: updateProjectMutation,
-    isLoading: isUpdateProjectLoading,
+    mutateAsync: updateProjectFilesMutation,
+    isLoading: isUpdateFilesLoading,
   } = useMutation(updateProjectFiles);
+
+  const {
+    mutateAsync: updateProjectNotesMutation,
+    isLoading: isUpdateNotesLoading,
+  } = useMutation(updateProjectNotes);
+
+  const isLoading = isUpdateFilesLoading || isUpdateNotesLoading;
 
   // Remove selected file and update the project
   const handleRemoveFile = async (fileId: string | undefined) => {
-    if (!fileId) return;
+    if (!fileId || !selectedProject) return;
 
-    if (!selectedProject) return;
+    setSelectedItemId(fileId);
 
-    setSelectedFileId(fileId);
-
-    updateProjectMutation(
+    updateProjectFilesMutation(
       {
         id: selectedProject.id!,
         remove_files: [fileId],
@@ -73,64 +84,121 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
         },
         onSettled: () => {
           setRefetchSingleProject(false);
-          setSelectedFileId(null);
+          setSelectedItemId(null);
         },
       },
     );
   };
 
-  // Sort files by date_updated (newest first)
-  const sortedFiles =
-    selectedProject?.file_objects?.slice().sort((a, b) => {
-      if (!a.date_updated || !b.date_updated) return 0;
-      return (
-        new Date(b.date_updated).getTime() - new Date(a.date_updated).getTime()
-      );
-    }) || [];
+  // Remove selected note and update the project
+  const handleRemoveNote = async (noteId: string | undefined) => {
+    if (!noteId || !selectedProject) return;
 
-  // Render individual file cards for Masonry
+    setSelectedItemId(noteId);
+
+    updateProjectNotesMutation(
+      {
+        id: selectedProject.id!,
+        remove_notes: [noteId],
+      },
+      {
+        onSuccess: async () => {
+          setRefetchSingleProject(true);
+          queryClient.invalidateQueries('infinite_projects');
+
+          toast({
+            variant: 'success',
+            title: toastLang.success,
+            description: 'Note has been removed from the project',
+            duration: 3000,
+          });
+        },
+        onError: (error: any) => {
+          toast({
+            variant: 'destructive',
+            title: toastLang.error,
+            description: error.response?.data.message || errorLang.tryAgain,
+            duration: 3000,
+          });
+        },
+        onSettled: () => {
+          setRefetchSingleProject(false);
+          setSelectedItemId(null);
+        },
+      },
+    );
+  };
+
+  // Combine and sort files and notes by date_updated
+  const combinedItems: ProjectItem[] = [
+    ...(selectedProject?.file_objects?.map((file) => ({
+      ...file,
+      itemType: 'file' as const,
+    })) || []),
+    ...(selectedProject?.note_objects?.map((note) => ({
+      ...note,
+      itemType: 'note' as const,
+    })) || []),
+  ].sort((a, b) => {
+    const aDate = a.date_updated || a.date_created;
+    const bDate = b.date_updated || b.date_created;
+    if (!aDate || !bDate) return 0;
+    return new Date(bDate).getTime() - new Date(aDate).getTime();
+  });
+
+  // Render individual cards for Masonry
   if (inMasonry) {
-    return selectedProject && sortedFiles.length > 0
-      ? sortedFiles.map((file) => (
+    return combinedItems.length > 0
+      ? combinedItems.map((item) => (
           <div
-            key={`project-file-${file._id}`}
+            key={`project-item-${item._id}-${item.itemType}`}
             className={cn(
               'flex cursor-pointer flex-col gap-4 rounded-lg border border-stroke-main bg-input-and-foreground-main p-4 transition-all duration-300 hover:bg-background-main hover:shadow-lg',
-              selectedFileId === file._id && 'bg-background-main shadow-lg',
+              selectedItemId === item._id && 'bg-background-main shadow-lg',
             )}
           >
             <div className="flex flex-col gap-1">
               <p
                 className="truncate text-xs font-medium text-text-paragraph"
-                title={file.file_name}
+                title={
+                  item.itemType === 'file'
+                    ? (item as IFolderFile).file_name
+                    : (item as INoteObject).title
+                }
               >
-                {file.file_name}
+                {item.itemType === 'file'
+                  ? (item as IFolderFile).file_name
+                  : (item as INoteObject).title}
               </p>
               <span className="text-xxs text-placeholder-dark">
-                {bytesToMB(Number(file.file_size))}MB
+                {item.itemType === 'file'
+                  ? `${bytesToMB(Number((item as IFolderFile).file_size))}MB`
+                  : `${(item as INoteObject).tags.length} tags`}
               </span>
             </div>
 
             <div className="flex items-center justify-between gap-2">
               <span className="text-xxs text-text-paragraph">
-                {file.file_type?.toUpperCase()}
+                {item.itemType === 'file'
+                  ? (item as IFolderFile).file_type?.toUpperCase()
+                  : 'NOTE'}
               </span>
 
               <TooltipWrapper side="bottom" content="Delete">
                 <Button
-                  id={`trash-project-button-${file._id}`}
+                  id={`trash-project-button-${item._id}`}
                   variant="ghost"
                   className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleRemoveFile(file._id);
+                    if (item.itemType === 'file') {
+                      handleRemoveFile(item._id);
+                    } else {
+                      handleRemoveNote(item._id);
+                    }
                   }}
-                  disabled={
-                    isUpdateProjectLoading && selectedFileId === file._id
-                  }
-                  loading={
-                    isUpdateProjectLoading && selectedFileId === file._id
-                  }
+                  disabled={isLoading && selectedItemId === item._id}
+                  loading={isLoading && selectedItemId === item._id}
                 >
                   <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
                 </Button>
@@ -141,51 +209,64 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
       : null;
   }
 
-  return selectedProject && sortedFiles.length > 0 ? (
+  return combinedItems.length > 0 ? (
     <div className="grid grid-cols-2 gap-4">
-      {sortedFiles.map((file) => (
+      {combinedItems.map((item) => (
         <div
-          key={`project-file-${file._id}`}
+          key={`project-item-${item._id}-${item.itemType}`}
           className={cn(
             'flex h-[100px] cursor-pointer flex-col gap-4 rounded-lg border border-stroke-main bg-input-and-foreground-main p-4 transition-all duration-300 hover:bg-background-main hover:shadow-lg',
-            selectedFileId === file._id && 'bg-background-main shadow-lg',
+            selectedItemId === item._id && 'bg-background-main shadow-lg',
           )}
-          onClick={() =>
+          onClick={() => {
             setModalConfig({
               modalOpen: true,
-              modalChildren: <SelectedFileModal selectedFile={file} />,
+              modalChildren: <SelectedFileModal selectedItem={item} />,
               modalClass: 'w-[min(90%,43rem)] p-0 overflow-hidden',
-            })
-          }
+            });
+          }}
         >
           <div className="flex flex-col gap-1">
             <p
               className="truncate text-xs font-medium text-text-paragraph"
-              title={file.file_name}
+              title={
+                item.itemType === 'file'
+                  ? (item as IFolderFile).file_name
+                  : (item as INoteObject).title
+              }
             >
-              {file.file_name}
+              {item.itemType === 'file'
+                ? (item as IFolderFile).file_name
+                : (item as INoteObject).title || 'Untitled Note'}
             </p>
-            <span className="text-xxs text-placeholder-dark">
-              {bytesToMB(Number(file.file_size))}MB
+            <span className="min-h-[15px] text-xxs text-placeholder-dark">
+              {item.itemType === 'file' &&
+                `${bytesToMB(Number((item as IFolderFile).file_size))}MB`}
             </span>
           </div>
 
           <div className="flex items-center justify-between gap-2">
             <span className="text-xxs text-text-paragraph">
-              {file.file_type?.toUpperCase()}
+              {item.itemType === 'file'
+                ? (item as IFolderFile).file_type?.toUpperCase()
+                : 'NOTE'}
             </span>
 
             <TooltipWrapper side="bottom" content="Delete">
               <Button
-                id={`trash-project-button-${file._id}`}
+                id={`trash-project-button-${item._id}`}
                 variant="ghost"
                 className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleRemoveFile(file._id);
+                  if (item.itemType === 'file') {
+                    handleRemoveFile(item._id);
+                  } else {
+                    handleRemoveNote(item._id);
+                  }
                 }}
-                disabled={isUpdateProjectLoading && selectedFileId === file._id}
-                loading={isUpdateProjectLoading && selectedFileId === file._id}
+                disabled={isLoading && selectedItemId === item._id}
+                loading={isLoading && selectedItemId === item._id}
                 loaderColor="text-icon-main"
               >
                 <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />

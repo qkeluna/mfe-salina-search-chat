@@ -8,6 +8,16 @@ export type ProjectSort =
   | 'project-name-asc'
   | 'project-name-desc';
 
+export interface INoteObject {
+  _id: string;
+  title: string;
+  content: string;
+  created_by: string;
+  date_created: string;
+  date_updated: string;
+  tags: string[];
+}
+
 // Project
 export interface IProject {
   id: string;
@@ -16,6 +26,8 @@ export interface IProject {
   file_objects: IFolderFile[];
   chat_room_ids: string[];
   chat_rooms: IChatroomSchema[];
+  note_objects: INoteObject[];
+  note_ids: string[];
   description: string;
   created_at: string;
   updated_at: string;

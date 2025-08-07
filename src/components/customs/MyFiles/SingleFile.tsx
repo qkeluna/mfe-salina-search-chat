@@ -259,6 +259,8 @@ const SingleFile = (props: Props) => {
   };
 
   const extractDescription = () => {
+    if (!description) return '';
+
     if (description?.length !== 0) {
       const content = description?.[0]?.content!;
       const descriptionPattern = /\*\*Brief\*\*([\s\S]*)/g;

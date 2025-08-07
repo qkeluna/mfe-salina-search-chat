@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-underscore-dangle */
 import { Skeleton } from '@/components/ui/skeleton';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
@@ -6,6 +7,7 @@ import usePDFjsHandler from '@/hooks/usePDFjsHandler';
 import { FILE_TYPES } from '@/lib/constants';
 import { bytesToMB } from '@/lib/helpers/numberFormat';
 import { IFolderFile } from '@/lib/typings/IBebotFolder';
+import { INoteObject } from '@/lib/typings/IProject';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -17,8 +19,13 @@ import ActiveNoteCard from '../Notes/ActiveNoteCard';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 import Heading from '../Typography/Heading';
 
+// Union type for selected item - can be either a file or note
+type SelectedItem =
+  | (IFolderFile & { itemType: 'file' })
+  | (INoteObject & { itemType: 'note' });
+
 interface Props {
-  selectedFile: IFolderFile;
+  selectedItem: SelectedItem;
 }
 
 const ErrorMessage = ({
@@ -47,7 +54,7 @@ const ErrorMessage = ({
   );
 };
 
-const SelectedFileModal = ({ selectedFile }: Props) => {
+const SelectedFileModal = ({ selectedItem }: Props) => {
   const { setActivePdfID, activePdfID } = useMainStore([
     'setActivePdfID',
     'activePdfID',
@@ -69,17 +76,36 @@ const SelectedFileModal = ({ selectedFile }: Props) => {
 
   const pdfRef = useRef<HTMLIFrameElement>(null);
 
+  // Type guards
+  const isFile = (
+    item: SelectedItem,
+  ): item is IFolderFile & { itemType: 'file' } => {
+    return item.itemType === 'file';
+  };
+
+  const isNote = (
+    item: SelectedItem,
+  ): item is INoteObject & { itemType: 'note' } => {
+    return item.itemType === 'note';
+  };
+
   // Render functions to display pdf, video, and note
   const renderPdfViewer = () => {
-    if (!selectedFile._id) {
-      return <ErrorMessage file_type={selectedFile.file_type || ''} />;
+    if (!isFile(selectedItem) || !selectedItem._id) {
+      return (
+        <ErrorMessage
+          file_type={
+            isFile(selectedItem) ? selectedItem.file_type || '' : 'file'
+          }
+        />
+      );
     }
 
     if (isLoadingFile) {
       return <Skeleton className="h-full w-full rounded-md" />;
     }
 
-    if (loadedFileId === selectedFile._id && activePdfID?.file?.url) {
+    if (loadedFileId === selectedItem._id && activePdfID?.file?.url) {
       return (
         <iframe
           ref={pdfRef}
@@ -97,78 +123,93 @@ const SelectedFileModal = ({ selectedFile }: Props) => {
   };
 
   const renderVideoPlayer = () => {
-    if (!selectedFile.process_id) {
-      return <ErrorMessage file_type={selectedFile.file_type || ''} />;
+    if (!isFile(selectedItem) || !selectedItem.process_id) {
+      return (
+        <ErrorMessage
+          file_type={
+            isFile(selectedItem) ? selectedItem.file_type || '' : 'video'
+          }
+        />
+      );
     }
 
     if (isLoadingVideo) {
       return <Skeleton className="h-full w-full rounded-md" />;
     }
 
-    if (loadedVideoId === selectedFile.process_id) {
-      return <VideoUploadPlayer key={selectedFile.process_id} />;
+    if (loadedVideoId === selectedItem.process_id) {
+      return <VideoUploadPlayer key={selectedItem.process_id} />;
     }
 
     return <Skeleton className="h-full w-full rounded-md" />;
   };
 
   const renderNoteViewer = () => {
-    if (!selectedFile._id) {
+    if (!selectedItem._id) {
       return <ErrorMessage file_type="note" />;
     }
 
     return (
-      <div className="h-[calc(100vh-220px)] w-full overflow-hidden rounded-md bg-background-main">
-        <ActiveNoteCard noteid={selectedFile._id} close={() => {}} />
+      <div className="h-[calc(100vh-180px)] w-full overflow-hidden rounded-md bg-background-main">
+        <ActiveNoteCard noteid={selectedItem._id} close={() => {}} />
       </div>
     );
   };
 
-  // Display file based on file type
-  const displayFile = (file_type: string | undefined) => {
-    if (!file_type) {
-      return <ErrorMessage file_type="file" />;
-    }
-
-    if (FILE_TYPES.includes(file_type)) {
-      return renderPdfViewer();
-    }
-
-    if (file_type === 'video' || file_type === 'audio') {
-      return renderVideoPlayer();
-    }
-
-    if (file_type === 'note') {
+  // Display content based on item type and file type
+  const displayContent = () => {
+    // Handle notes
+    if (isNote(selectedItem)) {
       return renderNoteViewer();
     }
 
-    return (
-      <ErrorMessage file_type={file_type} message="Unsupported file type" />
-    );
+    // Handle files
+    if (isFile(selectedItem)) {
+      const { file_type } = selectedItem;
+
+      if (!file_type) {
+        return <ErrorMessage file_type="file" />;
+      }
+
+      if (FILE_TYPES.includes(file_type)) {
+        return renderPdfViewer();
+      }
+
+      if (file_type === 'video' || file_type === 'audio') {
+        return renderVideoPlayer();
+      }
+
+      return (
+        <ErrorMessage file_type={file_type} message="Unsupported file type" />
+      );
+    }
+
+    return <ErrorMessage file_type="unknown" message="Unknown item type" />;
   };
 
-  // Load PDF file when selectedFile changes
+  // Load PDF file when selectedItem changes
   useEffect(() => {
     const loadPdfFile = async () => {
       setIsVideo(false);
 
       if (
-        !selectedFile._id ||
-        !FILE_TYPES.includes(selectedFile.file_type || '')
+        !isFile(selectedItem) ||
+        !selectedItem._id ||
+        !FILE_TYPES.includes(selectedItem.file_type || '')
       ) {
         return;
       }
 
-      if (loadedFileId === selectedFile._id) return;
+      if (loadedFileId === selectedItem._id) return;
 
       setIsLoadingFile(true);
       try {
-        const params = { file_id: selectedFile._id };
+        const params = { file_id: selectedItem._id };
         const res = await getUrlMutation(params);
 
         if (res.data.length >= 1) {
           setActivePdfID({ file: res.data[0], page: 1 });
-          setLoadedFileId(selectedFile._id);
+          setLoadedFileId(selectedItem._id);
         }
       } catch (error) {
         setLoadedFileId(null);
@@ -179,32 +220,33 @@ const SelectedFileModal = ({ selectedFile }: Props) => {
 
     loadPdfFile();
   }, [
-    selectedFile._id,
-    selectedFile.file_type,
+    selectedItem._id,
+    isFile(selectedItem) ? selectedItem.file_type : null,
     loadedFileId,
     getUrlMutation,
     setActivePdfID,
   ]);
 
-  // Load video file when selectedFile changes
+  // Load video file when selectedItem changes
   useEffect(() => {
     const loadVideoFile = async () => {
       setIsVideo(true);
 
       if (
-        !selectedFile.process_id ||
-        (selectedFile.file_type !== 'video' &&
-          selectedFile.file_type !== 'audio')
+        !isFile(selectedItem) ||
+        !selectedItem.process_id ||
+        (selectedItem.file_type !== 'video' &&
+          selectedItem.file_type !== 'audio')
       ) {
         return;
       }
 
-      if (loadedVideoId === selectedFile.process_id) return;
+      if (loadedVideoId === selectedItem.process_id) return;
 
       setIsLoadingVideo(true);
       try {
-        await getVideoInfoMutation({ _id: selectedFile.process_id });
-        setLoadedVideoId(selectedFile.process_id);
+        await getVideoInfoMutation({ _id: selectedItem.process_id });
+        setLoadedVideoId(selectedItem.process_id);
       } catch (error) {
         setLoadedVideoId(null);
       } finally {
@@ -214,20 +256,20 @@ const SelectedFileModal = ({ selectedFile }: Props) => {
 
     loadVideoFile();
   }, [
-    selectedFile.process_id,
-    selectedFile.file_type,
+    isFile(selectedItem) ? selectedItem.process_id : null,
+    isFile(selectedItem) ? selectedItem.file_type : null,
     loadedVideoId,
     getVideoInfoMutation,
   ]);
 
-  // Reset states when file changes
+  // Reset states when item changes
   useEffect(() => {
     setLoadedFileId(null);
     setLoadedVideoId(null);
     setVideoLink('');
     setIsLoadingFile(false);
     setIsLoadingVideo(false);
-  }, [selectedFile._id, setVideoLink]);
+  }, [selectedItem._id, setVideoLink]);
 
   // Send theme when theme changes
   useEffect(() => {
@@ -236,17 +278,41 @@ const SelectedFileModal = ({ selectedFile }: Props) => {
     }
   }, [theme, sendThemeToIframe]);
 
+  // Get display information based on item type
+  const getDisplayInfo = () => {
+    if (isNote(selectedItem)) {
+      return {
+        title: selectedItem.title,
+        subtitle: `Note • ${selectedItem.tags.length} tags`,
+        isNote: true,
+      };
+    }
+    if (isFile(selectedItem)) {
+      return {
+        title: selectedItem.file_name,
+        subtitle: `${selectedItem.file_type?.toUpperCase()} • ${bytesToMB(Number(selectedItem.file_size))}MB`,
+        isNote: false,
+      };
+    }
+    return {
+      title: 'Unknown Item',
+      subtitle: 'Unknown type',
+      isNote: false,
+    };
+  };
+
+  const displayInfo = getDisplayInfo();
+
   return (
     <div className="flex w-full flex-col gap-4 bg-input-and-foreground-main p-4">
-      {selectedFile.file_type !== 'note' && (
+      {!displayInfo.isNote && (
         <>
           <Heading level={4} className="max-w-[90%] text-xl font-semibold">
-            {selectedFile.file_name}
+            {displayInfo.title}
           </Heading>
 
           <p className="text-xs text-placeholder-dark">
-            <span className="uppercase">{selectedFile.file_type} • </span>
-            {bytesToMB(Number(selectedFile.file_size))}MB
+            {displayInfo.subtitle}
           </p>
         </>
       )}
@@ -255,10 +321,10 @@ const SelectedFileModal = ({ selectedFile }: Props) => {
         className={cn(
           'h-[calc(100vh-220px)] w-full',
           isVideo && 'h-[350px]',
-          selectedFile.file_type === 'note' && 'h-[calc(100vh-180px)]',
+          displayInfo.isNote && 'h-[calc(100vh-180px)]',
         )}
       >
-        {displayFile(selectedFile.file_type)}
+        {displayContent()}
       </div>
     </div>
   );

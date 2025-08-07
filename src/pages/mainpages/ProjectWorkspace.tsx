@@ -237,6 +237,7 @@ const ProjectWorkspace = () => {
                       isUpdateProjectLoading &&
                       selectedChatroomId === chatroom._id
                     }
+                    loaderColor="text-icon-main"
                   >
                     <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
                   </Button>

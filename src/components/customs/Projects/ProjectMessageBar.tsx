@@ -35,7 +35,7 @@ const ProjectMessageBar = ({
     'setRefetchSingleProject',
   ]);
   const { chatModels, setQuery } = useChatroomStore();
-  const { setUploadToApp } = useUploadStore();
+  const { uploadToApp, setUploadToApp } = useUploadStore();
 
   // States
   const [userQuery, setUserQuery] = useState('');
@@ -129,11 +129,13 @@ const ProjectMessageBar = ({
           const uploadedFileProps =
             await convertFilesToUploadedFileProps(fileList);
 
-          setUploadToApp({
+          const uploadData = {
             UploadedFiles: uploadedFileProps,
             uploadedTo: 'chat',
             currentChatRoomId: response.data,
-          });
+          };
+
+          setUploadToApp(uploadData);
 
           setFileList([]);
         }
@@ -319,7 +321,11 @@ const ProjectMessageBar = ({
             fileList={fileList}
             chatroomIdFromParams=""
             refetchChatroom={() => {}}
-            disableMessageBar={isCreatingChatroom}
+            disableMessageBar={
+              isCreatingChatroom ||
+              (uploadToApp.UploadedFiles.length > 0 &&
+                uploadToApp.uploadedTo === 'myFiles')
+            }
             handleFileAttachment={handleFileAttachment}
           />
         </div>
@@ -331,7 +337,11 @@ const ProjectMessageBar = ({
           query={userQuery}
           fileList={fileList}
           isExpanded
-          disableMessageBar={isCreatingChatroom}
+          disableMessageBar={
+            isCreatingChatroom ||
+            (uploadToApp.UploadedFiles.length > 0 &&
+              uploadToApp.uploadedTo === 'myFiles')
+          }
           id=""
           refetch={() => {}}
           handleSetUserMessageFromMic={(message) => {

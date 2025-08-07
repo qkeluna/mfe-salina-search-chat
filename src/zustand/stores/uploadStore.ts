@@ -1,11 +1,11 @@
-import { create, StateCreator } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
 import { FileFromComputerProps } from '@/lib/typings/ILinkUpload';
 import {
   UploadCardProps,
   UploadedFileProps,
   UploadedProps,
 } from '@/lib/typings/IUpload';
+import { create, StateCreator } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 type FilesToProcessProps = {
   id: string;
