@@ -66,7 +66,7 @@ const AddNotesModal = () => {
 
     updateProjectMutation(
       {
-        id: selectedProject.id!,
+        id: selectedProject.id,
         add_notes: noteIdsToAdd,
       },
       {

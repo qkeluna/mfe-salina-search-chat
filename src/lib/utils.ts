@@ -121,6 +121,9 @@ export const formatDateTime = (
 
   const dateTime = typeof input === 'string' ? new Date(input) : input;
 
+  if (Number.isNaN(dateTime.getTime())) {
+    return '';
+  }
   const time: string = dateTime.toLocaleTimeString('en-US', {
     hour: '2-digit',
     minute: '2-digit',

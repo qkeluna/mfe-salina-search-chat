@@ -234,7 +234,7 @@ const SelectedFileModal = ({ selectedFile }: Props) => {
     if (pdfRef.current) {
       sendThemeToIframe(pdfRef);
     }
-  }, [theme, pdfRef]);
+  }, [theme, sendThemeToIframe]);
 
   return (
     <div className="flex w-full flex-col gap-4 bg-input-and-foreground-main p-4">

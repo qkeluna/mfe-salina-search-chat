@@ -39,7 +39,7 @@ const TryItOut = () => {
               >
                 <span className="rounded-full bg-gray-200 p-1">
                   <Icon.Result
-                    className={`w-4 h-4${activeTab === 'results' ? 'stroke-primary-500 text-primary-500' : 'stroke-textPrimary-400 text-textPrimary-400'}`}
+                    className={`h-4 w-4 ${activeTab === 'results' ? 'stroke-primary-500 text-primary-500' : 'stroke-textPrimary-400 text-textPrimary-400'}`}
                   />
                 </span>
                 Results
