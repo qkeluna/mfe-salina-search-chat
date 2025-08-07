@@ -1,13 +1,13 @@
 /* eslint-disable no-underscore-dangle */
-import { useFolderService } from '@/dataServices/bebot/folder';
-import { useFolderStore } from '@/zustand/stores/folderStore';
-import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useFolderService } from '@/dataServices/bebot/folder';
 import { FOLDERS_LIMIT } from '@/lib/constants';
 import { FolderType, FoldersSort } from '@/lib/typings/IBebotFolder';
 import { cn } from '@/lib/utils';
+import { useFolderStore } from '@/zustand/stores/folderStore';
 import { motion } from 'framer-motion';
+import { useEffect, useMemo, useState } from 'react';
 import { MdKeyboardArrowDown, MdKeyboardArrowUp } from 'react-icons/md';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useSearchParams } from 'react-router-dom';
@@ -30,6 +30,36 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
   const [isShowless, setIsShowless] = useState(false);
   const [totalFolders, setTotalFolders] = useState(0);
 
+  // Valid folder sort values
+  const validFolderSorts: FoldersSort[] = [
+    'date-created-asc',
+    'date-created-desc',
+    'file-name-asc',
+    'file-name-desc',
+    'page-number-desc',
+    'page-number-asc',
+  ];
+
+  // Function to get valid folder sort or default
+  const getValidFolderSort = (sort: string | null): FoldersSort => {
+    if (!sort) return 'date-created-desc';
+
+    // Check if the sort value is already valid
+    if (validFolderSorts.includes(sort as FoldersSort)) {
+      return sort as FoldersSort;
+    }
+
+    // Handle name-based sorts by converting to file-name format
+    if (sort.includes('name')) {
+      const direction = sort.includes('asc') ? 'asc' : 'desc';
+      const fileNameSort = `file-name-${direction}` as FoldersSort;
+      return fileNameSort;
+    }
+
+    // If no valid conversion possible, return default
+    return 'date-created-desc';
+  };
+
   const {
     data: getAllFolders,
     refetch: refetchFolders,
@@ -44,10 +74,7 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
       limit: FOLDERS_LIMIT,
       folder_name: activeSortType! === 'folders' ? query! : '',
       page: 1,
-      sort:
-        ((activeSort?.includes('name')
-          ? `folder-${activeSort}`
-          : activeSort) as FoldersSort) || 'date-created-desc',
+      sort: getValidFolderSort(activeSort),
     },
     true,
     'myFiles_infiniteFolders',

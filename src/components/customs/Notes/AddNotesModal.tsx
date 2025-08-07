@@ -5,6 +5,7 @@ import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { projectHistoryService } from '@/dataServices/bebot/project';
+import { useNotes } from '@/dataServices/salina/getNotes';
 import { getActiveSortName } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { notesLang } from '@/lib/lang/notesLang';
@@ -16,7 +17,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpWideNarrow } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import DropdownSort from '../DropdownSort/DropdownSort';
 import AllFolders from '../MyFiles/AllFolders';
 import Searchbar from '../Searchbar/Searchbar';
@@ -32,6 +33,10 @@ const AddNotesModal = () => {
   const [searchParams] = useSearchParams();
   const activeSort = searchParams.get('sort');
   const folderId = searchParams.get('fid');
+  const searchQuery = searchParams.get('query');
+
+  const { noteId } = useParams();
+  const { getInfiniteNotes } = useNotes();
 
   const queryClient = useQueryClient();
 
@@ -57,6 +62,20 @@ const AddNotesModal = () => {
     mutateAsync: updateProjectMutation,
     isLoading: isUpdateProjectLoading,
   } = useMutation(updateProjectNotes);
+
+  const { data: infiniteNotesData, isLoading } = getInfiniteNotes({
+    keyName: 'all_notes',
+    payload: {
+      sort: activeSort || 'date-updated-desc',
+      limit: 12,
+      ...(searchQuery && { search: searchQuery }),
+      ...(folderId && { folder_id: folderId }),
+    },
+    isEnabled: !noteId,
+  });
+
+  const notes = infiniteNotesData?.pages.flatMap((page) => page.data) ?? [];
+  const hasNotes = notes.length > 0;
 
   // Insert selected files and update the project
   const handleInsertFilesInProject = async () => {
@@ -157,7 +176,7 @@ const AddNotesModal = () => {
 
         <div className="flex gap-4 px-8">
           <DropdownSort
-            buttonClassName="w-[6rem] border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
+            buttonClassName="w-fit border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
             buttonChildClass="justify-start"
             iconClassName="w-6 h-6"
             icon={<ArrowUpWideNarrow className="size-5 text-icon-main" />}
@@ -168,6 +187,7 @@ const AddNotesModal = () => {
                 paramsValue: activeSort!,
               }).label || 'Sort'
             }
+            disabled={!hasNotes || isLoading}
           />
         </div>
       </div>
@@ -178,7 +198,7 @@ const AddNotesModal = () => {
           <p className="mb-4 font-medium text-text-paragraph">Folders</p>
         )}
 
-        {!folderId && <AllFolders folderType="notes" />}
+        {!folderId && <AllFolders folderType="notes" isModal />}
 
         <div className="my-4 h-full w-full gap-4">
           <p className="mb-4 font-medium text-text-paragraph">Notes</p>

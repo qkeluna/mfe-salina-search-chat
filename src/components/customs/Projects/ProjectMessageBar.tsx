@@ -168,14 +168,18 @@ const ProjectMessageBar = ({
 
   // Main handler for sending messages
   const handleSend = async () => {
-    if (isCreatingChatroom) return;
+    if (
+      isCreatingChatroom ||
+      (uploadToApp.UploadedFiles.length > 0 &&
+        uploadToApp.uploadedTo === 'myFiles')
+    )
+      return;
 
     if (userQuery.trim() || fileList.length > 0) {
       await handleCreateChatroom();
     }
 
     setUserQuery('');
-    // setQuery('');
     setIsTyping(false);
 
     if (textareaRef.current) {

@@ -195,6 +195,7 @@ const AllNotes = ({
         <EmptyDashboard
           create={handleCreateNewNote}
           isLoading={isCreatingNewNote}
+          className={isInModal ? 'mt-0 h-fit' : undefined}
         />
       ) : (
         <>

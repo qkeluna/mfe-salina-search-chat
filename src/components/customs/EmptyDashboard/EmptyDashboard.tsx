@@ -22,6 +22,7 @@ const EmptyDashboard = ({ create, isLoading, type, className }: Props) => {
   const { setIsCreateProjectModalOpen } = useProjectStore([
     'setIsCreateProjectModalOpen',
   ]);
+  const { openNotesModal } = useProjectStore(['openNotesModal']);
   const { setCurrentTab } = useMakeWithAiStore();
   const currentPath = location.pathname;
 
@@ -41,6 +42,9 @@ const EmptyDashboard = ({ create, isLoading, type, className }: Props) => {
       case '/chats/projects':
         return emptyDashboardLang.Page.Projects;
       case `/chats/projects/${id}`:
+        if (openNotesModal) {
+          return emptyDashboardLang.Page.Notes;
+        }
         return type === 'chat'
           ? emptyDashboardLang.Page.Chats
           : emptyDashboardLang.Page.Files;
@@ -90,6 +94,11 @@ const EmptyDashboard = ({ create, isLoading, type, className }: Props) => {
                 setAddToChatroomOpen(true);
               } else if (currentPath === '/chats/projects') {
                 setIsCreateProjectModalOpen(true);
+              } else if (
+                currentPath === `/chats/projects/${id}` &&
+                openNotesModal
+              ) {
+                window.location.href = MAIN_ROUTES.NOTES;
               }
               // Highlight the query bar textarea if on workspace route and type is chat
               else if (

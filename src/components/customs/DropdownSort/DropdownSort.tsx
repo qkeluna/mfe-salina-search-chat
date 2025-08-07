@@ -41,7 +41,7 @@ const DropdownSort = ({
 }: Props) => {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="isolate">
+      <DropdownMenuTrigger className="isolate" disabled={disabled}>
         <TooltipWrapper
           side="bottom"
           content="Sort"
