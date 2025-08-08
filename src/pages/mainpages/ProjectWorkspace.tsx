@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
@@ -61,7 +62,11 @@ const ProjectWorkspace = () => {
     null,
   );
 
-  const { data: project } = getProjects({
+  const {
+    data: project,
+    isLoading: isLoadingProject,
+    isFetching: isFetchingProject,
+  } = getProjects({
     payload: {
       project_id: id || '',
     },
@@ -122,6 +127,8 @@ const ProjectWorkspace = () => {
   useEffect(() => {
     if (project) {
       setSelectedProject(project.pages[0].data[0] || null);
+    } else {
+      setSelectedProject(null);
     }
   }, [project, setSelectedProject]);
 
@@ -244,6 +251,12 @@ const ProjectWorkspace = () => {
                 </TooltipWrapper>
               </div>
             </div>
+          ))}
+        </div>
+      ) : isLoadingProject || isFetchingProject ? (
+        <div className="grid grid-cols-2 gap-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <Skeleton key={index} className="h-[120px] w-full rounded-md" />
           ))}
         </div>
       ) : (

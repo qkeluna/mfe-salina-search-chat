@@ -25,6 +25,35 @@ const CustomPDFToolbar = ({ pdfRef }: Props) => {
 
   const { theme } = useTheme();
 
+  // Function to navigate to specific page in PDF.js
+  const navigateToPage = (pageNumber: number) => {
+    if (!pdfRef?.current?.contentWindow) return;
+
+    const pdfWindow = pdfRef.current.contentWindow as any;
+    if (pdfWindow.PDFViewerApplication?.pdfViewer) {
+      pdfWindow.PDFViewerApplication.pdfViewer.currentPageNumber = pageNumber;
+    }
+  };
+
+  // Handle page input change
+  const handlePageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newPage = parseInt(e.target.value, 10);
+    if (Number.isNaN(newPage)) return;
+
+    const clampedPage = Math.max(
+      1,
+      Math.min(newPage, activePdfID?.totalPages || 1),
+    );
+
+    setActivePdfID({
+      ...activePdfID,
+      page: clampedPage,
+    });
+
+    // Navigate PDF viewer to the page
+    navigateToPage(clampedPage);
+  };
+
   return (
     <div
       className={cn(
@@ -40,12 +69,7 @@ const CustomPDFToolbar = ({ pdfRef }: Props) => {
           max={activePdfID?.totalPages || 1}
           className="h-6 w-8 bg-input-and-foreground-main p-0 text-center text-sm text-text-paragraph"
           value={activePdfID?.page || 1}
-          onChange={(e) => {
-            setActivePdfID({
-              ...activePdfID,
-              page: parseInt(e.target.value, 10),
-            });
-          }}
+          onChange={handlePageChange}
         />
         <p className="text-sm text-text-paragraph">
           <span className="font-semibold">/</span>{' '}

@@ -143,7 +143,7 @@ const CreateProjectModal = () => {
         resetState();
       }}
     >
-      <DialogContent className="border-stroke-card w-[60rem] p-6 max-w-[40rem]">
+      <DialogContent className="w-[60rem] max-w-[40rem] border-stroke-card p-6">
         <DialogHeader>
           <DialogTitle className="text-2xl font-semibold text-text-paragraph">
             {handleDisplayText().title}
@@ -154,7 +154,7 @@ const CreateProjectModal = () => {
           <div className="space-y-1">
             <label
               htmlFor="project-name-input"
-              className="text-sm text-text-paragraph block font-medium"
+              className="block text-sm font-medium text-text-paragraph"
             >
               What are you working on?
             </label>
@@ -165,14 +165,14 @@ const CreateProjectModal = () => {
               value={projectName}
               onChange={handleNameChange}
               disabled={isCreatingProject}
-              className="bg-input-and-foreground-main text-text-paragraph focus:border-stroke-card focus-visible:ring-0 focus-visible:border"
+              className="bg-input-and-foreground-main text-text-paragraph focus:border-stroke-card focus-visible:border focus-visible:ring-0"
               aria-required="true"
             />
           </div>
           <div className="mt-4 space-y-2">
             <label
               htmlFor="project-description-input"
-              className="text-sm text-text-paragraph block font-medium"
+              className="block text-sm font-medium text-text-paragraph"
             >
               What are you trying to achieve?
             </label>
@@ -183,19 +183,19 @@ const CreateProjectModal = () => {
               value={projectDescription}
               onChange={handleDescriptionChange}
               disabled={isCreatingProject}
-              className="min-h-[100px] bg-input-and-foreground-main text-text-paragraph focus:border-stroke-card focus-visible:ring-0 focus-visible:border resize-none scrollbar"
+              className="scrollbar min-h-[100px] resize-none bg-input-and-foreground-main text-text-paragraph focus:border-stroke-card focus-visible:border focus-visible:ring-0"
             />
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 mt-4">
+        <div className="mt-4 flex justify-end gap-2">
           <Button
             type="button"
             variant="outline"
             onClick={() => {
               resetState();
             }}
-            className="bg-input-and-foreground-main border-stroke-main hover:bg-hover-main"
+            className="border-stroke-main bg-input-and-foreground-main hover:bg-hover-main"
           >
             Cancel
           </Button>

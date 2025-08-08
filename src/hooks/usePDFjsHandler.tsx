@@ -10,9 +10,10 @@ interface PDFWindow extends Window {
 
 const usePDFjsHandler = () => {
   const { theme } = useTheme();
-  const { activePdfID, setActivePdfID } = useMainStore([
+  const { activePdfID, setActivePdfID, setQuerySentence } = useMainStore([
     'activePdfID',
     'setActivePdfID',
+    'setQuerySentence',
   ]);
 
   const [zoomLevel, setZoomLevel] = useState<number>(75);
@@ -123,7 +124,58 @@ const usePDFjsHandler = () => {
     }
   };
 
-  // Updated handleIframeLoad function
+  // Setup page change listener to update the page number in the pdf viewer
+  const setupPageChangeListener = (
+    pdfRef: React.RefObject<HTMLIFrameElement> | null,
+    currentTotalPages: number,
+  ) => {
+    if (!pdfRef?.current?.contentWindow) return;
+
+    const pdfWindow = pdfRef.current.contentWindow as PDFWindow;
+
+    if (pdfWindow.PDFViewerApplication?.eventBus) {
+      // Listen for page changes
+      const handlePageChange = () => {
+        const currentPage =
+          pdfWindow.PDFViewerApplication?.pdfViewer?.currentPageNumber;
+
+        if (currentPage) {
+          // clear the query sentence when page changes to prevent locking to page number when scrolling
+          setQuerySentence([]);
+
+          setActivePdfID({
+            ...activePdfID,
+            page: currentPage,
+            totalPages: currentTotalPages,
+          });
+        }
+      };
+
+      // Listen for various page change events
+      pdfWindow.PDFViewerApplication.eventBus.on(
+        'pagechanging',
+        handlePageChange,
+      );
+      pdfWindow.PDFViewerApplication.eventBus.on(
+        'pagerendered',
+        handlePageChange,
+      );
+
+      // Return cleanup function
+      return () => {
+        pdfWindow.PDFViewerApplication.eventBus.off(
+          'pagechanging',
+          handlePageChange,
+        );
+        pdfWindow.PDFViewerApplication.eventBus.off(
+          'pagerendered',
+          handlePageChange,
+        );
+      };
+    }
+  };
+
+  // Enhanced handleIframeLoad function
   const handleIframeLoad = async (
     pdfRef: React.RefObject<HTMLIFrameElement> | null,
   ) => {
@@ -141,6 +193,9 @@ const usePDFjsHandler = () => {
         }
 
         setZoom(pdfRef, zoomLevel);
+
+        // Setup page change listener after PDF is loaded
+        setupPageChangeListener(pdfRef, totalPages || 0);
       } catch (error) {
         console.error('Error getting total pages:', error);
       }
@@ -218,6 +273,7 @@ const usePDFjsHandler = () => {
     handleZoomOut,
     setZoom,
     zoomLevel,
+    setupPageChangeListener,
   };
 };
 
