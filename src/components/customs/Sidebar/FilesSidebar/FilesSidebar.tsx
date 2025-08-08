@@ -7,7 +7,6 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable consistent-return */
 /* eslint-disable array-callback-return */
-import Icon from '@/assets/icons/Icon';
 import { Input } from '@/components/ui';
 import { Separator } from '@/components/ui/separator';
 import useMediaQuery from '@/hooks/useMediaQuery';
@@ -19,7 +18,7 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { AnimatePresence, motion } from 'framer-motion';
-import { SearchIcon } from 'lucide-react';
+import { ArrowUpWideNarrow, SearchIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { FiX } from 'react-icons/fi';
@@ -243,9 +242,7 @@ const FilesSidebar = ({
                 buttonClassName="w-fit border-none shadow-none hover:bg-hover-main bg-transparent text-icon-main p-2"
                 buttonChildClass="justify-start"
                 variant="ghost"
-                icon={
-                  <Icon.SortIcon className="ml-auto h-5 w-5 text-icon-main" />
-                }
+                icon={<ArrowUpWideNarrow className="size-5 text-icon-main" />}
                 sortChildren={
                   <FileTypeSort
                     itemNumber={Object.entries(filteredData).length}

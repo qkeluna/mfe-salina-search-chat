@@ -67,6 +67,11 @@ const usePDFjsHandler = () => {
               resolve(null);
             }
           }
+          // Clean up the event listener after handling
+          pdfWindow.PDFViewerApplication.eventBus.off(
+            'documentloaded',
+            handleDocumentLoaded,
+          );
         };
 
         // Listen for the documentloaded event
@@ -77,12 +82,20 @@ const usePDFjsHandler = () => {
           );
         } else {
           // Fallback: poll for the pagesCount to be available
+          let retryCount = 0;
+          const maxRetries = 50; // 5 seconds total
           const pollForPagesCount = () => {
+            if (retryCount >= maxRetries) {
+              console.warn('Timeout waiting for PDF to load');
+              resolve(null);
+              return;
+            }
             if (pdfWindow.PDFViewerApplication?.pagesCount) {
               resolve(pdfWindow.PDFViewerApplication.pagesCount);
             } else if (pdfWindow.PDFViewerApplication?.pdfDocument?.numPages) {
               resolve(pdfWindow.PDFViewerApplication.pdfDocument.numPages);
             } else {
+              retryCount += 1;
               setTimeout(pollForPagesCount, 100);
             }
           };

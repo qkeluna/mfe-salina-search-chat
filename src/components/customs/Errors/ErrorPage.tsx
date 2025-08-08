@@ -25,11 +25,12 @@ const ErrorPage = ({
     }
     return redirectPath || DEFAULT_VALUE.PATH;
   };
+
   return (
-    <div className="flex flex-col items-center gap-4 justify-center w-full h-[35rem]">
-      <Icon.ErrorPageIcon className="w-[20rem] aspect-auto text-text-paragraph" />
+    <div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background-main">
+      <Icon.ErrorPageIcon className="aspect-auto w-[20rem] text-text-paragraph" />
       <div className="text-center">
-        <p className="font-semibold text-text-paragraph text-[1.4rem]">
+        <p className="text-[1.4rem] font-semibold text-text-paragraph">
           Something went wrong.
         </p>
         <p className="font-medium text-placeholder-main">{`Sorry, we cannot find what you're looking for..`}</p>

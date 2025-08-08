@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-prototype-builtins */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
@@ -15,7 +16,7 @@ import NewChatBar from '@/components/customs/MessageBar/NewChatBar';
 import UploadCard from '@/components/customs/MyFiles/UploadCard';
 import ChatIconSection from '@/components/customs/Navigation/ChatIconSection';
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
-import ScrollToBottom from '@/components/customs/ScrollToBottom/ScrollToBottom';
+import ScrollToElement from '@/components/customs/ScrollToBottom/ScrollToElement';
 import ActivitySidebar from '@/components/customs/Sidebar/ActivitySidebar/ActivitySidebar';
 import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
 import AgentSidebar from '@/components/customs/Sidebar/AgentSidebar';
@@ -240,7 +241,7 @@ const Chat = () => {
     threshold: 0,
   });
 
-  const { ref: bottomRef, inView: bottomInView } = useInView({
+  const { ref: bottomRef } = useInView({
     threshold: 0,
   });
 
@@ -315,6 +316,10 @@ const Chat = () => {
     related_terms?: { [key: string]: string[] };
     activity_index?: number;
   }>({ items: [] });
+  // Track user scroll actions
+  const [hasUserScrolled, setHasUserScrolled] = useState(false);
+  const [showScrollToTop, setShowScrollToTop] = useState(false);
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
 
   // Fetch chat room data
   const {
@@ -346,9 +351,7 @@ const Chat = () => {
       page: 1,
       limit: 10,
     },
-
     enabled: !!currentRoomId!,
-
     retry: 1,
   });
 
@@ -1683,6 +1686,47 @@ const Chat = () => {
     }
   }, [topInview, hasNextPage, isFetchingChatHistory, fetchNextPage]);
 
+  useEffect(() => {
+    if (
+      getChatHistoryData &&
+      getChatHistoryData.length > 0 &&
+      chatRef.current
+    ) {
+      setTimeout(() => {
+        if (chatRef.current) {
+          chatRef.current.scrollTop = chatRef.current.scrollHeight;
+        }
+      }, 100);
+    }
+  }, [getChatHistoryData.length]);
+
+  // Track user scroll
+  useEffect(() => {
+    const chatContainer = chatRef.current;
+    if (!chatContainer) return;
+
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = chatContainer;
+
+      setHasUserScrolled(true);
+
+      // Show scroll to top if scrolled more than 100px from top
+      setShowScrollToTop(scrollTop > 100);
+
+      // Show scroll to bottom if more than 100px from bottom
+      const isNearBottom = scrollTop + clientHeight >= scrollHeight - 100;
+      setShowScrollToBottom(!isNearBottom);
+    };
+
+    chatContainer.addEventListener('scroll', handleScroll, { passive: true });
+
+    handleScroll();
+
+    return () => {
+      chatContainer.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
   // Set selected model based on chat room data
   useEffect(() => {
     if (chatRoomData && chatRoomData.data.length > 0) {
@@ -1937,6 +1981,17 @@ const Chat = () => {
             order={1}
           >
             <div className="h-full w-full flex-1 rounded-lg">
+              {hasUserScrolled && showScrollToTop && (
+                <ScrollToElement
+                  scrollType="top"
+                  scrollToElement={() => {
+                    if (chatRef && chatRef.current) {
+                      chatRef.current.scrollTop = 0;
+                    }
+                  }}
+                />
+              )}
+
               <div className="flex h-full flex-col items-center justify-start bg-nav-main">
                 <div className="flex h-full w-full flex-col">
                   <div
@@ -2129,9 +2184,10 @@ const Chat = () => {
                 </div>
               </div>
 
-              {!bottomInView && (
-                <ScrollToBottom
-                  scrollToBottom={() => {
+              {hasUserScrolled && showScrollToBottom && (
+                <ScrollToElement
+                  scrollType="bottom"
+                  scrollToElement={() => {
                     if (chatRef && chatRef.current) {
                       chatRef.current.scrollTop = chatRef.current.scrollHeight;
                     }

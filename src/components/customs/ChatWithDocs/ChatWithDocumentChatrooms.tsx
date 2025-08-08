@@ -27,7 +27,7 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { PlusIcon } from 'lucide-react';
+import { ArrowUpWideNarrow, PlusIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useInView } from 'react-intersection-observer';
@@ -305,7 +305,7 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                       className="ml-2 flex h-6 items-center gap-1 p-1 text-xs font-medium hover:bg-hover-main hover:text-text-paragraph"
                       onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                     >
-                      <Icon.SortIcon className="h-5 w-5" />
+                      <ArrowUpWideNarrow className="size-5 text-icon-main" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-auto" align="end">

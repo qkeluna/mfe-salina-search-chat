@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable react/jsx-no-useless-fragment */
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable no-nested-ternary */
@@ -44,7 +45,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import ErrorPage from '../Errors/ErrorPage';
 import NewChatBar from '../MessageBar/NewChatBar';
-import ScrollToBottom from '../ScrollToBottom/ScrollToBottom';
+import ScrollToElement from '../ScrollToBottom/ScrollToElement';
 import { TooltipWrapper } from '../Wrappers';
 
 const TranscriptChat = () => {
@@ -81,11 +82,16 @@ const TranscriptChat = () => {
   const [botResponse, setBotResponse] = useState('');
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
 
+  // Track user scroll actions
+  const [hasUserScrolled, setHasUserScrolled] = useState(false);
+  const [showScrollToTop, setShowScrollToTop] = useState(false);
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+
   const { ref: topRef, inView: topInview } = useInView({
     threshold: 0,
   });
 
-  const { ref: bottomRef, inView: bottomInView } = useInView({
+  const { ref: bottomRef } = useInView({
     threshold: 0,
   });
 
@@ -964,6 +970,33 @@ const TranscriptChat = () => {
     }
   }, [topInview, chatRef, hasNextPage]);
 
+  // Track user scroll
+  useEffect(() => {
+    const chatContainer = chatRef.current;
+    if (!chatContainer) return;
+
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = chatContainer;
+
+      setHasUserScrolled(true);
+
+      // Show scroll to top if scrolled more than 100px from top
+      setShowScrollToTop(scrollTop > 100);
+
+      // Show scroll to bottom if more than 100px from bottom
+      const isNearBottom = scrollTop + clientHeight >= scrollHeight - 100;
+      setShowScrollToBottom(!isNearBottom);
+    };
+
+    chatContainer.addEventListener('scroll', handleScroll, { passive: true });
+
+    handleScroll();
+
+    return () => {
+      chatContainer.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
   useEffect(() => {
     socket.emit('join_room', chatRoomId || '');
 
@@ -1080,6 +1113,18 @@ const TranscriptChat = () => {
         </div>
       ) : (
         <div className="relative flex h-full w-full flex-col overflow-hidden">
+          {hasUserScrolled && showScrollToTop && (
+            <ScrollToElement
+              scrollType="top"
+              scrollToElement={() => {
+                if (chatRef && chatRef.current) {
+                  chatRef.current.scrollTop = 0;
+                }
+              }}
+              classname="right-2"
+            />
+          )}
+
           <div className="relative flex h-full flex-col items-center justify-start rounded-lg bg-background-main">
             <div className="sticky top-0 z-[1] -ml-6 w-full">
               {(isInDocumentTranslateAI || isInMakeWithAIVideo) && (
@@ -1271,15 +1316,16 @@ const TranscriptChat = () => {
             </div>
           </div>
 
-          {!bottomInView && (
-            <ScrollToBottom
-              scrollToBottom={() => {
+          {hasUserScrolled && showScrollToBottom && (
+            <ScrollToElement
+              scrollType="bottom"
+              scrollToElement={() => {
                 if (chatRef && chatRef.current) {
                   chatRef.current.scrollTop = chatRef.current.scrollHeight;
                 }
               }}
               classname={cn(
-                'right-2 bottom-28 absolute',
+                'right-2 bottom-[110px] absolute',
                 isMessageBarFocused && 'bottom-44',
               )}
             />
