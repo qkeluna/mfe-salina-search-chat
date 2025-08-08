@@ -245,7 +245,11 @@
 }
 
 .gradient {
-  background: linear-gradient(270deg, #e4e4e4, #f5f5f5);
+  background: linear-gradient(
+    270deg,
+    rgb(var(--color-skeleton-main)),
+    rgb(var(--color-background-neutral))
+  );
   background-size: 200% 200%;
   animation: gradient 1.8s ease-in-out infinite;
 }

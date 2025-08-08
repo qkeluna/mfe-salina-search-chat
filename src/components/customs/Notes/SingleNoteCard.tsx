@@ -114,8 +114,8 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   }
 
   const title = item?.title?.split('***')[0] || 'Untitled Note'; // Handle empty or missing title
-  const content =
-    item?.content?.split('***').join("</p><p style='padding-top: 0px'>") || '';
+  // const content =
+  //   item?.content?.split('***').join("</p><p style='padding-top: 0px'>") || '';
 
   return (
     <div
@@ -158,7 +158,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           className={`${item?.images?.length !== 0 ? 'max-w-[300px]' : 'w-full'}`}
         >
           <p
-            className="line-clamp-1 break-all text-start text-sm font-semibold"
+            className="mb-1 line-clamp-1 break-all text-start text-[16px] font-semibold"
             title={title}
             dangerouslySetInnerHTML={{
               __html: title,
@@ -167,7 +167,65 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           <p
             className="line-clamp-3 w-full max-w-[300px] overflow-y-hidden break-words text-left text-xs"
             dangerouslySetInnerHTML={{
-              __html: content,
+              __html: (() => {
+                try {
+                  const blocks = JSON.parse(item.content);
+                  return blocks
+                    .map((block: any) => {
+                      if (block.type === 'table' && block.content) {
+                        // Handle table with rows property
+                        if (block.content.rows) {
+                          return block.content.rows
+                            .map((row: any) =>
+                              row.cells
+                                .map((cell: any) =>
+                                  Array.isArray(cell.content)
+                                    ? cell.content
+                                        .map((c: any) => c.text || '')
+                                        .join('')
+                                    : cell.content || '',
+                                )
+                                .join(' | '),
+                            )
+                            .join(' • ');
+                        }
+                        // Fallback for old table format
+                        return block.content
+                          .map((row: any) =>
+                            Array.isArray(row)
+                              ? row
+                                  .map((cell: any) =>
+                                    Array.isArray(cell?.content)
+                                      ? cell.content
+                                          .map((c: any) => c.text || '')
+                                          .join('')
+                                      : cell?.content || '',
+                                  )
+                                  .join(' | ')
+                              : '',
+                          )
+                          .filter(Boolean)
+                          .join(' • ');
+                      }
+                      if (block.content) {
+                        if (typeof block.content === 'string')
+                          return block.content;
+                        if (Array.isArray(block.content)) {
+                          return block.content
+                            .map((c: any) => c.text || '')
+                            .join('');
+                        }
+                      }
+                      return '';
+                    })
+                    .filter(Boolean)
+                    .join(' ');
+                } catch (error) {
+                  return item.content
+                    ?.split('***')
+                    .join("</p><p style='padding-top: 15px'>");
+                }
+              })(),
             }}
           ></p>
         </div>
