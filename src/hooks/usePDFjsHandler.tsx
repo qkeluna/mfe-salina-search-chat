@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable consistent-return */
 /* eslint-disable no-lonely-if */
 import { useTheme } from '@/providers/ThemeProvider';
@@ -10,10 +11,10 @@ interface PDFWindow extends Window {
 
 const usePDFjsHandler = () => {
   const { theme } = useTheme();
-  const { activePdfID, setActivePdfID, setQuerySentence } = useMainStore([
+  const { activePdfID, setActivePdfID, setCurrentPage } = useMainStore([
     'activePdfID',
     'setActivePdfID',
-    'setQuerySentence',
+    'setCurrentPage',
   ]);
 
   const [zoomLevel, setZoomLevel] = useState<number>(75);
@@ -127,52 +128,28 @@ const usePDFjsHandler = () => {
   // Setup page change listener to update the page number in the pdf viewer
   const setupPageChangeListener = (
     pdfRef: React.RefObject<HTMLIFrameElement> | null,
-    currentTotalPages: number,
   ) => {
     if (!pdfRef?.current?.contentWindow) return;
 
     const pdfWindow = pdfRef.current.contentWindow as PDFWindow;
+    const eventBus = pdfWindow.PDFViewerApplication?.eventBus;
+    if (!eventBus) return;
 
-    if (pdfWindow.PDFViewerApplication?.eventBus) {
-      // Listen for page changes
-      const handlePageChange = () => {
-        const currentPage =
-          pdfWindow.PDFViewerApplication?.pdfViewer?.currentPageNumber;
+    const handlePageChange = (evt: any) => {
+      const newPage =
+        evt?.pageNumber ??
+        pdfWindow.PDFViewerApplication?.pdfViewer?.currentPageNumber;
 
-        if (currentPage) {
-          // clear the query sentence when page changes to prevent locking to page number when scrolling
-          setQuerySentence([]);
+      if (!newPage || newPage === activePdfID?.currentPage) return;
 
-          setActivePdfID({
-            ...activePdfID,
-            page: currentPage,
-            totalPages: currentTotalPages,
-          });
-        }
-      };
+      setCurrentPage(newPage);
+    };
 
-      // Listen for various page change events
-      pdfWindow.PDFViewerApplication.eventBus.on(
-        'pagechanging',
-        handlePageChange,
-      );
-      pdfWindow.PDFViewerApplication.eventBus.on(
-        'pagerendered',
-        handlePageChange,
-      );
+    eventBus.on('pagechanging', handlePageChange);
 
-      // Return cleanup function
-      return () => {
-        pdfWindow.PDFViewerApplication.eventBus.off(
-          'pagechanging',
-          handlePageChange,
-        );
-        pdfWindow.PDFViewerApplication.eventBus.off(
-          'pagerendered',
-          handlePageChange,
-        );
-      };
-    }
+    return () => {
+      eventBus.off('pagechanging', handlePageChange);
+    };
   };
 
   // Enhanced handleIframeLoad function
@@ -182,6 +159,7 @@ const usePDFjsHandler = () => {
     // Small delay to ensure iframe is fully loaded
     setTimeout(async () => {
       sendThemeToIframe(pdfRef);
+      setCurrentPage(1);
 
       try {
         const totalPages = await getTotalPages(pdfRef);
@@ -195,7 +173,7 @@ const usePDFjsHandler = () => {
         setZoom(pdfRef, zoomLevel);
 
         // Setup page change listener after PDF is loaded
-        setupPageChangeListener(pdfRef, totalPages || 0);
+        setupPageChangeListener(pdfRef);
       } catch (error) {
         console.error('Error getting total pages:', error);
       }
@@ -263,6 +241,107 @@ const usePDFjsHandler = () => {
     setZoom(pdfRef, newZoom);
   };
 
+  // highlight an array of strings in the pdf viewer
+  const highlightTextInPDF = (
+    iframe: HTMLIFrameElement,
+    querySentence: string[],
+  ): void => {
+    const iframeWindow = iframe.contentWindow as PDFWindow;
+    if (!iframeWindow || !iframeWindow.PDFViewerApplication) return;
+
+    const { PDFViewerApplication } = iframeWindow;
+    if (!PDFViewerApplication.initialized || !PDFViewerApplication.eventBus) {
+      setTimeout(() => highlightTextInPDF(iframe, querySentence), 100);
+      return;
+    }
+
+    // Helper: attempt highlighting with event-driven result detection
+    const attemptHighlight = (query: string | string[]): Promise<boolean> => {
+      return new Promise((resolve) => {
+        const q = Array.isArray(query) ? query.join(' ') : query;
+        let done = false;
+        let totalMatches = 0;
+
+        const cleanup = (found: boolean) => {
+          if (done) return;
+          done = true;
+          PDFViewerApplication.eventBus.off(
+            'updatefindcontrolstate',
+            onControl,
+          );
+          PDFViewerApplication.eventBus.off('updatefindmatchescount', onCount);
+          resolve(found);
+        };
+
+        const onControl = (event: any) => {
+          const state = event?.state; // 0 FOUND, 1 NOT_FOUND, 2 WRAPPED, 3 PENDING
+          if (state === 0 || state === 2) {
+            cleanup(true);
+          } else if (state === 1) {
+            cleanup(false);
+          }
+        };
+
+        const onCount = (event: any) => {
+          totalMatches = event?.matchesCount?.total || 0;
+        };
+
+        PDFViewerApplication.eventBus.on('updatefindcontrolstate', onControl);
+        PDFViewerApplication.eventBus.on('updatefindmatchescount', onCount);
+
+        PDFViewerApplication.eventBus.dispatch('find', {
+          type: 'find',
+          query: q,
+          caseSensitive: false,
+          findPrevious: false,
+          highlightAll: true,
+          phraseSearch: true,
+        });
+
+        // Fallback timeout if control-state doesn’t resolve decisively
+        setTimeout(() => cleanup(totalMatches > 0), 1000);
+      });
+    };
+
+    // Helper: split text into sentences and take first 3 candidates
+    const firstThreeSentences = (text: string): string[] => {
+      const normalized = text.replace(/\s+/g, ' ').trim();
+      if (!normalized) return [];
+      const parts = normalized
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 3);
+      return parts.slice(0, 3);
+    };
+
+    // Main highlighting logic with fallback
+    const performHighlighting = async () => {
+      if (!querySentence || querySentence.length === 0) return;
+
+      // Check first if there is an exact match using the whole text
+      try {
+        const exactMatchFound = await attemptHighlight(querySentence);
+        if (exactMatchFound) return;
+      } catch (error) {
+        console.warn('Error in exact match attempt:', error);
+      }
+
+      // If no exact match, try first, second, third sentence of the combined text
+      const combined = querySentence.join(' ');
+      const candidates = firstThreeSentences(combined);
+
+      await candidates.reduce(
+        (prev, cand) => prev.then((ok) => (ok ? true : attemptHighlight(cand))),
+        Promise.resolve(false),
+      );
+    };
+
+    // Execute
+    performHighlighting().catch((error) => {
+      console.error('Error during PDF highlighting:', error);
+    });
+  };
+
   return {
     sendThemeToIframe,
     handleIframeLoad,
@@ -274,6 +353,7 @@ const usePDFjsHandler = () => {
     setZoom,
     zoomLevel,
     setupPageChangeListener,
+    highlightTextInPDF,
   };
 };
 

@@ -69,7 +69,8 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
   const isPortrait = useMediaQuery('(orientation: portrait');
   const isDesktopView = useMediaQuery('(min-width: 1024px)');
 
-  const { handleIframeLoad, sendThemeToIframe } = usePDFjsHandler();
+  const { handleIframeLoad, sendThemeToIframe, highlightTextInPDF } =
+    usePDFjsHandler();
 
   useEffect(() => {
     if (ViewerRef && ViewerRef.current) {
@@ -91,26 +92,6 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
     }
   }, [showPdfViewer]);
 
-  // highlight an array of strings in the pdf viewer
-  const highlightTextInPDF = (iframe: HTMLIFrameElement): void => {
-    const iframeWindow = iframe.contentWindow as PDFWindow;
-    if (!iframeWindow || !iframeWindow.PDFViewerApplication) return;
-
-    const { PDFViewerApplication } = iframeWindow;
-    if (PDFViewerApplication.initialized && PDFViewerApplication.eventBus) {
-      PDFViewerApplication.eventBus.dispatch('find', {
-        type: 'find',
-        query: querySentence,
-        caseSensitive: false,
-        findPrevious: false,
-        highlightAll: true,
-        phraseSearch: true,
-      });
-    } else {
-      setTimeout(() => highlightTextInPDF(iframe), 100);
-    }
-  };
-
   // highlight text in the pdf viewer on reference click
   useEffect(() => {
     if (
@@ -125,7 +106,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
       const iframe = pdfRef.current;
 
       const onIframeLoad = (): void => {
-        highlightTextInPDF(iframe);
+        highlightTextInPDF(iframe, querySentence);
       };
 
       iframe.addEventListener('load', onIframeLoad);
@@ -134,14 +115,14 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
         iframe.contentWindow &&
         (iframe.contentWindow as PDFWindow).PDFViewerApplication
       ) {
-        highlightTextInPDF(iframe);
+        highlightTextInPDF(iframe, querySentence);
       }
 
       return () => {
         iframe.removeEventListener('load', onIframeLoad);
       };
     }
-  }, [querySentence, activePdfID, isReferenceClicked]);
+  }, [querySentence, isReferenceClicked]);
 
   let result: string = '';
 
@@ -175,7 +156,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
       transition={{ duration: 0.5, type: 'spring', ease: 'easeOut', delay: 0 }}
     >
       {isInDocument ? (
-        <DocumentMarkdown highlightTextInPDF={highlightTextInPDF} />
+        <DocumentMarkdown />
       ) : (
         <>
           <div className="flex items-center justify-between px-2 py-2">

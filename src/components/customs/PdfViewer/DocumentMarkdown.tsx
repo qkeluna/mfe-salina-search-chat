@@ -31,11 +31,7 @@ interface PDFWindow extends Window {
   PDFViewerApplication: any;
 }
 
-interface Props {
-  highlightTextInPDF: (iframe: HTMLIFrameElement) => void;
-}
-
-const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
+const DocumentMarkdown = () => {
   const { activePdfID, querySentence, isReferenceClicked } = useMainStore([
     'activePdfID',
     'querySentence',
@@ -48,7 +44,8 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
     useDocumentMarkdownStore();
 
   const { getPDFMarkdown, updatePDFMarkdown } = getUserTranslateService();
-  const { handleIframeLoad, sendThemeToIframe } = usePDFjsHandler();
+  const { handleIframeLoad, sendThemeToIframe, highlightTextInPDF } =
+    usePDFjsHandler();
 
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -157,7 +154,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
       const iframe = pdfRef.current;
 
       const onIframeLoad = (): void => {
-        highlightTextInPDF(iframe);
+        highlightTextInPDF(iframe, querySentence);
       };
 
       iframe.addEventListener('load', onIframeLoad);
@@ -166,7 +163,7 @@ const DocumentMarkdown = ({ highlightTextInPDF }: Props) => {
         iframe.contentWindow &&
         (iframe.contentWindow as PDFWindow).PDFViewerApplication
       ) {
-        highlightTextInPDF(iframe);
+        highlightTextInPDF(iframe, querySentence);
       }
 
       return () => {

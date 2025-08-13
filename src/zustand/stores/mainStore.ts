@@ -67,6 +67,8 @@ export interface MainStoreState {
   setSelectedModelObject: (value: ChatModel | undefined) => void;
   activePdfID: any | undefined;
   setActivePdfID: (value: any | undefined) => void;
+  currentPage: number;
+  setCurrentPage: (value: number) => void;
   isFileUploadLoading: boolean;
   setIsFileUploadLoading: (value: boolean) => void;
   hasFiles: boolean;
@@ -174,6 +176,8 @@ const middleWare: StateCreator<MainStoreState> = (set, get) => ({
 
   activePdfID: '',
   setActivePdfID: (value: any | undefined) => set({ activePdfID: value }),
+  currentPage: 1,
+  setCurrentPage: (value: number) => set({ currentPage: value }),
 
   isFileUploadLoading: false,
   setIsFileUploadLoading: (value: boolean) =>

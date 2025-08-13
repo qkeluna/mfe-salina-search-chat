@@ -55,7 +55,6 @@ class TranscoderVModel implements Transcoder {
       registerTranscoder(this);
     } catch (error) {
       const currentCount = retryCount + 1;
-      console.log(`FFmpeg load error: retry count ${currentCount}`, error);
 
       if (retryCount < this.maxRetriesFfmpeg - 1) {
         setTimeout(
@@ -66,7 +65,6 @@ class TranscoderVModel implements Transcoder {
         if (onError) {
           onError();
         }
-        console.error('FFmpeg failed to load after multiple attempts.');
         this.notifyStatus('terminated');
       }
     }
@@ -115,13 +113,11 @@ class TranscoderVModel implements Transcoder {
     error_callback: (error_message: string) => void,
   ) => {
     this.ffmpeg.on('log', ({ message }) => {
-      console.log(message);
       const errorParameters = ['Please consider specifying a lower framerate'];
 
       message_callback(message);
 
       if (errorParameters.includes(message)) {
-        console.log('Error Transcoding');
         error_callback(message);
       }
     });
@@ -129,7 +125,6 @@ class TranscoderVModel implements Transcoder {
     this.ffmpeg.on('progress', ({ progress }) => {
       if (progress <= 1) {
         progress_callback(progress);
-        console.log('Transcoding progress: ', progress);
       }
     });
   };
@@ -152,34 +147,125 @@ class TranscoderVModel implements Transcoder {
    * @throws Error if transcoding fails
    */
   public processMedia = async (file: File) => {
+    let inputFileName = '';
+    let url = '';
+
     try {
+      // Validate file first
+      if (!file || file.size === 0) {
+        throw new Error('INVALID_FILE');
+      }
+
       const slicedfile = file;
       const blob = new Blob([slicedfile], { type: slicedfile.type });
-      const url = URL.createObjectURL(blob);
-      await this.ffmpeg.writeFile('input.mp4', await fetchFile(url));
-      await this.ffmpeg.exec([
-        '-i',
-        'input.mp4',
-        '-map',
-        '0:a:0',
-        '-af',
-        'highpass=f=200, lowpass=f=3000, afftdn=nf=-80:rf=-80',
-        '-b:a',
-        '64k',
-        '-vsync',
-        'vfr',
-        '-fps_mode',
-        'vfr',
-        '-vn',
-        'output.mp3',
-      ]);
+      url = URL.createObjectURL(blob);
+
+      // Determine input file name based on file type
+      const fileName = file.name.toLowerCase();
+      inputFileName = 'input.mp4'; // Default
+
+      if (
+        fileName.includes('.mp3') ||
+        fileName.includes('.wav') ||
+        fileName.includes('.aac') ||
+        fileName.includes('.flac')
+      ) {
+        inputFileName = `input.${fileName.split('.').pop()}`;
+      } else if (fileName.includes('.webm')) {
+        inputFileName = 'input.webm';
+      } else if (fileName.includes('.mov')) {
+        inputFileName = 'input.mov';
+      } else if (fileName.includes('.avi')) {
+        inputFileName = 'input.avi';
+      }
+
+      await this.ffmpeg.writeFile(inputFileName, await fetchFile(url));
+
+      try {
+        await this.ffmpeg.exec([
+          '-i',
+          inputFileName,
+          '-map',
+          '0:a:0',
+          '-af',
+          'highpass=f=200, lowpass=f=3000, afftdn=nf=-80:rf=-80',
+          '-b:a',
+          '64k',
+          '-vsync',
+          'vfr',
+          '-fps_mode',
+          'vfr',
+          '-vn',
+          'output.mp3',
+        ]);
+      } catch (transcodeError) {
+        const errorMsg =
+          transcodeError instanceof Error ? transcodeError.message : '';
+
+        // Check for specific audio-related errors
+        if (
+          errorMsg.includes('matches no streams') ||
+          errorMsg.includes('does not contain any stream') ||
+          errorMsg.includes("Stream map '0:a:0' matches no streams")
+        ) {
+          throw new Error('NO_AUDIO_STREAM');
+        }
+
+        throw new Error('TRANSCODING_FAILED');
+      }
+
+      // Read the output file
       const fileData = await this.ffmpeg.readFile('output.mp3');
       const data = new Uint8Array(fileData as ArrayBuffer);
 
+      if (data.length === 0) {
+        throw new Error('NO_AUDIO_OUTPUT');
+      }
+
       return data;
     } catch (err) {
-      console.log(err);
-      throw new Error('Error transcoding');
+      const errorMsg = err instanceof Error ? err.message : '';
+
+      // Handle specific errors
+      if (errorMsg === 'INVALID_FILE') {
+        throw new Error('The uploaded file is invalid or corrupted.');
+      }
+
+      if (errorMsg === 'NO_AUDIO_STREAM') {
+        throw new Error(
+          'This file has no audio track. Please upload a file with audio for transcription.',
+        );
+      }
+
+      if (errorMsg === 'NO_AUDIO_OUTPUT') {
+        throw new Error(
+          'Failed to extract audio from this file. The audio track may be corrupted.',
+        );
+      }
+
+      if (errorMsg === 'TRANSCODING_FAILED') {
+        throw new Error(
+          'Audio processing failed. The file may have an unsupported audio format.',
+        );
+      }
+
+      if (
+        errorMsg.includes('matches no streams') ||
+        errorMsg.includes('Stream map')
+      ) {
+        throw new Error(
+          'This file has no audio track. Please upload a file with audio for transcription.',
+        );
+      }
+
+      throw new Error(
+        'Failed to process audio from this file. Please try a different file.',
+      );
+    } finally {
+      // Always clean up the URL
+      if (url) {
+        URL.revokeObjectURL(url);
+      }
     }
   };
 

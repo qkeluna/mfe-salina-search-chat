@@ -194,6 +194,7 @@ const BotChat = ({
     setShowMakeWithAiContent,
     setQuerySentence,
     setIsReferenceClicked,
+    setCurrentPage,
   } = useMainStore([
     'generateImage',
     'useImageGenerator',
@@ -210,6 +211,7 @@ const BotChat = ({
     'setShowMakeWithAiContent',
     'setQuerySentence',
     'setIsReferenceClicked',
+    'setCurrentPage',
   ]);
   const { activePdfTab } = useDocumentMarkdownStore();
 
@@ -800,6 +802,8 @@ const BotChat = ({
                               });
                             }
 
+                            setCurrentPage(Number(page));
+                            setIsReferenceClicked(true);
                             setQuerySentence(
                               queryParams?.cleaned_sentence
                                 .map((sentence: string) =>
@@ -857,6 +861,7 @@ const BotChat = ({
                               });
                             }
 
+                            setCurrentPage(Number(page));
                             setQuerySentence(
                               queryParams?.cleaned_sentence
                                 .map((sentence: string) =>

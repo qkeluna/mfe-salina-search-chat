@@ -58,10 +58,9 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     'setIsInactiveModalOpen',
     'isSidebarOpen',
     'setIsSidebarOpen',
-    "activeIcon"
+    'activeIcon',
   ]);
   const { theme } = useTheme();
-
 
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
@@ -78,7 +77,6 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     setIsInactiveModalOpen(true);
   });
-
 
   return (
     <>
@@ -99,7 +97,9 @@ const MainpageLayout = ({ className, children }: ILayout) => {
         >
           {/* Navigation section */}
           {(isLearn || isInVideoChat || isInChatPage || isTranscription) &&
-            activeIcon.includes('pip') && <PictureInPicture parentRef={parentRef} />}
+            activeIcon.includes('pip') && (
+              <PictureInPicture parentRef={parentRef} />
+            )}
 
           <div>
             <NotificationBanner />
@@ -129,7 +129,9 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                   variant="ghost"
                   className="w-fit p-0 hover:bg-transparent"
                   onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                  icon={<Icon.SidebarToggle className="text-text-paragraph size-[1.2rem]" />}
+                  icon={
+                    <Icon.SidebarToggle className="size-[1.2rem] text-text-paragraph" />
+                  }
                 />
 
                 {isSidebarOpen && (
@@ -138,7 +140,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                       <Icon.SalinaLogoWithName className="h-[1.5rem] flex-shrink-0" />
                     </a>
 
-                    <p className="text-text-paragraph text-xxs opacity-50">
+                    <p className="text-xxs text-text-paragraph opacity-50">
                       {CONFIG.APP_VERSION.replace('-alpha', '')}
                     </p>
                   </div>

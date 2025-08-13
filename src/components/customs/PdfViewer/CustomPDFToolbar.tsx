@@ -11,9 +11,10 @@ interface Props {
 }
 
 const CustomPDFToolbar = ({ pdfRef }: Props) => {
-  const { activePdfID, setActivePdfID } = useMainStore([
+  const { activePdfID, setActivePdfID, currentPage } = useMainStore([
     'activePdfID',
     'setActivePdfID',
+    'currentPage',
   ]);
   const {
     handleDownload,
@@ -68,7 +69,7 @@ const CustomPDFToolbar = ({ pdfRef }: Props) => {
           min={1}
           max={activePdfID?.totalPages || 1}
           className="h-6 w-8 bg-input-and-foreground-main p-0 text-center text-sm text-text-paragraph"
-          value={activePdfID?.page || 1}
+          value={currentPage || activePdfID?.page || 1}
           onChange={handlePageChange}
         />
         <p className="text-sm text-text-paragraph">
