@@ -1,3 +1,5 @@
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable no-await-in-loop */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable consistent-return */
 /* eslint-disable no-lonely-if */
@@ -303,15 +305,25 @@ const usePDFjsHandler = () => {
       });
     };
 
-    // Helper: split text into sentences and take first 3 candidates
-    const firstThreeSentences = (text: string): string[] => {
+    // Helper: split text into sentences and take first 5 candidates
+    const splitTextIntoSentences = (text: string): string[] => {
       const normalized = text.replace(/\s+/g, ' ').trim();
       if (!normalized) return [];
-      const parts = normalized
+
+      const sentences = normalized
         .split(/(?<=[.!?])\s+/)
         .map((s) => s.trim())
-        .filter((s) => s.length > 3);
-      return parts.slice(0, 3);
+        .filter((s) => s.length > 5);
+
+      const candidates: string[] = [];
+      candidates.push(...sentences.slice(0, 5));
+
+      // Add pairs of sentences for longer context
+      for (let i = 0; i < Math.min(sentences.length - 1, 3); i += 1) {
+        candidates.push(`${sentences[i]} ${sentences[i + 1]}`);
+      }
+
+      return candidates;
     };
 
     // Main highlighting logic with fallback
@@ -326,14 +338,27 @@ const usePDFjsHandler = () => {
         console.warn('Error in exact match attempt:', error);
       }
 
-      // If no exact match, try first, second, third sentence of the combined text
+      // If no exact match, try the first 5 sentences of the combined text
       const combined = querySentence.join(' ');
-      const candidates = firstThreeSentences(combined);
+      const candidates = splitTextIntoSentences(combined);
 
-      await candidates.reduce(
-        (prev, cand) => prev.then((ok) => (ok ? true : attemptHighlight(cand))),
-        Promise.resolve(false),
-      );
+      // Test all candidates and find the longest successful match
+      let longestMatch = '';
+      for (const candidate of candidates) {
+        try {
+          const found = await attemptHighlight(candidate);
+          if (found && candidate.length > longestMatch.length) {
+            longestMatch = candidate;
+          }
+        } catch (error) {
+          console.warn('Error with candidate:', error);
+        }
+      }
+
+      // If found matches, highlight the longest one
+      if (longestMatch) {
+        await attemptHighlight(longestMatch);
+      }
     };
 
     // Execute

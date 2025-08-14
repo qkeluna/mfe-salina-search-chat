@@ -4,6 +4,7 @@ import usePDFjsHandler from '@/hooks/usePDFjsHandler';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { useEffect, useState } from 'react';
 import { FaMinus, FaPlus } from 'react-icons/fa6';
 
 interface Props {
@@ -26,6 +27,10 @@ const CustomPDFToolbar = ({ pdfRef }: Props) => {
 
   const { theme } = useTheme();
 
+  const [inputValue, setInputValue] = useState(
+    String(currentPage || activePdfID?.page || 1),
+  );
+
   // Function to navigate to specific page in PDF.js
   const navigateToPage = (pageNumber: number) => {
     if (!pdfRef?.current?.contentWindow) return;
@@ -38,7 +43,13 @@ const CustomPDFToolbar = ({ pdfRef }: Props) => {
 
   // Handle page input change
   const handlePageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newPage = parseInt(e.target.value, 10);
+    const { value } = e.target;
+
+    setInputValue(value);
+
+    if (value === '') return;
+
+    const newPage = parseInt(value, 10);
     if (Number.isNaN(newPage)) return;
 
     const clampedPage = Math.max(
@@ -51,9 +62,50 @@ const CustomPDFToolbar = ({ pdfRef }: Props) => {
       page: clampedPage,
     });
 
-    // Navigate PDF viewer to the page
     navigateToPage(clampedPage);
   };
+
+  // Handle focus to select all text for easy replacement
+  const handlePageInputFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    e.target.select();
+  };
+
+  // Handle blur to ensure the input is a valid number
+  const handlePageInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+
+    if (value === '' || Number.isNaN(parseInt(value, 10))) {
+      const fallbackPage = currentPage || activePdfID?.page || 1;
+      setInputValue(String(fallbackPage));
+    } else {
+      const newPage = parseInt(value, 10);
+      const clampedPage = Math.max(
+        1,
+        Math.min(newPage, activePdfID?.totalPages || 1),
+      );
+
+      setInputValue(String(clampedPage));
+
+      if (clampedPage !== (currentPage || activePdfID?.page)) {
+        setActivePdfID({
+          ...activePdfID,
+          page: clampedPage,
+        });
+        navigateToPage(clampedPage);
+      }
+    }
+  };
+
+  const handlePageInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.currentTarget.blur();
+    }
+  };
+
+  // Update input value when currentPage changes externally
+  useEffect(() => {
+    setInputValue(String(currentPage || activePdfID?.page || 1));
+  }, [currentPage, activePdfID?.page]);
 
   return (
     <div
@@ -66,11 +118,16 @@ const CustomPDFToolbar = ({ pdfRef }: Props) => {
       <div className="col-span-1 flex items-center gap-2 justify-self-start">
         <Input
           id="page-input-pdfviewer"
+          type="text"
           min={1}
           max={activePdfID?.totalPages || 1}
-          className="h-6 w-8 bg-input-and-foreground-main p-0 text-center text-sm text-text-paragraph"
-          value={currentPage || activePdfID?.page || 1}
+          className="h-6 w-8 bg-input-and-foreground-main p-0 text-center text-sm text-text-paragraph [&::-webkit-inner-spin-button]:appearance-none"
+          value={inputValue}
           onChange={handlePageChange}
+          onFocus={handlePageInputFocus}
+          onBlur={handlePageInputBlur}
+          onKeyDown={handlePageInputKeyDown}
+          autoComplete="off"
         />
         <p className="text-sm text-text-paragraph">
           <span className="font-semibold">/</span>{' '}

@@ -7,6 +7,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion, useDragControls } from 'framer-motion';
+import { FiX } from 'react-icons/fi';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 import Flex from '../Wrappers/Flex';
 
@@ -16,11 +17,13 @@ type Props = {
 
 const PictureInPicture = ({ parentRef }: Props) => {
   const { transcodedData } = useVideoStore(['transcodedData']);
-  const { modalConfig, isInactiveModalOpen, share } = useMainStore([
-    'modalConfig',
-    'isInactiveModalOpen',
-    'share',
-  ]);
+  const { modalConfig, isInactiveModalOpen, share, toggleActiveIcon } =
+    useMainStore([
+      'modalConfig',
+      'isInactiveModalOpen',
+      'share',
+      'toggleActiveIcon',
+    ]);
   const dragControls = useDragControls();
   const { addMyFilesModalOpen } = useMyFilesStore();
   const { uploadVideoModalOpen, uploadFileModalOpen } = useChatStore([
@@ -41,7 +44,7 @@ const PictureInPicture = ({ parentRef }: Props) => {
       dragConstraints={parentRef}
       dragMomentum={false}
       className={cn(
-        'absolute z-[999] bg-background-main rounded-md aspect-video group bottom-5 right-5 border border-stroke-card',
+        'group absolute bottom-5 right-5 z-[999] aspect-video rounded-md border border-stroke-card bg-background-main',
         uploadFileTypeChecker(transcodedData.file_name) === 'audio' &&
           'bg-white shadow-2xl',
         (modalConfig.modalOpen ||
@@ -54,16 +57,26 @@ const PictureInPicture = ({ parentRef }: Props) => {
       )}
     >
       <Flex
-        onPointerDown={(e) => dragControls.start(e)}
         variant="betweenCentered"
-        className="w-full absolute px-2 z-10 group-hover:visible invisible duration-150 transition-all top-0 bg-black/50"
+        className="invisible absolute top-0 z-10 w-full bg-black/50 px-2 transition-all duration-150 group-hover:visible"
       >
         <Button
-          className="h-fit p-0 hover:bg-tranparent"
+          onPointerDown={(e) => dragControls.start(e)}
+          className="hover:bg-tranparent h-fit p-0"
           variant="ghost"
           icon={
-            <Drag className="w-8 h-8 cursor-grab fill-white active:cursor-grabbing" />
+            <Drag className="h-8 w-8 cursor-grab fill-white active:cursor-grabbing" />
           }
+        />
+
+        <Button
+          className="hover:bg-tranparent h-fit p-0"
+          variant="ghost"
+          icon={<FiX className="mr-2 cursor-pointer text-white" size={24} />}
+          onClick={(e) => {
+            e.preventDefault();
+            toggleActiveIcon({ value: 'pip', pathname: '/chat' });
+          }}
         />
       </Flex>
       <VideoUploadPlayer isPip />
