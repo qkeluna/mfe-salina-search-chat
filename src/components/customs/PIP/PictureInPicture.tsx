@@ -62,7 +62,7 @@ const PictureInPicture = ({ parentRef }: Props) => {
       >
         <Button
           onPointerDown={(e) => dragControls.start(e)}
-          className="hover:bg-tranparent h-fit p-0"
+          className="h-fit p-0 hover:bg-transparent"
           variant="ghost"
           icon={
             <Drag className="h-8 w-8 cursor-grab fill-white active:cursor-grabbing" />
@@ -70,7 +70,7 @@ const PictureInPicture = ({ parentRef }: Props) => {
         />
 
         <Button
-          className="hover:bg-tranparent h-fit p-0"
+          className="h-fit p-0 hover:bg-transparent"
           variant="ghost"
           icon={<FiX className="mr-2 cursor-pointer text-white" size={24} />}
           onClick={(e) => {

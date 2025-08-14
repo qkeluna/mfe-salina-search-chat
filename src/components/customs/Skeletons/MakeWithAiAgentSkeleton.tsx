@@ -1,17 +1,28 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import Skeleton from 'react-loading-skeleton';
+import SkeletonThemeProvider from './SkeletonThemeProvider';
 
-const MakeWithAiAgentSkeleton = () => {
+const PopularAgentCardSkeleton = () => {
   return (
-    <div className="w-full bg-card-main rounded-md px-5 py-4 flex items-start justify-start gap-3 border border-hover-card">
-      <Skeleton progressAnimate className="size-4 rounded-full" />
-      <div className="flex flex-col items-start justify-evenly gap-1 w-full">
-        <div className="flex flex-col items-start mb-4 w-full gap-2">
-          <Skeleton progressAnimate className="h-4 w-full" />
-          <Skeleton progressAnimate className="h-7 w-full" />
+    <SkeletonThemeProvider>
+      <div className="flex w-full flex-col gap-1 rounded-md border border-stroke-card/20 bg-card-main px-5 py-4">
+        <div className="flex w-full items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Skeleton circle width={24} height={24} />
+            <Skeleton height={16} width={100} />
+          </div>
+
+          <div className="justify-end">
+            <Skeleton circle width={16} height={16} />
+          </div>
+        </div>
+
+        {/* Title and description */}
+        <div className="ml-10 flex flex-col gap-1">
+          <Skeleton height={16} width="100%" count={2} />
         </div>
       </div>
-    </div>
+    </SkeletonThemeProvider>
   );
 };
 
-export default MakeWithAiAgentSkeleton;
+export default PopularAgentCardSkeleton;

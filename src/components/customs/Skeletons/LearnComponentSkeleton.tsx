@@ -1,6 +1,7 @@
 /* eslint-disable react/no-array-index-key */
-import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import Skeleton from 'react-loading-skeleton';
+import SkeletonThemeProvider from './SkeletonThemeProvider';
 
 type LearnComponentSkeletonProps = {
   skeletonNumber: number;
@@ -14,16 +15,20 @@ const LearnComponentSkeleton = ({
   parentClassName,
 }: LearnComponentSkeletonProps) => {
   return (
-    <div className={cn('h-[100%] p-10', parentClassName)}>
-      {Array.from({ length: skeletonNumber }).map((_, idx) => {
-        return (
-          <Skeleton
-            key={`learn-skeleton-key-${Math.random() + idx}`}
-            className={cn('h-4 mt-10', skeletonClassName)}
-          />
-        );
-      })}
-    </div>
+    <SkeletonThemeProvider>
+      <div className={cn('h-[100%] p-10', parentClassName)}>
+        {Array.from({ length: skeletonNumber }).map((_, idx) => {
+          return (
+            <Skeleton
+              key={`learn-skeleton-key-${Math.random() + idx}`}
+              className={cn('mt-10', skeletonClassName)}
+              height={24}
+              width="100%"
+            />
+          );
+        })}
+      </div>
+    </SkeletonThemeProvider>
   );
 };
 

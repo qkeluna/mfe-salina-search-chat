@@ -1,24 +1,28 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import Skeleton from 'react-loading-skeleton';
 import { cn } from '@/lib/utils';
 import { useLocation } from 'react-router-dom';
+import SkeletonThemeProvider from './SkeletonThemeProvider';
 
 const ActiveNoteCardSkeleton = () => {
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
+  const transcriptionroute = pathname.includes('transcriptions');
   const documentroute = pathname.includes('document');
   const chatroute = pathname.includes('chat');
+
   return (
-    <div
-      className={cn(
-        'xl:px-60 px-40 pt-10 gap-10 flex flex-col h-[100vh]',
-        (makewithairoute || documentroute || chatroute) &&
-          'xl:px-2 px-0 flex flex-col',
-      )}
-    >
-      <Skeleton className="h-12 w-full" />
-      <Skeleton className="h-20 w-full" />
-      <Skeleton className="flex-1  w-full" />
-    </div>
+    <SkeletonThemeProvider>
+      <div
+        className={cn(
+          'flex h-[100vh] flex-col gap-10 px-40 pt-10 xl:px-60',
+          (transcriptionroute || documentroute || chatroute) &&
+            'flex flex-col px-0 xl:px-2',
+        )}
+      >
+        <Skeleton height={48} width="100%" />
+        <Skeleton height={80} width="100%" />
+        <Skeleton height="100%" width="100%" />
+      </div>
+    </SkeletonThemeProvider>
   );
 };
 

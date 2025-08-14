@@ -1,22 +1,25 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import Skeleton from 'react-loading-skeleton';
+import SkeletonThemeProvider from './SkeletonThemeProvider';
 
 const NotesCardSkeleton = () => {
   return (
-    <div className="w-auto border rounded-md border-stroke-card cursor-pointer flex flex-col items-start justify-between gap-3 min-h-[108px] ">
-      {/* <Skeleton className="h-12 w-12 rounded-full" /> */}
-      <div className="flex flex-col items-start justify-start gap-2 w-full p-2">
-        {/* <Skeleton className="h-4 w-full" /> */}
-        <Skeleton progressAnimate className="h-4 w-full" />
-        <Skeleton progressAnimate className="h-4 w-1/2" />
-      </div>
-      <div className="flex items-center justify-between w-full gap-2 border-t border-stroke-card p-2 ">
-        <div className="flex items-center justify-between gap-2">
-          <Skeleton progressAnimate className="h-6 w-6 rounded-full" />
-          <Skeleton progressAnimate className="h-4 w-12" />
+    <SkeletonThemeProvider>
+      <div className="flex min-h-[108px] w-auto flex-col items-start justify-between gap-3 rounded-md border border-stroke-card">
+        <div className="w-full space-y-2 p-4 pb-0">
+          <Skeleton height={16} width="40%" />
+          <Skeleton height={16} width="100%" />
+          <Skeleton height={16} width="100%" />
         </div>
-        <Skeleton progressAnimate className="w-full h-4" />
+
+        <div className="flex w-full items-center gap-2 border-t border-stroke-card p-2 px-4">
+          <Skeleton circle width={24} height={24} />
+
+          <div className="ml-auto w-[80px]">
+            <Skeleton height={16} width="100%" />
+          </div>
+        </div>
       </div>
-    </div>
+    </SkeletonThemeProvider>
   );
 };
 

@@ -563,7 +563,7 @@ const TranslateDocument = () => {
           <LearnComponentSkeleton
             skeletonNumber={16}
             skeletonClassName="w-full mt-5"
-            parentClassName="p-0"
+            parentClassName="p-0 flex flex-col"
           />
         )}
 
