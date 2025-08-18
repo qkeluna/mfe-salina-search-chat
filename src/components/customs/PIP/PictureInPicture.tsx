@@ -58,21 +58,21 @@ const PictureInPicture = ({ parentRef }: Props) => {
     >
       <Flex
         variant="betweenCentered"
-        className="invisible absolute top-0 z-10 w-full bg-black/50 px-2 transition-all duration-150 group-hover:visible"
+        className="invisible absolute top-0 z-10 w-full bg-black/50 px-2 py-1 transition-all duration-150 group-hover:visible"
       >
         <Button
           onPointerDown={(e) => dragControls.start(e)}
-          className="h-fit p-0 hover:bg-transparent"
+          className="m-0 h-fit p-0 hover:bg-transparent"
           variant="ghost"
           icon={
-            <Drag className="h-8 w-8 cursor-grab fill-white active:cursor-grabbing" />
+            <Drag className="size-6 cursor-grab fill-white active:cursor-grabbing" />
           }
         />
 
         <Button
-          className="h-fit p-0 hover:bg-transparent"
+          className="m-0 h-fit p-0 hover:bg-transparent"
           variant="ghost"
-          icon={<FiX className="mr-2 cursor-pointer text-white" size={24} />}
+          icon={<FiX className="cursor-pointer text-white" size={16} />}
           onClick={(e) => {
             e.preventDefault();
             toggleActiveIcon({ value: 'pip', pathname: '/chat' });
