@@ -45,12 +45,7 @@ export const copyCleanInnerText = (
     return '';
   }
 
-  toast({
-    variant: 'success',
-    title: toastLang.success,
-    description: 'Message copied!',
-    duration: 3000,
-  });
+  copyText(content, 'Message copied!');
 
   return content;
 };

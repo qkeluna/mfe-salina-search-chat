@@ -812,12 +812,63 @@ export const getCleanInnerText = (
 
   const clone = original.cloneNode(true) as HTMLElement;
 
-  // Remove <a> tags with the footnote numbers to avoid copy text with href and footnote numbers
+  // Remove multiple types of footnote elements
   clone.querySelectorAll('a').forEach((a) => {
-    if (/^\d+$/.test(a.textContent || '')) {
+    const text = a.textContent?.trim() || '';
+    const href = a.getAttribute('href') || '';
+
+    // Remove if only digits, has footnote styling, or links to footnotes
+    if (
+      /^\d+$/.test(text) ||
+      a.classList.contains('bg-[#DFDFDF]') ||
+      a.classList.contains('bg-[#e8f1ff]') ||
+      href.includes('#footnote') ||
+      href.includes('footnote')
+    ) {
       a.remove();
     }
   });
+
+  // Remove <sup> and <sub> tags with footnote numbers or styling
+  clone.querySelectorAll('sup, sub').forEach((element) => {
+    const text = element.textContent?.trim() || '';
+
+    if (
+      /^\d+$/.test(text) ||
+      element.classList.contains('bg-[#e8f1ff]') ||
+      element.classList.contains('bg-[#DFDFDF]') ||
+      element.className.includes('footnote')
+    ) {
+      element.remove();
+    }
+  });
+
+  // Remove div elements with footnote-related IDs or classes
+  clone.querySelectorAll('div').forEach((div) => {
+    const id = div.id || '';
+    const className = div.className || '';
+
+    if (
+      id.includes('footnote-') ||
+      id.includes('footnote') ||
+      className.includes('footnote') ||
+      /footnote/i.test(className)
+    ) {
+      div.remove();
+    }
+  });
+
+  // Remove any element with data-footnote attributes
+  clone.querySelectorAll('[data-footnote]').forEach((element) => {
+    element.remove();
+  });
+
+  // Remove elements with specific footnote class patterns we identified
+  clone
+    .querySelectorAll('[class*="footnote"], .footnote')
+    .forEach((element) => {
+      element.remove();
+    });
 
   return {
     content: clone.innerText,
