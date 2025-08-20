@@ -74,25 +74,25 @@ const ProjectInstructionsModal = () => {
   };
 
   return (
-    <div className="flex flex-col p-4 gap-3">
+    <div className="flex flex-col gap-3 p-4">
       <Heading level={4} className="font-semibold">
         Set project instructions
       </Heading>
 
-      <p className="text-text-paragraph text-xs">
+      <p className="text-xs text-text-paragraph">
         {projectLang.INSTRUCTION.DESCRIPTION}
       </p>
 
       <Textarea
         id="project-instructions-input"
         placeholder={projectLang.INSTRUCTION.PLACEHOLDER}
-        className="w-full h-[240px] text-sm resize-none placeholder:text-placeholder-dark scrollbar"
+        className="scrollbar h-[240px] w-full resize-none text-sm placeholder:text-placeholder-dark"
         maxLength={1000}
         value={instructions}
         onChange={handleInstructionsChange}
       />
 
-      <div className="flex items-center justify-end gap-2 mt-2">
+      <div className="mt-2 flex items-center justify-end gap-2">
         <Button
           id="cancel-edit-button"
           variant="outline"

@@ -5,7 +5,7 @@ import EmptyDashboard from '@/components/customs/EmptyDashboard/EmptyDashboard';
 import CreateProjectModal from '@/components/customs/Projects/CreateProjectModal';
 import ProjectCard from '@/components/customs/Projects/ProjectCard';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
-import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
+import ChatDashboardSkeleton from '@/components/customs/Skeletons/ChatDashboardSkeleton';
 import Button from '@/components/ui/button';
 import { projectHistoryService } from '@/dataServices/bebot/project';
 import { SortProjects } from '@/lib/constants';
@@ -89,18 +89,14 @@ const ProjectsDashboard = () => {
         >
           <Masonry gutter="1rem" className="mt-6">
             {Array.from({
-              length: 20,
+              length: 12,
             }).map((_, idx) => {
               return (
-                <div
+                <ChatDashboardSkeleton
                   key={`projects-skeleton-key-${Math.random() + idx} `}
-                  className="w-full"
-                  style={{
-                    height: `${Math.floor(Math.random() * 6) + 8}rem`,
-                  }}
-                >
-                  <MyChatsSkeleton delay={idx * 100} />
-                </div>
+                  count={3}
+                  isProject
+                />
               );
             })}
           </Masonry>
@@ -131,17 +127,11 @@ const ProjectsDashboard = () => {
                 length: 5,
               }).map((_, idx) => {
                 return (
-                  <div
-                    key={`projects-skeleton-key-next-page-${
-                      Math.random() + idx
-                    } `}
-                    className="w-full"
-                    style={{
-                      height: `${Math.floor(Math.random() * 6) + 5}rem`,
-                    }}
-                  >
-                    <MyChatsSkeleton delay={idx * 100} />
-                  </div>
+                  <ChatDashboardSkeleton
+                    key={`projects-skeleton-key-next-page-${Math.random() + idx} `}
+                    count={3}
+                    isProject
+                  />
                 );
               })}
           </Masonry>

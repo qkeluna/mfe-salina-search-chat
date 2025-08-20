@@ -1,3 +1,4 @@
+/* eslint-disable react/no-array-index-key */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
@@ -16,11 +17,12 @@ import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
+import BasicContentSkeleton from '../Skeletons/BasicContentSkeleton';
 import { TooltipWrapper } from '../Wrappers';
 import SelectedFileModal from './SelectedFileModal';
 
 interface Props {
-  selectedProject: IProject;
+  selectedProject: IProject | undefined;
   inMasonry?: boolean;
 }
 
@@ -145,6 +147,21 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
     if (!aDate || !bDate) return 0;
     return new Date(bDate).getTime() - new Date(aDate).getTime();
   });
+
+  if (
+    !selectedProject ||
+    (!selectedProject.file_objects && !selectedProject.note_objects)
+  )
+    return (
+      <div className="grid grid-cols-2 gap-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <BasicContentSkeleton
+            key={`project-item-skeleton-${index}`}
+            height={100}
+          />
+        ))}
+      </div>
+    );
 
   // Render individual cards for Masonry
   if (inMasonry) {

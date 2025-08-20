@@ -6,7 +6,6 @@ import Icon from '@/assets/icons/Icon';
 import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
 import SortData from '@/components/customs/DropdownSort/SortData';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
-import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
 import Heading from '@/components/customs/Typography/Heading';
 import { useChatroomProvider } from '@/components/customs/Wrappers/ChatroomProvider';
 import { Button } from '@/components/ui';
@@ -35,6 +34,7 @@ import { useMutation } from 'react-query';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import DeleteModal from '../ChatDashboard/DeleteModal';
+import ChatDashboardSkeleton from '../Skeletons/ChatDashboardSkeleton';
 
 type Props = {
   chatDrawer?: boolean;
@@ -403,15 +403,10 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
               length: Math.min(chatRoomMemo.length || FILES_LIMIT, FILES_LIMIT),
             }).map((_, idx) => {
               return (
-                <div
+                <ChatDashboardSkeleton
                   key={`chats-skeleton-key-${Math.random() + idx} `}
-                  className="w-full"
-                  style={{
-                    height: `${Math.floor(Math.random() * 6) + 5}rem`,
-                  }}
-                >
-                  <MyChatsSkeleton delay={idx * 100} />
-                </div>
+                  count={3}
+                />
               );
             })}
           </Masonry>
@@ -451,15 +446,10 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                   length: getNextPageNumber,
                 }).map((_, idx) => {
                   return (
-                    <div
-                      key={`chat-skeleton-key-next-page-${Math.random() + idx} `}
-                      className="w-full"
-                      style={{
-                        height: `${Math.floor(Math.random() * 6) + 5}rem`,
-                      }}
-                    >
-                      <MyChatsSkeleton delay={idx * 100} />
-                    </div>
+                    <ChatDashboardSkeleton
+                      key={`chats-skeleton-key-${Math.random() + idx} `}
+                      count={3}
+                    />
                   );
                 })}
             </Masonry>

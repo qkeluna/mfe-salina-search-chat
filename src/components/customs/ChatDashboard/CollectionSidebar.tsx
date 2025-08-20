@@ -13,12 +13,16 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/components/ui/use-toast';
 import { useFolderService } from '@/dataServices/bebot/folder';
+import { ellipseText } from '@/lib/helpers/ellipseText';
+import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import {
   IFolderResponsePayload,
   IUpdateFolderRequestPayload,
 } from '@/lib/typings/IBebotFolder';
+import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import '@/styles/scrollbar.css';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
@@ -34,11 +38,7 @@ import {
   useQueryClient,
 } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ellipseText } from '@/lib/helpers/ellipseText';
-import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
-import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
-import { useTheme } from '@/providers/ThemeProvider';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import Heading from '../Typography/Heading';
 import { Modal } from '../Wrappers';
 import CollectionCard from './CollectionCard';
@@ -192,20 +192,21 @@ const CollectionSidebar = ({
   return (
     <div className="w-full">
       {foldersLoading ? (
-        <div className="pt-[10px] space-y-3" ref={bottomRef}>
+        <div className="flex flex-col gap-4 pt-[10px]" ref={bottomRef}>
           {Array.from({
-            length: Math.min(folderItems.length || 20, 20),
+            length: Math.min(folderItems.length || 6, 10),
           }).map((_, idx) => {
             return (
-              <Skeleton
+              <SkeletonComponent
                 key={`myFiles-skeleton-key-${Math.random() + idx} `}
-                className="w-full h-[5rem] rounded-md"
+                height={80}
+                width="100%"
               />
             );
           })}
         </div>
       ) : foldersDataMemo.length > 0 && !foldersLoading ? (
-        <div className="flex flex-col gap-4 w-full mt-6">
+        <div className="mt-6 flex w-full flex-col gap-4">
           {folderItems.map((item) => (
             <CollectionCard
               key={item._id}
@@ -220,9 +221,9 @@ const CollectionSidebar = ({
           ))}
         </div>
       ) : foldersDataMemo.length === 0 ? (
-        <div className="flex flex-col items-start justify-start gap-4 w-full mt-4">
-          <div className="border-0 border-b border-stroke-card border-solid w-full">
-            <span className="font-semibold text-sm mb-1 text-text-paragraph">
+        <div className="mt-4 flex w-full flex-col items-start justify-start gap-4">
+          <div className="w-full border-0 border-b border-solid border-stroke-card">
+            <span className="mb-1 text-sm font-semibold text-text-paragraph">
               No collection available
             </span>
           </div>
@@ -232,26 +233,26 @@ const CollectionSidebar = ({
       {moveModalOpen && (
         <Modal
           open={moveModalOpen}
-          className="w-[35dvw] h-[72dvh] !p-0"
+          className="h-[72dvh] w-[35dvw] !p-0"
           onClose={() => {
             setMoveModalOpen(false);
             setSelectedFolderId('');
           }}
           children={
-            <div className="flex flex-col py-6 px-8 gap-3 h-[72dvh]">
+            <div className="flex h-[72dvh] flex-col gap-3 px-8 py-6">
               <Heading level={4} className="font-semibold">
                 Move to Collection
               </Heading>
 
-              <div className="h-full overflow-y-auto flex flex-col gap-3 scrollbar py-2 px-1">
+              <div className="scrollbar flex h-full flex-col gap-3 overflow-y-auto px-1 py-2">
                 <Input
                   id="search-input-collection"
                   // value={title}
                   // onChange={(e) => setTitle(e.target.value)}
-                  className="w-full text-sm py-[6px] px-4"
+                  className="w-full px-4 py-[6px] text-sm"
                   placeholder="Search"
                 />
-                <div className="flex flex-col w-full gap-3 h-full">
+                <div className="flex h-full w-full flex-col gap-3">
                   {foldersDataMemo.length > 0 ? (
                     foldersDataMemo.map((item) => (
                       // folderId === item._id
@@ -262,7 +263,7 @@ const CollectionSidebar = ({
                       // }`
                       <div
                         className={cn(
-                          'cursor-pointer border border-solid border-gray-200 p-4 flex items-center justify-between gap-2 rounded-md',
+                          'flex cursor-pointer items-center justify-between gap-2 rounded-md border border-solid border-gray-200 p-4',
 
                           folderId === item._id &&
                             'pointer-events-none bg-gray-400',
@@ -276,8 +277,8 @@ const CollectionSidebar = ({
                           setSelectedFolderId(item._id);
                         }}
                       >
-                        <div className="flex flex-col gap-2 bg-red-500/0 w-[90%]">
-                          <p className="text-sm font-semibold truncate bg-red-500/0">
+                        <div className="flex w-[90%] flex-col gap-2 bg-red-500/0">
+                          <p className="truncate bg-red-500/0 text-sm font-semibold">
                             {item.folder_name}
                           </p>
                           <div className="flex items-center gap-2">
@@ -289,7 +290,7 @@ const CollectionSidebar = ({
                             </span>
                           </div>
                           <div className="flex items-center gap-2 text-xxs">
-                            <Clock className="h-[10px] w-[10px] mb-[2px]" />{' '}
+                            <Clock className="mb-[2px] h-[10px] w-[10px]" />{' '}
                             {DateTime.fromFormat(
                               item.date_created,
                               'yyyy-MM-dd HH:mm:ss',
@@ -300,11 +301,11 @@ const CollectionSidebar = ({
                         </div>
 
                         {folderId === item._id && (
-                          <CheckCircle2Icon className="fill-[#BDBDBD] text-white " />
+                          <CheckCircle2Icon className="fill-[#BDBDBD] text-white" />
                         )}
 
                         {selectedFolderId === item._id && (
-                          <CheckCircle2Icon className="fill-[#32D291] text-white " />
+                          <CheckCircle2Icon className="fill-[#32D291] text-white" />
                         )}
 
                         {/* {selectedFolderId === item._id ? (
@@ -319,9 +320,9 @@ const CollectionSidebar = ({
                       </div>
                     ))
                   ) : (
-                    <div className="flex flex-col items-start justify-start gap-4 w-full ">
-                      <div className="border-0 border-b border-gray-200 border-solid w-full">
-                        <span className="font-semibold text-sm mb-1">
+                    <div className="flex w-full flex-col items-start justify-start gap-4">
+                      <div className="w-full border-0 border-b border-solid border-gray-200">
+                        <span className="mb-1 text-sm font-semibold">
                           No collection available
                         </span>
                       </div>
@@ -329,7 +330,7 @@ const CollectionSidebar = ({
                   )}
                 </div>
               </div>
-              <div className="flex items-center justify-end gap-2 mt-2">
+              <div className="mt-2 flex items-center justify-end gap-2">
                 <Button
                   id="cancel-button-collection"
                   variant="outline"
@@ -380,10 +381,10 @@ const CollectionSidebar = ({
       {editFolderOpen && (
         <Modal
           open={editFolderOpen}
-          className="w-[35dvw] h-fit !p-0"
+          className="h-fit w-[35dvw] !p-0"
           onClose={() => setEditFolderOpen(false)}
           children={
-            <div className="flex flex-col py-6 px-8 gap-3">
+            <div className="flex flex-col gap-3 px-8 py-6">
               <Heading level={4} className="font-semibold">
                 Edit
               </Heading>
@@ -393,7 +394,7 @@ const CollectionSidebar = ({
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full text-sm"
               />
-              <div className="flex items-center justify-end gap-2 mt-2">
+              <div className="mt-2 flex items-center justify-end gap-2">
                 <Button
                   id="cancel-edit-button-collection"
                   variant="outline"

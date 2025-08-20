@@ -3,10 +3,10 @@
 /* eslint-disable no-underscore-dangle */
 import CollectionSidebar from '@/components/customs/ChatDashboard/CollectionSidebar';
 import DeleteModal from '@/components/customs/ChatDashboard/DeleteModal';
+import { SkeletonComponent } from '@/components/customs/Skeletons/SkeletonComponent';
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { Button, Input } from '@/components/ui';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 import { useFolderService } from '@/dataServices/bebot/folder';
@@ -86,8 +86,8 @@ const ChatHomepage = () => {
       <div className="order-first mb-5 w-full min-w-0 space-y-4 border-stroke-main bg-red-300/0 px-5 pt-5 min-[965px]:order-last min-[965px]:mb-0 min-[965px]:border-l">
         {foldersLoading ? (
           <div className="flex w-full flex-col space-y-4">
-            <Skeleton className="h-8 w-[80%] rounded-md" />
-            <Skeleton className="h-8 w-[60%] rounded-md" />
+            <SkeletonComponent height={32} width="80%" />
+            <SkeletonComponent height={32} width="60%" />
           </div>
         ) : (
           <>

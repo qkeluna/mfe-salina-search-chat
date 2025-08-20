@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
+import Icon from '@/assets/icons/Icon';
 import { Button, Input } from '@/components/ui';
 import {
   Select,
@@ -15,9 +16,8 @@ import { Edit3, SearchIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
-import { Skeleton } from '@/components/ui/skeleton';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import ItemCard from './ItemCard';
-import Icon from '@/assets/icons/Icon';
 
 interface Props {
   collection?: string;
@@ -105,14 +105,14 @@ const AddToChatroomContent = ({
   }, []);
 
   return (
-    <div className="flex flex-col py-6 px-8 gap-3">
+    <div className="flex flex-col gap-3 px-8 py-6">
       <div className="flex items-center justify-start gap-2">
-        <span className="font-semibold text-2xl truncate">{collection}</span>
-        <Edit3 className="h-4 mt-2 hidden" />
+        <span className="truncate text-2xl font-semibold">{collection}</span>
+        <Edit3 className="mt-2 hidden h-4" />
       </div>
 
       <div className="scrollbar h-[57dvh] overflow-x-hidden pr-[.5rem] pt-[.5rem]">
-        <div className="flex items-center justify-end gap-2 w-full mb-4">
+        <div className="mb-4 flex w-full items-center justify-end gap-2">
           <div className="relative w-full">
             <Input
               id="search-input-chatroom"
@@ -121,15 +121,15 @@ const AddToChatroomContent = ({
               className="w-full bg-background-main pl-8"
               onChange={(e) => setSearchTitle(e.target.value)}
             />
-            <div className="absolute top-[50%] left-2 -translate-y-1/2">
+            <div className="absolute left-2 top-[50%] -translate-y-1/2">
               <SearchIcon className="w-4" color="#94A3B8" />
             </div>
           </div>
           <Select onValueChange={(value) => setSort(value)}>
             <SelectTrigger
               id="sort-dropdown-component"
-              icon={<Icon.SortIcon className="h-4 w-4 mr-1" />}
-              className="w-min m-0 gap-1 py-2 px-3 text-sm justify-start focus:ring-0 focus:outline-0 hover:bg-hover-main duration-300 font-normal"
+              icon={<Icon.SortIcon className="mr-1 h-4 w-4" />}
+              className="m-0 w-min justify-start gap-1 px-3 py-2 text-sm font-normal duration-300 hover:bg-hover-main focus:outline-0 focus:ring-0"
               hasChevron={false}
             >
               <SelectValue className="font-normal" placeholder="Sort" />
@@ -192,7 +192,7 @@ const AddToChatroomContent = ({
                         height: `${Math.floor(Math.random() * 6) + 5}rem`,
                       }}
                     >
-                      <Skeleton className="w-full h-full rounded-md" />
+                      <SkeletonComponent height="100%" width="100%" />
                     </div>
                   );
                 })}
@@ -219,23 +219,8 @@ const AddToChatroomContent = ({
                         height: `${Math.floor(Math.random() * 6) + 5}rem`,
                       }}
                     >
-                      <Skeleton className="w-full h-full rounded-md" />
+                      <SkeletonComponent height="100%" width="100%" />
                     </div>
-                    // <div
-                    //   key={`myFiles-skeleton-key-${Math.random() + idx} `}
-                    //   className=" bg-red-500/0 flex flex-col"
-                    // >
-                    //   <div className="h-[7rem]">
-                    //     <Skeleton className="w-full h-full rounded-md" />
-                    //   </div>
-                    //   <div className="mt-3">
-                    //     <LearnComponentSkeleton
-                    //       skeletonNumber={Math.floor(Math.random() * 4) + 3}
-                    //       parentClassName="p-0 mt-auto space-y-3"
-                    //       skeletonClassName="m-0"
-                    //     />
-                    //   </div>
-                    // </div>
                   );
                 })}
               </Masonry>
@@ -278,7 +263,7 @@ const AddToChatroomContent = ({
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-2 mt-2">
+      <div className="mt-2 flex items-center justify-end gap-2">
         <Button
           id="cancel-button-chatroom"
           variant="outline"

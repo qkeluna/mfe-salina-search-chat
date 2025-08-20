@@ -4,7 +4,6 @@
 /* eslint-disable consistent-return */
 // import DocLoader from '@/assets/lottie-files/lottie-doc-loader.json';
 // import { FileUpload, Link } from '@/components/customs/ChatWithVideo';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useFileServices } from '@/dataServices/bebot/getFiles';
 import { FILES_LIMIT } from '@/lib/constants';
 import { GetFilesPayload } from '@/lib/typings/IFile';
@@ -16,6 +15,7 @@ import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useSearchParams } from 'react-router-dom';
 import FilesLoader from '../AnimatedLoader/FilesLoader';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import SingleFile from './SingleFile';
 
 const AllFiles = () => {
@@ -124,7 +124,11 @@ const AllFiles = () => {
       return (
         <div className="grid grid-cols-4 gap-4">
           {Array.from({ length: 15 }, (_, index) => (
-            <Skeleton key={`skeleton-${index}`} className="w-full h-[15rem]" />
+            <SkeletonComponent
+              key={`skeleton-${index}`}
+              height={240}
+              width="100%"
+            />
           ))}
         </div>
       );
@@ -139,7 +143,7 @@ const AllFiles = () => {
   return (
     <div className="">
       {!getFilesData?.length && !getFilesLoading && !isRefecthingFiles && (
-        <div className="bg-red-500/0 w-full h-[5rem] flex justify-center items-center text-text-paragraph">
+        <div className="flex h-[5rem] w-full items-center justify-center bg-red-500/0 text-text-paragraph">
           <p>No Available Files</p>
         </div>
       )}
@@ -162,7 +166,7 @@ const AllFiles = () => {
                   ref={index === getFilesData.length - 5 ? bottomRef : null}
                   key={file._id}
                   className={cn(
-                    'w-[100%] inline-block ',
+                    'inline-block w-[100%]',
                     // flex-[1_1_auto] max-w-[20rem]
                     isListLayout && 'w-full',
                   )}
@@ -224,18 +228,19 @@ const AllFiles = () => {
         </>
       )}
       {addMyFilesModalOpen && isFetchingNextPage && (
-        <div className="flex gap-4">
+        <div className="mt-4 flex w-full gap-4">
           {Array.from({ length: 4 }, (_, index) => (
-            <Skeleton
+            <SkeletonComponent
               key={`skeleton-${index}`}
-              className="w-full h-[10rem] mt-4"
+              height={160}
+              width="100%"
             />
           ))}
         </div>
       )}
 
       {!isFilehasNextPage && getFilesData.length !== 0 && (
-        <p className="text-center text-[.9rem] mt-4 text-text-paragraph">{`You've reached the end. `}</p>
+        <p className="mt-4 text-center text-[.9rem] text-text-paragraph">{`You've reached the end. `}</p>
       )}
 
       {!isFetchingNextPage && (

@@ -1,5 +1,5 @@
-import { Skeleton } from '@/components/ui/skeleton';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 
 type Props = {
   dataLength: number;
@@ -40,23 +40,8 @@ const FilesLoader = ({
                     height: `${Math.floor(Math.random() * 11) + 10}rem`,
                   }}
                 >
-                  <Skeleton className="w-full h-full rounded-md" />
+                  <SkeletonComponent height="100%" width="100%" />
                 </div>
-                // <div
-                //   key={`myFiles-skeleton-key-${Math.random() + idx} `}
-                //   className=" bg-red-500/0 flex flex-col"
-                // >
-                //   <div className="h-[7rem]">
-                //     <Skeleton className="w-full h-full rounded-md" />
-                //   </div>
-                //   <div className="mt-3">
-                //     <LearnComponentSkeleton
-                //       skeletonNumber={Math.floor(Math.random() * 4) + 3}
-                //       parentClassName="p-0 mt-auto space-y-3"
-                //       skeletonClassName="m-0"
-                //     />
-                //   </div>
-                // </div>
               );
             })}
           </Masonry>
@@ -71,7 +56,7 @@ const FilesLoader = ({
             height: `${Math.floor(Math.random() * 11) + 10}rem`,
           }}
         >
-          <Skeleton className="w-full h-full rounded-md" />
+          <SkeletonComponent height="100%" width="100%" />
         </div>
       )}
 
@@ -81,9 +66,9 @@ const FilesLoader = ({
           return (
             <div
               key={`myFiles-skeleton-key-${Math.random() + idx} `}
-              className="w-full h-[4rem]"
+              className="w-full"
             >
-              <Skeleton className="w-full h-full rounded-md" />
+              <SkeletonComponent height={64} width="100%" />
             </div>
           );
         })}

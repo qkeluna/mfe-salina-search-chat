@@ -1,6 +1,5 @@
 /* eslint-disable no-underscore-dangle */
 import { Button } from '@/components/ui';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useFolderService } from '@/dataServices/bebot/folder';
 import { FOLDERS_LIMIT } from '@/lib/constants';
 import { FolderType, FoldersSort } from '@/lib/typings/IBebotFolder';
@@ -11,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { MdKeyboardArrowDown, MdKeyboardArrowUp } from 'react-icons/md';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useSearchParams } from 'react-router-dom';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import SingleFolder from './SingleFolder';
 
 type AllFoldersType = {
@@ -151,9 +151,8 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
               <div
                 key={`myFiles-skeleton-key-${Math.random() + idx} `}
                 className="w-full"
-                style={{ height: `2.5rem` }}
               >
-                <Skeleton className="h-full w-full rounded-md" />
+                <SkeletonComponent height={44} width="100%" />
               </div>
             );
           })}
@@ -203,9 +202,8 @@ const AllFolders = ({ folderType, isModal }: AllFoldersType) => {
                   <div
                     key={`myFiles-skeleton-key-${Math.random() + idx} `}
                     className="w-full"
-                    style={{ height: `2.5rem` }}
                   >
-                    <Skeleton className="h-full w-full rounded-md" />
+                    <SkeletonComponent height={32} width="100%" />
                   </div>
                 );
               })}

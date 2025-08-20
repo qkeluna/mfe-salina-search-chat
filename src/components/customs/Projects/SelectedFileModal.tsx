@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-underscore-dangle */
-import { Skeleton } from '@/components/ui/skeleton';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { userVideoInfoService } from '@/dataServices/salina';
 import usePDFjsHandler from '@/hooks/usePDFjsHandler';
@@ -16,6 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MdErrorOutline } from 'react-icons/md';
 import { useMutation } from 'react-query';
 import ActiveNoteCard from '../Notes/ActiveNoteCard';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 import Heading from '../Typography/Heading';
 
@@ -102,7 +102,7 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
     }
 
     if (isLoadingFile) {
-      return <Skeleton className="h-full w-full rounded-md" />;
+      return <SkeletonComponent height="100%" width="100%" />;
     }
 
     if (loadedFileId === selectedItem._id && activePdfID?.file?.url) {
@@ -119,7 +119,7 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
       );
     }
 
-    return <Skeleton className="h-full w-full rounded-md" />;
+    return <SkeletonComponent height="100%" width="100%" />;
   };
 
   const renderVideoPlayer = () => {
@@ -134,14 +134,14 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
     }
 
     if (isLoadingVideo) {
-      return <Skeleton className="h-full w-full rounded-md" />;
+      return <SkeletonComponent height="100%" width="100%" />;
     }
 
     if (loadedVideoId === selectedItem.process_id) {
       return <VideoUploadPlayer key={selectedItem.process_id} />;
     }
 
-    return <Skeleton className="h-full w-full rounded-md" />;
+    return <SkeletonComponent height="100%" width="100%" />;
   };
 
   const renderNoteViewer = () => {

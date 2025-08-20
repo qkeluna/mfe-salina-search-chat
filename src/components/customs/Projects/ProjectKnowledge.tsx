@@ -243,12 +243,13 @@ const ProjectKnowledge = () => {
               );
             })}
 
-            {selectedProject && (
-              <ProjectFiles selectedProject={selectedProject} inMasonry />
-            )}
+            <ProjectFiles
+              selectedProject={selectedProject || undefined}
+              inMasonry
+            />
           </div>
         ) : (
-          selectedProject && <ProjectFiles selectedProject={selectedProject} />
+          <ProjectFiles selectedProject={selectedProject || undefined} />
         )}
       </motion.div>
     </AnimatePresence>

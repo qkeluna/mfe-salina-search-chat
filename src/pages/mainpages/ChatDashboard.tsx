@@ -2,16 +2,18 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
-import SortData from '@/components/customs/DropdownSort/SortData';
 import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
 import MoveToCollectionModal from '@/components/customs/ChatDashboard/MoveToCollectionModal';
+import SortData from '@/components/customs/DropdownSort/SortData';
 import EmptyDashboard from '@/components/customs/EmptyDashboard/EmptyDashboard';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
-import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
+import ChatDashboardSkeleton from '@/components/customs/Skeletons/ChatDashboardSkeleton';
 import Heading from '@/components/customs/Typography/Heading';
+import { TooltipWrapper } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { SortChatroom } from '@/lib/constants';
+import { useTheme } from '@/providers/ThemeProvider';
 import '@/styles/scrollbar.css';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -19,8 +21,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
-import { TooltipWrapper } from '@/components/customs/Wrappers';
-import { useTheme } from '@/providers/ThemeProvider';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -116,20 +116,20 @@ const ChatDashboard = () => {
 
   return (
     <div className="w-full min-w-0 space-y-[1rem]">
-      <div className="flex items-center h-[2.5rem]">
+      <div className="flex h-[2.5rem] items-center">
         <Heading className="font-semibold text-text-heading" level={4}>
           My Chats
         </Heading>
       </div>
-      <div className="flex items-start justify-between w-full gap-2">
+      <div className="flex w-full items-start justify-between gap-2">
         {isBulkDelete ? (
-          <div className="bg-hover-dropdown flex items-center justify-between gap-2 rounded-md w-full text-text-paragraph">
-            <div className="flex items-center gap-2 w-full">
+          <div className="flex w-full items-center justify-between gap-2 rounded-md bg-hover-dropdown text-text-paragraph">
+            <div className="flex w-full items-center gap-2">
               <TooltipWrapper side="bottom" content="Close">
                 <Button
                   id="bulk-delete-button-chatdashboard"
                   variant="ghost"
-                  className="hover:bg-transparent w-fit"
+                  className="w-fit hover:bg-transparent"
                   onClick={() => {
                     setIsBulkDelete(false);
                     setSelectedChatrooms([]);
@@ -138,13 +138,13 @@ const ChatDashboard = () => {
                   <Icon.Close className="size-4 text-text-paragraph" />
                 </Button>
               </TooltipWrapper>
-              <span className="font-medium text-sm capitalize">
+              <span className="text-sm font-medium capitalize">
                 {selectedChatrooms.length} Chat
                 {selectedChatrooms.length > 1 ? 's' : ''} selected
               </span>
             </div>
 
-            <div className="flex items-center h-full mr-2">
+            <div className="mr-2 flex h-full items-center">
               <TooltipWrapper
                 side="bottom"
                 content={
@@ -221,8 +221,8 @@ const ChatDashboard = () => {
             </div>
           </div>
         ) : (
-          <div className="flex justify-between w-full max-[615px]:flex-wrap max-[615px]:gap-3">
-            <div className="w-full flex gap-2">
+          <div className="flex w-full justify-between max-[615px]:flex-wrap max-[615px]:gap-3">
+            <div className="flex w-full gap-2">
               <Searchbar className="max-[600px]:w-full" />
               <SortData
                 selectTriggerClassName="font-normal min-w-0 bg-input-field text-text-paragraph border-stroke-main"
@@ -234,7 +234,7 @@ const ChatDashboard = () => {
               <Button
                 id="select-button-chatdashboard"
                 variant="outline"
-                className="bg-input-field text-text-paragraph border-stroke-main text-sm px-3 py-2 hover:bg-hover-main hover:text-text-paragraph"
+                className="border-stroke-main bg-input-field px-3 py-2 text-sm text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
                 childClass="gap-1"
                 icon={<Icon.CheckboxUnchecked className="size-4" />}
                 onClick={() => setIsBulkDelete(true)}
@@ -259,15 +259,10 @@ const ChatDashboard = () => {
               length: 20,
             }).map((_, idx) => {
               return (
-                <div
+                <ChatDashboardSkeleton
                   key={`chats-skeleton-key-${Math.random() + idx} `}
-                  className="w-full"
-                  style={{
-                    height: `${Math.floor(Math.random() * 6) + 8}rem`,
-                  }}
-                >
-                  <MyChatsSkeleton delay={idx * 100} />
-                </div>
+                  count={3}
+                />
               );
             })}
           </Masonry>
@@ -307,17 +302,10 @@ const ChatDashboard = () => {
                   length: 5,
                 }).map((_, idx) => {
                   return (
-                    <div
-                      key={`chat-skeleton-key-next-page-${
-                        Math.random() + idx
-                      } `}
-                      className="w-full"
-                      style={{
-                        height: `${Math.floor(Math.random() * 6) + 5}rem`,
-                      }}
-                    >
-                      <MyChatsSkeleton delay={idx * 100} />
-                    </div>
+                    <ChatDashboardSkeleton
+                      key={`chats-skeleton-key-${Math.random() + idx} `}
+                      count={3}
+                    />
                   );
                 })}
             </Masonry>
@@ -326,7 +314,7 @@ const ChatDashboard = () => {
       )}
 
       {!isLoading && chatRoomItems.length === 0 && (
-        <div className="flex items-center justify-center p-2 w-full">
+        <div className="flex w-full items-center justify-center p-2">
           <EmptyDashboard />
         </div>
       )}

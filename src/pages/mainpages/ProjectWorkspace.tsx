@@ -6,6 +6,8 @@
 import Icon from '@/assets/icons/Icon';
 import EmptyDashboard from '@/components/customs/EmptyDashboard/EmptyDashboard';
 import ProjectMessageBar from '@/components/customs/Projects/ProjectMessageBar';
+import BasicContentSkeleton from '@/components/customs/Skeletons/BasicContentSkeleton';
+import { SkeletonComponent } from '@/components/customs/Skeletons/SkeletonComponent';
 import { TooltipWrapper } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
 import {
@@ -15,7 +17,6 @@ import {
   BreadcrumbList,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumbs';
-import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/use-toast';
 import { projectHistoryService } from '@/dataServices/bebot/project';
 import { markDownElements } from '@/hooks/useMarkDown';
@@ -171,7 +172,7 @@ const ProjectWorkspace = () => {
                   {selectedProject?.name}
                 </BreadcrumbLink>
               ) : (
-                <Skeleton className="h-4 w-10 rounded-md" />
+                <SkeletonComponent height={16} width={40} />
               )}
             </BreadcrumbItem>
           </BreadcrumbList>
@@ -190,7 +191,7 @@ const ProjectWorkspace = () => {
         />
       ) : (
         <div className="w-full">
-          <Skeleton className="h-4 w-full rounded-md" />
+          <SkeletonComponent height={16} width="100%" />
         </div>
       )}
 
@@ -256,7 +257,7 @@ const ProjectWorkspace = () => {
       ) : isLoadingProject || isFetchingProject ? (
         <div className="grid grid-cols-2 gap-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <Skeleton key={index} className="h-[120px] w-full rounded-md" />
+            <BasicContentSkeleton key={index} height={120} />
           ))}
         </div>
       ) : (
