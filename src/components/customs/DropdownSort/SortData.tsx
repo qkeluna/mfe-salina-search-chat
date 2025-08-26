@@ -19,6 +19,7 @@ interface Props {
   sortItems: SortItems[];
   selectTriggerClassName?: string;
   isNotAvailable?: boolean;
+  currentSort?: string;
 }
 
 const SortData = ({
@@ -26,9 +27,11 @@ const SortData = ({
   sortItems,
   selectTriggerClassName,
   isNotAvailable,
+  currentSort,
 }: Props) => {
   const [, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
+
   return (
     <Select
       onValueChange={(value) => {
@@ -47,27 +50,29 @@ const SortData = ({
     >
       <SelectTrigger
         id="sort-dropdown-component"
-        icon={<Icon.SortIcon className="h-4 w-4 mr-1" />}
+        icon={<Icon.SortIcon className="mr-1 h-4 w-4" />}
         className={cn(
-          'w-min m-0 gap-1 py-2 px-3 text-sm justify-start focus:ring-0 focus:outline-0 hover:bg-hover-main duration-300 font-normal',
+          'm-0 w-min justify-start gap-1 px-3 py-2 text-sm font-normal duration-300 hover:bg-hover-main focus:outline-0 focus:ring-0',
           selectTriggerClassName,
         )}
         hasChevron={false}
       >
-        <SelectValue className="font-normal" placeholder="Sort" />
+        <SelectValue placeholder="Sort" className="font-normal" />
       </SelectTrigger>
       <SelectContent align="end">
-        {sortItems.map((sort) => {
-          return (
-            <SelectItem
-              key={`${sort.value}`}
-              value={sort.value}
-              id={`${sort.value}-button`}
-            >
-              {sort.label}
-            </SelectItem>
-          );
-        })}
+        {sortItems.map((sort) => (
+          <SelectItem
+            key={sort.value}
+            value={sort.value}
+            id={`${sort.value}-button`}
+            className={cn(
+              '',
+              currentSort === sort.value && 'bg-message-bar-files',
+            )}
+          >
+            {sort.label}
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   );

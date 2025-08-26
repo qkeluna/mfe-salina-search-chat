@@ -196,7 +196,7 @@ export const carouselTranslateAmount = 200; // px value
 
 const sortByDate = [
   {
-    value: 'date-created-desc',
+    value: 'date-updated-desc',
     label: 'Latest',
   },
   {
