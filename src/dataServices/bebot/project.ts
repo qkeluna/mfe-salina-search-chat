@@ -66,7 +66,7 @@ export const projectHistoryService = () => {
     payload,
     enabled,
     queryKeyName = 'infinite_projects',
-    staleTime = 3000, // set to 3 seconds
+    staleTime = 30000, // set to 30 seconds
   }: {
     payload: IGetProjectRequestPayload;
     enabled?: boolean;
