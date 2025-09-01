@@ -25,10 +25,6 @@ const ChatMinimap = ({
   const { setHighlightedMessagePairIndex } = useChatroomStore();
   const { user, salinaToken } = useAuthStore();
 
-  useEffect(() => {
-    console.log('messages', messagesCount);
-  }, [messagesCount]);
-
   const minimapRef = useRef<HTMLDivElement | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
