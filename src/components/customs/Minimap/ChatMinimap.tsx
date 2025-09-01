@@ -1,0 +1,234 @@
+import Icon from '@/assets/icons/Icon';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
+import { MessageType } from '@/lib/typings/IBebotChatHistory';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+
+type ChatMinimapProps = {
+  messagesCount: number;
+  messagePairs: {
+    user: MessageType[];
+    assistant: MessageType[];
+  }[];
+  onSelectMessage: (index: number) => void;
+  currentlyVisibleIndex: number | null;
+};
+
+const ChatMinimap = ({
+  messagesCount,
+  messagePairs,
+  onSelectMessage,
+  currentlyVisibleIndex,
+}: ChatMinimapProps) => {
+  const { setHighlightedMessagePairIndex } = useChatroomStore();
+  const { user, salinaToken } = useAuthStore();
+
+  useEffect(() => {
+    console.log('messages', messagesCount);
+  }, [messagesCount]);
+
+  const minimapRef = useRef<HTMLDivElement | null>(null);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  const [containerHeight, setContainerHeight] = useState(0);
+
+  const totalMessages = messagesCount;
+
+  const [bubbleTop, setBubbleTop] = useState(0);
+  const bubbleRef = useRef<HTMLDivElement | null>(null);
+
+  const imageUrl = useMemo(() => {
+    return getUserAvatar(user.profile_image, salinaToken.access_token);
+  }, [user.profile_image, salinaToken.access_token]);
+
+  // const containerHeight = 600;
+
+  useEffect(() => {
+    if (minimapRef.current) {
+      setContainerHeight(minimapRef.current.offsetHeight);
+    }
+    const handleResize = () => {
+      if (minimapRef.current) {
+        setContainerHeight(minimapRef.current.offsetHeight);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Calculate positioning to distribute segments from top to bottom
+  const getSegmentPositions = () => {
+    const segmentHeight = 15; // Fixed small height for all segments
+    const topMargin = 25; // Top margin
+    const bottomMargin = 25; // Bottom margin
+    const availableHeight = containerHeight - topMargin - bottomMargin; // Account for both margins
+    const positions = [];
+
+    if (totalMessages <= 1) {
+      positions.push({ top: topMargin, height: segmentHeight });
+    } else {
+      // Distribute segments evenly from top to bottom within the available space
+      const spacing = availableHeight / (totalMessages - 1); // -1 to account for the first segment at top
+      for (let i = 0; i < totalMessages; i += 1) {
+        positions.push({
+          top: topMargin + i * spacing,
+          height: segmentHeight,
+        });
+      }
+    }
+
+    return positions;
+  };
+
+  useLayoutEffect(() => {
+    if (hoveredIndex !== null && bubbleRef.current) {
+      const anchorTop = getSegmentPositions()[hoveredIndex]?.top || 0;
+      const bubbleHeight = bubbleRef.current.offsetHeight;
+
+      let bubbletop = anchorTop - 20; // current top position of bubble
+      if (bubbletop + bubbleHeight > window.innerHeight) {
+        bubbletop = window.innerHeight - bubbleHeight - 10;
+      }
+      setBubbleTop(bubbletop);
+    }
+  }, [hoveredIndex]);
+
+  const getArrowPosition = () => {
+    if (hoveredIndex === null) return 20;
+
+    const segmentPosition = getSegmentPositions()[hoveredIndex];
+    if (!segmentPosition) return 20;
+    const segmentCenter = segmentPosition.top + segmentPosition.height / 2 - 8;
+    const arrowTop = segmentCenter - bubbleTop;
+
+    return arrowTop;
+  };
+
+  // Update selected index when currentlyVisibleIndex changes
+  useEffect(() => {
+    if (currentlyVisibleIndex !== null) {
+      setSelectedIndex(currentlyVisibleIndex);
+    }
+  }, [currentlyVisibleIndex]);
+
+  // const scrollToMessage = (index) => {
+  //   // This would typically scroll the main chat to the selected message
+  //   console.log(`Scrolling to message ${index}`);
+  // };
+
+  return (
+    // Sticky Minimap
+    <div
+      ref={minimapRef}
+      className="left-50 fixed top-0 z-50 flex h-screen w-16 flex-col items-center"
+    >
+      {/* Minimap segments */}
+      <div className="relative h-full w-12 overflow-hidden rounded-sm">
+        {(() => {
+          // Approximate container height
+          const positions = getSegmentPositions();
+
+          return Array.from({ length: messagesCount }).map((_, index) => {
+            const isHovered = index === hoveredIndex;
+            const position = positions[index];
+            const messagePair = messagePairs[index];
+
+            return (
+              <div
+                key={`minimap-segment-${messagePair?.user[0]?.id || index}`}
+                className={`absolute bottom-4 cursor-pointer rounded-full transition-all ${
+                  isHovered && selectedIndex !== index
+                    ? 'h-[4px] w-[16px] scale-105 bg-primary-500 opacity-80'
+                    : ''
+                } ${
+                  selectedIndex === index
+                    ? 'h-[4px] w-[16px] scale-110 bg-primary-500 opacity-100 shadow-sm'
+                    : ''
+                } ${
+                  !isHovered && selectedIndex !== index
+                    ? 'h-[4px] w-[8px] bg-gray-400 opacity-80'
+                    : ''
+                }`}
+                style={{
+                  top: `${position.top}px`,
+                }}
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  // setSelectedIndex(index);
+                  onSelectMessage(index);
+                  // Trigger highlighting for 1 second
+                  setHighlightedMessagePairIndex(index);
+                  setTimeout(() => {
+                    setHighlightedMessagePairIndex(null);
+                  }, 1000);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedIndex(index);
+                  }
+                }}
+                onMouseEnter={() => setHoveredIndex(index)}
+                onMouseLeave={() => setHoveredIndex(null)}
+                aria-label={`Navigate to message ${index + 1}`}
+                // onClick={() => scrollToMessage(index)}
+              />
+            );
+          });
+        })()}
+      </div>
+      {/* Tooltip outside the constrained container */}
+      {hoveredIndex !== null && messagePairs[hoveredIndex] && (
+        <div
+          ref={bubbleRef}
+          className="absolute left-16 z-10 w-64 rounded-md bg-white p-2 text-sm text-gray-700 shadow-lg"
+          // to position chat bubble in alignment with the map
+          style={{
+            // top: `${(getSegmentPositions()[hoveredIndex]?.top || 0) - 20}px`,
+            top: `${bubbleTop}px`,
+          }}
+        >
+          {/* User Messages */}
+          {messagePairs[hoveredIndex].user.map((msg) => (
+            <div key={msg.id} className="flex items-start gap-2">
+              <Avatar className="h-4 w-4 !border-0">
+                <AvatarImage src={imageUrl} alt="user" />
+                <AvatarFallback>
+                  <Icon.ProfileAvatar />
+                </AvatarFallback>
+              </Avatar>
+              <p className="mb-2 line-clamp-2 text-[#333333]">{msg.message}</p>
+            </div>
+          ))}
+
+          {/* Assistant Messages */}
+          {messagePairs[hoveredIndex].assistant.map((msg) => (
+            <div key={msg.id} className="flex items-start gap-2">
+              <img
+                src="src/assets/New_Salina_WebP.webp"
+                alt="Salina"
+                className="mt-1 h-4 w-4"
+              />
+              <p className="line-clamp-2 text-[#333333]">{msg.message}</p>
+            </div>
+          ))}
+
+          <div
+            className="absolute left-0 -translate-x-full -translate-y-1/2"
+            style={{
+              top: `${getArrowPosition()}px`,
+            }}
+          >
+            <div className="h-0 w-0 border-y-8 border-r-8 border-y-transparent border-r-white" />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ChatMinimap;

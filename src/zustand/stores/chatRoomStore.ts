@@ -65,6 +65,10 @@ export interface ChatroomStoreState {
 
   chatModels: ChatModel[];
   setChatModels: (value: ChatModel[]) => void;
+
+  // message pair highlighting
+  highlightedMessagePairIndex: number | null;
+  setHighlightedMessagePairIndex: (index: number | null) => void;
 }
 
 export const useChatroomStore = create<ChatroomStoreState>()(
@@ -144,6 +148,11 @@ export const useChatroomStore = create<ChatroomStoreState>()(
 
         chatModels: [],
         setChatModels: (value: ChatModel[]) => set({ chatModels: value }),
+
+        // message pair highlighting
+        highlightedMessagePairIndex: null,
+        setHighlightedMessagePairIndex: (index: number | null) =>
+          set({ highlightedMessagePairIndex: index }),
       };
     },
     {

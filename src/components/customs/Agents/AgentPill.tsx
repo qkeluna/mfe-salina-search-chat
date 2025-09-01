@@ -27,8 +27,8 @@ import { LucideEdit3, Rocket, ThumbsUp } from 'lucide-react';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import SubHeading from '../Typography/SubHeading';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import SubHeading from '../Typography/SubHeading';
 
 type Props = {
   onClick?: () => void;
@@ -36,11 +36,7 @@ type Props = {
   inFolder?: boolean;
 };
 
-const AgentPill = ({
-  onClick,
-  agent,
-  inFolder,
-}: Props) => {
+const AgentPill = ({ onClick, agent, inFolder }: Props) => {
   const queryClient = useQueryClient();
   const { uploadToApp } = useUploadStore();
   const [searchParams] = useSearchParams();
@@ -99,7 +95,7 @@ const AgentPill = ({
           setBotResponse({ isDone: true });
           setIsProcessing(false);
           console.error(error);
-        }
+        },
       },
     );
   };
@@ -143,7 +139,7 @@ const AgentPill = ({
           variant="outline"
           key={agent._id}
           className={cn(
-            `group hover:bg-hover-icon bg-home-card cursor-pointer rounded-full border-none py-2 px-4 text-xs font-medium m-1 text-text-paragraph ${
+            `group m-1 cursor-pointer rounded-full border-none bg-home-card px-4 py-2 text-xs font-medium text-text-paragraph hover:bg-hover-icon ${
               agent.agent_name === selectedAgent && 'bg-[#e6eff5]'
             }`,
             theme !== 'light' &&
@@ -151,7 +147,7 @@ const AgentPill = ({
             theme !== 'light' &&
               agent.agent_name === selectedAgent &&
               'bg-home-card',
-              isProcessing && 'cursor-not-allowed'
+            isProcessing && 'cursor-not-allowed',
           )}
           onClick={() => {
             if (isInChatWithVideo) {
@@ -161,25 +157,37 @@ const AgentPill = ({
         >
           <div className="flex items-center justify-center gap-2">
             <div className="flex items-center gap-2" onClick={handleOnClick}>
-              <Avatar className={cn("h-5 w-5 group-hover:hidden", agent.default_agent && 'group-hover:block', isProcessing && 'group-hover:hidden')}>
+              <Avatar
+                className={cn(
+                  'h-5 w-5 group-hover:hidden',
+                  agent.default_agent && 'group-hover:block',
+                  isProcessing && 'group-hover:hidden',
+                )}
+              >
                 <AvatarImage
                   src={getImageUrl(
                     agent.avatar as string,
                     salinaToken.access_token,
                   )}
                 />
-                <AvatarFallback className="flex items-center justify-center bg-white w-full border border-stroke-card">
+                <AvatarFallback className="flex w-full items-center justify-center border border-stroke-card bg-white">
                   {getInitials(agent.agent_name).slice(0, 1)}
                 </AvatarFallback>
               </Avatar>
               <LucideEdit3
                 className={cn(
-                  'hidden opacity-0 h-5 w-5 scale-75 group-hover:opacity-100 group-hover:inline-block transition-opacity m-0 p-0',
-                  (agent.default_agent || isProcessing) && 'group-hover:hidden',  
+                  'm-0 hidden h-5 w-5 scale-75 p-0 opacity-0 transition-opacity group-hover:inline-block group-hover:opacity-100',
+                  (agent.default_agent || isProcessing) && 'group-hover:hidden',
                 )}
                 onClick={handleEdit}
               />
-              {isProcessing && <AnimatedLoader className='text-text-paragraph mr-1' height={14} width={14} />}
+              {isProcessing && (
+                <AnimatedLoader
+                  className="mr-1 text-text-paragraph"
+                  height={14}
+                  width={14}
+                />
+              )}
               <div className="flex gap-2">
                 {ellipseText(agent.agent_name, inFolder ? 15 : 20)}
                 {agent.default_agent && <StarFilledIcon color="#F0AD00" />}
@@ -189,23 +197,23 @@ const AgentPill = ({
         </Button>
       </HoverCardTrigger>
       <HoverCardContent
-        className="z-50 w-[168px] p-2 bg-black bg-opacity-80 flex flex-col items-start justify-start gap-2 text-white rounded-sm shadow-md"
+        className="z-50 flex w-[168px] flex-col items-start justify-start gap-2 rounded-sm bg-black bg-opacity-80 p-2 text-white shadow-md"
         align="start"
       >
-        <SubHeading level={6} className="font-bold truncate w-full text-white">
+        <SubHeading level={6} className="w-full truncate font-bold text-white">
           {agent.agent_name}
         </SubHeading>
         <span className="text-xxs font-medium">{agent.agent_description}</span>
-        <div className="flex items-center justify-between gap-3 w-full">
+        <div className="flex w-full items-center justify-between gap-3">
           <div className="flex items-center gap-1">
             <Rocket width={12} height={12} />
-            <span className="font-medium text-xxs">
+            <span className="text-xxs font-medium">
               {abbreviateNumber(agent.agent_share_count)} missions
             </span>
           </div>
           <div className="flex items-center gap-1">
             <ThumbsUp width={12} height={12} />
-            <span className="font-medium text-xxs">
+            <span className="text-xxs font-medium">
               {abbreviateNumber(agent.agent_likes_count)} likes
             </span>
           </div>
