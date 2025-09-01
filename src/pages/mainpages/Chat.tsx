@@ -1431,6 +1431,7 @@ const Chat = () => {
 
       const newVid: UploadedFileProps = {
         title: audioVideoLinks.data.file_name,
+        transcription_name: audioVideoLinks.data.file_name,
         id: Math.random() * 999,
         duration: secondsToDuration(60),
         chatroomId: rid,

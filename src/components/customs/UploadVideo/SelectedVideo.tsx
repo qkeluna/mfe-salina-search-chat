@@ -1,7 +1,7 @@
 import Icon from '@/assets/icons/Icon';
+import { Progress } from '@/components/ui/progress';
 import { IVid } from '@/lib/typings/ILinkUpload';
 import { cn } from '@/lib/utils';
-import { Progress } from '@/components/ui/progress';
 import BodyText from '../Typography/BodyText';
 import Flex from '../Wrappers/Flex';
 
@@ -23,8 +23,8 @@ const SelectedVideo = ({
   isModal,
 }: Props) => {
   return (
-    <div className="w-full rounded-md mb-2 py-2 px-4 border border-stroke-card  relative bg-background-main text-text-paragraph">
-      <Flex variant="betweenCentered" className="gap-2">
+    <div className="relative mb-2 w-full rounded-md border border-stroke-card bg-background-main p-4 text-text-paragraph">
+      <Flex variant="betweenCentered" className="items-start gap-2">
         <div className="w-11/12">
           <a
             href={vidInfo.blobLink}
@@ -34,7 +34,7 @@ const SelectedVideo = ({
           >
             <BodyText
               level={4}
-              className="font-bold truncate w-full group-hover:underline"
+              className="w-full truncate font-bold group-hover:underline"
             >
               {/* {ellipseText(vidInfo.title, 35)} */}
               {vidInfo.title}
@@ -44,7 +44,7 @@ const SelectedVideo = ({
         </div>
         <Icon.CircledClose
           className={cn(
-            'w-4 cursor-pointer hover:fill-red-400 duration-300 transition-colors fill-text-paragraph',
+            'w-4 cursor-pointer fill-text-paragraph transition-colors duration-300 hover:fill-red-400',
             (isLoading || isUploadingFile) && 'pointer-events-none opacity-50',
           )}
           onClick={() => remove(vidInfo.id)}

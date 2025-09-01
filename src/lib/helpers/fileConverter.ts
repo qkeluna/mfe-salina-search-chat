@@ -41,6 +41,7 @@ export const convertFileToUploadedFileProps = (
           file,
           blobLink: videoUrl,
           to_be_summarized: true,
+          transcription_name: file.name,
         };
 
         // Note: we keep the blob URL alive here since blobLink is in use

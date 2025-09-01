@@ -115,6 +115,8 @@ const UploadCard = ({
     useUploadVideoThumbnail,
   } = useUploadVideo();
 
+  console.log(upload);
+
   const { handleChunkVideo } = useVideoChunk();
 
   const { mutateAsync: getVideoLinksAsyncMutation } = getVideoLinksMutation();
@@ -413,7 +415,13 @@ const UploadCard = ({
   };
 
   // * Create Process Id for the uploaded video
-  const handleCreateProcessId = async ({ file }: { file: File }) => {
+  const handleCreateProcessId = async ({
+    file,
+    transcription_name,
+  }: {
+    file: File;
+    transcription_name?: string;
+  }) => {
     setDisplayCurrentStatus(transcriptionProcessLang.createProcessID);
 
     try {
@@ -421,7 +429,7 @@ const UploadCard = ({
         const response = await createProcessId({
           duration_in_seconds: upload.durationInSec!,
           file_size: file.size || 0,
-          transcription_name: file.name,
+          transcription_name: transcription_name || file.name,
         });
 
         const processId = response.process_id;
@@ -819,7 +827,10 @@ const UploadCard = ({
     }
 
     if (upload.type === 'video' && loaded && upload.file) {
-      handleCreateProcessId({ file: upload.file });
+      handleCreateProcessId({
+        file: upload.file,
+        transcription_name: upload.transcription_name,
+      });
     }
   }, [loaded]);
 

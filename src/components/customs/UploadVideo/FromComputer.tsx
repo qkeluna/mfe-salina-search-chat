@@ -6,7 +6,6 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable prefer-destructuring */
 /* eslint-disable jsx-a11y/label-has-associated-control */
-import Upload from '@/assets/icons/Upload';
 import SelectedVideo from '@/components/customs/UploadVideo/SelectedVideo';
 import { Button } from '@/components/ui';
 import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
@@ -26,11 +25,10 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
-import { CaretRightIcon } from '@radix-ui/react-icons';
 import { ChangeEvent, DragEvent, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import FileUploadInputCard from '../Transcoder/FileUploadInputCard';
 import BodyText from '../Typography/BodyText';
-import Flex from '../Wrappers/Flex';
 
 interface Props {
   setActiveMode: (mode: 'none' | 'upload' | 'link') => void;
@@ -312,22 +310,6 @@ const FromComputer = ({
     }
   };
 
-  const acceptedInputFiles = () => {
-    let acceptedFiles = '';
-
-    if (canUploadDocuments) {
-      acceptedFiles +=
-        'application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.presentationml.presentation, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/plain, ';
-    }
-
-    if (canUploadVideos) {
-      acceptedFiles +=
-        'video/aac, video/avi, video/flac, video/flv, audio/x-m4a, video/m4v, video/mov, audio/mp3, video/mp4, video/ogg, video/ogv, video/wav, video/webm, video/wmv, ';
-    }
-
-    return acceptedFiles;
-  };
-
   useEffect(() => {
     setActiveMode(!files.length ? 'none' : 'upload');
 
@@ -339,51 +321,17 @@ const FromComputer = ({
   return (
     <form onSubmit={submitHandler}>
       <label className={cn('', isVerifyingLink && 'pointer-events-none')}>
-        <div
-          id="from-computer-div"
-          className={cn(
-            'group mb-2 w-full cursor-pointer rounded-lg border border-stroke-card p-4 transition-colors hover:border-primary-500',
-            dragging && 'border-primary-500',
-            uploadFrom === 'chat' && 'p-1',
-          )}
-          onDragOver={(e) => dragOver(e, true)}
-          onDragLeave={(e) => dragOver(e, false)}
-          onDrop={dropHandler}
-        >
-          <Flex variant="startCentered" className="w-full gap-2">
-            <Upload
-              className={cn(
-                'w-[5rem] [&>path]:fill-icon-main',
-                uploadFrom === 'chat' && '[&>path]:fill-primary-500',
-              )} // [&>path]:fill-primary-500
-            />
-            <div>
-              <p className="text-base font-semibold text-text-paragraph">
-                {uploadFrom === 'chat'
-                  ? 'Supported Files'
-                  : 'From your local device'}
-              </p>
-              <p className="text-sm uppercase text-placeholder-main">
-                {canUploadVideos && modalLang.uploadVideo.validVids}
-                {canUploadDocuments && modalLang.uploadFiles.validFiles}
-              </p>
-            </div>
-            <CaretRightIcon
-              className="ml-auto text-text-paragraph"
-              width={30}
-              height={30}
-            />
-          </Flex>
-          <input
-            type="file"
-            name="file"
-            accept={acceptedInputFiles()}
-            multiple={maxFilesCanUpload !== 1}
-            onChange={changeEvent}
-            hidden
-            value=""
+        {files.length === 0 && (
+          <FileUploadInputCard
+            isDragging={dragging}
+            disabled={false}
+            changeEvent={changeEvent}
+            dragOver={(e, isOver) => dragOver(e, isOver)}
+            dropHandler={dropHandler}
+            type={canUploadDocuments ? 'document' : 'media'}
+            uploadFrom={uploadFrom}
           />
-        </div>
+        )}
       </label>
 
       {files?.map((file: IVid, ind) => (
@@ -405,7 +353,7 @@ const FromComputer = ({
             //   error === modalLang.uploadVideo.err.upload.exist) ||
             loading || isCreatingProcessId
           }
-          className="w-full"
+          className="mt-2 w-full focus-visible:ring-0 focus-visible:ring-transparent"
           type="submit"
           loading={loading || isCreatingProcessId}
         >

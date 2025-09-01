@@ -3,6 +3,7 @@ export type UploadedFileProps = {
   duration: string;
   durationInSec?: number;
   title: string;
+  transcription_name?: string;
   to_be_summarized?: boolean;
   id: number;
   done?: boolean;

@@ -1,4 +1,3 @@
-import { Input } from '@/components/ui';
 import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { useResetChatState } from '@/hooks/useResetChatState';
@@ -42,14 +41,10 @@ const ProjectMessageBar = ({
   const [isFocused, setIsFocused] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
-  const [fileUploadType, setFileUploadType] = useState<'video' | 'file'>(
-    'file',
-  );
 
   // Refs
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const hiddenFileInput = useRef<HTMLInputElement>(null);
 
   // Hooks
   const queryClient = useQueryClient();
@@ -136,7 +131,6 @@ const ProjectMessageBar = ({
           };
 
           setUploadToApp(uploadData);
-
           setFileList([]);
         }
 
@@ -211,55 +205,10 @@ const ProjectMessageBar = ({
   };
   // End of textarea handlers
 
-  // File attachment button handlers
-  // Only allows one file to be uploaded at a time and replaces the entire list with the new file
-  const handleSingleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setFileList([file]);
-    }
-
-    if (hiddenFileInput.current) {
-      hiddenFileInput.current.value = '';
-    }
-  };
-
-  // Gets the accepted file types for the file input
-  const getAcceptedFileTypes = (uploadType: 'video' | 'file') => {
-    let acceptedFiles = '';
-
-    if (uploadType === 'file') {
-      acceptedFiles +=
-        'application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.presentationml.presentation, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/plain, ';
-    }
-
-    if (uploadType === 'video') {
-      acceptedFiles +=
-        'video/aac, video/avi, video/flac, video/flv, audio/x-m4a, video/m4v, video/mov, audio/mp3, video/mp4, video/ogg, video/ogv, video/wav, video/webm, video/wmv, ';
-    }
-
-    return acceptedFiles.slice(0, -2);
-  };
-
-  const handleFileAttachment = (uploadType?: 'video' | 'file') => {
-    const currentUploadType = uploadType || fileUploadType;
-
-    if (uploadType && uploadType !== fileUploadType) {
-      setFileUploadType(uploadType);
-    }
-
-    if (hiddenFileInput && hiddenFileInput.current) {
-      hiddenFileInput.current.accept = getAcceptedFileTypes(currentUploadType);
-      hiddenFileInput.current.click();
-    }
-  };
   // Removes a file from the file list
   const handleRemoveFile = (name: string) => {
     const filteredFiles = fileList.filter((f) => f.name !== name);
     setFileList([...filteredFiles]);
-    if (hiddenFileInput && hiddenFileInput.current) {
-      hiddenFileInput.current.value = '';
-    }
   };
   // End of file attachment button handlers
 
@@ -330,7 +279,6 @@ const ProjectMessageBar = ({
               (uploadToApp.UploadedFiles.length > 0 &&
                 uploadToApp.uploadedTo === 'myFiles')
             }
-            handleFileAttachment={handleFileAttachment}
           />
         </div>
 
@@ -370,17 +318,6 @@ const ProjectMessageBar = ({
           </motion.div>
         </AnimatePresence>
       ) : null}
-
-      {/* File input for opening the file picker */}
-      <Input
-        id="file-input-home"
-        type="file"
-        multiple={false}
-        onChange={(e) => handleSingleFileUpload(e)}
-        ref={hiddenFileInput}
-        className="hidden"
-        accept={getAcceptedFileTypes(fileUploadType)}
-      />
     </div>
   );
 };

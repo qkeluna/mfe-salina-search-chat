@@ -31,7 +31,6 @@ import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { useMutation } from 'react-query';
 import { useLocation } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
-import UploadFile from '../Chat/UploadFile';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
 import SearchContent from '../Searchbar/SearchContent';
 import UploadVideo from '../UploadVideo/UploadVideo';
@@ -43,7 +42,6 @@ interface Props {
   disableMessageBar: boolean;
   chatroomIdFromParams?: string | null;
   refetchChatroom?: () => void;
-  handleFileAttachment?: (uploadType?: 'video' | 'file') => void;
 }
 
 const SourceButtonGroup = ({
@@ -52,7 +50,6 @@ const SourceButtonGroup = ({
   chatroomIdFromParams,
   refetchChatroom,
   disableMessageBar,
-  handleFileAttachment,
 }: Props) => {
   // Stores
   const { addMyFilesModalOpen, setAddMyFilesModalOpen } = useMyFilesStore();
@@ -209,11 +206,7 @@ const SourceButtonGroup = ({
             <DropdownMenuItem
               id="add-file-button-chat"
               onClick={() => {
-                if (isInProjectRoute) {
-                  handleFileAttachment?.('file');
-                } else {
-                  setUploadFileModalOpen(true);
-                }
+                setUploadFileModalOpen(true);
               }}
               disabled={fileList.length > 3}
               className="cursor-pointer gap-2 hover:bg-hover-button-chat"
@@ -224,11 +217,7 @@ const SourceButtonGroup = ({
             <DropdownMenuItem
               id="upload-video-button-chat"
               onClick={() => {
-                if (isInProjectRoute) {
-                  handleFileAttachment?.('video');
-                } else {
-                  setUploadVideoModalOpen(true);
-                }
+                setUploadVideoModalOpen(true);
               }}
               className="cursor-pointer gap-2 hover:bg-hover-button-chat"
             >
@@ -285,8 +274,11 @@ const SourceButtonGroup = ({
         open={uploadFileModalOpen}
         onOpenChange={(open) => setUploadFileModalOpen(open)}
       >
-        <DialogContent className="border-stroke-card">
-          <UploadFile />
+        <DialogContent className="w-full max-w-[570px] border-stroke-card p-2 text-text-paragraph focus-visible:border-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent">
+          <UploadVideo
+            canUploadDocuments
+            uploadFrom={isInProjectRoute ? 'project' : 'chat'}
+          />
         </DialogContent>
       </Dialog>
 
@@ -295,7 +287,7 @@ const SourceButtonGroup = ({
         open={uploadVideoModalOpen}
         onOpenChange={(open) => setUploadVideoModalOpen(open)}
       >
-        <DialogContent className="border-stroke-card">
+        <DialogContent className="w-full max-w-[570px] border-stroke-card p-2 text-text-paragraph focus-visible:border-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-transparent">
           <UploadVideo
             canUploadVideos
             uploadFrom={isInProjectRoute ? 'project' : 'chat'}
