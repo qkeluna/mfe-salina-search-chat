@@ -13,10 +13,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/use-toast';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
-import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import useMoveTime from '@/hooks/useMoveTime';
 import { errorLang } from '@/lib/lang/errorLang';
 import { homeLang } from '@/lib/lang/homeLang';
@@ -27,11 +25,9 @@ import {
 } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { ContentItem, useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
-import { Share1Icon } from '@radix-ui/react-icons';
 import { useMutation } from 'react-query';
 import { useLocation } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
@@ -39,7 +35,7 @@ import UploadFile from '../Chat/UploadFile';
 import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
 import SearchContent from '../Searchbar/SearchContent';
 import UploadVideo from '../UploadVideo/UploadVideo';
-import { Flex, TooltipWrapper } from '../Wrappers';
+import { TooltipWrapper } from '../Wrappers';
 
 interface Props {
   selectedSearchSource: ContentItem | undefined;
@@ -71,7 +67,6 @@ const SourceButtonGroup = ({
     'setUploadFileModalOpen',
     'setUploadVideoModalOpen',
   ]);
-  const { isSuggestReply, setIsSuggestReply } = useChatroomStore();
   const {
     showAgentSidebar,
     setShowAgentSidebar,
@@ -96,23 +91,6 @@ const SourceButtonGroup = ({
   const { shareChat } = chatHistoryService();
   const { mutateAsync: shareChatMutation, isLoading: isShareLoading } =
     useMutation(shareChat);
-
-  const { updateChatRoom } = bebotChatroomService();
-  const { mutateAsync: updateChatroomMutation } = useMutation(updateChatRoom);
-
-  // Handle updating chatroom when suggested replies is toggled
-  const handleUpdateChatroom = async ({
-    chat_room_id,
-    isSuggestedReplyOn,
-  }: {
-    chat_room_id: string;
-    isSuggestedReplyOn: boolean;
-  }) => {
-    updateChatroomMutation({
-      chat_room_id,
-      suggested_reply: isSuggestedReplyOn,
-    });
-  };
 
   // Handle sharing of messages
   const handleShareChat = (payload: IShareChatRequestPayload) => {
@@ -199,7 +177,7 @@ const SourceButtonGroup = ({
           className="ml-auto"
           disabled={fileList.length > 3 || disableMessageBar}
         >
-          <TooltipWrapper side="top" content="Select attachment">
+          <TooltipWrapper side="top" content="Select Attachment">
             <Button
               id="attachments-button-chat"
               variant="ghost"
@@ -263,77 +241,31 @@ const SourceButtonGroup = ({
 
       {/* More Options Button */}
       {!isInProjectRoute && (
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger disabled={disableMessageBar}>
-            <TooltipWrapper side="top" content="Select Menu">
-              <Button
-                data-testid="open-menu-button-chatroom"
-                id="open-menu-button-chatroom"
-                variant="ghost"
-                icon={<Icon.ThreeVerticalDots className="w-[1rem] rotate-90" />}
-                size="sm"
-                className="h-full flex-shrink-0 rounded-md p-2 text-text-paragraph hover:bg-hover-button-chat hover:text-text-paragraph"
-                disabled={disableMessageBar}
-              />
-            </TooltipWrapper>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            id="more-options-dropdown-menu-chat"
-            align="start"
-          >
-            <DropdownMenuGroup>
-              <DropdownMenuItem
-                data-testid="suggested-replies-div-chatroom"
-                id="suggested-replies-div-chatroom"
-                onClick={(e) => e.preventDefault()}
-                className="gap-2"
-              >
-                <Flex variant="centered" className="gap-2">
-                  <Switch
-                    id="suggested-replies-toggle-button-chatroom"
-                    checked={isSuggestReply}
-                    onCheckedChange={(checked) => {
-                      setIsSuggestReply(checked);
-                      handleUpdateChatroom({
-                        chat_room_id: chatroomIdFromParams!,
-                        isSuggestedReplyOn: checked,
-                      });
-                    }}
-                    disabled={disableMessageBar}
-                  />
-                  <span className="truncate text-sm font-medium">
-                    Suggested Replies
-                  </span>
-                </Flex>
-              </DropdownMenuItem>
-
-              <DropdownMenuItem
-                data-testid="share-conversation-toggle-chatroom"
-                id="share-conversation-toggle-chatroom"
-                onClick={() => {
-                  handleShareChat({
-                    chat_room_id: chatroomIdFromParams || '',
-                  });
-                }}
-                disabled={disableMessageBar}
-                className="cursor-pointer gap-2"
-              >
-                <div className="flex items-center gap-2">
-                  {isShareLoading ? (
-                    <AnimatedLoader
-                      className="!me-0 flex-shrink-0 text-text-paragraph"
-                      height={15}
-                      width={15}
-                    />
-                  ) : (
-                    <Share1Icon />
-                  )}
-                  <p className="truncate">Share Conversation</p>
-                </div>
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <TooltipWrapper side="top" content="Share Conversation">
+          <Button
+            data-testid="share-conversation-toggle-chatroom"
+            id="share-conversation-toggle-chatroom"
+            onClick={() => {
+              handleShareChat({
+                chat_room_id: chatroomIdFromParams || '',
+              });
+            }}
+            variant="ghost"
+            disabled={disableMessageBar}
+            className="flex h-full items-center gap-1 rounded-lg p-2 text-xs font-medium text-text-paragraph hover:bg-hover-button-chat hover:text-text-paragraph"
+            icon={
+              isShareLoading ? (
+                <AnimatedLoader
+                  className="!me-0 flex-shrink-0 text-text-paragraph"
+                  height={15}
+                  width={15}
+                />
+              ) : (
+                <Icon.Share className="aspect-square size-[18px]" />
+              )
+            }
+          />
+        </TooltipWrapper>
       )}
 
       {/* My Files Modal */}

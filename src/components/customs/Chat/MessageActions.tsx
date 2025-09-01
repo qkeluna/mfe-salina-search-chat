@@ -18,7 +18,6 @@ import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { TooltipWrapper } from '../Wrappers';
@@ -57,7 +56,6 @@ const MessageActions = ({
   messagePair,
   isLoadingFeedback,
 }: Props) => {
-  const { setShare, share } = useMainStore(['setShare', 'share']);
   const { isLoading, isSharing } = useChatStore(['isLoading', 'isSharing']);
   const [searchParams] = useSearchParams();
   const { selectedChatIds, setSelectedChatIds } = useChatroomStore();
@@ -158,7 +156,8 @@ const MessageActions = ({
         </>
       )}
 
-      <TooltipWrapper side="bottom" content="Share">
+      {/* Remove Share button for individual messages as it is deprecated. We will use share button in the chat bar instead. */}
+      {/* <TooltipWrapper side="bottom" content="Share">
         <Button
           id="share-chat-button-chatroute"
           variant="ghost"
@@ -173,7 +172,7 @@ const MessageActions = ({
         >
           <Icon.Share className="size-full text-base text-icon-main" />
         </Button>
-      </TooltipWrapper>
+      </TooltipWrapper> */}
 
       <TooltipWrapper side="bottom" content="Copy">
         <Button
