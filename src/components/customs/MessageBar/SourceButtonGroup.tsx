@@ -65,15 +65,15 @@ const SourceButtonGroup = ({
     'setUploadVideoModalOpen',
   ]);
   const {
-    showAgentSidebar,
-    setShowAgentSidebar,
-    toggleActiveIcon,
+    // showAgentSidebar,
+    // setShowAgentSidebar,
+    // toggleActiveIcon,
     setShare,
     share,
   } = useMainStore([
-    'showAgentSidebar',
-    'setShowAgentSidebar',
-    'toggleActiveIcon',
+    // 'showAgentSidebar',
+    // 'setShowAgentSidebar',
+    // 'toggleActiveIcon',
     'setShare',
     'share',
   ]);

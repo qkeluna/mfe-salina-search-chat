@@ -24,13 +24,13 @@ interface IContainer {
 
 const ChatIconSection = () => {
   const {
-    disableAgentSidebar,
+    // disableAgentSidebar,
     hasFiles,
     activeIcon,
     setActiveIcon,
     toggleActiveIcon,
   } = useMainStore([
-    'disableAgentSidebar',
+    // 'disableAgentSidebar',
     'hasFiles',
     'activeIcon',
     'setActiveIcon',
