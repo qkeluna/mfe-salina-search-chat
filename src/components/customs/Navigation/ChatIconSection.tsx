@@ -189,7 +189,7 @@ const ChatIconSection = () => {
   // Initialize active icons on document load
   useEffect(() => {
     if (isInDocument && !isInTranslateAI) {
-      setActiveIcon(['chat', 'pdf']);
+      setActiveIcon(['chat']);
     } else if (isInDocument && isInTranslateAI) {
       setActiveIcon(['pdf']);
     } else {

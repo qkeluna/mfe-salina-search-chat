@@ -1,6 +1,7 @@
 /* eslint-disable no-useless-escape */
 export const MAXIMUM_UPLOADS = 2;
 export const MAXIMUM_CHARACTERS_CLOSECAPTION = 120;
+export const MAXIMUM_FILES_UPLOADS = 1;
 export const MAXIMUM_FILES = 10;
 export const MAXIMUM_LINKS = 10;
 export const MAX_FILE_SIZE_MB = 25; // file upload
@@ -196,7 +197,7 @@ export const carouselTranslateAmount = 200; // px value
 
 const sortByDate = [
   {
-    value: 'date-created-desc',
+    value: 'date-updated-desc',
     label: 'Latest',
   },
   {

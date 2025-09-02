@@ -60,6 +60,7 @@ const ProjectsDashboard = () => {
               selectTriggerClassName="font-normal min-w-0 bg-input-field text-text-paragraph border-stroke-main"
               setSort={setSort}
               sortItems={SortProjects}
+              currentSort={sort}
             />
           </div>
           <div className="flex items-center justify-end">

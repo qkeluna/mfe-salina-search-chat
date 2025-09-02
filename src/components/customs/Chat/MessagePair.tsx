@@ -7,6 +7,7 @@ import {
 } from '@/lib/typings/IBebotChatHistory';
 import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn } from '@/lib/utils';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import React from 'react';
@@ -77,7 +78,9 @@ const MessagePair = ({
 }: MessagePairProps) => {
   const { activeIcon } = useMainStore(['activeIcon']);
   const { uploadToApp } = useUploadStore();
+  const { highlightedMessagePairIndex } = useChatroomStore();
   const isLastMessage = isLastPair;
+  const isHighlighted = highlightedMessagePairIndex === index;
 
   return (
     <div
@@ -95,7 +98,9 @@ const MessagePair = ({
         <div className="flex h-full w-full flex-col-reverse items-center justify-start">
           <div
             className={cn(
-              'flex w-full max-w-[600px] flex-col-reverse py-5 max-[1100px]:px-4',
+              'flex w-full max-w-[600px] flex-col-reverse p-2 py-5 transition-all duration-1000 max-[1100px]:px-4',
+              isHighlighted &&
+                'bg-[rgba(255,52,52,0.03)] shadow-[0_4px_20px_rgba(255,52,52,0.25)]',
             )}
           >
             {/* User Messages */}

@@ -2,8 +2,8 @@ export const modalLang = {
   uploadVideo: {
     heading: 'Upload video',
     subHeading: 'We support most languages and video formats',
-    subSubHeading:
-      'Please note that you can only upload 1 file or 1 link at this time. Salina supports links from YouTube, SoundCloud, Wistia, Mixcloud, and Dailymotion.',
+    subSubHeading1: 'Please note that you can only upload one file this time.',
+    subSubHeading2: 'Salina supports multiple file formats.',
     uploadVid: 'Upload',
     placeholder: 'Paste Video link',
     validVids:

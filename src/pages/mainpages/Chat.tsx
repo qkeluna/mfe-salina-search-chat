@@ -13,6 +13,7 @@ import MessagePair from '@/components/customs/Chat/MessagePair';
 import ShareButton from '@/components/customs/Chat/ShareButton';
 import ErrorPage from '@/components/customs/Errors/ErrorPage';
 import NewChatBar from '@/components/customs/MessageBar/NewChatBar';
+import ChatMinimap from '@/components/customs/Minimap/ChatMinimap';
 import UploadCard from '@/components/customs/MyFiles/UploadCard';
 import ChatIconSection from '@/components/customs/Navigation/ChatIconSection';
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
@@ -320,6 +321,11 @@ const Chat = () => {
   const [hasUserScrolled, setHasUserScrolled] = useState(false);
   const [showScrollToTop, setShowScrollToTop] = useState(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  // const [messagePairCount, setMessagePairCount] = useState(0);
+
+  // Track currently visible message pair for minimap highlighting
+  const [currentlyVisibleMessageIndex, setCurrentlyVisibleMessageIndex] =
+    useState<number | null>(null);
 
   // Fetch chat room data
   const {
@@ -1070,6 +1076,9 @@ const Chat = () => {
     return 30;
   };
 
+  // Refs for scrolling to specific message pairs
+  const messageRefs = useRef<(HTMLDivElement | null)[]>([]);
+
   // Renders a list of message pairs consisting of user messages and their corresponding assistant messages.
   const renderMessages = () => {
     const messagePairs: { user: MessageType[]; assistant: MessageType[] }[] =
@@ -1107,34 +1116,98 @@ const Chat = () => {
       }
     });
 
-    return messagePairs.map((pair, index) => (
-      <MessagePair
-        key={`message-pair-${pair.user[0].id}-${index}`}
-        userMessages={pair.user}
-        assistantMessages={pair.assistant}
-        index={index}
-        isLastPair={index === messagePairs.length - 1}
-        // showActivitySidebar={showActivitySidebar}
-        timelineData={timelineData}
-        handleDeleteChat={handleDeleteChat}
-        handleChatFeedback={handleChatFeedback}
-        isBotTyping={isBotTyping}
-        isDeleting={isDeleting}
-        handleQuery={handleQuery}
-        setMessages={setMessages}
-        isLoadingFeedback={isLoadingFeedback}
-        botResponse={botResponse}
-        initialFootnotes={initialFootnotes}
-        chatRef={chatRef}
-        messagePair={messagePairs}
-        messages={messages}
-        query={query || ''}
-        fileParams={!!fileParams}
-        isRequestPending={isRequestPending}
-        isChatHistoryLoading={isChatHistoryLoading}
-        isFetchingChatHistory={isFetchingChatHistory}
-      />
-    ));
+    return {
+      messagePairs,
+      jsx: messagePairs.map((pair, index) => (
+        <div
+          key={`message-pair-wrapper-${pair.user[0].id}-${index}`}
+          ref={(el) => {
+            messageRefs.current[index] = el;
+          }}
+        >
+          <MessagePair
+            key={`message-pair-${pair.user[0].id}-${index}`}
+            userMessages={pair.user}
+            assistantMessages={pair.assistant}
+            index={index}
+            isLastPair={index === messagePairs.length - 1}
+            // showActivitySidebar={showActivitySidebar}
+            timelineData={timelineData}
+            handleDeleteChat={handleDeleteChat}
+            handleChatFeedback={handleChatFeedback}
+            isBotTyping={isBotTyping}
+            isDeleting={isDeleting}
+            handleQuery={handleQuery}
+            setMessages={setMessages}
+            isLoadingFeedback={isLoadingFeedback}
+            botResponse={botResponse}
+            initialFootnotes={initialFootnotes}
+            chatRef={chatRef}
+            messagePair={messagePairs}
+            messages={messages}
+            query={query || ''}
+            fileParams={!!fileParams}
+            isRequestPending={isRequestPending}
+            isChatHistoryLoading={isChatHistoryLoading}
+            isFetchingChatHistory={isFetchingChatHistory}
+          />
+        </div>
+      )),
+    };
+  };
+
+  const { messagePairs } = renderMessages();
+
+  // Intersection observer for tracking visible message pairs
+  const messagePairObserver = useRef<IntersectionObserver | null>(null);
+
+  // Initialize intersection observer for message pairs
+  useEffect(() => {
+    messagePairObserver.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const index = parseInt(
+              entry.target.getAttribute('data-index') || '0',
+              10,
+            );
+            setCurrentlyVisibleMessageIndex(index);
+          }
+        });
+      },
+      {
+        threshold: 0.3, // Trigger when 30% of the element is visible
+        rootMargin: '-20% 0px -20% 0px', // Consider element visible when it's in the center 60% of the viewport
+      },
+    );
+
+    return () => {
+      if (messagePairObserver.current) {
+        messagePairObserver.current.disconnect();
+      }
+    };
+  }, []);
+
+  // Observe message pair elements when they change
+  useEffect(() => {
+    if (messagePairObserver.current) {
+      // Disconnect previous observations
+      messagePairObserver.current.disconnect();
+
+      // Observe all message pair elements
+      messageRefs.current.forEach((ref, index) => {
+        if (ref) {
+          ref.setAttribute('data-index', index.toString());
+          messagePairObserver.current?.observe(ref);
+        }
+      });
+    }
+  }, [messagePairs.length]);
+
+  const scrollToMessagePair = (index: number) => {
+    if (messageRefs.current[index]) {
+      messageRefs.current[index]?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   // Listens for activity tracker events and updates the timeline data
@@ -1431,6 +1504,7 @@ const Chat = () => {
 
       const newVid: UploadedFileProps = {
         title: audioVideoLinks.data.file_name,
+        transcription_name: audioVideoLinks.data.file_name,
         id: Math.random() * 999,
         duration: secondsToDuration(60),
         chatroomId: rid,
@@ -1998,6 +2072,13 @@ const Chat = () => {
                     ref={chatRef}
                     className="scrollbar flex h-full w-full flex-col bg-background-main"
                   >
+                    <ChatMinimap
+                      messagesCount={messagePairs.length}
+                      messagePairs={messagePairs}
+                      onSelectMessage={scrollToMessagePair}
+                      currentlyVisibleIndex={currentlyVisibleMessageIndex}
+                    />
+
                     <div
                       className={cn(
                         'mx-auto flex w-full flex-1 flex-col justify-end pt-0 md:pr-0',
@@ -2032,7 +2113,7 @@ const Chat = () => {
                           >
                             {messages.filter((item) => item.id !== '0').length >
                             0 ? (
-                              renderMessages()
+                              renderMessages().jsx
                             ) : !isChatHistoryLoading &&
                               getChatHistoryData.length === 0 &&
                               uploadToApp.UploadedFiles.length === 0 &&

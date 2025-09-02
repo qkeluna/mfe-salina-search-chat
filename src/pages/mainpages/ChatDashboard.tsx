@@ -228,6 +228,7 @@ const ChatDashboard = () => {
                 selectTriggerClassName="font-normal min-w-0 bg-input-field text-text-paragraph border-stroke-main"
                 setSort={setSort}
                 sortItems={SortChatroom}
+                currentSort={sort}
               />
             </div>
             <div className="flex items-center justify-end">

@@ -179,7 +179,7 @@ const ProjectWorkspace = () => {
         </Breadcrumb>
       </div>
 
-      {selectedProject?.description ? (
+      {selectedProject?.description.trim() !== '' ? (
         <ReactMarkdown
           className="line-clamp-4 text-text-paragraph"
           children={selectedProject?.description}
@@ -189,7 +189,7 @@ const ProjectWorkspace = () => {
             customA: 'mb-6 text-xs leading-[1.8] underline break-words',
           })}
         />
-      ) : (
+      ) : selectedProject?.description === '' ? null : (
         <div className="w-full">
           <SkeletonComponent height={16} width="100%" />
         </div>

@@ -1,8 +1,10 @@
+/* eslint-disable consistent-return */
 import Icon from '@/assets/icons/Icon';
 import { Progress } from '@/components/ui/progress';
 import { truncatedFileName } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
 import { useChatStore } from '@/zustand/stores/chatStore';
+import { useEffect, useRef, useState } from 'react';
 
 type Props = {
   status?: string;
@@ -18,9 +20,33 @@ const ActivityCardProgress = ({ status, progress, duration }: Props) => {
       'activityDuration',
     ]);
 
+  const shouldUseTimer =
+    !duration && (!activityDuration || activityDuration === '0.00');
+
+  const [elapsed, setElapsed] = useState(0); // milliseconds
+  const startTimeRef = useRef<number | null>(null);
+
+  // set the timer if the duration is not provided
+  useEffect(() => {
+    if (!shouldUseTimer) return;
+
+    startTimeRef.current = performance.now();
+    const interval = setInterval(() => {
+      if (startTimeRef.current !== null) {
+        setElapsed(performance.now() - startTimeRef.current);
+      }
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, [shouldUseTimer]);
+
+  const displayTime = shouldUseTimer
+    ? `${(elapsed / 1000).toFixed(2)}s`
+    : `${Number(duration ?? activityDuration ?? 0).toFixed(2)}s`;
+
   return (
-    <div className="w-full pl-4 pr-2 flex flex-col gap-2 ">
-      <p className="font-semibold text-sm text-text-paragraph truncate">
+    <div className="flex w-full flex-col gap-2 pl-4 pr-2">
+      <p className="truncate text-sm font-semibold text-text-paragraph">
         {truncatedFileName({
           value:
             status ||
@@ -29,27 +55,22 @@ const ActivityCardProgress = ({ status, progress, duration }: Props) => {
           maxLength: 50,
         })}
       </p>
+
       <Progress
         value={progress || activityProgress}
         indicatorColor="bg-icon-main"
       />
+
       <div className="flex items-center justify-between">
-        <p
-          className={cn(
-            'flex items-center justify-center gap-1',
-            // (duration || activityDuration) && 'hidden',
-          )}
-        >
+        <p className={cn('flex items-center justify-center gap-1')}>
           <Icon.ClockOutlined
             width={12}
             height={13}
             className="text-[#71717A]"
           />
-          <span className="text-xxs text-[#71717A]">
-            {duration || activityDuration}s
-          </span>
+          <span className="text-xxs text-[#71717A]">{displayTime}</span>
         </p>
-        <p className="text-placeholder-dark text-xs font-medium text-right self-end w-full">
+        <p className="w-full self-end text-right text-xs font-medium text-placeholder-dark">
           {progress || activityProgress} %
         </p>
       </div>
