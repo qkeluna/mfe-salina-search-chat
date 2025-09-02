@@ -95,15 +95,16 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
       disabled: false,
       route: MAIN_ROUTES.PROJECTS.DASHBOARD,
     },
-    {
-      key: 'agents',
-      label: 'Agents',
-      onClick: () => {
-        window.location.href = `${window.location.origin}/my-agents`;
-      },
-      icon: <Icon.Astronaut className="text-icon-main" />,
-      route: MAIN_ROUTES.AGENTS,
-    },
+    // Temporarily hidden - uncomment to restore agents module
+    // {
+    //   key: 'agents',
+    //   label: 'Agents',
+    //   onClick: () => {
+    //     window.location.href = `${window.location.origin}/my-agents`;
+    //   },
+    //   icon: <Icon.Astronaut className="text-icon-main" />,
+    //   route: MAIN_ROUTES.AGENTS,
+    // },
     {
       key: 'notes',
       label: 'Notes',

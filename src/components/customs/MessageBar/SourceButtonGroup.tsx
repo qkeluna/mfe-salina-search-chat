@@ -65,15 +65,15 @@ const SourceButtonGroup = ({
     'setUploadVideoModalOpen',
   ]);
   const {
-    showAgentSidebar,
-    setShowAgentSidebar,
-    toggleActiveIcon,
+    // showAgentSidebar,
+    // setShowAgentSidebar,
+    // toggleActiveIcon,
     setShare,
     share,
   } = useMainStore([
-    'showAgentSidebar',
-    'setShowAgentSidebar',
-    'toggleActiveIcon',
+    // 'showAgentSidebar',
+    // 'setShowAgentSidebar',
+    // 'toggleActiveIcon',
     'setShare',
     'share',
   ]);
@@ -147,8 +147,8 @@ const SourceButtonGroup = ({
         </PopoverContent>
       </Popover>
 
-      {/* Agent Selection Button */}
-      {!isInProjectRoute && (
+      {/* Agent Selection Button - Temporarily hidden - uncomment to restore */}
+      {/* {!isInProjectRoute && (
         <TooltipWrapper side="top" content="Select Agent">
           <Button
             data-testid="add-agents-button-chatroom"
@@ -166,7 +166,7 @@ const SourceButtonGroup = ({
             }}
           />
         </TooltipWrapper>
-      )}
+      )} */}
 
       {/* File Attachment Button */}
       <DropdownMenu modal={false}>

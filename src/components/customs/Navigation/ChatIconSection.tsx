@@ -24,13 +24,13 @@ interface IContainer {
 
 const ChatIconSection = () => {
   const {
-    disableAgentSidebar,
+    // disableAgentSidebar,
     hasFiles,
     activeIcon,
     setActiveIcon,
     toggleActiveIcon,
   } = useMainStore([
-    'disableAgentSidebar',
+    // 'disableAgentSidebar',
     'hasFiles',
     'activeIcon',
     'setActiveIcon',
@@ -100,19 +100,20 @@ const ChatIconSection = () => {
       hidden: !isInTranslateAI,
       active: !isInTranslateAI,
     },
-    {
-      icon: (
-        <Icon.AgentSidebarIcon
-          className={cn(
-            'h-5 w-5 text-icon-main',
-            activeIcon.includes('agents') && 'text-primary-500',
-          )}
-        />
-      ),
-      type: 'agents',
-      isFor: 'Agents',
-      disabled: disableAgentSidebar,
-    },
+    // Temporarily hidden - uncomment to restore agents module
+    // {
+    //   icon: (
+    //     <Icon.AgentSidebarIcon
+    //       className={cn(
+    //         'h-5 w-5 text-icon-main',
+    //         activeIcon.includes('agents') && 'text-primary-500',
+    //       )}
+    //     />
+    //   ),
+    //   type: 'agents',
+    //   isFor: 'Agents',
+    //   disabled: disableAgentSidebar,
+    // },
     {
       icon: (
         <Icon.PictureInPicture
