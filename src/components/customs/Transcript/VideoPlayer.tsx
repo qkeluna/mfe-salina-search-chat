@@ -7,11 +7,8 @@ import { memo, useEffect, useRef } from 'react';
 import videoJS from 'video.js';
 import 'video.js/dist/video-js.css';
 
-import { cn } from '@/lib/utils';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import '@/styles/videojs.css';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { useLocation } from 'react-router-dom';
 
 // Define the options type based on the Video.js documentation
 
@@ -151,30 +148,37 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
   const playerRef = useRef<any>(null);
   const animationFrameId = useRef<number>();
 
-  const { pathname } = useLocation();
-  const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
+  const { videoDetails, setActiveSidePannel } = transcribeStore([
+    'videoDetails',
+    'setActiveSidePannel',
+  ]);
 
-  // const [isLoading, setIsLoading] = useState(false);
-
-  // const { transcodedData } = useVideoStore(['transcodedData']);
-  const { videoDetails } = transcribeStore(['videoDetails']);
-  const { setVideoCurrentTime, setVideoDuration, videoPlayer, setVideoPlayer } =
-    videoPlayerStore([
-      'setVideoCurrentTime',
-      'setVideoDuration',
-      // 'videoCurrentTime',
-      'setVideoPlayer',
-      'videoPlayer',
-    ]);
+  const {
+    setVideoCurrentTime,
+    setVideoDuration,
+    videoPlayer,
+    setVideoPlayer,
+    setIsVideoPlaying,
+    setVideoJSPlayerRef,
+  } = videoPlayerStore([
+    'setVideoCurrentTime',
+    'setVideoDuration',
+    'setVideoPlayer',
+    'videoPlayer',
+    'setIsVideoPlaying',
+    'setVideoJSPlayerRef',
+  ]);
 
   useEffect(() => {
     // Make sure Video.js player is only initialized once
+    const mediaType =
+      uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio';
 
     if (!playerRef.current) {
-      const mediaType =
-        uploadFileTypeChecker(videoDetails?.transcription_name) === 'audio';
-
       const videoElement = document.createElement('video-js');
+      // const videoElement = document.createElement(
+      //   options.sources[0].type.includes('audio') ? 'audio' : 'video-js',
+      // );
 
       videoElement.classList.add('vjs-big-play-centered', 'vjs-theme-city'); // Add video-specific classes
       if (mediaType) {
@@ -192,8 +196,28 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         onReady && onReady(player);
       }) as any;
 
+      setVideoJSPlayerRef(player);
+
+      // player.on('seeking', function () {
+      //   player.currentTime(player.previousTime_); // Reset to the last recorded time
+      // });
+
+      // player.on('seeking', (event: any) => {
+      //   event.preventDefault();
+      //   console.log(event);
+      // });
+
+      player.on('enterpictureinpicture', () => {
+        setActiveSidePannel(['video']);
+      });
+
+      player.on('leavepictureinpicture', () => {
+        setActiveSidePannel(['video']);
+      });
+
       player.on('ready', () => {
         // Change the SVG of the existing play button
+
         window.addEventListener('keydown', (event) =>
           handleKeydown(event, player),
         );
@@ -210,9 +234,37 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
         const captionsButton = player.controlBar.getChild('SubsCapsButton');
         const pip = player.controlBar.getChild('PictureInPictureToggle');
+        // const chapterButton = player.controlBar.getChild('ChaptersButton');
+
+        // const as = document.querySelector('.vjs-chapters-button');
+
+        // const a = chapterButton.el().childNodes[1].childNodes[0].classList;
+        // a.add('scrollbar');
+        // console.log(a);
+
+        // console.log(as?.childNodes[1], chapterButton.el().childNodes[1]);
 
         const pipSvg = pip.el().childNodes[1];
         const svg = captionsButton.el().childNodes[0].childNodes[1];
+
+        // Attach a click event to .vjs-default-button to mimic .vjs-close-button behavior
+        const defaultButton = document.querySelector('.vjs-default-button');
+        const closeButton = document.querySelector('.vjs-close-button');
+
+        if (defaultButton && closeButton) {
+          defaultButton.addEventListener('click', () => {
+            // Trigger the existing close button click
+            (closeButton as HTMLElement).click();
+          });
+        }
+
+        const subtitleSettingsButton = document.querySelector(
+          '.vjs-menu-item-text',
+        );
+
+        if (subtitleSettingsButton) {
+          subtitleSettingsButton.textContent = 'CC';
+        }
 
         if (bigPlayButtonIcon) {
           bigPlayButtonIcon.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -251,6 +303,13 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         );
       });
 
+      player.on('play', () => {
+        setIsVideoPlaying(true);
+      });
+      player.on('pause', () => {
+        setIsVideoPlaying(false);
+      });
+
       player.on('loadedmetadata', () => {
         const videoDuration = player.duration();
         setVideoDuration(videoDuration || 0); // Assuming setVideoDuration updates the store with the duration
@@ -287,7 +346,18 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
       });
 
       player.on('pause', () => {
-        player.bigPlayButton.show();
+        setIsVideoPlaying(false);
+
+        if (animationFrameId.current) {
+          cancelAnimationFrame(animationFrameId.current);
+        }
+
+        // Only show big play button for video files, hide it for audio files
+        if (mediaType) {
+          player.bigPlayButton.hide();
+        } else {
+          player.bigPlayButton.show();
+        }
 
         const pausedButton = controlbarChildren.filter(
           (button: any) => button.options_.name_ === 'customPausedButton',
@@ -372,6 +442,76 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         buttonName: 'customPlayforwardButton',
       });
 
+      // player.on('loadstart', () => {
+      //   console.log('Video started loading');
+      //   setIsLoading(true);
+      // });
+
+      // player.on('canplay', () => {
+      //   console.log('Video can play now');
+      //   setIsLoading(false); // Video is ready to play
+      // });
+
+      // add button on controler
+      //       const fullscreen = player.controlBar.getChild('FullscreenToggle');
+      //       const index = player.controlBar.children().indexOf(fullscreen);
+
+      //       createCustomButton({
+      //         player,
+      //         innerHTML: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      // <path d="M8.33203 12C8.33203 12 12.332 9.05407 12.332 8C12.332 6.94587 8.33203 4 8.33203 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      // <path d="M3.668 12C3.668 12 7.66797 9.05407 7.66797 8C7.66797 6.94587 3.66797 4 3.66797 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      // </svg>`,
+      //         onClick: () => {
+      //           const captionsButton = controlbarChildren.filter(
+      //             (button: any) => button.options_.name === 'SubsCapsButton',
+      //           );
+
+      //           const newDiv = document.createElement('div');
+      //           console.log('mouseenter');
+      //           newDiv.classList.add('customDiv');
+
+      //           // Insert the new div inside the hoverDiv
+      //         },
+      //         onMouseEnter: () => {
+      //           const captionsButton = controlbarChildren.filter(
+      //             (button: any) => button.options_.name === 'SubsCapsButton',
+      //           );
+
+      //           const customControlButton = document.querySelector(
+      //             '.custom-captions-button',
+      //           );
+      //           const customDiv = document.createElement('div');
+      //           customDiv.classList.add('customDiv');
+
+      //           customControlButton?.appendChild(customDiv);
+
+      //           console.log(captionsButton);
+
+      //           <div className="size-[10rem]">asd</div>;
+      //         },
+
+      //         onMouseLeave: () => {},
+      //         additionalClassname: 'custom-captions-button',
+      //         index,
+      //         buttonName: 'asdd',
+      //       });
+
+      // console.log(fullscreen, index);
+
+      // myButtonDom.addEventListener('mouseenter', () => {
+      //   console.log(player.textTracks()); // Log available text tracks on hover
+      // });
+
+      // const updateTime = () => {
+      //   if (player) {
+      //     // setCurrentTime(playerRef.current.currentTime());
+
+      //     console.log(player.currentTime());
+      //   }
+      // };
+      // const timeUpdateInterval = setInterval(updateTime, 1000);
+
       playerRef.current = player;
     }
   }, [options, onReady]);
@@ -388,7 +528,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     const existingTracks = player.textTracks(); // Get all tracks in the player
 
     for (let i = 0; i < existingTracks.length; i++) {
-      if (existingTracks[i].language === language) {
+      if (existingTracks[i].label === language) {
         // Check if the language matches
         return true;
       }
@@ -401,36 +541,54 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
     removeAllTracks(player);
 
-    if (player && options.tracks.length !== 0) {
-      options.tracks.forEach((track) => {
-        if (!trackExists(player, track.srclang)) {
-          player.addRemoteTextTrack(track);
+    player.ready(() => {
+      if (player && options.tracks.length !== 0) {
+        options.tracks.forEach((track) => {
+          if (!trackExists(player, track.label)) {
+            player.addRemoteTextTrack(track);
+          }
+        });
+
+        const captionsButton = player.controlBar.getChild('SubsCapsButton');
+
+        const settingsButton = captionsButton.items[0].el().lastElementChild;
+
+        if (settingsButton) {
+          settingsButton.innerHTML = `<div
+            style="display: flex; justify-content: space-between; width: 100%;">
+      <div>CC</div>
+      <div><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12.6587 5.5707L12.4119 5.1424C12.2253 4.81848 12.132 4.65653 11.9732 4.59194C11.8144 4.52736 11.6348 4.57832 11.2756 4.68024L10.6655 4.85209C10.4362 4.90497 10.1956 4.87497 9.9863 4.7674L9.81785 4.67021C9.6383 4.55522 9.5002 4.38567 9.42375 4.18637L9.2568 3.68768C9.147 3.35767 9.0921 3.19267 8.9614 3.09829C8.83075 3.00391 8.65715 3.00391 8.30995 3.00391H7.75255C7.4054 3.00391 7.2318 3.00391 7.1011 3.09829C6.97042 3.19267 6.91553 3.35767 6.80574 3.68768L6.63876 4.18637C6.56232 4.38567 6.42422 4.55522 6.24468 4.67021L6.07624 4.7674C5.86687 4.87497 5.62629 4.90497 5.39699 4.85209L4.78687 4.68024C4.4277 4.57832 4.24812 4.52736 4.08933 4.59194C3.93054 4.65653 3.83722 4.81848 3.65057 5.1424L3.40378 5.5707C3.22883 5.87432 3.14135 6.02614 3.15833 6.18775C3.1753 6.34936 3.29241 6.47959 3.52663 6.74006L4.04215 7.3164C4.16815 7.4759 4.2576 7.7539 4.2576 8.00385C4.2576 8.2539 4.16818 8.5318 4.04216 8.69135L3.52663 9.2677C3.29241 9.5282 3.17531 9.6584 3.15833 9.82005C3.14135 9.98165 3.22883 10.1335 3.40378 10.4371L3.65057 10.8654C3.83721 11.1893 3.93054 11.3513 4.08933 11.4158C4.24812 11.4804 4.42771 11.4295 4.78688 11.3275L5.39697 11.1557C5.62631 11.1028 5.86693 11.1328 6.07633 11.2404L6.24475 11.3376C6.42425 11.4526 6.56232 11.6221 6.63875 11.8214L6.80574 12.3202C6.91553 12.6502 6.97042 12.8152 7.1011 12.9096C7.2318 13.0039 7.4054 13.0039 7.75255 13.0039H8.30995C8.65715 13.0039 8.83075 13.0039 8.9614 12.9096C9.0921 12.8152 9.147 12.6502 9.2568 12.3202L9.4238 11.8214C9.5002 11.6221 9.63825 11.4526 9.8178 11.3376L9.9862 11.2404C10.1956 11.1328 10.4362 11.1028 10.6655 11.1557L11.2756 11.3275C11.6348 11.4295 11.8144 11.4804 11.9732 11.4158C12.132 11.3513 12.2253 11.1893 12.4119 10.8654L12.6587 10.4371C12.8337 10.1335 12.9211 9.98165 12.9042 9.82005C12.8872 9.6584 12.7701 9.5282 12.5359 9.2677L12.0203 8.69135C11.8943 8.5318 11.8049 8.2539 11.8049 8.00385C11.8049 7.7539 11.8944 7.4759 12.0203 7.3164L12.5359 6.74006C12.7701 6.47959 12.8872 6.34936 12.9042 6.18775C12.9211 6.02614 12.8337 5.87432 12.6587 5.5707Z" stroke="#01010B" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M9.75975 8C9.75975 8.9665 8.97625 9.75 8.00975 9.75C7.04325 9.75 6.25977 8.9665 6.25977 8C6.25977 7.0335 7.04325 6.25 8.00975 6.25C8.97625 6.25 9.75975 7.0335 9.75975 8Z" stroke="#01010B" stroke-width="1.5"/>
+    </svg></div>
+  
+    </div>`;
         }
-      });
-
-      const captionsButton = player.controlBar.getChild('SubsCapsButton');
-
-      const settingsButton = captionsButton.items[0].el().lastElementChild;
-
-      if (settingsButton) {
-        settingsButton.innerHTML = `<div 
-        style="display: flex; justify-content: space-between; width: 100%;">
-  <div>CC</div>
-  <div><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M12.6587 5.5707L12.4119 5.1424C12.2253 4.81848 12.132 4.65653 11.9732 4.59194C11.8144 4.52736 11.6348 4.57832 11.2756 4.68024L10.6655 4.85209C10.4362 4.90497 10.1956 4.87497 9.9863 4.7674L9.81785 4.67021C9.6383 4.55522 9.5002 4.38567 9.42375 4.18637L9.2568 3.68768C9.147 3.35767 9.0921 3.19267 8.9614 3.09829C8.83075 3.00391 8.65715 3.00391 8.30995 3.00391H7.75255C7.4054 3.00391 7.2318 3.00391 7.1011 3.09829C6.97042 3.19267 6.91553 3.35767 6.80574 3.68768L6.63876 4.18637C6.56232 4.38567 6.42422 4.55522 6.24468 4.67021L6.07624 4.7674C5.86687 4.87497 5.62629 4.90497 5.39699 4.85209L4.78687 4.68024C4.4277 4.57832 4.24812 4.52736 4.08933 4.59194C3.93054 4.65653 3.83722 4.81848 3.65057 5.1424L3.40378 5.5707C3.22883 5.87432 3.14135 6.02614 3.15833 6.18775C3.1753 6.34936 3.29241 6.47959 3.52663 6.74006L4.04215 7.3164C4.16815 7.4759 4.2576 7.7539 4.2576 8.00385C4.2576 8.2539 4.16818 8.5318 4.04216 8.69135L3.52663 9.2677C3.29241 9.5282 3.17531 9.6584 3.15833 9.82005C3.14135 9.98165 3.22883 10.1335 3.40378 10.4371L3.65057 10.8654C3.83721 11.1893 3.93054 11.3513 4.08933 11.4158C4.24812 11.4804 4.42771 11.4295 4.78688 11.3275L5.39697 11.1557C5.62631 11.1028 5.86693 11.1328 6.07633 11.2404L6.24475 11.3376C6.42425 11.4526 6.56232 11.6221 6.63875 11.8214L6.80574 12.3202C6.91553 12.6502 6.97042 12.8152 7.1011 12.9096C7.2318 13.0039 7.4054 13.0039 7.75255 13.0039H8.30995C8.65715 13.0039 8.83075 13.0039 8.9614 12.9096C9.0921 12.8152 9.147 12.6502 9.2568 12.3202L9.4238 11.8214C9.5002 11.6221 9.63825 11.4526 9.8178 11.3376L9.9862 11.2404C10.1956 11.1328 10.4362 11.1028 10.6655 11.1557L11.2756 11.3275C11.6348 11.4295 11.8144 11.4804 11.9732 11.4158C12.132 11.3513 12.2253 11.1893 12.4119 10.8654L12.6587 10.4371C12.8337 10.1335 12.9211 9.98165 12.9042 9.82005C12.8872 9.6584 12.7701 9.5282 12.5359 9.2677L12.0203 8.69135C11.8943 8.5318 11.8049 8.2539 11.8049 8.00385C11.8049 7.7539 11.8944 7.4759 12.0203 7.3164L12.5359 6.74006C12.7701 6.47959 12.8872 6.34936 12.9042 6.18775C12.9211 6.02614 12.8337 5.87432 12.6587 5.5707Z" stroke="#01010B" stroke-width="1.5" stroke-linecap="round"/>
-<path d="M9.75975 8C9.75975 8.9665 8.97625 9.75 8.00975 9.75C7.04325 9.75 6.25977 8.9665 6.25977 8C6.25977 7.0335 7.04325 6.25 8.00975 6.25C8.97625 6.25 9.75975 7.0335 9.75975 8Z" stroke="#01010B" stroke-width="1.5"/>
-</svg></div>
-
-</div>`;
       }
-    }
+    });
   }, [options.tracks]);
+
+  useEffect(() => {
+    const player = playerRef.current;
+
+    if (player && options.sources.length !== 0) {
+      // // player.removeRemoteTextTrack(existingTracks[existingTracks.length - 1]);
+      player.src({
+        src: options.sources[0].src,
+        type: options.sources[0].type,
+      });
+    }
+  }, [options.sources[0].src]);
 
   // Dispose the Video.js player when the functional component unmounts
   useEffect(() => {
     const player = playerRef.current;
 
     return () => {
+      // window.removeEventListener('keydown', (event) =>
+      //   handleKeydown(event, playerRef.current),
+      // );
+
       if (player && !player.isDisposed()) {
         player.dispose();
         playerRef.current = null;
@@ -440,14 +598,8 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
   }, []);
 
   return (
-    <div data-vjs-player className="size-full ">
-      <div
-        ref={videoRef}
-        className={cn(
-          'size-full video-container',
-          isInProjectRoute && 'bg-nav-main rounded-lg',
-        )}
-      />
+    <div data-vjs-player className="size-full">
+      <div ref={videoRef} className="video-container size-full" />
     </div>
   );
 };

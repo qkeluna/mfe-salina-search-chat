@@ -79,7 +79,7 @@ const PictureInPicture = ({ parentRef }: Props) => {
           }}
         />
       </Flex>
-      <VideoUploadPlayer isPip />
+      <VideoUploadPlayer />
     </motion.div>
   );
 };

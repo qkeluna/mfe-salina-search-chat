@@ -21,9 +21,12 @@ import { Img } from 'react-image';
 import ReactMarkdown from 'react-markdown';
 import { useMutation } from 'react-query';
 import remarkGfm from 'remark-gfm';
-// import { getVideoThumnailIDB } from '@/lib/helpers/localforagehelper';
 import { Button } from '@/components/ui';
+import { toast } from '@/components/ui/use-toast';
+import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { getImageUrl } from '@/lib/helpers/getFqdn';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -31,15 +34,13 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
-// import { useNavigate } from 'react-router';
-import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { useParams } from 'react-router-dom';
 import DropdownSort from '../DropdownSort/DropdownSort';
+import AudioVisualizer from '../PIP/AudioVisualizer';
 import FileMenus from './FileMenus';
-import MoveToFolderModal from './MoveToFolderModal';
-// import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import FileProgress from './FileProgress';
+import MoveToFolderModal from './MoveToFolderModal';
 import ViewChatsModal from './ViewChatsModal';
 
 type Props = { refetch: boolean; filesLenght?: number } & IFiles;
@@ -166,8 +167,13 @@ const SingleFile = (props: Props) => {
       // Using the correct route structure from MAIN_ROUTES
       window.location.href = `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${_id}&rid=${roomId}`;
       setVideoLink('');
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      toast({
+        title: toastLang.error,
+        description: error.response?.data.message || errorLang.tryAgain,
+        variant: 'destructive',
+        duration: 3000,
+      });
     }
   };
 
@@ -299,7 +305,7 @@ const SingleFile = (props: Props) => {
     if (file_type?.toLowerCase() === 'audio') {
       return (
         <div className="flex h-[10rem] items-center justify-center bg-background-main">
-          <Icon.Audio2 className="w-[10rem]" />
+          <AudioVisualizer isIconOnly />
         </div>
       );
     }

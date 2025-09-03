@@ -54,17 +54,6 @@ const AllFiles = () => {
     },
   });
 
-  // 'all_files_myfiles', {
-  //   page: 1,
-  //   limit: FILES_LIMIT,
-  //   sort:
-  //     ((activeSort?.includes('name')
-  //       ? `file-${activeSort}`
-  //       : activeSort) as GetFilesPayload['sort']) || 'date-created-desc',
-  //   platform: 'unified',
-  //   file_name: fileNameSort!,
-  //   file_type: fileTypeSort || 'all',
-
   const getFilesData = useMemo(() => {
     if (!infiniteFiles) return [];
 
@@ -72,18 +61,6 @@ const AllFiles = () => {
 
     return data;
   }, [infiniteFiles]);
-
-  // const getNextFiles = useMemo(() => {
-  //   const total = infiniteFiles?.pages[0].meta.pagination.total;
-  //   const currentCount = getFilesData?.length;
-  //   const perPage = infiniteFiles?.pages[0].meta.pagination.per_page;
-
-  //   if (!total || !currentCount || !perPage) return 0;
-
-  //   if (total - currentCount > perPage) return perPage;
-
-  //   return total - currentCount;
-  // }, [infiniteFiles]);
 
   const { ref: bottomRef, inView: bottomInview } = useInView({
     threshold: 0.5,
