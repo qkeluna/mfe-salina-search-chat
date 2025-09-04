@@ -78,6 +78,7 @@
     --color-message-bar-files: var(--color-lighter-gray);
     --color-message-bar-main: var(--color-neutral-cream);
     --color-accent-main: var(--color-brand-primary);
+    --color-message-preview-minimap: 249 249 249;
     --color-user-chat: 228 228 231;
     --color-card-main: var(--color-neutral-card);
     --color-input-and-foreground-main: var(--color-neutral-white);
@@ -143,6 +144,7 @@
     --color-message-bar-files: 57 57 55;
     --color-message-bar-main: 57 57 55;
     --color-accent-main: var(--color-brand-primary);
+    --color-message-preview-minimap: 57 57 55;
     --color-user-chat: 57 57 55;
     --color-card-main: 32 32 32; /* 57 57 55 */
     --color-input-and-foreground-main: 57 57 55;

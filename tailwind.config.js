@@ -101,6 +101,8 @@ module.exports = {
           'rgb(var(--color-background-translated) / <alpha-value>)',
         'button-new-chat': 'rgb(var(--color-button-new-chat) / <alpha-value>)',
         'accent-main': 'rgb(var(--color-accent-main) / <alpha-value>)',
+        'message-preview-minimap':
+          'rgb(var(--color-message-preview-minimap) / <alpha-value>)',
         'user-chat': 'rgb(var(--color-user-chat) / <alpha-value>)',
         'card-main': 'rgb(var(--color-card-main) / <alpha-value>)',
         'input-and-foreground-main':

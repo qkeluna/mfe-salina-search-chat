@@ -1,10 +1,16 @@
 import Icon from '@/assets/icons/Icon';
+import SalinaLogo from '@/assets/New_Salina_WebP.webp';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { markDownElements } from '@/hooks/useMarkDown';
 import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
+import { videoType } from '@/lib/static/videoType';
 import { MessageType } from '@/lib/typings/IBebotChatHistory';
+import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 type ChatMinimapProps = {
   messagesCount: number;
@@ -14,6 +20,8 @@ type ChatMinimapProps = {
   }[];
   onSelectMessage: (index: number) => void;
   currentlyVisibleIndex: number | null;
+  messageRefs: React.MutableRefObject<(HTMLDivElement | null)[]>;
+  chatContainerRef?: React.RefObject<HTMLDivElement>;
 };
 
 const ChatMinimap = ({
@@ -21,6 +29,8 @@ const ChatMinimap = ({
   messagePairs,
   onSelectMessage,
   currentlyVisibleIndex,
+  messageRefs,
+  chatContainerRef,
 }: ChatMinimapProps) => {
   const { setHighlightedMessagePairIndex } = useChatroomStore();
   const { user, salinaToken } = useAuthStore();
@@ -40,8 +50,6 @@ const ChatMinimap = ({
     return getUserAvatar(user.profile_image, salinaToken.access_token);
   }, [user.profile_image, salinaToken.access_token]);
 
-  // const containerHeight = 600;
-
   useEffect(() => {
     if (minimapRef.current) {
       setContainerHeight(minimapRef.current.offsetHeight);
@@ -55,28 +63,76 @@ const ChatMinimap = ({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Calculate positioning to distribute segments from top to bottom
-  const getSegmentPositions = () => {
+  const withScrollbar = () => {
     const segmentHeight = 15; // Fixed small height for all segments
-    const topMargin = 25; // Top margin
-    const bottomMargin = 25; // Bottom margin
-    const availableHeight = containerHeight - topMargin - bottomMargin; // Account for both margins
+    const topMargin = 65;
+    const bottomMargin = 25;
+    const availableHeight = containerHeight - topMargin - bottomMargin;
     const positions = [];
 
-    if (totalMessages <= 1) {
-      positions.push({ top: topMargin, height: segmentHeight });
-    } else {
-      // Distribute segments evenly from top to bottom within the available space
-      const spacing = availableHeight / (totalMessages - 1); // -1 to account for the first segment at top
-      for (let i = 0; i < totalMessages; i += 1) {
-        positions.push({
-          top: topMargin + i * spacing,
-          height: segmentHeight,
-        });
+    const messagePairHeights = [];
+    let totalContentHeight = 0;
+
+    for (let i = 0; i < totalMessages; i += 1) {
+      const ref = messageRefs.current[i];
+      if (ref) {
+        const height = ref.offsetHeight;
+        messagePairHeights.push(height);
+        totalContentHeight += height;
+      } else {
+        messagePairHeights.push(100);
+        totalContentHeight += 100;
       }
     }
 
+    // Calculate proportional positions based on cumulative heights
+    for (let i = 0; i < totalMessages; i += 1) {
+      let cumulativeHeight = messageRefs.current[i]?.offsetTop || 0;
+      const proportionalPosition =
+        totalContentHeight > 0
+          ? (cumulativeHeight / totalContentHeight) * availableHeight
+          : (i / (totalMessages - 1)) * availableHeight;
+
+      positions.push({
+        top: topMargin + proportionalPosition,
+        height: segmentHeight,
+      });
+
+      cumulativeHeight += messagePairHeights[i];
+    }
     return positions;
+  };
+
+  const withoutScrollbar = () => {
+    const segmentHeight = 15;
+    const divPadding = 25; // due to div padding + 5 to center
+    const positions = [];
+    for (let i = 0; i < totalMessages; i += 1) {
+      positions.push({
+        top: divPadding + (messageRefs.current[i]?.offsetTop || 50),
+        height: segmentHeight,
+      });
+    }
+    return positions;
+  };
+
+  // determine which method of calculation to use [withScrollbar or withoutScrollbar]
+  const getSegmentPositions = () => {
+    let isPageScrollable = false;
+
+    if (chatContainerRef?.current) {
+      const container = chatContainerRef.current;
+      isPageScrollable = container.scrollHeight > container.clientHeight;
+    } else {
+      isPageScrollable =
+        document.documentElement.scrollHeight > window.innerHeight;
+    }
+
+    if (isPageScrollable) {
+      return withScrollbar();
+    }
+
+    return withoutScrollbar();
   };
 
   useLayoutEffect(() => {
@@ -110,11 +166,6 @@ const ChatMinimap = ({
     }
   }, [currentlyVisibleIndex]);
 
-  // const scrollToMessage = (index) => {
-  //   // This would typically scroll the main chat to the selected message
-  //   console.log(`Scrolling to message ${index}`);
-  // };
-
   return (
     // Sticky Minimap
     <div
@@ -145,7 +196,7 @@ const ChatMinimap = ({
                     : ''
                 } ${
                   !isHovered && selectedIndex !== index
-                    ? 'h-[4px] w-[8px] bg-gray-400 opacity-80'
+                    ? 'h-[4px] w-[8px] bg-[#B9B9B9] opacity-80'
                     : ''
                 }`}
                 style={{
@@ -154,7 +205,6 @@ const ChatMinimap = ({
                 role="button"
                 tabIndex={0}
                 onClick={() => {
-                  // setSelectedIndex(index);
                   onSelectMessage(index);
                   // Trigger highlighting for 1 second
                   setHighlightedMessagePairIndex(index);
@@ -171,7 +221,6 @@ const ChatMinimap = ({
                 onMouseEnter={() => setHoveredIndex(index)}
                 onMouseLeave={() => setHoveredIndex(null)}
                 aria-label={`Navigate to message ${index + 1}`}
-                // onClick={() => scrollToMessage(index)}
               />
             );
           });
@@ -181,23 +230,40 @@ const ChatMinimap = ({
       {hoveredIndex !== null && messagePairs[hoveredIndex] && (
         <div
           ref={bubbleRef}
-          className="absolute left-16 z-10 w-64 rounded-md bg-white p-2 text-sm text-gray-700 shadow-lg"
+          className="absolute left-10 z-10 w-[436px] rounded-md bg-message-preview-minimap p-2 text-sm shadow-lg"
           // to position chat bubble in alignment with the map
           style={{
-            // top: `${(getSegmentPositions()[hoveredIndex]?.top || 0) - 20}px`,
             top: `${bubbleTop}px`,
           }}
         >
           {/* User Messages */}
           {messagePairs[hoveredIndex].user.map((msg) => (
-            <div key={msg.id} className="flex items-start gap-2">
+            <div key={msg.id} className="mb-2 flex items-start gap-2">
               <Avatar className="h-4 w-4 !border-0">
                 <AvatarImage src={imageUrl} alt="user" />
                 <AvatarFallback>
                   <Icon.ProfileAvatar />
                 </AvatarFallback>
               </Avatar>
-              <p className="mb-2 line-clamp-2 text-[#333333]">{msg.message}</p>
+              <div className="flex items-center justify-center gap-1">
+                {!msg.message && (
+                  <div
+                    className={cn(
+                      'mt-0 flex h-4 w-[1.3rem] items-center',
+                      msg.file?.[0]?.file_type === 'audio' && 'w-[1rem]',
+                    )}
+                  >
+                    <div className="[&>*]:!mt-[-2px]">
+                      {videoType[msg.file?.[0]?.file_type || 'video'] || (
+                        <Icon.File className="size-4 text-[#3090FB]" />
+                      )}
+                    </div>
+                  </div>
+                )}
+                <p className="line-clamp-2 text-[12px] text-text-paragraph">
+                  {msg.message ? msg.message : msg.file?.[0]?.file_name}
+                </p>
+              </div>
             </div>
           ))}
 
@@ -205,11 +271,33 @@ const ChatMinimap = ({
           {messagePairs[hoveredIndex].assistant.map((msg) => (
             <div key={msg.id} className="flex items-start gap-2">
               <img
-                src="src/assets/New_Salina_WebP.webp"
+                // src="src/assets/New_Salina_WebP.webp"
+                src={SalinaLogo}
                 alt="Salina"
                 className="mt-1 h-4 w-4"
               />
-              <p className="line-clamp-2 text-[#333333]">{msg.message}</p>
+              <ReactMarkdown
+                className="line-clamp-2"
+                children={msg.message}
+                remarkPlugins={[remarkGfm]}
+                components={markDownElements({
+                  customP: 'text-text-paragraph leading-[1.8] text-[12px] my-0',
+                  customA: 'mb-6 text-[.5rem] leading-[1.5rem] underline',
+                  customH1:
+                    'mb-7 mt-10 leading-[1.5rem] text-[1.5rem] font-bold',
+                  customH2:
+                    'mb-5 mt-10 leading-[1.5rem] text-[1.3rem] font-semibold',
+                  customH3:
+                    'mb-2 mt- leading-[1.5rem] text-[1em] font-semibold',
+                  customH4:
+                    'mb-2 mt- leading-[1.5rem] text-[1em] font-semibold',
+                  customUl: 'list-disc mb-6 text-[.5rem] leading-[1.5rem]',
+                  customeOl: 'list-decimal mb-6 text-[.5rem] leading-[1.5rem]',
+                  customLi:
+                    'line whitespace-wrap break-words text-[.5rem] leading-[1.5rem] ml-0 mt-0',
+                  customPre: 'scrollbar p-4',
+                })}
+              />
             </div>
           ))}
 
@@ -219,7 +307,12 @@ const ChatMinimap = ({
               top: `${getArrowPosition()}px`,
             }}
           >
-            <div className="h-0 w-0 border-y-8 border-r-8 border-y-transparent border-r-white" />
+            <div
+              className="h-0 w-0 border-y-8 border-r-8 border-y-transparent border-r-message-preview-minimap"
+              // style={{
+              //   borderRightColor: 'rgb(var(--color-message-preview-minimap))',
+              // }}
+            />
           </div>
         </div>
       )}

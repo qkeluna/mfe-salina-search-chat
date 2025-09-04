@@ -1161,7 +1161,7 @@ const Chat = () => {
   // Intersection observer for tracking visible message pairs
   const messagePairObserver = useRef<IntersectionObserver | null>(null);
 
-  // Initialize intersection observer for message pairs
+  // Initialize intersection observer for message pairs. For manual scrolling
   useEffect(() => {
     messagePairObserver.current = new IntersectionObserver(
       (entries) => {
@@ -1176,8 +1176,8 @@ const Chat = () => {
         });
       },
       {
-        threshold: 0.3, // Trigger when 30% of the element is visible
-        rootMargin: '-20% 0px -20% 0px', // Consider element visible when it's in the center 60% of the viewport
+        threshold: 0.3,
+        rootMargin: '-20% 0px -20% 0px',
       },
     );
 
@@ -1191,10 +1191,8 @@ const Chat = () => {
   // Observe message pair elements when they change
   useEffect(() => {
     if (messagePairObserver.current) {
-      // Disconnect previous observations
       messagePairObserver.current.disconnect();
 
-      // Observe all message pair elements
       messageRefs.current.forEach((ref, index) => {
         if (ref) {
           ref.setAttribute('data-index', index.toString());
@@ -1204,11 +1202,30 @@ const Chat = () => {
     }
   }, [messagePairs.length]);
 
+  // user scroll to message pair
   const scrollToMessagePair = (index: number) => {
     if (messageRefs.current[index]) {
+      messagePairObserver.current?.disconnect();
+      setCurrentlyVisibleMessageIndex(index);
+
       messageRefs.current[index]?.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  // enable observer when user scrolls
+  useEffect(() => {
+    const handleUserScroll = () => {
+      if (messagePairObserver.current) {
+        messageRefs.current.forEach((ref, idx) => {
+          if (ref) {
+            ref.setAttribute('data-index', idx.toString());
+            messagePairObserver.current?.observe(ref);
+          }
+        });
+      }
+    };
+    window.addEventListener('wheel', handleUserScroll, { passive: true });
+  }, []);
 
   // Listens for activity tracker events and updates the timeline data
   useEffect(() => {
@@ -2072,12 +2089,16 @@ const Chat = () => {
                     ref={chatRef}
                     className="scrollbar flex h-full w-full flex-col bg-background-main"
                   >
-                    <ChatMinimap
-                      messagesCount={messagePairs.length}
-                      messagePairs={messagePairs}
-                      onSelectMessage={scrollToMessagePair}
-                      currentlyVisibleIndex={currentlyVisibleMessageIndex}
-                    />
+                    {!chatroomIsLoading ? (
+                      <ChatMinimap
+                        messagesCount={messagePairs.length}
+                        messagePairs={messagePairs}
+                        onSelectMessage={scrollToMessagePair}
+                        currentlyVisibleIndex={currentlyVisibleMessageIndex}
+                        messageRefs={messageRefs}
+                        chatContainerRef={chatRef}
+                      />
+                    ) : null}
 
                     <div
                       className={cn(
