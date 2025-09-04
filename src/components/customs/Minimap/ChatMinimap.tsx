@@ -45,10 +45,17 @@ const ChatMinimap = ({
 
   const [bubbleTop, setBubbleTop] = useState(0);
   const bubbleRef = useRef<HTMLDivElement | null>(null);
+  const [addHitbox, setAddHitbox] = useState(true);
 
   const imageUrl = useMemo(() => {
     return getUserAvatar(user.profile_image, salinaToken.access_token);
   }, [user.profile_image, salinaToken.access_token]);
+
+  useEffect(() => {
+    if (messagesCount > 3) {
+      setAddHitbox(false);
+    }
+  }, [messagesCount]);
 
   useEffect(() => {
     if (minimapRef.current) {
@@ -147,7 +154,6 @@ const ChatMinimap = ({
       setBubbleTop(bubbletop);
     }
   }, [hoveredIndex]);
-
   const getArrowPosition = () => {
     if (hoveredIndex === null) return 20;
 
@@ -186,19 +192,7 @@ const ChatMinimap = ({
             return (
               <div
                 key={`minimap-segment-${messagePair?.user[0]?.id || index}`}
-                className={`absolute bottom-4 cursor-pointer rounded-full transition-all ${
-                  isHovered && selectedIndex !== index
-                    ? 'h-[4px] w-[16px] scale-105 bg-primary-500 opacity-80'
-                    : ''
-                } ${
-                  selectedIndex === index
-                    ? 'h-[4px] w-[16px] scale-110 bg-primary-500 opacity-100 shadow-sm'
-                    : ''
-                } ${
-                  !isHovered && selectedIndex !== index
-                    ? 'h-[4px] w-[8px] bg-[#B9B9B9] opacity-80'
-                    : ''
-                }`}
+                className="absolute cursor-pointer rounded-full transition-all"
                 style={{
                   top: `${position.top}px`,
                 }}
@@ -221,7 +215,27 @@ const ChatMinimap = ({
                 onMouseEnter={() => setHoveredIndex(index)}
                 onMouseLeave={() => setHoveredIndex(null)}
                 aria-label={`Navigate to message ${index + 1}`}
-              />
+              >
+                <div
+                  className={`${addHitbox ? 'm-[-20px] bg-opacity-0 p-[20px]' : ''}`}
+                >
+                  <div
+                    className={`${
+                      isHovered && selectedIndex !== index
+                        ? 'h-[4px] w-[16px] scale-105 bg-primary-500 opacity-80'
+                        : ''
+                    } ${
+                      selectedIndex === index
+                        ? 'h-[4px] w-[16px] scale-110 bg-primary-500 opacity-100 shadow-sm'
+                        : ''
+                    } ${
+                      !isHovered && selectedIndex !== index
+                        ? 'h-[4px] w-[8px] bg-[#B9B9B9] opacity-80'
+                        : ''
+                    }`}
+                  />
+                </div>
+              </div>
             );
           });
         })()}
@@ -230,7 +244,7 @@ const ChatMinimap = ({
       {hoveredIndex !== null && messagePairs[hoveredIndex] && (
         <div
           ref={bubbleRef}
-          className="absolute left-10 z-10 w-[436px] rounded-md bg-message-preview-minimap p-2 text-sm shadow-lg"
+          className="bg-message-preview-minimap absolute left-10 z-10 w-[436px] rounded-md p-2 text-sm shadow-lg"
           // to position chat bubble in alignment with the map
           style={{
             top: `${bubbleTop}px`,
@@ -308,7 +322,7 @@ const ChatMinimap = ({
             }}
           >
             <div
-              className="h-0 w-0 border-y-8 border-r-8 border-y-transparent border-r-message-preview-minimap"
+              className="border-r-message-preview-minimap h-0 w-0 border-y-8 border-r-8 border-y-transparent"
               // style={{
               //   borderRightColor: 'rgb(var(--color-message-preview-minimap))',
               // }}
