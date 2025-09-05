@@ -176,7 +176,7 @@ const ChatMinimap = ({
     // Sticky Minimap
     <div
       ref={minimapRef}
-      className="left-50 fixed top-0 z-50 flex h-screen w-16 flex-col items-center"
+      className="left-50 fixed top-0 z-50 flex hidden h-screen w-16 flex-col items-center"
     >
       {/* Minimap segments */}
       <div className="relative h-full w-12 overflow-hidden rounded-sm">
