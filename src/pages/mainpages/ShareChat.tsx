@@ -1,10 +1,11 @@
+/* eslint-disable react/no-array-index-key */
 /* eslint-disable no-underscore-dangle */
-import { z } from 'zod';
 import { AnimatedLoader } from '@/components/customs/AnimatedLoader/AnimatedLoader';
 import AgentSelected from '@/components/customs/Chat/AgentSelected';
 import BotChat from '@/components/customs/Chat/BotChat';
 import SourceCard from '@/components/customs/Chat/SourceCard';
 import UserChat from '@/components/customs/Chat/UserChat';
+import ErrorPage from '@/components/customs/Errors/ErrorPage';
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
@@ -13,7 +14,13 @@ import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { getInitials } from '@/lib/helpers/getInitials';
 import { toTitleCase } from '@/lib/helpers/toTitleCase';
-import { IContinueChatRequestPayload } from '@/lib/typings/IBebotChatHistory';
+import {
+  FileItem,
+  IContinueChatRequestPayload,
+} from '@/lib/typings/IBebotChatHistory';
+import { IUser } from '@/lib/typings/IUser';
+import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { scrapedLinkSchema } from '@/schema/bebot';
 import '@/styles/scrollbar.css';
@@ -24,9 +31,7 @@ import { GrAdd, GrLinkNext } from 'react-icons/gr';
 import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
 import { Link, useSearchParams } from 'react-router-dom';
-import { IUser } from '@/lib/typings/IUser';
-import { cn } from '@/lib/utils';
-import ErrorPage from '@/components/customs/Errors/ErrorPage';
+import { z } from 'zod';
 import Login from '../auths/Login';
 
 interface SalinaUser {
@@ -56,11 +61,14 @@ const ShareChat = () => {
   });
   const chatRef = useRef<HTMLDivElement>(null);
 
+  const { theme } = useTheme();
+
   // Get shared chat history
   const {
     data: sharedHistory,
     isLoading,
     fetchNextPage,
+    isFetchingNextPage,
     hasNextPage,
     error: sharedHistoryError,
   } = getSharedChat({
@@ -140,7 +148,7 @@ const ShareChat = () => {
           if (chatRef && chatRef.current) {
             chatRef.current.scrollTop = chatRef.current.scrollHeight - 10;
           }
-        }, 0);
+        }, 500);
       }
     }
   }, [bottomInview, chatRef, fetchNextPage, hasNextPage]);
@@ -155,9 +163,14 @@ const ShareChat = () => {
     }
   }, [chatRef, isContinueLoading]);
 
-  if (isLoading) {
+  if (isLoading && !isFetchingNextPage) {
     return (
-      <div className="h-[91dvh] w-screen -mt-20 flex justify-center items-center bg-background-main rounded-lg">
+      <div
+        className={cn(
+          '-mt-20 flex h-[91dvh] w-screen items-center justify-center rounded-lg bg-background-main',
+          !getCurrentUser()?.token && 'mt-0 h-screen',
+        )}
+      >
         <AnimatedLoader
           className="!me-0 aspect-square text-text-paragraph"
           height={25}
@@ -169,7 +182,7 @@ const ShareChat = () => {
 
   if (isWaitingContinueChat) {
     return (
-      <div className="h-[91dvh] w-screen -mt-20 flex justify-center items-center bg-background-main rounded-lg" />
+      <div className="-mt-20 flex h-[91dvh] w-screen items-center justify-center rounded-lg bg-background-main" />
     );
   }
 
@@ -178,79 +191,114 @@ const ShareChat = () => {
   }
 
   return (
-    <div className="relative flex justify-center w-full bg-background-main rounded-lg h-[91dvh]">
+    <div
+      className={cn(
+        'relative flex h-[91dvh] w-full justify-center rounded-lg bg-background-main',
+        !getCurrentUser()?.token && 'h-screen',
+      )}
+    >
       <div
         className={cn(
-          'w-full rounded-md justify-center flex overflow-x-hidden h-[calc(100vh-150px)] px-4 2xl:px-[400px] pt-3 scrollbar',
+          'scrollbar flex h-[calc(100vh-95px)] w-full justify-center overflow-x-hidden rounded-md px-4 py-3 2xl:px-[400px]',
           !getCurrentUser()?.token &&
-            'h-[calc(100vh-150px)] px-8 2xl:ml-16 md:px-0',
+            'h-[calc(100vh-135px)] px-8 md:px-0 2xl:ml-16',
           showPdfViewer && '2xl:px-[100px]',
         )}
         ref={chatRef}
       >
-        <div className="w-full h-full max-w-[40rem] flex flex-col">
+        <div className="flex h-full w-full max-w-[40rem] flex-col gap-12">
           {chatHistory.length > 0 &&
-            chatHistory.map((message, index) => (
-              <div ref={index === chatHistory.length - 1 ? bottomRef : null}>
-                {message.role === 'user' ? (
-                  <div>
-                    {isLoading ? (
-                      <AnimatedLoader className="text-text-paragraph" />
-                    ) : (
-                      <UserChat
-                        isLoading={isLoading}
-                        message={message.content}
+            (() => {
+              // group to pairs (user + assistant)
+              const messagePairs: Array<typeof chatHistory> = [];
+              for (let i = 0; i < chatHistory.length; i += 2) {
+                const pair = chatHistory.slice(i, i + 2);
+                messagePairs.push(pair);
+              }
+
+              return messagePairs.map((pair, pairIndex) => (
+                <div key={`pair-${pairIndex}`} className="space-y-6">
+                  {pair.map((message, messageIndex) => {
+                    const globalIndex = pairIndex * 2 + messageIndex;
+                    return (
+                      <div
                         key={message._id}
-                        id={message._id}
-                        file={
-                          message.files && message.files.length > 0
-                            ? message.files
-                            : undefined
+                        ref={
+                          globalIndex === chatHistory.length - 1
+                            ? bottomRef
+                            : null
                         }
-                      />
-                    )}
-                  </div>
-                ) : (
-                  <BotChat
-                    id={message._id}
-                    message={message.content.replace(/~/g, '')}
-                    key={message._id}
-                    suggestedReplies={message.suggested_replies}
-                    imageUrl={message.image_url || ''}
-                    imageErrorMsg={message.error_message || ''}
-                    scrapedLinks={
-                      message.scraped_links && message.scraped_links.length > 0
-                        ? message.scraped_links
-                        : undefined
-                    }
-                    sourceContent={message.sources}
-                  />
-                )}
-                <div className="w-full">
-                  {message.is_agent_selected &&
-                    message.agent_name &&
-                    message.agent_name.length > 0 && (
-                      <div className="w-full mb-4 ml-4 md:ml-0 md:mb-0">
-                        <AgentSelected
-                          agentName={
-                            message.agent_name as Array<string | string[]>
-                          }
-                        />
+                      >
+                        {message.role === 'user' ? (
+                          <div>
+                            {isLoading ? (
+                              <AnimatedLoader className="text-text-paragraph" />
+                            ) : (
+                              <UserChat
+                                isLoading={isLoading}
+                                message={message.content}
+                                key={message._id}
+                                id={message._id}
+                                file={
+                                  message.files &&
+                                  message.files.length > 0 &&
+                                  message.files[0]
+                                    ? [
+                                        {
+                                          ...message.files[0],
+                                          status: 'Done',
+                                        } as FileItem,
+                                      ]
+                                    : undefined
+                                }
+                              />
+                            )}
+                          </div>
+                        ) : (
+                          <BotChat
+                            id={message._id}
+                            message={message.content.replace(/~/g, '')}
+                            key={message._id}
+                            suggestedReplies={message.suggested_replies}
+                            imageUrl={message.image_url || ''}
+                            imageErrorMsg={message.error_message || ''}
+                            scrapedLinks={
+                              message.scraped_links &&
+                              message.scraped_links.length > 0
+                                ? message.scraped_links
+                                : undefined
+                            }
+                            sourceContent={message.sources}
+                            createdDate={message.date_created}
+                          />
+                        )}
+                        <div className="w-full">
+                          {message.is_agent_selected &&
+                            message.agent_name &&
+                            message.agent_name.length > 0 && (
+                              <div className="mb-4 ml-4 w-full md:mb-0 md:ml-0">
+                                <AgentSelected
+                                  agentName={
+                                    message.agent_name as Array<
+                                      string | string[]
+                                    >
+                                  }
+                                />
+                              </div>
+                            )}
+                        </div>
                       </div>
-                    )}
+                    );
+                  })}
                 </div>
-              </div>
-            ))}
+              ));
+            })()}
         </div>
-        {isLoading && (
-          <div ref={bottomRef}>
-            <AnimatedLoader className="text-text-paragraph" />
-          </div>
-        )}
+
         {openSourceModal && (
           <Modal
             open={openSourceModal}
-            className="w-[35rem] h-fit p-4"
+            className="h-fit w-[35rem] p-4"
             onClose={() => setOpenSourceModal(false)}
             children={
               <div className="flex flex-col">
@@ -266,7 +314,7 @@ const ShareChat = () => {
                             {ellipseText(item.title, 25)}
                           </span>
                           <div className="flex items-center justify-start gap-1">
-                            <Avatar className="w-4 h-4">
+                            <Avatar className="h-4 w-4">
                               <AvatarImage
                                 asChild
                                 src={`https://www.google.com/s2/favicons?sz=128&domain=${item.source}`}
@@ -276,7 +324,7 @@ const ShareChat = () => {
                                   alt=""
                                 />
                               </AvatarImage>
-                              <AvatarFallback className="flex items-center justify-center w-full bg-white border">
+                              <AvatarFallback className="flex w-full items-center justify-center border bg-white">
                                 {getInitials(item.source)}
                               </AvatarFallback>
                             </Avatar>
@@ -293,9 +341,16 @@ const ShareChat = () => {
             }
           />
         )}
+
         {!isLoading && (
-          <div className="fixed bottom-0 flex justify-center w-screen">
-            <div className="flex w-[40rem] justify-between gap-3 p-6">
+          <div
+            className={cn(
+              'fixed bottom-4 z-[5] w-full max-w-[42.2rem] rounded-lg p-[18px] shadow-shareChat',
+              theme === 'light' ? 'bg-[#F7F7F7]' : 'bg-nav-main',
+              !getCurrentUser()?.token && 'bottom-2',
+            )}
+          >
+            <div className="flex w-full justify-between gap-3">
               <Button
                 id="continue-chat-button-sharechat"
                 loading={isContinueLoading}
@@ -315,6 +370,7 @@ const ShareChat = () => {
               </Button>
               <Button
                 id="new-chat-button-sharechat"
+                disabled={isContinueLoading}
                 onClick={() => {
                   if (getCurrentUser()?.is_user_verified) {
                     window.location.href = MAIN_ROUTES.HOME;
@@ -327,7 +383,7 @@ const ShareChat = () => {
                     setIsNewChatClicked(true);
                   }
                 }}
-                className="bg-white shadow-none border-2 border-[#E2E8F0] text-black w-[8rem] hover:bg-slate-100"
+                className="w-full border-2 border-[#E2E8F0] bg-white text-black shadow-none hover:bg-slate-100"
               >
                 <p className="flex items-center justify-center gap-2 font-semibold">
                   <GrAdd /> New Chat

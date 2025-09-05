@@ -6,6 +6,8 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable import/no-extraneous-dependencies */
 import { Divider } from '@/components/customs/Divider/Divider';
+import Password from '@/components/customs/FormFields/Password';
+import ValidationError from '@/components/customs/FormFields/ValidationError';
 import Heading from '@/components/customs/Typography/Heading';
 import SubHeading from '@/components/customs/Typography/SubHeading';
 import { Button, Checkbox, Input } from '@/components/ui';
@@ -13,13 +15,11 @@ import { useToast } from '@/components/ui/use-toast';
 import { googleService } from '@/dataServices/auth/google';
 import { loginService } from '@/dataServices/auth/login';
 import { registerService } from '@/dataServices/auth/register';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import {
   extractServerErrorMessage,
   isObjectTrue,
 } from '@/lib/helpers/stringHelpers';
-import Password from '@/components/customs/FormFields/Password';
-import ValidationError from '@/components/customs/FormFields/ValidationError';
-import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { authLang } from '@/lib/lang/authLang';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -60,7 +60,8 @@ const Login = ({ type }: Props) => {
   const { isNewChatClicked, setIsNewChatInAgentClicked } = shareStore();
   const location = useLocation();
   const { continueChat } = chatHistoryService();
-  const { mutateAsync: mutateContinueChat } = useMutation(continueChat);
+  const { mutateAsync: mutateContinueChat, isLoading: isContinueChatLoading } =
+    useMutation(continueChat);
   const { pathname } = location;
   const isShared = pathname.includes('shared');
 
@@ -323,11 +324,11 @@ const Login = ({ type }: Props) => {
   return (
     <div
       className={cn(
-        'rounded-md bg-card-main shadow-md w-[25rem] h-auto p-[1.563rem] select-none',
+        'h-auto w-[25rem] select-none rounded-md bg-card-main p-[1.563rem] shadow-md',
         isShared && 'shadow-none',
       )}
     >
-      <div className="flex flex-col items-center justify-center gap-2 mb-4 w-full">
+      <div className="mb-4 flex w-full flex-col items-center justify-center gap-2">
         <Heading className="font-bold text-text-paragraph" level={4}>
           {authLang.login.heading}
         </Heading>
@@ -337,7 +338,7 @@ const Login = ({ type }: Props) => {
       </div>
 
       <form ref={formRef} onChange={debounceHandler} onSubmit={handleLogin}>
-        <div className="w-full mb-4">
+        <div className="mb-4 w-full">
           <Input
             className="bg-input-and-foreground-main text-text-paragraph"
             id="email"
@@ -370,13 +371,13 @@ const Login = ({ type }: Props) => {
             />
             <label
               htmlFor="remember"
-              className="text-sm text-text-paragraph font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+              className="cursor-pointer text-sm font-medium leading-none text-text-paragraph peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
             >
               {authLang.login.remember}
             </label>
           </div>
           <Link to={AUTH_ROUTES.FORGOT}>
-            <span className="text-sm text-text-paragraph cursor-pointer font-semibold">
+            <span className="cursor-pointer text-sm font-semibold text-text-paragraph">
               {authLang.login.forgotPass}
             </span>
           </Link>
@@ -385,10 +386,12 @@ const Login = ({ type }: Props) => {
         <Button
           id="login-button"
           variant="secondary"
-          loading={isLoading}
-          disabled={isObjectTrue(validate) || isLoading}
+          loading={isLoading || isContinueChatLoading}
+          disabled={
+            isObjectTrue(validate) || isLoading || isContinueChatLoading
+          }
           className={cn(
-            'w-full px-4 py-1 my-3 h-8 bg-text-main hover:bg-text-main/80 text-background-main',
+            'my-3 h-8 w-full bg-text-main px-4 py-1 text-background-main hover:bg-text-main/80',
             !isObjectTrue(validate) &&
               theme !== 'light' &&
               'bg-accent-main text-white',
@@ -397,17 +400,17 @@ const Login = ({ type }: Props) => {
           {authLang.login.type}
         </Button>
       </form>
-      <p className="text-xs text-text-paragraph text-center mx-5">
+      <p className="mx-5 text-center text-xs text-text-paragraph">
         {authLang.login.agreement}{' '}
         <span
-          className="text-primary-500 font-bold cursor-pointer"
+          className="cursor-pointer font-bold text-primary-500"
           onClick={() => navigate(`${PUBLIC_ROUTES.TERMS_OF_SERVICE}`)}
         >
           {authLang.register.termsService}
         </span>{' '}
         and{' '}
         <span
-          className="text-primary-500 font-bold cursor-pointer"
+          className="cursor-pointer font-bold text-primary-500"
           onClick={() => navigate(`${PUBLIC_ROUTES.PRIVACY_POLICY}`)}
         >
           {authLang.register.privacy}
@@ -417,7 +420,7 @@ const Login = ({ type }: Props) => {
         id="login-button-google"
         variant="outline"
         disabled={isRegisterLoading || isLoading}
-        className="w-full px-4 py-1 h-8 mb-1 mt-3 border border-solid border-stroke-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph/80"
+        className="mb-1 mt-3 h-8 w-full border border-solid border-stroke-main px-4 py-1 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph/80"
         onClick={async () => {
           handleOnSignInWithGoogle();
         }}
@@ -434,9 +437,9 @@ const Login = ({ type }: Props) => {
         id="register-button-login"
         variant="outline"
         className={cn(
-          'w-full px-4 py-1 h-8 font-semibold text-sm mt-3 bg-text-main hover:bg-text-main/80 text-background-main',
+          'mt-3 h-8 w-full bg-text-main px-4 py-1 text-sm font-semibold text-background-main hover:bg-text-main/80',
           theme === 'light' &&
-            'bg-transparent hover:bg-hover-main text-text-paragraph',
+            'bg-transparent text-text-paragraph hover:bg-hover-main',
         )}
         onClick={() => {
           if (isShared) {

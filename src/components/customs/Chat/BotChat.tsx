@@ -1032,38 +1032,41 @@ const BotChat = ({
                 />
               </div>
 
-              {!isBotTyping &&
-                message !== '' &&
-                handleDeleteChat &&
-                handleChatFeedback &&
-                !isShare &&
-                !isRequestPending && (
-                  <MessageActions
-                    className="items-start justify-start"
-                    handleDeleteChat={handleDeleteChat}
-                    chatId={id}
-                    innerText={message}
-                    isAssistant
-                    feedback={feedback}
-                    handleChatFeedback={handleChatFeedback}
-                    index={index}
-                    isSummary={isSummary}
-                    isLoadingFeedback={
-                      isLoadingFeedback && updatingChatId === id
-                    }
-                    isDeleting={isDeleting}
-                    messagePair={messagePair}
-                  />
+              <div className="mt-4 flex items-center gap-4">
+                {!isBotTyping &&
+                  message !== '' &&
+                  handleDeleteChat &&
+                  handleChatFeedback &&
+                  !isShare &&
+                  !isRequestPending && (
+                    <MessageActions
+                      className="items-start justify-start"
+                      handleDeleteChat={handleDeleteChat}
+                      chatId={id}
+                      innerText={message}
+                      isAssistant
+                      feedback={feedback}
+                      handleChatFeedback={handleChatFeedback}
+                      index={index}
+                      isSummary={isSummary}
+                      isLoadingFeedback={
+                        isLoadingFeedback && updatingChatId === id
+                      }
+                      isDeleting={isDeleting}
+                      messagePair={messagePair}
+                    />
+                  )}
+
+                {!isBotTyping && (
+                  <span className="text-small text-left">
+                    {duration > 7
+                      ? DateTime.fromISO(createdDate || '')
+                          .plus({ hour: 8 })
+                          .toLocaleString()
+                      : relativeDateCreated}
+                  </span>
                 )}
-              {!isBotTyping && (
-                <span className="text-small text-left">
-                  {duration > 7
-                    ? DateTime.fromISO(createdDate || '')
-                        .plus({ hour: 8 })
-                        .toLocaleString()
-                    : relativeDateCreated}
-                </span>
-              )}
+              </div>
 
               {isLastMessage &&
                 isChatStoreBotTyping &&

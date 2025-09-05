@@ -183,6 +183,7 @@ module.exports = {
         -0.2px 36.7px 29.7px -4.6px hsl(var(--shadow-color) / 0.15)`,
         messageBar: `0px 185px 52px 0px rgb(var(--color-shadow-main) / 0.00), 0px 119px 47px 0px rgb(var(--color-shadow-main) / 0.00), 0px 67px 40px 0px rgb(var(--color-shadow-main) / 0.01), 0px 30px 30px 0px rgb(var(--color-shadow-main) / 0.02), 0px 7px 16px 0px rgb(var(--color-shadow-main) / 0.02)`,
         messageBarFocused: `0px 31px 9px 0px rgb(var(--color-shadow-main) / 0.00), 0px 20px 8px 0px rgb(var(--color-shadow-main) / 0.01), 0px 11px 7px 0px rgb(var(--color-shadow-main) / 0.02), 0px 5px 5px 0px rgb(var(--color-shadow-main) / 0.03), 0px 1px 3px 0px rgb(var(--color-shadow-main) / 0.04)`,
+        shareChat: `0 31px 9px 0 rgba(0, 0, 0, 0.00), 0 20px 8px 0 rgba(0, 0, 0, 0.01), 0 11px 7px 0 rgba(0, 0, 0, 0.02), 0 5px 5px 0 rgba(0, 0, 0, 0.03), 0 1px 3px 0 rgba(0, 0, 0, 0.04)`,
       },
 
       screens: {

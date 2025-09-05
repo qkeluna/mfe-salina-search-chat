@@ -118,7 +118,7 @@ const UserChat = ({
 
       <div
         className={cn(
-          'flex w-fit items-start gap-[10px] rounded-lg bg-single-folder px-3 py-4',
+          'flex w-fit items-start gap-[10px] rounded-lg bg-single-folder px-[18px] py-4',
           !showUserCard && 'bg-transparent',
         )}
       >
@@ -126,7 +126,7 @@ const UserChat = ({
           <Avatar className="!border-0">
             <AvatarImage src={imageUrl} alt="user" />
             <AvatarFallback>
-              <Icon.ProfileAvatar className="w-8" />
+              <Icon.ProfileAvatar className="w-full" />
             </AvatarFallback>
           </Avatar>
         )}
@@ -307,32 +307,34 @@ const UserChat = ({
               )
             )}
 
-            {handleChatFeedback && handleDeleteChat && !isShare && !file && (
-              <MessageActions
-                className="items-start justify-start"
-                handleDeleteChat={handleDeleteChat}
-                chatId={id}
-                innerText={currentRef?.current?.innerText}
-                isAssistant={false}
-                feedback={feedback}
-                handleChatFeedback={handleChatFeedback}
-                isLoadingFeedback={isLoadingFeedback}
-                index={pairIndex ? pairIndex - 1 : 0}
-                isBotTyping={isBotTyping}
-                isDeleting={isDeleting}
-                messagePair={messagePair}
-              />
-            )}
+            <div className="mt-4 flex items-center gap-4">
+              {handleChatFeedback && handleDeleteChat && !isShare && !file && (
+                <MessageActions
+                  className="items-start justify-start"
+                  handleDeleteChat={handleDeleteChat}
+                  chatId={id}
+                  innerText={currentRef?.current?.innerText}
+                  isAssistant={false}
+                  feedback={feedback}
+                  handleChatFeedback={handleChatFeedback}
+                  isLoadingFeedback={isLoadingFeedback}
+                  index={pairIndex ? pairIndex - 1 : 0}
+                  isBotTyping={isBotTyping}
+                  isDeleting={isDeleting}
+                  messagePair={messagePair}
+                />
+              )}
 
-            {!isLoading && (
-              <span className="text-left text-xxs text-placeholder-dark">
-                {duration > 7
-                  ? DateTime.fromISO(createdDate || '')
-                      .plus({ hour: 8 })
-                      .toLocaleString()
-                  : relativeDateCreated}
-              </span>
-            )}
+              {!isLoading && (
+                <p className="text-left text-xxs text-placeholder-dark">
+                  {duration > 7
+                    ? DateTime.fromISO(createdDate || '')
+                        .plus({ hour: 8 })
+                        .toLocaleString()
+                    : relativeDateCreated}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>

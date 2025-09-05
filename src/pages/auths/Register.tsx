@@ -336,11 +336,11 @@ const Register = ({ type }: Props) => {
   return (
     <div
       className={cn(
-        'rounded-md bg-card-main shadow-md w-[25rem] h-auto p-[1.563rem] select-none',
+        'h-auto w-[25rem] select-none rounded-md bg-card-main p-[1.563rem] shadow-md',
         isShared && 'shadow-none',
       )}
     >
-      <div className="flex flex-col items-center justify-center gap-2 mb-4">
+      <div className="mb-4 flex flex-col items-center justify-center gap-2">
         <Heading className="font-bold text-text-paragraph" level={4}>
           {authLang.register.heading}
         </Heading>
@@ -353,8 +353,8 @@ const Register = ({ type }: Props) => {
         onChange={debounceHandler}
         onSubmit={(e) => handleRegister(e)}
       >
-        <div className="w-full mb-4">
-          <div className="hidden mb-3">
+        <div className="mb-4 w-full">
+          <div className="mb-3 hidden">
             <Input
               id="honeypot"
               name="honeypot"
@@ -391,7 +391,7 @@ const Register = ({ type }: Props) => {
           id="register-button"
           variant="secondary"
           disabled={isLoading || !areAllFieldsValid(validate)}
-          className="w-full h-8 px-4 py-1 my-3 bg-text-main hover:bg-text-main/80 text-background-main"
+          className="my-3 h-8 w-full bg-text-main px-4 py-1 text-background-main hover:bg-text-main/80"
           icon={
             <div className={isLoading ? '' : 'hidden'}>
               <AnimatedLoader />
@@ -402,17 +402,17 @@ const Register = ({ type }: Props) => {
           Create account
         </Button>
       </form>
-      <p className="mt-3 text-xs text-center text-text-paragraph">
+      <p className="mt-3 text-center text-xs text-text-paragraph">
         {authLang.register.agreement}{' '}
         <span
-          className="font-bold cursor-pointer text-primary-500"
+          className="cursor-pointer font-bold text-primary-500"
           onClick={() => navigate(`${PUBLIC_ROUTES.TERMS_OF_SERVICE}`)}
         >
           {authLang.register.termsService}
         </span>{' '}
         and{' '}
         <span
-          className="font-bold cursor-pointer text-primary-500"
+          className="cursor-pointer font-bold text-primary-500"
           onClick={() => navigate(`${PUBLIC_ROUTES.PRIVACY_POLICY}`)}
         >
           {authLang.register.privacy}
@@ -423,7 +423,7 @@ const Register = ({ type }: Props) => {
         id="continue-button-google"
         variant="outline"
         disabled={isLoginLoading || isLoading}
-        className="w-full px-4 py-1 h-8 mb-1 mt-3 border border-solid border-stroke-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph/80"
+        className="mb-1 mt-3 h-8 w-full border border-solid border-stroke-main px-4 py-1 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph/80"
         onClick={() => handleOnSignInWithGoogle()}
       >
         <div className="flex items-center justify-center gap-2">
@@ -449,9 +449,9 @@ const Register = ({ type }: Props) => {
           }
         }}
         className={cn(
-          'w-full px-4 py-1 mb-2 mt-3 h-8 bg-text-main hover:bg-text-main/80 text-background-main',
+          'mb-2 mt-3 h-8 w-full bg-text-main px-4 py-1 text-background-main hover:bg-text-main/80',
           theme === 'light' &&
-            'bg-transparent hover:bg-hover-main text-text-paragraph',
+            'bg-transparent text-text-paragraph hover:bg-hover-main',
         )}
       >
         {authLang.accountExist}

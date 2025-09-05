@@ -1,11 +1,10 @@
 /* eslint-disable no-return-assign */
 import Icon from '@/assets/icons/Icon';
-// import Logo from '@/assets/New Unified-Logo.svg';
 import NotificationBanner from '@/components/customs/Banner/NotificationBanner';
 import { Button } from '@/components/ui';
 import { ModeToggle } from '@/components/ui/mode-toggle';
-import { useTheme } from '@/providers/ThemeProvider';
 import { Toaster } from '@/components/ui/toaster';
+import { useGeoInfo } from '@/hooks/useGeoInfo';
 import { authLang } from '@/lib/lang/authLang';
 import { ILayout } from '@/lib/typings/ILayout';
 import { cn } from '@/lib/utils';
@@ -13,7 +12,6 @@ import { AUTH_ROUTES, PUBLIC_ROUTES } from '@/routings/publicRoutes';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useGeoInfo } from '@/hooks/useGeoInfo';
 
 const PublicLayout = ({ className, children }: ILayout) => {
   const { pathname } = useLocation();
@@ -24,7 +22,6 @@ const PublicLayout = ({ className, children }: ILayout) => {
 
   const { logsParameter, setLogsParameter } = useLogStore();
   const geoInfo = useGeoInfo();
-  const { theme } = useTheme();
 
   const shared = 'h-full overflow-hidden m-0 w-full';
 
@@ -56,10 +53,10 @@ const PublicLayout = ({ className, children }: ILayout) => {
 
           {/* Navigation section */}
           {!isOAuth && (
-            <nav className="h-14 px-8 flex items-center justify-between border-0 border-b border-solid border-stroke-public-nav bg-background-main">
+            <nav className="flex h-14 items-center justify-between border-0 border-b border-solid border-stroke-public-nav bg-input-field px-8">
               <Button
                 variant="ghost"
-                className="flex justify-center items-center hover:bg-transparent"
+                className="flex items-center justify-center p-0 hover:bg-transparent"
                 onClick={() => (window.location.href = AUTH_ROUTES.LOGIN)}
               >
                 {/* <img src={Logo} alt="unified-salina-logo" className="w-36" /> */}
@@ -68,42 +65,15 @@ const PublicLayout = ({ className, children }: ILayout) => {
                   className="text-text-main"
                 />
               </Button>
-              <div className="flex items-center justify-end gap-2">
-                {pathname.includes('login') ? (
-                  <Button
-                    id="register-button-main"
-                    className={cn(
-                      'px-4 py-1',
-                      // window.location.href.includes('ai-beta') && 'hidden',
-                    )}
-                    size="sm"
-                    onClick={() =>
-                      (window.location.href = AUTH_ROUTES.REGISTER)
-                    }
-                  >
-                    {authLang.register.type}
-                  </Button>
-                ) : (
-                  <div className="flex items-center justify-end gap-2">
-                    <span
-                      className={cn(
-                        'text-sm font-medium text-text-paragraph hidden sm:block',
-                        theme === 'light' && 'text-[#0F172A]',
-                      )}
-                    >
-                      {authLang.accountExist.replace(' Login', '')}
-                    </span>
-                    <Button
-                      id="login-button-main"
-                      className="px-4 py-1"
-                      size="sm"
-                      // onClick={() => navigate(AUTH_ROUTES.LOGIN)}
-                      onClick={() => (window.location.href = AUTH_ROUTES.LOGIN)}
-                    >
-                      {authLang.login.type}
-                    </Button>
-                  </div>
-                )}
+              <div className="relative flex items-center justify-end gap-5">
+                <Button
+                  id="register-button-main"
+                  className="px-4 py-1"
+                  size="sm"
+                  onClick={() => (window.location.href = AUTH_ROUTES.REGISTER)}
+                >
+                  {authLang.register.type}
+                </Button>
 
                 {/* Toggle Dark Mode Button */}
                 <ModeToggle />
@@ -114,7 +84,7 @@ const PublicLayout = ({ className, children }: ILayout) => {
           {/* Contents */}
           <div
             className={cn(
-              'bg-input-custom-textarea w-full h-[calc(100vh-56px)] overflow-hidden flex items-center justify-center',
+              'flex h-[calc(100vh-56px)] w-full items-center justify-center overflow-hidden bg-input-custom-textarea',
               handleClassName(),
             )}
           >

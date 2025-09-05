@@ -1,13 +1,13 @@
 /* eslint-disable react/no-array-index-key */
 import Icon from '@/assets/icons/Icon';
-import { CheckCircledIcon } from '@radix-ui/react-icons';
 import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { CheckCircledIcon } from '@radix-ui/react-icons';
+import { processDoneKeywords, processGeneratingKeywords } from '../constants';
 import { ActivityItem } from '../typings/IBebotChatHistory';
 import { containsKeywords } from './boolHelpers';
-import { processDoneKeywords, processGeneratingKeywords } from '../constants';
-import { getInitials } from './getInitials';
 import { getFqdn, getImageUrl } from './getFqdn';
+import { getInitials } from './getInitials';
 
 interface RenderValueResult {
   elements?: JSX.Element[];
@@ -79,7 +79,7 @@ export const renderAvatar = (
           alt={`${website_name} favicon`}
         />
       </AvatarImage>
-      <AvatarFallback className="flex items-center justify-center w-full bg-white border">
+      <AvatarFallback className="flex w-full items-center justify-center border bg-background-main">
         {getInitials(website_name || '')}
       </AvatarFallback>
     </Avatar>

@@ -136,7 +136,7 @@ export const chatHistoryService = () => {
   const getSharedChatDao = async (payload: ISharedChatRequestPayload) => {
     const response = await GET<ISharedChatResponsePayload>({
       url: BEBOT.CHAT.SHARE.HISTORY(payload.share_id),
-      // params: payload,
+      params: payload,
     });
     return response.data;
   };
@@ -153,9 +153,9 @@ export const chatHistoryService = () => {
     return useInfiniteQuery<ISharedChatResponsePayload, Error>(
       ['shared_chat_history', payload],
       async ({ pageParam }: any) => {
-        const pagePayload = {
+        const pagePayload: ISharedChatRequestPayload = {
           ...payload,
-          page: pageParam,
+          page: pageParam || payload.page || 1,
         };
         const response = await getSharedChatDao(pagePayload);
 

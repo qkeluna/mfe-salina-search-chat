@@ -452,7 +452,7 @@ const ActivitySidebar = ({
   return (
     <div
       className={cn(
-        'scrollbar scrollbar-hide sticky top-0 my-4 w-[394px] space-y-4 overflow-y-auto bg-home-card px-6 py-10',
+        'scrollbar scrollbar-hide sticky top-0 my-6 w-[394px] space-y-4 overflow-y-auto bg-home-card px-6 py-10',
         isLastMessage && 'h-[calc(100vh-61px)]',
         inChatHistory && 'h-fit',
         inChatHistory && 'static w-full bg-transparent p-0',
