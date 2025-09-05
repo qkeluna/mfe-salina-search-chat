@@ -55,7 +55,7 @@ const NewChatBar = ({
   const { pathname } = useLocation();
   const isInDocumentTranslateAI =
     pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
-    pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI);
+    pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA);
 
   const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');

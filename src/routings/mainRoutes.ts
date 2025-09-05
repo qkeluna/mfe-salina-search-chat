@@ -16,7 +16,7 @@ export const MAIN_ROUTES = {
     VIEW: '/chats/document',
     CHAT: 'chat',
     TRANSLATE: 'translate',
-    MAKE_WITH_AI: 'makewithai',
+    MAKE_WITH_SALINA: 'makewithsalina',
   },
 
   CHAT_WITH_AGENTS: '/chat/agent',

@@ -251,7 +251,7 @@ const BotChat = ({
   const isInTranscriptView = pathname.includes('/transcriptions');
   const isInDocumentTranslateAI =
     pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
-    pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI);
+    pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA);
 
   const handleImageLoad = () => {
     setImageLoaded(true);

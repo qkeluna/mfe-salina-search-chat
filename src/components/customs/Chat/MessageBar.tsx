@@ -149,7 +149,7 @@ const MessageBar = ({
   const isInDocumentChatView = pathname.includes(MAIN_ROUTES.DOCUMENT.VIEW);
   const isInDocumentTranslateAI =
     pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
-    pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI);
+    pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA);
   const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
 
   const [searchParams] = useSearchParams();
@@ -652,13 +652,13 @@ const MessageBar = ({
   return (
     <div
       className={cn(
-        'flex items-center justify-center ml-0 md:ml-8',
+        'ml-0 flex items-center justify-center md:ml-8',
         isProjectWorkspace && 'md:ml-0',
       )}
     >
       <div
         className={cn(
-          'fixed p-4 pt-1 rounded-lg w-1/2 bg-card-main max-w-[725px] bottom-10 mr-[48px]',
+          'fixed bottom-10 mr-[48px] w-1/2 max-w-[725px] rounded-lg bg-card-main p-4 pt-1',
           isInDocumentChatView &&
             (showPdfViewer ||
               showAgentSidebar ||
@@ -670,21 +670,21 @@ const MessageBar = ({
             (showAgentSidebar || showFilesSidebar || showNotes) &&
             'mr-[28px]',
           (makewithairoute || isInSentenceRoute || isInDocumentTranslateAI) &&
-            '!w-full max-w-full !min-w-0 absolute md:mr-8 !bottom-0  mr-8 rounded-none bg-card-main left-0',
+            'absolute !bottom-0 left-0 mr-8 !w-full !min-w-0 max-w-full rounded-none bg-card-main md:mr-8',
           isPortrait && 'max-[770px]:mr-0',
-          hasFiles && 'bg-transparent bottom-7',
+          hasFiles && 'bottom-7 bg-transparent',
           isProjectWorkspace &&
-            'static bottom-auto left-auto w-full max-w-none mr-0',
+            'static bottom-auto left-auto mr-0 w-full max-w-none',
         )}
       >
         {hasFiles && (
           <div
             ref={containerRef}
-            className="relative flex items-center gap-2 px-2 mx-2 h-11 bg-message-bar-files rounded-t-md"
+            className="relative mx-2 flex h-11 items-center gap-2 rounded-t-md bg-message-bar-files px-2"
           >
             {shouldShowSummary ? (
               <div
-                className="flex px-2 py-1 duration-300 border rounded-md cursor-pointer bg-background-main border-stroke-card hover:bg-background-main/60"
+                className="flex cursor-pointer rounded-md border border-stroke-card bg-background-main px-2 py-1 duration-300 hover:bg-background-main/60"
                 onClick={() => {
                   setShowFilesSidebar(true);
                   setShowActivitySidebar(false);
@@ -719,16 +719,16 @@ const MessageBar = ({
 
         <div
           className={cn(
-            'flex flex-col justify-evenly w-full',
+            'flex w-full flex-col justify-evenly',
             hasFiles && 'bg-card-main px-4 pb-3 pt-1',
           )}
         >
-          <div className="relative flex items-center justify-center w-full gap-1 my-3">
+          <div className="relative my-3 flex w-full items-center justify-center gap-1">
             <TooltipWrapper content="Clear Context" side="bottom">
               <Button
                 data-testid="context-clear-button-chatroom"
                 id="context-clear-button-chatroom"
-                className="absolute p-0 transform -translate-y-1/2 bg-transparent hover:bg-transparent border-0 rounded-md top-1/2 md:p-2 left-3 md:left-2 w-fit"
+                className="absolute left-3 top-1/2 w-fit -translate-y-1/2 transform rounded-md border-0 bg-transparent p-0 hover:bg-transparent md:left-2 md:p-2"
                 variant="ghost"
                 loading={isClearingContext}
                 onClick={() => {
@@ -775,7 +775,7 @@ const MessageBar = ({
               rows={1}
               placeholder={homeLang.placeholders.searchBar}
               className={cn(
-                'bg-input-custom-textarea text-text-paragraph placeholder-placeholder-main max-h-[300px] p-4 !pr-[6.5rem] scrollbar !pl-12 rounded-md text-start w-full m-0 resize-none placeholder-opacity-30 focus:ring-0 focus-visible:ring-0 text-md md:text-sm',
+                'scrollbar text-md m-0 max-h-[300px] w-full resize-none rounded-md bg-input-custom-textarea p-4 !pl-12 !pr-[6.5rem] text-start text-text-paragraph placeholder-placeholder-main placeholder-opacity-30 focus:ring-0 focus-visible:ring-0 md:text-sm',
                 theme === 'light' && 'border border-solid border-stroke-main',
               )}
               style={{
@@ -943,7 +943,7 @@ const MessageBar = ({
               data-testid="send-button-chatroom"
               id="send-button-chatroom"
               className={cn(
-                'absolute transform top-1/2 -translate-y-1/2 bg-icon-main p-1 rounded-full md:p-2 right-5 md:right-[14px] border-0 transition-all duration-300 disabled:opacity-10',
+                'absolute right-5 top-1/2 -translate-y-1/2 transform rounded-full border-0 bg-icon-main p-1 transition-all duration-300 disabled:opacity-10 md:right-[14px] md:p-2',
               )}
               type="button"
               disabled={
@@ -1063,7 +1063,7 @@ const MessageBar = ({
               <Button
                 title={fileList[0].name}
                 variant="outline"
-                className="flex items-center h-6 gap-1 px-2 py-1 my-1 text-xs font-medium bg-background-main"
+                className="my-1 flex h-6 items-center gap-1 bg-background-main px-2 py-1 text-xs font-medium"
                 icon={
                   <Icon.CloseCircleOutlined
                     className="hover:fill-primary-500"
@@ -1094,8 +1094,8 @@ const MessageBar = ({
                 {ellipseText(fileList[0].name, 25)}
               </Button>
             )}
-            <div className="w-full flex flex-wrap md:flex-nowrap items-center justify-between gap-2 h-[2rem]">
-              <div className="flex items-center justify-start h-full gap-2">
+            <div className="flex h-[2rem] w-full flex-wrap items-center justify-between gap-2 md:flex-nowrap">
+              <div className="flex h-full items-center justify-start gap-2">
                 <ModelSelection />
 
                 <Popover>
@@ -1110,7 +1110,7 @@ const MessageBar = ({
                             : 'Salina Assistant'
                         }
                         variant="outline"
-                        className="text-xs font-medium h-full px-2.5 flex items-center gap-1 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:text-text-paragraph rounded-md hover:bg-hover-icon"
+                        className="focus:stroke-main flex h-full items-center gap-1 rounded-md border-stroke-main bg-input-and-foreground-main px-2.5 text-xs font-medium text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph"
                         icon={selectedSearchSource && selectedSearchSource.icon}
                         disabled={
                           !activeChatroomId ||
@@ -1161,7 +1161,7 @@ const MessageBar = ({
                   </TooltipWrapper>
                   <PopoverContent
                     className={cn(
-                      'p-4 w-auto',
+                      'w-auto p-4',
                       (makewithairoute ||
                         isInSentenceRoute ||
                         isInDocumentTranslateAI) &&
@@ -1182,7 +1182,7 @@ const MessageBar = ({
                           id="attachments-button-chatroom"
                           variant="outline"
                           icon={<FiX className="rotate-45" size={16} />}
-                          className="flex items-center h-full gap-1 px-2 py-1 text-xs font-medium rounded-md bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-icon hover:text-icon-main"
+                          className="focus:stroke-main flex h-full items-center gap-1 rounded-md border-stroke-main bg-input-and-foreground-main px-2 py-1 text-xs font-medium text-text-paragraph hover:bg-hover-icon hover:text-icon-main"
                           disabled={
                             isLoading ||
                             isBotTyping ||
@@ -1212,7 +1212,7 @@ const MessageBar = ({
                           handleVideoControls({ playVideo: false });
                         }}
                         disabled={fileList.length >= 3 || !!generateImage}
-                        className="gap-2 cursor-pointer"
+                        className="cursor-pointer gap-2"
                       >
                         <Icon.Folder2 className="size-5" />
                         {homeLang.searchBar.myFilesLabel}
@@ -1222,7 +1222,7 @@ const MessageBar = ({
                         id="add-file-button-chatroom"
                         onClick={() => setUploadFileModalOpen(true)}
                         disabled={fileList.length >= 3 || !!generateImage}
-                        className="gap-2 cursor-pointer"
+                        className="cursor-pointer gap-2"
                       >
                         <Icon.File
                           width={20}
@@ -1249,7 +1249,7 @@ const MessageBar = ({
                             modalClass: 'w-full max-w-[570px]',
                           });
                         }}
-                        className="gap-2 cursor-pointer"
+                        className="cursor-pointer gap-2"
                       >
                         <Icon.Playlist width={20} height={20} color="#050505" />
                         {homeLang.searchBar.videoLabel}
@@ -1266,7 +1266,7 @@ const MessageBar = ({
                       variant="outline"
                       icon={<Icon.Astronaut className="h-full" />}
                       className={cn(
-                        'text-xs font-medium h-full px-2 py-1 flex items-center gap-1 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-icon hover:text-icon-main',
+                        'focus:stroke-main flex h-full items-center gap-1 rounded-md border-stroke-main bg-input-and-foreground-main px-2 py-1 text-xs font-medium text-text-paragraph hover:bg-hover-icon hover:text-icon-main',
                         (makewithairoute ||
                           isInSentenceRoute ||
                           isInDocumentTranslateAI ||
@@ -1317,18 +1317,18 @@ const MessageBar = ({
                       }}
                     />
                   </HoverCardTrigger>
-                  <HoverCardContent className="px-2 py-1 w-fit" align="center">
+                  <HoverCardContent className="w-fit px-2 py-1" align="center">
                     <p>Select Agent</p>
                   </HoverCardContent>
                 </HoverCard>
               </div>
 
-              <div className="flex items-center justify-end h-full gap-2 pl-2 ">
+              <div className="flex h-full items-center justify-end gap-2 pl-2">
                 {selectedAgent && (
                   <Button
                     id="clear-agents-button-chatroom"
                     variant="outline"
-                    className="h-8 text-xs font-medium rounded-md md:text-sm bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph"
+                    className="focus:stroke-main h-8 rounded-md border-stroke-main bg-input-and-foreground-main text-xs font-medium text-text-paragraph hover:bg-hover-icon hover:text-text-paragraph md:text-sm"
                     size="sm"
                     onClick={() => handleClearAgent()}
                     disabled={
@@ -1350,7 +1350,7 @@ const MessageBar = ({
                   </Button>
                 )}
 
-                <div className="flex items-center h-full gap-2">
+                <div className="flex h-full items-center gap-2">
                   <DropdownMenu>
                     <HoverCard openDelay={1} closeDelay={1}>
                       <HoverCardTrigger asChild>
@@ -1365,7 +1365,7 @@ const MessageBar = ({
                               />
                             }
                             size="sm"
-                            className="h-full px-2.5 bg-input-and-foreground-main border-stroke-main focus:stroke-main text-text-paragraph rounded-md hover:bg-hover-icon hover:text-icon-main"
+                            className="focus:stroke-main h-full rounded-md border-stroke-main bg-input-and-foreground-main px-2.5 text-text-paragraph hover:bg-hover-icon hover:text-icon-main"
                             disabled={
                               isLoading ||
                               isBotTyping ||
@@ -1383,7 +1383,7 @@ const MessageBar = ({
                         </DropdownMenuTrigger>
                       </HoverCardTrigger>
                       <HoverCardContent
-                        className="px-2 py-1 w-fit"
+                        className="w-fit px-2 py-1"
                         align="center"
                       >
                         <p>Select Menu</p>
@@ -1467,7 +1467,7 @@ const MessageBar = ({
                                 useImageGenerator
                               }
                             />
-                            <span className="text-sm font-medium truncate">
+                            <span className="truncate text-sm font-medium">
                               Suggested Replies
                             </span>
                           </Flex>
@@ -1487,7 +1487,7 @@ const MessageBar = ({
                               chat_room_id: chatroomIdFromParams!,
                             });
                           }}
-                          className="gap-2 cursor-pointer"
+                          className="cursor-pointer gap-2"
                         >
                           <div className="flex items-center gap-2">
                             {isShareLoading ? (
@@ -1513,7 +1513,7 @@ const MessageBar = ({
               uploadToApp.UploadedFiles.length > 0 &&
               uploadToApp.uploadedTo === 'project' &&
               uploadToApp.UploadedFiles.map((file) => (
-                <div className="bg-background-main w-fit mt-3 flex items-center gap-2 p-2 rounded-lg relative">
+                <div className="relative mt-3 flex w-fit items-center gap-2 rounded-lg bg-background-main p-2">
                   <Icon.File
                     className="text-[#3090FB]"
                     width={26}
@@ -1529,7 +1529,7 @@ const MessageBar = ({
                   </div>
 
                   <div
-                    className="absolute -top-2 -right-2 p-1 rounded-full bg-placeholder-dark cursor-pointer hover:bg-placeholder-dark/80"
+                    className="absolute -right-2 -top-2 cursor-pointer rounded-full bg-placeholder-dark p-1 hover:bg-placeholder-dark/80"
                     onClick={() => {
                       setUploadToApp({
                         UploadedFiles: [],
@@ -1538,7 +1538,7 @@ const MessageBar = ({
                       });
                     }}
                   >
-                    <Icon.Close className="text-white size-3" />
+                    <Icon.Close className="size-3 text-white" />
                   </div>
                 </div>
               ))}
@@ -1553,7 +1553,7 @@ const MessageBar = ({
           setAddMyFilesModalOpen(open);
         }}
       >
-        <DialogContent className="max-w-6xl px-0 pb-0 max-h-[90vh] border-stroke-card">
+        <DialogContent className="max-h-[90vh] max-w-6xl border-stroke-card px-0 pb-0">
           <AddMyFilesModal refetch={refetchChatroom} />
         </DialogContent>
       </Dialog>
