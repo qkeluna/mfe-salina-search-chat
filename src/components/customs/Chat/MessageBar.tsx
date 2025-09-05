@@ -144,7 +144,9 @@ const MessageBar = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('/makewithai');
+  const makewithairoute = pathname.includes(
+    MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA,
+  );
   const isInSentenceRoute = pathname.includes('/sentence');
   const isInDocumentChatView = pathname.includes(MAIN_ROUTES.DOCUMENT.VIEW);
   const isInDocumentTranslateAI =
@@ -530,8 +532,8 @@ const MessageBar = ({
 
     // disable agent sidebar for makewithai and translate when reloading the page
     if (
-      pathname.includes('document/makewithai') ||
-      pathname.includes('document/translate')
+      pathname.includes(`document/${MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA}`) ||
+      pathname.includes(`document/${MAIN_ROUTES.DOCUMENT.TRANSLATE}`)
     ) {
       setDisableAgentSidebar(
         isBotTyping ||

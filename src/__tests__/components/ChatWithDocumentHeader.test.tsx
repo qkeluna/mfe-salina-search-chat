@@ -1,9 +1,9 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import { Button } from '@/components/ui';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { vi } from 'vitest';
+import '@testing-library/jest-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Link, MemoryRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { vi } from 'vitest';
 
 describe('ChatWithDocumentHeader', () => {
   const Nav = () => (
@@ -15,7 +15,7 @@ describe('ChatWithDocumentHeader', () => {
         Translate
       </NavLink>
       <NavLink
-        to="/makewithai"
+        to={MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA}
         className={({ isActive }) => (isActive ? 'text-primary-500' : '')}
       >
         Make With AI
@@ -54,8 +54,10 @@ describe('ChatWithDocumentHeader', () => {
             element={
               <div>
                 <p>Chat Parent</p>
-                <Link to="/translate">Go to Translate</Link>
-                <Link to="/makewithai">Go to Make With AI</Link>
+                <Link to={MAIN_ROUTES.DOCUMENT.TRANSLATE}>Go to Translate</Link>
+                <Link to={MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA}>
+                  Go to Make With Salina
+                </Link>
               </div>
             }
           />

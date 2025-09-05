@@ -9,6 +9,7 @@ import '@/styles/CustomTable.css';
 import { toast } from '@/components/ui/use-toast';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { toastLang } from '@/lib/lang/toastLang';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useLocation } from 'react-router-dom';
@@ -87,7 +88,7 @@ export const markDownElements: any = ({
   customStrong,
 }: Props) => {
   const { pathname } = useLocation();
-  const isMakeWithAi = pathname.includes('makewithai');
+  const isMakeWithAi = pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA);
 
   return {
     pre: ({ children, ...props }: ChildrenProps) => {

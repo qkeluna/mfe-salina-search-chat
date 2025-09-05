@@ -54,8 +54,8 @@ const ChatIconSection = () => {
   const isInChatRoute =
     pathname === MAIN_ROUTES.CHAT || pathname === MAIN_ROUTES.CHATROOM;
   const isInTranslateAI =
-    pathname.includes('document/makewithai') ||
-    pathname.includes('document/translate');
+    pathname.includes(`document/${MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA}`) ||
+    pathname.includes(`document/${MAIN_ROUTES.DOCUMENT.TRANSLATE}`);
 
   const [searchParams] = useSearchParams();
   const chatroomIdFromParams = searchParams.get('rid');

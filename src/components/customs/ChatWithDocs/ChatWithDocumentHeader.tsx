@@ -80,7 +80,10 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
     (chatHistory?.pages?.[0]?.data?.length ?? 0) < 2;
 
   const handleLinkClick = useCallback((path: string) => {
-    if (path === 'translate' || path === 'makewithai') {
+    if (
+      path === MAIN_ROUTES.DOCUMENT.TRANSLATE ||
+      path === MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA
+    ) {
       setShowPdfViewer(true);
       setShowActivitySidebar(false);
       setShowDocumentChat(false);
@@ -135,8 +138,8 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
 
   useEffect(() => {
     if (
-      pathname.includes('document/makewithai') ||
-      pathname.includes('document/translate')
+      pathname.includes(`document/${MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA}`) ||
+      pathname.includes(`document/${MAIN_ROUTES.DOCUMENT.TRANSLATE}`)
     ) {
       setDisableAgentSidebar(true);
       setShowDocumentChat(false);
@@ -191,7 +194,7 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
                       if (
                         isUploading &&
                         (link.path === 'translate' ||
-                          link.path === 'makewithai')
+                          link.path === MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA)
                       ) {
                         e.preventDefault();
                         setModalConfig({
@@ -209,7 +212,7 @@ const ChatWithDocumentHeader = ({ chatRoomData, chatRoomRefetch }: Props) => {
                       }
                     }}
                   >
-                    {link.path === 'makewithai' ? (
+                    {link.path === MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA ? (
                       <span className="flex gap-1">
                         <Icon.MagicWand className="h-4 w-4" />
                         {link.label}

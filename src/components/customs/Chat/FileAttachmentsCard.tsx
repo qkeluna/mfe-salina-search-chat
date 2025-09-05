@@ -6,6 +6,7 @@ import useUploadFile from '@/hooks/useUploadFile';
 import { FILE_TYPES } from '@/lib/constants';
 import { getFileTypeIconForAttachment } from '@/lib/helpers/getFileTypeIcon';
 import { cn } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
@@ -68,8 +69,8 @@ const FileAttachmentsCard = ({
 
   const { pathname } = useLocation();
   const isInDocumentTranslateAI =
-    pathname.includes('document/translate') ||
-    pathname.includes('document/makewithai');
+    pathname.includes(`document/${MAIN_ROUTES.DOCUMENT.TRANSLATE}`) ||
+    pathname.includes(`document/${MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA}`);
 
   const handleShowPdfViewer = (id: string) => {
     if (showPdfViewer) {
