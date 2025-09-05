@@ -11,7 +11,7 @@ const Avatar = React.forwardRef<
   <AvatarPrimitive.Root
     ref={ref}
     className={cn(
-      'relative flex shrink-0 overflow-hidden rounded-full [&:has(img)]:h-10 [&:has(img)]:w-10', // h-10 w-10
+      'relative flex size-10 shrink-0 overflow-hidden rounded-full',
       className,
     )}
     {...props}
