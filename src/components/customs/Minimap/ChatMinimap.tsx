@@ -217,20 +217,20 @@ const ChatMinimap = ({
                 aria-label={`Navigate to message ${index + 1}`}
               >
                 <div
-                  className={`${addHitbox ? 'm-[-20px] bg-opacity-0 p-[20px]' : ''}`}
+                  className={`flex items-center justify-center ${addHitbox ? 'p-[15px] pl-[0px] pt-[0px]' : ''}`}
                 >
                   <div
-                    className={`${
+                    className={`transition-all duration-200 ${
                       isHovered && selectedIndex !== index
-                        ? 'h-[4px] w-[16px] scale-105 bg-primary-500 opacity-80'
+                        ? 'h-[4px] w-[16px] scale-100 rounded-full bg-primary-500 opacity-80'
                         : ''
                     } ${
                       selectedIndex === index
-                        ? 'h-[4px] w-[16px] scale-110 bg-primary-500 opacity-100 shadow-sm'
+                        ? 'h-[4px] w-[16px] scale-100 rounded-full bg-primary-500 opacity-100 shadow-sm'
                         : ''
                     } ${
                       !isHovered && selectedIndex !== index
-                        ? 'h-[4px] w-[8px] bg-[#B9B9B9] opacity-80'
+                        ? 'h-[4px] w-[8px] rounded-full bg-[#B9B9B9] opacity-80'
                         : ''
                     }`}
                   />
@@ -244,7 +244,7 @@ const ChatMinimap = ({
       {hoveredIndex !== null && messagePairs[hoveredIndex] && (
         <div
           ref={bubbleRef}
-          className="bg-message-preview-minimap absolute left-10 z-10 w-[436px] rounded-md p-2 text-sm shadow-lg"
+          className="absolute left-10 z-10 w-[436px] rounded-md bg-message-preview-minimap p-2 text-sm shadow-lg"
           // to position chat bubble in alignment with the map
           style={{
             top: `${bubbleTop}px`,
@@ -322,7 +322,7 @@ const ChatMinimap = ({
             }}
           >
             <div
-              className="border-r-message-preview-minimap h-0 w-0 border-y-8 border-r-8 border-y-transparent"
+              className="h-0 w-0 border-y-8 border-r-8 border-y-transparent border-r-message-preview-minimap"
               // style={{
               //   borderRightColor: 'rgb(var(--color-message-preview-minimap))',
               // }}
