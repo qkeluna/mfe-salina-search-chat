@@ -52,7 +52,8 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   } = useNotesStore();
   const { pathname } = useLocation();
   const makewithairoute =
-    pathname.includes('makewithai') || pathname.includes(MAIN_ROUTES.CHAT);
+    pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA) ||
+    pathname.includes(MAIN_ROUTES.CHAT);
   const documentroute = pathname.includes(MAIN_ROUTES.DOCUMENT.VIEW);
   const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
   const { setModalConfig } = useMainStore(['setModalConfig']);

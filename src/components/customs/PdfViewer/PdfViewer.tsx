@@ -20,6 +20,7 @@ import { FiX } from 'react-icons/fi';
 import { useLocation } from 'react-router-dom';
 import CustomPDFToolbar from './CustomPDFToolbar';
 import DocumentMarkdown from './DocumentMarkdown';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 
 interface PdfViewerProps {
   width?: string;
@@ -176,7 +177,7 @@ const PdfViewer = ({ width }: PdfViewerProps) => {
                   setShowActivitySidebar(true);
                 }
 
-                if (pathname.includes('makewithai')) {
+                if (pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA)) {
                   setShowMakeWithAiContent(true);
                 }
               }}

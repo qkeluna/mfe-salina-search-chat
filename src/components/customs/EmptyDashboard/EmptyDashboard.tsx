@@ -48,7 +48,7 @@ const EmptyDashboard = ({ create, isLoading, type, className }: Props) => {
         return type === 'chat'
           ? emptyDashboardLang.Page.Chats
           : emptyDashboardLang.Page.Files;
-      case '/chats/document/makewithai':
+      case `/chats/document/${MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA}`:
         return emptyDashboardLang.Page.MakeWithAi;
       default:
         return {
@@ -117,7 +117,10 @@ const EmptyDashboard = ({ create, isLoading, type, className }: Props) => {
                 );
               }
               // Set the active tab to All to view all agents
-              else if (currentPath === '/chats/document/makewithai') {
+              else if (
+                currentPath ===
+                `/chats/document/${MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA}`
+              ) {
                 setCurrentTab('all');
               }
               // Redirect to home if on any other route

@@ -55,8 +55,8 @@ const TranscriptChat = () => {
   const chatRef = useRef<HTMLDivElement>(null);
   const { socket } = useWebSocket();
   const isInDocumentTranslateAI =
-    pathname.includes('document/translate') ||
-    pathname.includes('document/makewithai');
+    pathname.includes(`document/${MAIN_ROUTES.DOCUMENT.TRANSLATE}`) ||
+    pathname.includes(`document/${MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA}`);
 
   const isInMakeWithAIVideo = pathname.includes('transcriptions/makewithai');
 

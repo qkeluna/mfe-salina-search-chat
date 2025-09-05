@@ -45,7 +45,7 @@ const PrivateRoutes = () => {
             }
           />
           <Route
-            path={MAIN_ROUTES.DOCUMENT.MAKE_WITH_AI}
+            path={MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA}
             element={
               <UploadRedirect>
                 <MakeWithAiDashboard />

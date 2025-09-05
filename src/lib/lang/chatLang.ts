@@ -1,3 +1,5 @@
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
+
 export const chatLang = {
   share: `Kindly be aware that if you choose to share this conversation,
                 it will become visible to the public, and others might be able
@@ -6,7 +8,11 @@ export const chatLang = {
   links: [
     { label: 'Document', path: 'chat' },
     { label: 'Translate', path: 'translate', disabled: false },
-    { label: 'Make with AI', path: 'makewithai', disabled: false },
+    {
+      label: 'Make with Salina',
+      path: MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA,
+      disabled: false,
+    },
   ],
 
   translate: {

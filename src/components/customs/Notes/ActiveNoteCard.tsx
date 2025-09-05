@@ -46,7 +46,9 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
     useMutation(getNotes);
   const { mutateAsync: updateNoteMutation } = useMutation(updateNote);
   const { pathname } = useLocation();
-  const makewithairoute = pathname.includes('makewithai');
+  const makewithairoute = pathname.includes(
+    MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA,
+  );
   const chatroute = pathname.includes('chat');
   const isInSentenceRoute = pathname.includes('sentence');
   const isInDocument = pathname.includes('document');

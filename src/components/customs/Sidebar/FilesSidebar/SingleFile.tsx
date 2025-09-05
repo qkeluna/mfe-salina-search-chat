@@ -34,6 +34,7 @@ import { useMutation } from 'react-query';
 import { useLocation } from 'react-router-dom';
 import ProgressBar from '../../ProgressBar/ProgressBar';
 import FileCheckbox from './FileCheckbox';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 
 type Props = {
   item: IFilesSideBar;
@@ -142,8 +143,8 @@ const SingleFile = ({
         setActiveIcon(['pdf', 'files']);
 
         if (
-          pathname.includes('document/translate') ||
-          pathname.includes('document/makewithai')
+          pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||
+          pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA)
         ) {
           setShowFilesSidebar(false);
         }

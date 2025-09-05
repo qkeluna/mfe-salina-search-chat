@@ -8,6 +8,7 @@ import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
@@ -53,7 +54,9 @@ const TranscriptNotes = () => {
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
   const isInChat = pathname.includes('chat');
-  const isInMakeWithAi = pathname.includes('makewithai');
+  const isInMakeWithAi = pathname.includes(
+    MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA,
+  );
 
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
     useMutation(createNote);
