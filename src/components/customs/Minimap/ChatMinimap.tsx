@@ -1,10 +1,16 @@
+/* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
 import SalinaLogo from '@/assets/New_Salina_WebP.webp';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import useChatHooks from '@/hooks/useChatHooks';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
 import { videoType } from '@/lib/static/videoType';
-import { MessageType } from '@/lib/typings/IBebotChatHistory';
+import {
+  MessageType,
+  MinimapMessage,
+  MinimapMessagePair,
+} from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -22,6 +28,7 @@ type ChatMinimapProps = {
   currentlyVisibleIndex: number | null;
   messageRefs: React.MutableRefObject<(HTMLDivElement | null)[]>;
   chatContainerRef?: React.RefObject<HTMLDivElement>;
+  chatRoomId: string;
 };
 
 const ChatMinimap = ({
@@ -31,9 +38,11 @@ const ChatMinimap = ({
   currentlyVisibleIndex,
   messageRefs,
   chatContainerRef,
+  chatRoomId,
 }: ChatMinimapProps) => {
-  const { setHighlightedMessagePairIndex } = useChatroomStore();
+  const { setTotalMessagePairs } = useChatroomStore();
   const { user, salinaToken } = useAuthStore();
+  const { handleGetChatMinimap } = useChatHooks();
 
   const minimapRef = useRef<HTMLDivElement | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -46,10 +55,59 @@ const ChatMinimap = ({
   const [bubbleTop, setBubbleTop] = useState(0);
   const bubbleRef = useRef<HTMLDivElement | null>(null);
   const [addHitbox, setAddHitbox] = useState(true);
+  const [minimapMessagePair, setMinimapMessagePair] = useState<
+    MinimapMessagePair[]
+  >([]);
+  const [minimapLoading, setMinimapLoading] = useState(true);
 
   const imageUrl = useMemo(() => {
     return getUserAvatar(user.profile_image, salinaToken.access_token);
   }, [user.profile_image, salinaToken.access_token]);
+  useEffect(() => {
+    const loadMinimapData = async () => {
+      if (chatRoomId) {
+        try {
+          await handleGetChatMinimap(
+            { chat_room_Id: chatRoomId },
+            (response) => {
+              const responseData = response.data.reverse();
+
+              const newMessagePairs: {
+                user: MinimapMessage;
+                assistant: MinimapMessage;
+                total_count: number;
+              }[] = [];
+
+              for (let i = 0; i < responseData.length - 1; i += 1) {
+                if (
+                  responseData[i].role === 'user' &&
+                  responseData[i + 1].role === 'assistant'
+                ) {
+                  const userMsg = responseData[i];
+                  const assistantMsg = responseData[i + 1];
+
+                  newMessagePairs.push({
+                    user: { ...userMsg },
+                    assistant: { ...assistantMsg },
+                    total_count:
+                      userMsg.total_content_count +
+                      assistantMsg.total_content_count,
+                  });
+                }
+              }
+              setMinimapMessagePair(newMessagePairs);
+              setTotalMessagePairs(newMessagePairs.length);
+
+              setMinimapLoading(false);
+            },
+          );
+        } catch (error) {
+          console.log('ERROR', error);
+        }
+      }
+    };
+    loadMinimapData();
+  }, [chatRoomId, messagesCount]);
 
   useEffect(() => {
     if (messagesCount > 3) {
@@ -71,42 +129,39 @@ const ChatMinimap = ({
   }, []);
 
   const withScrollbar = () => {
-    const segmentHeight = 15; // Fixed small height for all segments
     const topMargin = 65;
     const bottomMargin = 25;
     const availableHeight = containerHeight - topMargin - bottomMargin;
+
+    const segmentHeight = 15;
     const positions = [];
+    let totalLength = 0;
 
-    const messagePairHeights = [];
-    let totalContentHeight = 0;
-
-    for (let i = 0; i < totalMessages; i += 1) {
-      const ref = messageRefs.current[i];
-      if (ref) {
-        const height = ref.offsetHeight;
-        messagePairHeights.push(height);
-        totalContentHeight += height;
-      } else {
-        messagePairHeights.push(100);
-        totalContentHeight += 100;
-      }
-    }
-
-    // Calculate proportional positions based on cumulative heights
-    for (let i = 0; i < totalMessages; i += 1) {
-      let cumulativeHeight = messageRefs.current[i]?.offsetTop || 0;
-      const proportionalPosition =
-        totalContentHeight > 0
-          ? (cumulativeHeight / totalContentHeight) * availableHeight
-          : (i / (totalMessages - 1)) * availableHeight;
-
+    if (minimapMessagePair === null) {
       positions.push({
-        top: topMargin + proportionalPosition,
+        top: 0,
         height: segmentHeight,
       });
-
-      cumulativeHeight += messagePairHeights[i];
+      return positions;
     }
+
+    for (let i = 0; i < minimapMessagePair.length; i += 1) {
+      totalLength += minimapMessagePair[i].total_count;
+    }
+
+    let offset = 0;
+
+    for (let i = 0; i < minimapMessagePair.length; i += 1) {
+      const height =
+        (minimapMessagePair[i].total_count / totalLength) * availableHeight;
+
+      positions.push({
+        top: topMargin + offset,
+        height: segmentHeight,
+      });
+      offset += height;
+    }
+
     return positions;
   };
 
@@ -135,7 +190,7 @@ const ChatMinimap = ({
         document.documentElement.scrollHeight > window.innerHeight;
     }
 
-    if (isPageScrollable) {
+    if (isPageScrollable && !minimapLoading) {
       return withScrollbar();
     }
 
@@ -154,6 +209,7 @@ const ChatMinimap = ({
       setBubbleTop(bubbletop);
     }
   }, [hoveredIndex]);
+
   const getArrowPosition = () => {
     if (hoveredIndex === null) return 20;
 
@@ -184,64 +240,61 @@ const ChatMinimap = ({
           // Approximate container height
           const positions = getSegmentPositions();
 
-          return Array.from({ length: messagesCount }).map((_, index) => {
-            const isHovered = index === hoveredIndex;
-            const position = positions[index];
-            const messagePair = messagePairs[index];
+          return Array.from({ length: minimapMessagePair.length }).map(
+            (_, index) => {
+              const isHovered = index === hoveredIndex;
+              const position = positions[index];
+              const messagePair = messagePairs[index];
 
-            return (
-              <div
-                key={`minimap-segment-${messagePair?.user[0]?.id || index}`}
-                className="absolute cursor-pointer rounded-full transition-all"
-                style={{
-                  top: `${position.top}px`,
-                }}
-                role="button"
-                tabIndex={0}
-                onClick={() => {
-                  onSelectMessage(index);
-                  // Trigger highlighting for 1 second
-                  setHighlightedMessagePairIndex(index);
-                  setTimeout(() => {
-                    setHighlightedMessagePairIndex(null);
-                  }, 1000);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelectedIndex(index);
-                  }
-                }}
-                onMouseEnter={() => setHoveredIndex(index)}
-                onMouseLeave={() => setHoveredIndex(null)}
-                aria-label={`Navigate to message ${index + 1}`}
-              >
+              return (
                 <div
-                  className={`flex items-center justify-center ${addHitbox ? 'p-[15px] pl-[0px] pt-[0px]' : ''}`}
+                  key={`minimap-segment-${messagePair?.user[0]?.id || index}`}
+                  className="absolute cursor-pointer rounded-full transition-all"
+                  style={{
+                    top: `${position.top}px`,
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    onSelectMessage(index);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedIndex(index);
+                    }
+                  }}
+                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                  aria-label={`Navigate to message ${index + 1}`}
                 >
                   <div
-                    className={`transition-all duration-200 ${
-                      isHovered && selectedIndex !== index
-                        ? 'h-[4px] w-[16px] scale-100 rounded-full bg-primary-500 opacity-80'
-                        : ''
-                    } ${
-                      selectedIndex === index
-                        ? 'h-[4px] w-[16px] scale-100 rounded-full bg-primary-500 opacity-100 shadow-sm'
-                        : ''
-                    } ${
-                      !isHovered && selectedIndex !== index
-                        ? 'h-[4px] w-[8px] rounded-full bg-[#B9B9B9] opacity-80'
-                        : ''
-                    }`}
-                  />
+                    className={`flex items-center justify-center ${addHitbox ? 'p-[15px] pl-[0px] pt-[0px]' : 'p-[5px] pl-[0px] pt-[0px]'}`}
+                  >
+                    <div
+                      className={`transition-all duration-200 ${
+                        isHovered && selectedIndex !== index
+                          ? 'h-[4px] w-[16px] scale-100 rounded-full bg-primary-500 opacity-80'
+                          : ''
+                      } ${
+                        selectedIndex === index
+                          ? 'h-[4px] w-[16px] scale-100 rounded-full bg-primary-500 opacity-100 shadow-sm'
+                          : ''
+                      } ${
+                        !isHovered && selectedIndex !== index
+                          ? 'h-[4px] w-[8px] rounded-full bg-[#B9B9B9] opacity-80'
+                          : ''
+                      }`}
+                    />
+                  </div>
                 </div>
-              </div>
-            );
-          });
+              );
+            },
+          );
         })()}
       </div>
       {/* Tooltip outside the constrained container */}
-      {hoveredIndex !== null && messagePairs[hoveredIndex] && (
+      {hoveredIndex !== null && minimapMessagePair[hoveredIndex] && (
         <div
           ref={bubbleRef}
           className="absolute left-10 z-10 w-[436px] rounded-md bg-message-preview-minimap p-2 text-sm shadow-lg"
@@ -250,8 +303,74 @@ const ChatMinimap = ({
             top: `${bubbleTop}px`,
           }}
         >
+          <div
+            key={minimapMessagePair[hoveredIndex].user._id}
+            className="mb-2 flex items-start gap-2"
+          >
+            <Avatar className="h-4 w-4 !border-0">
+              <AvatarImage src={imageUrl} alt="user" />
+              <AvatarFallback>
+                <Icon.ProfileAvatar />
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex items-center justify-center gap-1">
+              {!minimapMessagePair[hoveredIndex].user.content && (
+                <div
+                  className={cn(
+                    'mt-0 flex h-4 w-[1.3rem] items-center',
+                    minimapMessagePair[hoveredIndex].user.files?.[0]
+                      ?.file_type === 'audio' && 'w-[1rem]',
+                  )}
+                >
+                  <div className="[&>*]:!mt-[-2px]">
+                    {videoType[
+                      minimapMessagePair[hoveredIndex].user.files?.[0]
+                        ?.file_type || 'video'
+                    ] || <Icon.File className="size-4 text-[#3090FB]" />}
+                  </div>
+                </div>
+              )}
+              <p className="line-clamp-2 text-[12px] text-text-paragraph">
+                {minimapMessagePair[hoveredIndex].user?.content
+                  ? minimapMessagePair[hoveredIndex].user?.content
+                  : minimapMessagePair[hoveredIndex].user.files?.[0].file_name}
+              </p>
+            </div>
+          </div>
+
+          <div
+            key={minimapMessagePair[hoveredIndex].assistant._id}
+            className="flex items-start gap-2"
+          >
+            <img
+              // src="src/assets/New_Salina_WebP.webp"
+              src={SalinaLogo}
+              alt="Salina"
+              className="mt-1 h-4 w-4"
+            />
+            <ReactMarkdown
+              className="line-clamp-2"
+              children={minimapMessagePair[hoveredIndex].assistant.content}
+              remarkPlugins={[remarkGfm]}
+              components={markDownElements({
+                customP: 'text-text-paragraph leading-[1.8] text-[12px] my-0',
+                customA: 'mb-6 text-[.5rem] leading-[1.5rem] underline',
+                customH1: 'mb-7 mt-10 leading-[1.5rem] text-[1.5rem] font-bold',
+                customH2:
+                  'mb-5 mt-10 leading-[1.5rem] text-[1.3rem] font-semibold',
+                customH3: 'mb-2 mt- leading-[1.5rem] text-[1em] font-semibold',
+                customH4: 'mb-2 mt- leading-[1.5rem] text-[1em] font-semibold',
+                customUl: 'list-disc mb-6 text-[.5rem] leading-[1.5rem]',
+                customeOl: 'list-decimal mb-6 text-[.5rem] leading-[1.5rem]',
+                customLi:
+                  'line whitespace-wrap break-words text-[.5rem] leading-[1.5rem] ml-0 mt-0',
+                customPre: 'scrollbar p-4',
+              })}
+            />
+          </div>
+
           {/* User Messages */}
-          {messagePairs[hoveredIndex].user.map((msg) => (
+          {/* {messagePairs[hoveredIndex].user.map((msg) => (
             <div key={msg.id} className="mb-2 flex items-start gap-2">
               <Avatar className="h-4 w-4 !border-0">
                 <AvatarImage src={imageUrl} alt="user" />
@@ -279,10 +398,10 @@ const ChatMinimap = ({
                 </p>
               </div>
             </div>
-          ))}
+          ))} */}
 
           {/* Assistant Messages */}
-          {messagePairs[hoveredIndex].assistant.map((msg) => (
+          {/* {messagePairs[hoveredIndex].assistant.map((msg) => (
             <div key={msg.id} className="flex items-start gap-2">
               <img
                 // src="src/assets/New_Salina_WebP.webp"
@@ -313,7 +432,7 @@ const ChatMinimap = ({
                 })}
               />
             </div>
-          ))}
+          ))} */}
 
           <div
             className="absolute left-0 -translate-x-full -translate-y-1/2"

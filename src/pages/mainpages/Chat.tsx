@@ -142,6 +142,8 @@ const Chat = () => {
     query,
     clearQuery,
     chatModels,
+    totalMessagePairs,
+    setHighlightedMessagePairIndex,
   } = useChatroomStore();
 
   const {
@@ -1116,20 +1118,23 @@ const Chat = () => {
       }
     });
 
+    const totalPairs = totalMessagePairs;
+    const visibleCount = messagePairs.length;
+
     return {
       messagePairs,
       jsx: messagePairs.map((pair, index) => (
         <div
           key={`message-pair-wrapper-${pair.user[0].id}-${index}`}
           ref={(el) => {
-            messageRefs.current[index] = el;
+            messageRefs.current[totalPairs - visibleCount + index] = el;
           }}
         >
           <MessagePair
             key={`message-pair-${pair.user[0].id}-${index}`}
             userMessages={pair.user}
             assistantMessages={pair.assistant}
-            index={index}
+            index={totalPairs - visibleCount + index}
             isLastPair={index === messagePairs.length - 1}
             // showActivitySidebar={showActivitySidebar}
             timelineData={timelineData}
@@ -1203,13 +1208,40 @@ const Chat = () => {
   }, [messagePairs.length]);
 
   // user scroll to message pair
-  const scrollToMessagePair = (index: number) => {
+  const scrollToMessagePair = async (index: number) => {
     if (messageRefs.current[index]) {
       messagePairObserver.current?.disconnect();
       setCurrentlyVisibleMessageIndex(index);
 
       messageRefs.current[index]?.scrollIntoView({ behavior: 'smooth' });
+      setHighlightedMessagePairIndex(index);
+      setTimeout(() => {
+        setHighlightedMessagePairIndex(null);
+      }, 2000);
     }
+
+    const interval = setInterval(() => {
+      if (messageRefs.current[index]) {
+        clearInterval(interval);
+
+        if (!isFetchingChatHistory) {
+          setTimeout(() => {
+            requestAnimationFrame(() => {
+              messageRefs.current[index]?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+              });
+            });
+          }, 1500);
+          setHighlightedMessagePairIndex(index);
+          setTimeout(() => {
+            setHighlightedMessagePairIndex(null);
+          }, 3000);
+        }
+      } else {
+        chatRef.current?.scrollBy({ top: -5000, behavior: 'smooth' });
+      }
+    }, 500);
   };
 
   // enable observer when user scrolls
@@ -1770,6 +1802,18 @@ const Chat = () => {
     }
   }, [uploadToApp.UploadedFiles.length, isBotTyping]);
 
+  // Scroll to bottom when bot finishes typing (isBotTyping changes from true to false)
+  useEffect(() => {
+    if (chatRef && chatRef.current && !isBotTyping && messages.length > 0) {
+      // Use a small delay to ensure DOM has updated after bot response is complete
+      setTimeout(() => {
+        if (chatRef.current) {
+          chatRef.current.scrollTop = chatRef.current.scrollHeight;
+        }
+      }, 100);
+    }
+  }, [isBotTyping, messages.length]);
+
   // Fetch next page when top is in view
   useEffect(() => {
     if (topInview && hasNextPage && !isFetchingChatHistory) {
@@ -2097,6 +2141,7 @@ const Chat = () => {
                         currentlyVisibleIndex={currentlyVisibleMessageIndex}
                         messageRefs={messageRefs}
                         chatContainerRef={chatRef}
+                        chatRoomId={currentRoomId || ''}
                       />
                     ) : null}
 

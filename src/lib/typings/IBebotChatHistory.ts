@@ -4,12 +4,13 @@ import {
   chatHistoryRequestSchema,
   chatHistoryResponseSchema,
   chatHistorySchema,
+  chatMinimapRequestSchema,
   continueChatSchema,
   deleteChatRequestSchema,
   scrapedLinkSchema,
   selectAgentSchema,
-  shareChatSchema,
   shareChatDataSchema,
+  shareChatSchema,
   unifiedQueryRequestSchema,
   updateActivityMetadataRequestSchema,
   updateChatRequestSchema,
@@ -81,6 +82,14 @@ export type IChatHistoryResponsePayload = z.infer<
 
 export type IChat = z.infer<typeof chatHistorySchema>;
 
+export type IChatMinimapRequestPayload = z.infer<
+  typeof chatMinimapRequestSchema
+>;
+export type IChatMinimapResponsePayload = {
+  success: boolean;
+  data: any;
+};
+
 export type IDeleteChatRequestPayload = z.infer<typeof deleteChatRequestSchema>;
 export type IDeleteChatResponsePayload = {
   success: boolean;
@@ -147,4 +156,18 @@ export interface ActivityItem {
   date?: string;
   description?: React.ReactNode;
   icon?: React.ReactNode;
+}
+
+export interface MinimapMessage {
+  _id: string;
+  content: string;
+  role: 'user' | 'assistant';
+  files?: FileItem[];
+  total_content_count?: number;
+}
+
+export interface MinimapMessagePair {
+  user: MinimapMessage;
+  assistant: MinimapMessage;
+  total_count: number;
 }
