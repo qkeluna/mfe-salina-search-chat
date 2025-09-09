@@ -20,7 +20,6 @@ import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import ScrollToElement from '@/components/customs/ScrollToBottom/ScrollToElement';
 import ActivitySidebar from '@/components/customs/Sidebar/ActivitySidebar/ActivitySidebar';
 import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
-import AgentSidebar from '@/components/customs/Sidebar/AgentSidebar';
 import FileSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
 import NotesSidebar from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
 import { Button } from '@/components/ui';
@@ -2370,7 +2369,7 @@ const Chat = () => {
             </ResizablePanel>
           )}
 
-          {isInChat && <AgentSidebar width="392px" />}
+          {/* {isInChat && <AgentSidebar width="392px" />} */}
 
           {activeIcon.includes('notes') && !isInDocumentView && (
             <AnimatePresence mode="popLayout">

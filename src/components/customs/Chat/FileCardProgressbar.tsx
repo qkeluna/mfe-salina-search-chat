@@ -127,18 +127,18 @@ const FileCardProgressbar = ({
   return (
     <div
       className={cn(
-        'items-center justify-between mt-2 hidden w-full',
+        'mt-2 hidden w-full items-center justify-between',
         fileProgressBar !== null && isProgressVisible && 'flex',
         (hideProgressBar || (fileProgressBar === 100 && isInChatHistory)) &&
           'hidden',
       )}
     >
       {/* {file && fileProgress !== 100 && ( */}
-      <div className="flex items-end w-full gap-2">
-        <div className={cn('flex flex-col w-full', isInChatHistory && '')}>
+      <div className="flex w-full items-end gap-2">
+        <div className={cn('flex w-full flex-col', isInChatHistory && '')}>
           <p
             className={cn(
-              'w-full font-bold break-words text-xs text-text-paragraph',
+              'w-full break-words text-xs font-bold text-text-paragraph',
               isInChatHistory && 'text-[.9rem]',
             )}
           >
@@ -147,18 +147,18 @@ const FileCardProgressbar = ({
 
           <div
             className={cn(
-              'flex items-center gap-1 w-full p-0 m-0',
+              'm-0 flex w-full items-center gap-1 p-0',
               isInChatHistory && 'flex-col',
             )}
           >
             <Progress
               value={fileProgressBar || 0}
-              className="relative w-full h-2"
+              className="relative h-2 w-full"
               indicatorColor={getProgressBarColor(fileProgressBar || 0)}
             />
             <span
               className={cn(
-                'font-bold text-sm text-text-paragraph',
+                'text-sm font-bold text-text-paragraph',
                 isInChatHistory && 'self-end',
               )}
             >
