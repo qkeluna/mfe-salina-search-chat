@@ -69,6 +69,9 @@ export interface ChatroomStoreState {
   // message pair highlighting
   highlightedMessagePairIndex: number | null;
   setHighlightedMessagePairIndex: (index: number | null) => void;
+
+  totalMessagePairs: number;
+  setTotalMessagePairs: (value: number) => void;
 }
 
 export const useChatroomStore = create<ChatroomStoreState>()(
@@ -153,6 +156,10 @@ export const useChatroomStore = create<ChatroomStoreState>()(
         highlightedMessagePairIndex: null,
         setHighlightedMessagePairIndex: (index: number | null) =>
           set({ highlightedMessagePairIndex: index }),
+
+        totalMessagePairs: 0,
+        setTotalMessagePairs: (value: number) =>
+          set({ totalMessagePairs: value }),
       };
     },
     {

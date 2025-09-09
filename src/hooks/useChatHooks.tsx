@@ -21,6 +21,7 @@ import { IAgent } from '@/lib/typings/IAgentHomepage';
 import { IAgentStatsRequestPayload } from '@/lib/typings/IAgentShare';
 import {
   IChatFeedbackRequestPayload,
+  IChatMinimapRequestPayload,
   IDeleteChatRequestPayload,
   ISelectAgentRequestPayload,
   ISelectAgentResponsePayload,
@@ -44,7 +45,7 @@ const useChatHooks = () => {
   const { pathname } = useLocation();
 
   const { updateMessage, deleteMessage } = messageThreadService();
-  const { deleteChat, chatFeedback } = chatHistoryService();
+  const { deleteChat, chatFeedback, getChatMinimap } = chatHistoryService();
   const { useGetSuggestedReply } = useGetSuggestedReplyService();
   const { createChatRoom } = bebotChatroomService();
   const { selectAgent } = chatHistoryService();
@@ -65,6 +66,7 @@ const useChatHooks = () => {
     useMutation(agentStatsPrompt);
   const { mutateAsync: createChatThreadMutation } =
     useMutation(createChatThread);
+  const { mutateAsync: getChatMinimapMutation } = useMutation(getChatMinimap);
 
   const { fileList, setFileList } = useFileStore();
   const { user } = useAuthStore();
@@ -222,6 +224,30 @@ const useChatHooks = () => {
     };
 
     handleCreateChatRoom({ is_ai_search: false }, onSuccess);
+  };
+
+  const handleGetChatMinimap = async (
+    payload: IChatMinimapRequestPayload,
+    onSuccess?: (response: any) => void,
+    onError?: (error: any) => void,
+  ) => {
+    try {
+      const response = await getChatMinimapMutation(payload);
+      if (onSuccess) onSuccess(response);
+      return response;
+    } catch (error) {
+      if (onError) {
+        onError(error);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description:
+            (error as any).response?.data.message || errorLang.tryAgain,
+        });
+      }
+      throw error;
+    }
   };
 
   const handleDeleteChat = (payload: IDeleteChatRequestPayload) => {
@@ -488,6 +514,7 @@ const useChatHooks = () => {
     handleSelectAgent,
     handleSelectAgents,
     handleUpdateSelectedAgent,
+    handleGetChatMinimap,
     handleDeleteChat,
     handleChatFeedback,
     handleSuggestReply,

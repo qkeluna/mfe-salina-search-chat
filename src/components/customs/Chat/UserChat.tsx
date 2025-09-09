@@ -126,7 +126,7 @@ const UserChat = ({
           <Avatar className="!border-0">
             <AvatarImage src={imageUrl} alt="user" />
             <AvatarFallback>
-              <Icon.ProfileAvatar className="w-full" />
+              <Icon.ProfileAvatar className="w-8" />
             </AvatarFallback>
           </Avatar>
         )}

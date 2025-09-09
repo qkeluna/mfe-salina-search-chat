@@ -125,6 +125,7 @@ const ShareChat = () => {
 
       if (!currentUser?.is_user_verified) {
         sessionStorage.setItem('continueChatPayload', JSON.stringify(payload)); // Store payload in session storage
+        localStorage.setItem('shareId', payload.share_id);
         setModalConfig({
           modalOpen: true,
           modalChildren: <Login type="continue" />,
@@ -206,7 +207,7 @@ const ShareChat = () => {
         )}
         ref={chatRef}
       >
-        <div className="flex h-full w-full max-w-[40rem] flex-col gap-12">
+        <div className="flex h-full w-full max-w-[40rem] flex-col gap-8">
           {chatHistory.length > 0 &&
             (() => {
               // group to pairs (user + assistant)
@@ -270,6 +271,7 @@ const ShareChat = () => {
                             }
                             sourceContent={message.sources}
                             createdDate={message.date_created}
+                            isShare
                           />
                         )}
                         <div className="w-full">

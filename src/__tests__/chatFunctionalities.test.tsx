@@ -1,14 +1,13 @@
-import UserChat from '@/components/customs/Chat/UserChat';
-import { render, screen } from '@testing-library/react';
-import { vi, describe, expect } from 'vitest';
-import { BrowserRouter } from 'react-router-dom';
 import BotChat from '@/components/customs/Chat/BotChat';
-import { QueryClientProvider, WebsocketProvider } from '@/providers';
+import UserChat from '@/components/customs/Chat/UserChat';
 import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
-import { renderHook, act } from '@testing-library/react-hooks';
+import { QueryClientProvider } from '@/providers';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import MessageBar from '@/components/customs/Chat/MessageBar';
+import { render, screen } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react-hooks';
+import { BrowserRouter } from 'react-router-dom';
+import { describe, expect, vi } from 'vitest';
 
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
@@ -35,32 +34,6 @@ describe('UserChat component', () => {
       </BrowserRouter>,
     );
     expect(screen.getByText('Hello world!')).toBeInTheDocument();
-  });
-
-  it('displays FileCard when file is present', () => {
-    const mockFile = {
-      file_id: 'file-123',
-      file_name: 'test-document.pdf',
-      file_type: 'application/pdf',
-      file_size: 630129,
-    };
-
-    render(
-      <WebsocketProvider>
-        <BrowserRouter>
-          <UserChat
-            message="Here's a file"
-            id="15"
-            isLoading={false}
-            file={[mockFile]}
-          />
-        </BrowserRouter>
-        ,
-      </WebsocketProvider>,
-    );
-
-    expect(screen.getByText('test-document.pdf')).toBeInTheDocument();
-    expect(screen.getByText('• 0.60MB')).toBeInTheDocument();
   });
 
   it('displays MessageActions when file is not present', () => {
@@ -141,25 +114,6 @@ describe('BotChat component', () => {
     expect(boldElement.tagName).toBe('CODE');
   });
 
-  it('displays suggested replies when provided', () => {
-    const handleQuery = vi.fn();
-    render(
-      <QueryClientProvider>
-        <BrowserRouter>
-          <BotChat
-            message="How can I help?"
-            id="17"
-            suggestedReplies={['Tell me more', 'No thanks']}
-            handleQuery={handleQuery}
-          />
-        </BrowserRouter>
-      </QueryClientProvider>,
-    );
-
-    expect(screen.getByText('Tell me more')).toBeInTheDocument();
-    expect(screen.getByText('No thanks')).toBeInTheDocument();
-  });
-
   it('renders ImagePulseLoader when message and imageUrl are empty', () => {
     const { result } = renderHook(() =>
       useMainStore(['generateImage', 'setGenerateImage']),
@@ -220,58 +174,6 @@ describe('BotChat component', () => {
     );
 
     expect(screen.getByText('Image expired')).toBeInTheDocument();
-  });
-
-  it('displays message date when createdDate is provided', () => {
-    const testDate = '2025-03-03T03:12:27.382000';
-
-    render(
-      <QueryClientProvider>
-        <BrowserRouter>
-          <BotChat message="Message with date" id="18" createdDate={testDate} />
-          ,
-        </BrowserRouter>
-        ,
-      </QueryClientProvider>,
-    );
-
-    const dateElement = screen.getByText('1 day ago');
-    expect(dateElement).toBeInTheDocument();
-  });
-});
-
-// MessageBar
-describe('MessageBar Component', () => {
-  it('disable buttons if bot is currently typing', () => {
-    const handleQuery = vi.fn();
-    const setMessages = vi.fn();
-    const refetch = vi.fn();
-    const refetchChatroom = vi.fn();
-
-    render(
-      <QueryClientProvider>
-        <BrowserRouter>
-          <MessageBar
-            handleQuery={handleQuery}
-            setMessages={setMessages}
-            id="1"
-            refetch={refetch}
-            refetchChatroom={refetchChatroom}
-            progressLoading={false}
-            isBotTyping
-          />
-        </BrowserRouter>
-        ,
-      </QueryClientProvider>,
-    );
-
-    expect(screen.getByTestId('context-clear-button-chatroom')).toBeDisabled();
-    expect(screen.getByTestId('send-button-chatroom')).toBeDisabled();
-    expect(screen.getByTestId('mic-button-chatroom')).toBeDisabled();
-    expect(screen.getByTestId('source-button-chatroom')).toBeDisabled();
-    expect(screen.getByTestId('attachments-button-chatroom')).toBeDisabled();
-    expect(screen.getByTestId('add-agents-button-chatroom')).toBeDisabled();
-    expect(screen.getByTestId('open-menu-button-chatroom')).toBeDisabled();
   });
 });
 

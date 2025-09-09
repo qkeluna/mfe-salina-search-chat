@@ -3,7 +3,6 @@
 /* eslint-disable import/no-cycle */
 /* eslint-disable no-unsafe-optional-chaining */
 import { AnimatedLoader } from '@/components/customs/AnimatedLoader/AnimatedLoader';
-import { Divider } from '@/components/customs/Divider/Divider';
 import Password from '@/components/customs/FormFields/Password';
 import ValidationError from '@/components/customs/FormFields/ValidationError';
 import Heading from '@/components/customs/Typography/Heading';
@@ -59,7 +58,10 @@ const Register = ({ type }: Props) => {
   const { theme } = useTheme();
 
   const { setUser, setSalinaToken } = useAuthStore();
-  const { setModalConfig } = useMainStore(['setModalConfig']);
+  const { setModalConfig, closeModal } = useMainStore([
+    'setModalConfig',
+    'closeModal',
+  ]);
 
   // geolocation
   const { logsParameter: geoInfo } = useLogStore();
@@ -190,6 +192,7 @@ const Register = ({ type }: Props) => {
           }
         : undefined,
       token: hashToken || null,
+      share_id: localStorage.getItem('shareId') || undefined,
     };
 
     mutateAsync(payload, {
@@ -198,10 +201,14 @@ const Register = ({ type }: Props) => {
           variant: 'success',
           title: toastLang.success,
           description: authLang.register.success,
+          duration: 3000,
         });
 
         if (window.location.href.includes('ai-beta') || hashToken) {
           navigate('/login');
+        } else if (type === 'continue') {
+          localStorage.removeItem('shareId');
+          closeModal();
         } else {
           navigate(AUTH_ROUTES.VERIFY, { state: { email: email.value } });
         }
@@ -423,7 +430,8 @@ const Register = ({ type }: Props) => {
         id="continue-button-google"
         variant="outline"
         disabled={isLoginLoading || isLoading}
-        className="mb-1 mt-3 h-8 w-full border border-solid border-stroke-main px-4 py-1 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph/80"
+        // TODO: Remove hidden when google login is working
+        className="mb-1 mt-3 hidden h-8 w-full border border-solid border-stroke-main px-4 py-1 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph/80"
         onClick={() => handleOnSignInWithGoogle()}
       >
         <div className="flex items-center justify-center gap-2">
@@ -432,7 +440,8 @@ const Register = ({ type }: Props) => {
         </div>
       </Button>
 
-      <Divider label="OR" />
+      {/* TODO: Uncomment when google login is working */}
+      {/* <Divider label="OR" /> */}
 
       <Button
         id="login-button-register"

@@ -2,6 +2,68 @@
   height: 100% !important;
   padding: 0px !important;
 
+  /* PiP mode specific styles for audio visualizer overlay */
+  &.vjs-picture-in-picture {
+    .pip-audio-visualizer-overlay {
+      pointer-events: none;
+    }
+
+    .vjs-control-bar {
+      position: absolute !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 10 !important;
+      background: rgba(0, 0, 0, 0.9) !important;
+      backdrop-filter: blur(4px) !important;
+      border-radius: 0 0 8px 8px !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      display: flex !important;
+      transform: translateY(0) !important;
+      transition: none !important;
+    }
+
+    /* Force control bar to always be visible regardless of user state */
+    &.vjs-user-inactive .vjs-control-bar,
+    &.vjs-user-active .vjs-control-bar,
+    &:not(.vjs-user-active) .vjs-control-bar {
+      opacity: 1 !important;
+      visibility: visible !important;
+      display: flex !important;
+      transform: translateY(0) !important;
+    }
+
+    .vjs-text-track-display {
+      background: transparent !important; /* Light theme background to match overlay */
+    }
+  }
+
+  /* Dark theme support for PiP */
+  &.vjs-picture-in-picture[data-theme='dark'] {
+    .vjs-text-track-display {
+      background: #1a1a1a !important; /* Dark theme background to match overlay */
+    }
+  }
+
+  /* Fullscreen mode specific styles for audio visualizer overlay */
+  &.vjs-fullscreen {
+    .fullscreen-audio-visualizer-overlay {
+      pointer-events: none;
+      z-index: -1 !important;
+    }
+
+    /* Ensure captions remain visible with proper z-index */
+    .vjs-text-track-display {
+      z-index: 2 !important;
+    }
+
+    /* Ensure control bar is above everything */
+    .vjs-control-bar {
+      z-index: 3 !important;
+    }
+  }
+
   .vjs-modal-dialog.vjs-text-track-settings {
     height: 100% !important;
     background-color: black !important;
@@ -100,6 +162,17 @@
   background-color: transparent !important;
 }
 
+/* PiP Audio Visualizer Overlay */
+.pip-audio-visualizer-overlay {
+  border-radius: 8px !important;
+  /* Background is set dynamically via JavaScript based on theme */
+}
+
+/* Ensure the overlay works well in PiP mode */
+.video-js.vjs-picture-in-picture .pip-audio-visualizer-overlay {
+  border-radius: 0 !important;
+}
+
 .vjs-track-settings-colors select,
 .vjs-track-settings-font select {
   color: black;
@@ -154,10 +227,10 @@
   /* background-color: $blackLight !important; */
 }
 
-.video-js:hover .vjs-big-play-button,
+/* .video-js:hover .vjs-big-play-button,
 .video-js .vjs-big-play-button:focus {
-  /* background-color: $blackDark !important; */
-}
+  background-color: $blackDark !important;
+} */
 
 .video-js .vjs-big-play-button .vjs-icon-placeholder:before {
   content: '';

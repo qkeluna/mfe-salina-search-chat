@@ -5,7 +5,6 @@
 /* eslint-disable no-unsafe-optional-chaining */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable import/no-extraneous-dependencies */
-import { Divider } from '@/components/customs/Divider/Divider';
 import Password from '@/components/customs/FormFields/Password';
 import ValidationError from '@/components/customs/FormFields/ValidationError';
 import Heading from '@/components/customs/Typography/Heading';
@@ -420,7 +419,8 @@ const Login = ({ type }: Props) => {
         id="login-button-google"
         variant="outline"
         disabled={isRegisterLoading || isLoading}
-        className="mb-1 mt-3 h-8 w-full border border-solid border-stroke-main px-4 py-1 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph/80"
+        // TODO: Remove hidden when google login is working
+        className="mb-1 mt-3 hidden h-8 w-full border border-solid border-stroke-main px-4 py-1 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph/80"
         onClick={async () => {
           handleOnSignInWithGoogle();
         }}
@@ -431,7 +431,8 @@ const Login = ({ type }: Props) => {
         </div>
       </Button>
 
-      <Divider label="OR" />
+      {/* TODO: Uncomment when google login is working */}
+      {/* <Divider label="OR" /> */}
 
       <Button
         id="register-button-login"

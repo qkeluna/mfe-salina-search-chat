@@ -3,7 +3,6 @@ import TranscriptChat from '@/components/customs/Chat/TranscriptChat';
 import ErrorPage from '@/components/customs/Errors/ErrorPage';
 import ChatIconSection from '@/components/customs/Navigation/ChatIconSection';
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
-import AgentSidebar from '@/components/customs/Sidebar/AgentSidebar';
 import FilesSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
 import TranscriptNotes from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
 import ChatroomProvider from '@/components/customs/Wrappers/ChatroomProvider';
@@ -395,10 +394,10 @@ const ChatParent = () => {
               </AnimatePresence>
             )}
 
-            <AgentSidebar
+            {/* <AgentSidebar
               width="350px"
               parentClassname={cn('order-last', !isInChat && 'order-2')}
-            />
+            /> */}
 
             {chatRoomData && (
               <FilesSidebar

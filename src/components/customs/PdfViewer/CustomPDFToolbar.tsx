@@ -45,9 +45,19 @@ const CustomPDFToolbar = ({ pdfRef }: Props) => {
   const handlePageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
 
-    setInputValue(value);
+    if (value === '') {
+      setInputValue('');
+      return;
+    }
 
-    if (value === '') return;
+    // Only allow numeric characters
+    if (!/^\d+$/.test(value)) {
+      setInputValue('');
+      return;
+    }
+
+    // Valid numeric input
+    setInputValue(value);
 
     const newPage = parseInt(value, 10);
     if (Number.isNaN(newPage)) return;
@@ -98,6 +108,17 @@ const CustomPDFToolbar = ({ pdfRef }: Props) => {
 
   const handlePageInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
+      // If input is empty or invalid when Enter is pressed, use fallback
+      const currentInputValue = (e.target as HTMLInputElement).value;
+      if (currentInputValue === '' || !/^\d+$/.test(currentInputValue)) {
+        const fallbackPage = currentPage || activePdfID?.page || 1;
+        setInputValue(String(fallbackPage));
+        setActivePdfID({
+          ...activePdfID,
+          page: fallbackPage,
+        });
+        navigateToPage(fallbackPage);
+      }
       e.currentTarget.blur();
     }
   };

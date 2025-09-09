@@ -383,7 +383,7 @@ const BotChat = ({
 
     return (
       <div className="inline-block">
-        <HoverCard openDelay={1} closeDelay={1}>
+        <HoverCard openDelay={300} closeDelay={150}>
           <HoverCardTrigger>{children}</HoverCardTrigger>
           <HoverCardPrimitive.Portal>
             <HoverCardContent
@@ -1032,7 +1032,12 @@ const BotChat = ({
                 />
               </div>
 
-              <div className="mt-4 flex items-center gap-4">
+              <div
+                className={cn(
+                  'mt-4 flex items-center gap-4',
+                  isShare && 'my-4',
+                )}
+              >
                 {!isBotTyping &&
                   message !== '' &&
                   handleDeleteChat &&
