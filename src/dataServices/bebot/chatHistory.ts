@@ -7,6 +7,8 @@ import {
   IChatHistoryResponsePayload,
   IContinueChatRequestPayload,
   IContinueChatResponsePayload,
+  IChatMinimapRequestPayload,
+  IChatMinimapResponsePayload,
   IDeleteChatRequestPayload,
   IDeleteChatResponsePayload,
   ISelectAgentRequestPayload,
@@ -65,6 +67,13 @@ export const chatHistoryService = () => {
         staleTime: Infinity,
       },
     );
+  };
+
+  const getChatMinimap = async (payload: IChatMinimapRequestPayload) => {
+    const response = await GET<IChatMinimapResponsePayload>({
+      url: BEBOT.CHAT.MINIMAP(payload.chat_room_Id),
+    });
+    return response.data;
   };
 
   const deleteChat = async (payload: IDeleteChatRequestPayload) => {
@@ -203,5 +212,6 @@ export const chatHistoryService = () => {
     shareChat,
     getSharedChat,
     continueChat,
+    getChatMinimap,
   };
 };

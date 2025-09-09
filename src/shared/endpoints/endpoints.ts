@@ -137,6 +137,8 @@ export const BEBOT = {
     },
     FEEDBACK: `${CONFIG.BEBOT_API_URL_V2}/chat/feedback`,
     SELECT_AGENT: `${CONFIG.BEBOT_API_URL_V2}/chat/select_agent`,
+    MINIMAP: (chatId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/chat/minimap/${chatId}`,
   },
   LLM: {
     QUERY: `${CONFIG.BEBOT_LLM_API_URL}/input/query`,
