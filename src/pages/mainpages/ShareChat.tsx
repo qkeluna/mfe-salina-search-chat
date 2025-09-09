@@ -125,6 +125,7 @@ const ShareChat = () => {
 
       if (!currentUser?.is_user_verified) {
         sessionStorage.setItem('continueChatPayload', JSON.stringify(payload)); // Store payload in session storage
+        localStorage.setItem('shareId', payload.share_id);
         setModalConfig({
           modalOpen: true,
           modalChildren: <Login type="continue" />,

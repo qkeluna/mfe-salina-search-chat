@@ -2,13 +2,16 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import videoJS from 'video.js';
 import 'video.js/dist/video-js.css';
 
+import { useTheme } from '@/providers/ThemeProvider';
 import '@/styles/videojs.css';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import AudioVisualizer from '../PIP/AudioVisualizer';
 
 // Define the options type based on the Video.js documentation
 
@@ -147,11 +150,15 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<any>(null);
   const animationFrameId = useRef<number>();
+  const audioVisualizerRef = useRef<HTMLDivElement | null>(null);
+  const fullscreenAudioVisualizerRef = useRef<HTMLDivElement | null>(null);
+  const [pipOverlayContainer, setPipOverlayContainer] =
+    useState<HTMLDivElement | null>(null);
+  const [fullscreenOverlayContainer, setFullscreenOverlayContainer] =
+    useState<HTMLDivElement | null>(null);
+  const { theme } = useTheme();
 
-  const { videoDetails, setActiveSidePannel } = transcribeStore([
-    'videoDetails',
-    'setActiveSidePannel',
-  ]);
+  const { videoDetails } = transcribeStore(['videoDetails']);
 
   const {
     setVideoCurrentTime,
@@ -160,6 +167,11 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     setVideoPlayer,
     setIsVideoPlaying,
     setVideoJSPlayerRef,
+    setIsInPiP,
+    isInPiP,
+    setResetAudioContext,
+    isFullscreen,
+    setIsFullscreen,
   } = videoPlayerStore([
     'setVideoCurrentTime',
     'setVideoDuration',
@@ -167,6 +179,11 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     'videoPlayer',
     'setIsVideoPlaying',
     'setVideoJSPlayerRef',
+    'setResetAudioContext',
+    'setIsInPiP',
+    'isInPiP',
+    'isFullscreen',
+    'setIsFullscreen',
   ]);
 
   useEffect(() => {
@@ -176,9 +193,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
     if (!playerRef.current) {
       const videoElement = document.createElement('video-js');
-      // const videoElement = document.createElement(
-      //   options.sources[0].type.includes('audio') ? 'audio' : 'video-js',
-      // );
 
       videoElement.classList.add('vjs-big-play-centered', 'vjs-theme-city'); // Add video-specific classes
       if (mediaType) {
@@ -198,21 +212,164 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
       setVideoJSPlayerRef(player);
 
-      // player.on('seeking', function () {
-      //   player.currentTime(player.previousTime_); // Reset to the last recorded time
-      // });
-
-      // player.on('seeking', (event: any) => {
-      //   event.preventDefault();
-      //   console.log(event);
-      // });
-
       player.on('enterpictureinpicture', () => {
-        setActiveSidePannel(['video']);
+        setIsInPiP(true);
+
+        // Reset audio context to allow new MediaElementSource creation
+        if (mediaType) {
+          setResetAudioContext(true);
+        }
+
+        // Add audio visualizer overlay for audio files in PiP
+        if (mediaType) {
+          const playerEl = player.el();
+
+          // Set theme attribute on player element for CSS targeting
+          playerEl.setAttribute('data-theme', theme);
+
+          const pipOverlay = document.createElement('div');
+          pipOverlay.className = 'pip-audio-visualizer-overlay';
+
+          const backgroundColor = theme === 'dark' ? '#1a1a1a' : 'transparent';
+          pipOverlay.style.cssText = `
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 50px);
+            background: ${backgroundColor};
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            pointer-events: none;
+            border-radius: 8px 8px 0 0;
+          `;
+
+          playerEl.appendChild(pipOverlay);
+          audioVisualizerRef.current = pipOverlay;
+          setPipOverlayContainer(pipOverlay);
+
+          // Ensure controls are visible and accessible in PiP
+          const controlBar = playerEl.querySelector('.vjs-control-bar');
+          if (controlBar) {
+            controlBar.style.cssText += `
+              position: absolute;
+              bottom: 0;
+              left: 0;
+              right: 0;
+              z-index: 10;
+              background: rgba(0, 0, 0, 0.9);
+              backdrop-filter: blur(4px);
+              border-radius: 0 0 8px 8px;
+              opacity: 1;
+              visibility: visible;
+              display: flex;
+              transform: translateY(0);
+            `;
+          }
+
+          // Force the player to always show controls in PiP
+          player.userActive(true);
+
+          if (!player._originalUserActive) {
+            player._originalUserActive = player.userActive;
+            player.userActive = () => true;
+          }
+        }
       });
 
       player.on('leavepictureinpicture', () => {
-        setActiveSidePannel(['video']);
+        setIsInPiP(false);
+
+        // Reset audio context when leaving PiP to allow reinitialization
+        if (mediaType) {
+          setResetAudioContext(true);
+        }
+
+        // Remove audio visualizer overlay when leaving PiP
+        if (audioVisualizerRef.current) {
+          audioVisualizerRef.current.remove();
+          audioVisualizerRef.current = null;
+          setPipOverlayContainer(null);
+        }
+
+        // Remove theme attribute when leaving PiP
+        if (mediaType) {
+          const playerEl = player.el();
+          playerEl.removeAttribute('data-theme');
+        }
+
+        // Reset control bar styles when leaving PiP
+        if (mediaType) {
+          const playerEl = player.el();
+          const controlBar = playerEl.querySelector('.vjs-control-bar');
+          if (controlBar) {
+            // Reset control bar styles
+            controlBar.style.cssText = controlBar.style.cssText.replace(
+              /position:\s*absolute;[^}]*transform:\s*translateY\(0\);/g,
+              '',
+            );
+          }
+
+          // Restore original userActive behavior
+          if (player._originalUserActive) {
+            player.userActive = player._originalUserActive;
+            delete player._originalUserActive;
+          }
+        }
+      });
+
+      // Handle fullscreen events for audio visualizer
+      player.on('fullscreenchange', () => {
+        const isNowFullscreen = player.isFullscreen();
+        setIsFullscreen(isNowFullscreen);
+
+        if (isNowFullscreen && mediaType) {
+          const playerEl = player.el();
+
+          playerEl.setAttribute('data-theme', theme);
+
+          const fullscreenOverlay = document.createElement('div');
+          fullscreenOverlay.className = 'fullscreen-audio-visualizer-overlay';
+
+          const backgroundColor = theme === 'dark' ? '#1a1a1a' : '#f5f5f5';
+          fullscreenOverlay.style.cssText = `
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: ${backgroundColor};
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: -1;
+            pointer-events: none;
+          `;
+
+          playerEl.appendChild(fullscreenOverlay);
+          fullscreenAudioVisualizerRef.current = fullscreenOverlay;
+          setFullscreenOverlayContainer(fullscreenOverlay);
+
+          // Reset audio context for fullscreen mode
+          setResetAudioContext(true);
+        } else if (!isNowFullscreen) {
+          // Leaving fullscreen - cleanup for both audio and video files
+          if (fullscreenAudioVisualizerRef.current) {
+            fullscreenAudioVisualizerRef.current.remove();
+            fullscreenAudioVisualizerRef.current = null;
+            setFullscreenOverlayContainer(null);
+          }
+
+          const playerEl = player.el();
+          playerEl.removeAttribute('data-theme');
+
+          // Reset audio context when leaving fullscreen (only for audio files)
+          if (mediaType) {
+            setResetAudioContext(true);
+          }
+        }
       });
 
       player.on('ready', () => {
@@ -234,15 +391,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
         const captionsButton = player.controlBar.getChild('SubsCapsButton');
         const pip = player.controlBar.getChild('PictureInPictureToggle');
-        // const chapterButton = player.controlBar.getChild('ChaptersButton');
-
-        // const as = document.querySelector('.vjs-chapters-button');
-
-        // const a = chapterButton.el().childNodes[1].childNodes[0].classList;
-        // a.add('scrollbar');
-        // console.log(a);
-
-        // console.log(as?.childNodes[1], chapterButton.el().childNodes[1]);
 
         const pipSvg = pip.el().childNodes[1];
         const svg = captionsButton.el().childNodes[0].childNodes[1];
@@ -442,76 +590,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         buttonName: 'customPlayforwardButton',
       });
 
-      // player.on('loadstart', () => {
-      //   console.log('Video started loading');
-      //   setIsLoading(true);
-      // });
-
-      // player.on('canplay', () => {
-      //   console.log('Video can play now');
-      //   setIsLoading(false); // Video is ready to play
-      // });
-
-      // add button on controler
-      //       const fullscreen = player.controlBar.getChild('FullscreenToggle');
-      //       const index = player.controlBar.children().indexOf(fullscreen);
-
-      //       createCustomButton({
-      //         player,
-      //         innerHTML: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-      // <path d="M8.33203 12C8.33203 12 12.332 9.05407 12.332 8C12.332 6.94587 8.33203 4 8.33203 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      // <path d="M3.668 12C3.668 12 7.66797 9.05407 7.66797 8C7.66797 6.94587 3.66797 4 3.66797 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      // </svg>`,
-      //         onClick: () => {
-      //           const captionsButton = controlbarChildren.filter(
-      //             (button: any) => button.options_.name === 'SubsCapsButton',
-      //           );
-
-      //           const newDiv = document.createElement('div');
-      //           console.log('mouseenter');
-      //           newDiv.classList.add('customDiv');
-
-      //           // Insert the new div inside the hoverDiv
-      //         },
-      //         onMouseEnter: () => {
-      //           const captionsButton = controlbarChildren.filter(
-      //             (button: any) => button.options_.name === 'SubsCapsButton',
-      //           );
-
-      //           const customControlButton = document.querySelector(
-      //             '.custom-captions-button',
-      //           );
-      //           const customDiv = document.createElement('div');
-      //           customDiv.classList.add('customDiv');
-
-      //           customControlButton?.appendChild(customDiv);
-
-      //           console.log(captionsButton);
-
-      //           <div className="size-[10rem]">asd</div>;
-      //         },
-
-      //         onMouseLeave: () => {},
-      //         additionalClassname: 'custom-captions-button',
-      //         index,
-      //         buttonName: 'asdd',
-      //       });
-
-      // console.log(fullscreen, index);
-
-      // myButtonDom.addEventListener('mouseenter', () => {
-      //   console.log(player.textTracks()); // Log available text tracks on hover
-      // });
-
-      // const updateTime = () => {
-      //   if (player) {
-      //     // setCurrentTime(playerRef.current.currentTime());
-
-      //     console.log(player.currentTime());
-      //   }
-      // };
-      // const timeUpdateInterval = setInterval(updateTime, 1000);
-
       playerRef.current = player;
     }
   }, [options, onReady]);
@@ -572,7 +650,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     const player = playerRef.current;
 
     if (player && options.sources.length !== 0) {
-      // // player.removeRemoteTextTrack(existingTracks[existingTracks.length - 1]);
       player.src({
         src: options.sources[0].src,
         type: options.sources[0].type,
@@ -585,10 +662,6 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     const player = playerRef.current;
 
     return () => {
-      // window.removeEventListener('keydown', (event) =>
-      //   handleKeydown(event, playerRef.current),
-      // );
-
       if (player && !player.isDisposed()) {
         player.dispose();
         playerRef.current = null;
@@ -599,7 +672,25 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
 
   return (
     <div data-vjs-player className="size-full">
-      <div ref={videoRef} className="video-container size-full" />
+      <div ref={videoRef} className="video-container size-full rounded-lg" />
+
+      {/* Render audio visualizer in PiP overlay for audio files */}
+      {pipOverlayContainer &&
+        uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio' &&
+        isInPiP &&
+        createPortal(
+          <AudioVisualizer className="pointer-events-none" />,
+          pipOverlayContainer,
+        )}
+
+      {/* Render audio visualizer in fullscreen overlay for audio files */}
+      {fullscreenOverlayContainer &&
+        uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio' &&
+        isFullscreen &&
+        createPortal(
+          <AudioVisualizer className="pointer-events-none" />,
+          fullscreenOverlayContainer,
+        )}
     </div>
   );
 };

@@ -59,7 +59,10 @@ const Register = ({ type }: Props) => {
   const { theme } = useTheme();
 
   const { setUser, setSalinaToken } = useAuthStore();
-  const { setModalConfig } = useMainStore(['setModalConfig']);
+  const { setModalConfig, closeModal } = useMainStore([
+    'setModalConfig',
+    'closeModal',
+  ]);
 
   // geolocation
   const { logsParameter: geoInfo } = useLogStore();
@@ -190,6 +193,7 @@ const Register = ({ type }: Props) => {
           }
         : undefined,
       token: hashToken || null,
+      share_id: localStorage.getItem('shareId') || undefined,
     };
 
     mutateAsync(payload, {
@@ -198,10 +202,14 @@ const Register = ({ type }: Props) => {
           variant: 'success',
           title: toastLang.success,
           description: authLang.register.success,
+          duration: 3000,
         });
 
         if (window.location.href.includes('ai-beta') || hashToken) {
           navigate('/login');
+        } else if (type === 'continue') {
+          localStorage.removeItem('shareId');
+          closeModal();
         } else {
           navigate(AUTH_ROUTES.VERIFY, { state: { email: email.value } });
         }

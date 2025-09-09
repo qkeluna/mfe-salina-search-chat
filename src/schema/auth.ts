@@ -41,6 +41,7 @@ export const RegisterSchema = z.object({
   id_token: z.string().optional(),
   google_access_token: z.string().optional(),
   app_source: z.string(),
+  share_id: z.string().optional(),
 });
 
 export const RegisterFormSchema = RegisterSchema.omit({
