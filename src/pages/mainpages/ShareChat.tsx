@@ -207,7 +207,7 @@ const ShareChat = () => {
         )}
         ref={chatRef}
       >
-        <div className="flex h-full w-full max-w-[40rem] flex-col gap-12">
+        <div className="flex h-full w-full max-w-[40rem] flex-col gap-8">
           {chatHistory.length > 0 &&
             (() => {
               // group to pairs (user + assistant)
@@ -271,6 +271,7 @@ const ShareChat = () => {
                             }
                             sourceContent={message.sources}
                             createdDate={message.date_created}
+                            isShare
                           />
                         )}
                         <div className="w-full">

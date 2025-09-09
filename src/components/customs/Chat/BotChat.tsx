@@ -1032,7 +1032,12 @@ const BotChat = ({
                 />
               </div>
 
-              <div className="mt-4 flex items-center gap-4">
+              <div
+                className={cn(
+                  'mt-4 flex items-center gap-4',
+                  isShare && 'my-4',
+                )}
+              >
                 {!isBotTyping &&
                   message !== '' &&
                   handleDeleteChat &&

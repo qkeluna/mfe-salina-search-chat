@@ -1157,9 +1157,9 @@ const TranscriptChat = () => {
             </div>
             <div
               className={cn(
-                'scrollbar relative mb-[100px] flex h-full w-full flex-col overflow-y-auto overflow-x-hidden px-8 py-4',
+                'scrollbar relative mb-16 flex h-full w-full flex-col-reverse overflow-y-auto overflow-x-hidden px-8 py-4',
                 share.isShareMode && 'pb-32 xl:pb-20',
-                isMessageBarFocused && 'mb-[150px]',
+                isMessageBarFocused && 'mb-[120px]',
               )}
               ref={chatRef}
             >

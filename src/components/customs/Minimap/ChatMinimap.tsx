@@ -251,7 +251,7 @@ const ChatMinimap = ({
                   key={`minimap-segment-${messagePair?.user[0]?.id || index}`}
                   className="absolute cursor-pointer rounded-full transition-all"
                   style={{
-                    top: `${position.top}px`,
+                    top: `${position?.top || 0}px`, // add fallback to 0 to avoid undefined error
                   }}
                   role="button"
                   tabIndex={0}
