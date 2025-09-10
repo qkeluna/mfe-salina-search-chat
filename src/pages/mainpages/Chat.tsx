@@ -1124,6 +1124,7 @@ const Chat = () => {
       messagePairs,
       jsx: messagePairs.map((pair, index) => (
         <div
+          className="h-full w-full"
           key={`message-pair-wrapper-${pair.user[0].id}-${index}`}
           ref={(el) => {
             messageRefs.current[totalPairs - visibleCount + index] = el;

@@ -1169,103 +1169,133 @@ const TranscriptChat = () => {
 
               <div className="space-y-4">
                 {messages.filter((item) => item.id !== '').length > 0 ? (
-                  messages.map((message, index) => (
-                    <div key={index}>
-                      {message.type === 'user' ? (
-                        <div>
-                          {isLoading ? (
-                            // <AnimatedLoader />
-                            <AnimatedLoader className="text-text-paragraph" />
-                          ) : (
-                            <UserChat
-                              message={message.message}
-                              key={message.id}
-                              file={message.file}
+                  messages.map((message, index) => {
+                    // skip second message if first has only file and second is the text
+                    const isSecondMessage = index === 1;
+                    const shouldSkipSecond =
+                      messages.length > 1 &&
+                      isSecondMessage &&
+                      (messages[0]?.file?.length ?? 0) > 0 && // first has file
+                      !messages[0]?.message && // first has no text
+                      message.type === 'user' &&
+                      !!message.message; // second has text
+
+                    if (shouldSkipSecond) return null;
+
+                    let combinedMessage = message.message;
+
+                    // combine second into first if first has only file and second is the text
+                    if (
+                      index === 0 &&
+                      messages.length > 1 &&
+                      (message.file?.length ?? 0) > 0 &&
+                      !message.message &&
+                      messages[1]?.type === 'user' &&
+                      !!messages[1]?.message
+                    ) {
+                      combinedMessage = messages[1].message;
+                    }
+
+                    return (
+                      <div key={index}>
+                        {message.type === 'user' ? (
+                          <>
+                            {isLoading ? (
+                              <AnimatedLoader className="text-text-paragraph" />
+                            ) : (
+                              <UserChat
+                                message={combinedMessage}
+                                key={message.id}
+                                file={message.file}
+                                id={message.id}
+                                handleDeleteChat={handleDeleteChat}
+                                feedback={message.feedback}
+                                handleChatFeedback={handleChatFeedback}
+                                createdDate={message.createdDate}
+                                isLoading={isBotTyping}
+                                pairIndex={index}
+                                isBotTyping={isBotTyping}
+                                inTranscriptChat
+                                isLoadingFeedback={
+                                  isLoadingFeedback || isFetchingChatHistory
+                                }
+                              />
+                            )}
+                          </>
+                        ) : (
+                          <div
+                            className={cn(
+                              'pb-8',
+                              index === messages.length - 1 && 'pb-0',
+                            )}
+                          >
+                            <BotChat
+                              userChat={messages[index - 1]?.message}
                               id={message.id}
+                              message={message.message.replace(/~/g, '')}
+                              key={message.id}
+                              suggestedReplies={message.suggestion}
+                              handleQuery={handleQuery}
+                              setMessages={setMessages}
                               handleDeleteChat={handleDeleteChat}
                               feedback={message.feedback}
                               handleChatFeedback={handleChatFeedback}
-                              createdDate={message.createdDate}
-                              isLoading={isBotTyping}
-                              pairIndex={index}
+                              imageUrl={message.imageUrl || ''}
+                              imageErrorMsg={message.imageErrorMsg || ''}
                               isBotTyping={isBotTyping}
-                              inTranscriptChat
+                              scrapedLinks={
+                                message.scrapedLinks &&
+                                message.scrapedLinks.length > 0
+                                  ? message.scrapedLinks
+                                  : undefined
+                              }
+                              createdDate={message.createdDate}
+                              chatRef={chatRef}
+                              index={index}
+                              platform={message.platform}
+                              files={
+                                messages.length > 0 &&
+                                messages[index - 1] &&
+                                messages[index - 1].file
+                                  ? messages[index - 1].file
+                                  : []
+                              }
+                              isSummary={message.isSummary}
+                              sourceContent={message.sources}
+                              isHideAction
+                              isLastMessage={index === messages.length - 1}
+                              botResponse={botResponse}
+                              initialFootnotes={initialFootnotes}
+                              isChatHistoryLoading={isLoading}
+                              isFetchingChatHistory={isFetchingChatHistory}
                               isLoadingFeedback={
                                 isLoadingFeedback || isFetchingChatHistory
                               }
-                              // @ts-ignore
-                              // isMultiple={
-                              //   chatRoomData?.data[0].files.length > 1
-                              // }
-                              // multipleFiles={chatRoomData?.data[0].files}
                             />
-                          )}
-                        </div>
-                      ) : (
-                        <BotChat
-                          userChat={messages[index - 1]?.message}
-                          id={message.id}
-                          message={message.message.replace(/~/g, '')}
-                          key={message.id}
-                          suggestedReplies={message.suggestion}
-                          handleQuery={handleQuery}
-                          setMessages={setMessages}
-                          handleDeleteChat={handleDeleteChat}
-                          feedback={message.feedback}
-                          handleChatFeedback={handleChatFeedback}
-                          imageUrl={message.imageUrl || ''}
-                          imageErrorMsg={message.imageErrorMsg || ''}
-                          isBotTyping={isBotTyping}
-                          scrapedLinks={
-                            message.scrapedLinks &&
-                            message.scrapedLinks.length > 0
-                              ? message.scrapedLinks
-                              : undefined
-                          }
-                          createdDate={message.createdDate}
-                          chatRef={chatRef}
-                          index={index}
-                          platform={message.platform}
-                          files={
-                            messages.length > 0 &&
-                            messages[index - 1] &&
-                            messages[index - 1].file
-                              ? messages[index - 1].file
-                              : []
-                          }
-                          isSummary={message.isSummary}
-                          // clientHeight={clientHeight}
-                          sourceContent={message.sources}
-                          isHideAction
-                          isLastMessage={index === messages.length - 1}
-                          botResponse={botResponse}
-                          initialFootnotes={initialFootnotes}
-                          isChatHistoryLoading={isLoading}
-                          isFetchingChatHistory={isFetchingChatHistory}
-                          isLoadingFeedback={
-                            isLoadingFeedback || isFetchingChatHistory
-                          }
-                        />
-                      )}
+                          </div>
+                        )}
 
-                      <div className="w-full">
-                        {message.isAgentSelected &&
-                          message.agentName &&
-                          message.agentName.length > 0 && (
-                            <div className="w-full py-3">
-                              <AgentSelected
-                                agentName={
-                                  message.agentName as Array<string | string[]>
-                                }
-                              />
-                            </div>
-                          )}
+                        <div className="w-full">
+                          {message.isAgentSelected &&
+                            message.agentName &&
+                            message.agentName.length > 0 && (
+                              <div className="w-full py-3">
+                                <AgentSelected
+                                  agentName={
+                                    message.agentName as Array<
+                                      string | string[]
+                                    >
+                                  }
+                                />
+                              </div>
+                            )}
+                        </div>
+                        <div className="w-full">
+                          {message.isContextCleared && <ContextCleared />}
+                        </div>
                       </div>
-                      <div className="w-full">
-                        {message.isContextCleared && <ContextCleared />}
-                      </div>
-                    </div>
-                  ))
+                    );
+                  })
                 ) : !isLoading &&
                   getChatHistoryData.length === 0 &&
                   chatRoomData ? (
