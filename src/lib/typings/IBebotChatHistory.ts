@@ -5,6 +5,7 @@ import {
   chatHistoryResponseSchema,
   chatHistorySchema,
   chatMinimapRequestSchema,
+  chatMinimapShareRequestSchema,
   continueChatSchema,
   deleteChatRequestSchema,
   scrapedLinkSchema,
@@ -85,6 +86,11 @@ export type IChat = z.infer<typeof chatHistorySchema>;
 export type IChatMinimapRequestPayload = z.infer<
   typeof chatMinimapRequestSchema
 >;
+
+export type IChatMinimapShareRequestPayload = z.infer<
+  typeof chatMinimapShareRequestSchema
+>;
+
 export type IChatMinimapResponsePayload = {
   success: boolean;
   data: any;

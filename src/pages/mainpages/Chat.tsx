@@ -142,7 +142,7 @@ const Chat = () => {
     clearQuery,
     chatModels,
     totalMessagePairs,
-    setHighlightedMessagePairIndex,
+    setFromShareChat,
   } = useChatroomStore();
 
   const {
@@ -1193,6 +1193,10 @@ const Chat = () => {
     };
   }, []);
 
+  useEffect(() => {
+    setFromShareChat(false);
+  }, []);
+
   // Observe message pair elements when they change
   useEffect(() => {
     if (messagePairObserver.current) {
@@ -1208,41 +1212,41 @@ const Chat = () => {
   }, [messagePairs.length]);
 
   // user scroll to message pair
-  const scrollToMessagePair = async (index: number) => {
-    if (messageRefs.current[index]) {
-      messagePairObserver.current?.disconnect();
-      setCurrentlyVisibleMessageIndex(index);
+  // const scrollToMessagePair = async (index: number) => {
+  //   if (messageRefs.current[index]) {
+  //     messagePairObserver.current?.disconnect();
+  //     setCurrentlyVisibleMessageIndex(index);
 
-      messageRefs.current[index]?.scrollIntoView({ behavior: 'smooth' });
-      setHighlightedMessagePairIndex(index);
-      setTimeout(() => {
-        setHighlightedMessagePairIndex(null);
-      }, 2000);
-    }
+  //     messageRefs.current[index]?.scrollIntoView({ behavior: 'smooth' });
+  //     setHighlightedMessagePairIndex(index);
+  //     setTimeout(() => {
+  //       setHighlightedMessagePairIndex(null);
+  //     }, 2000);
+  //   }
 
-    const interval = setInterval(() => {
-      if (messageRefs.current[index]) {
-        clearInterval(interval);
+  //   const interval = setInterval(() => {
+  //     if (messageRefs.current[index]) {
+  //       clearInterval(interval);
 
-        if (!isFetchingChatHistory) {
-          setTimeout(() => {
-            requestAnimationFrame(() => {
-              messageRefs.current[index]?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start',
-              });
-            });
-          }, 1500);
-          setHighlightedMessagePairIndex(index);
-          setTimeout(() => {
-            setHighlightedMessagePairIndex(null);
-          }, 3000);
-        }
-      } else {
-        chatRef.current?.scrollBy({ top: -5000, behavior: 'smooth' });
-      }
-    }, 500);
-  };
+  //       if (!isFetchingChatHistory) {
+  //         setTimeout(() => {
+  //           requestAnimationFrame(() => {
+  //             messageRefs.current[index]?.scrollIntoView({
+  //               behavior: 'smooth',
+  //               block: 'start',
+  //             });
+  //           });
+  //         }, 1500);
+  //         setHighlightedMessagePairIndex(index);
+  //         setTimeout(() => {
+  //           setHighlightedMessagePairIndex(null);
+  //         }, 3000);
+  //       }
+  //     } else {
+  //       chatRef.current?.scrollBy({ top: -5000, behavior: 'smooth' });
+  //     }
+  //   }, 500);
+  // };
 
   // enable observer when user scrolls
   useEffect(() => {
@@ -2136,10 +2140,13 @@ const Chat = () => {
                     {!chatroomIsLoading ? (
                       <ChatMinimap
                         messagesCount={messagePairs.length}
-                        messagePairs={messagePairs}
-                        onSelectMessage={scrollToMessagePair}
                         currentlyVisibleIndex={currentlyVisibleMessageIndex}
+                        setCurrentlyVisibleMessageIndex={
+                          setCurrentlyVisibleMessageIndex
+                        }
+                        messagePairObserver={messagePairObserver}
                         messageRefs={messageRefs}
+                        isFetchingChatHistory={isFetchingChatHistory}
                         chatContainerRef={chatRef}
                         chatRoomId={currentRoomId || ''}
                       />
@@ -2155,6 +2162,16 @@ const Chat = () => {
                       {hasNextPage && !isChatHistoryLoading ? (
                         <div className="" ref={topRef} />
                       ) : null}
+
+                      {/* {isFetchingChatHistory && (
+                        <div className="flex justify-center py-4">
+                          <AnimatedLoader
+                            className="text-text-paragraph"
+                            height={20}
+                            width={20}
+                          />
+                        </div>
+                      )} */}
 
                       {getChatHistoryData.length !== 0 && chatroomIsLoading ? (
                         <div className="flex h-[20rem] flex-1 items-center justify-center">

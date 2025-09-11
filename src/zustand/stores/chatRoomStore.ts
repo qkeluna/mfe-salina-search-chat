@@ -72,6 +72,9 @@ export interface ChatroomStoreState {
 
   totalMessagePairs: number;
   setTotalMessagePairs: (value: number) => void;
+
+  fromShareChat: boolean;
+  setFromShareChat: (value: boolean) => void;
 }
 
 export const useChatroomStore = create<ChatroomStoreState>()(
@@ -160,6 +163,9 @@ export const useChatroomStore = create<ChatroomStoreState>()(
         totalMessagePairs: 0,
         setTotalMessagePairs: (value: number) =>
           set({ totalMessagePairs: value }),
+
+        fromShareChat: true,
+        setFromShareChat: (value: boolean) => set({ fromShareChat: value }),
       };
     },
     {

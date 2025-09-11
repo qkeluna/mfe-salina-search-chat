@@ -22,6 +22,7 @@ import { IAgentStatsRequestPayload } from '@/lib/typings/IAgentShare';
 import {
   IChatFeedbackRequestPayload,
   IChatMinimapRequestPayload,
+  IChatMinimapShareRequestPayload,
   IDeleteChatRequestPayload,
   ISelectAgentRequestPayload,
   ISelectAgentResponsePayload,
@@ -45,7 +46,8 @@ const useChatHooks = () => {
   const { pathname } = useLocation();
 
   const { updateMessage, deleteMessage } = messageThreadService();
-  const { deleteChat, chatFeedback, getChatMinimap } = chatHistoryService();
+  const { deleteChat, chatFeedback, getChatMinimap, getChatMinimapShareChat } =
+    chatHistoryService();
   const { useGetSuggestedReply } = useGetSuggestedReplyService();
   const { createChatRoom } = bebotChatroomService();
   const { selectAgent } = chatHistoryService();
@@ -67,6 +69,9 @@ const useChatHooks = () => {
   const { mutateAsync: createChatThreadMutation } =
     useMutation(createChatThread);
   const { mutateAsync: getChatMinimapMutation } = useMutation(getChatMinimap);
+  const { mutateAsync: getChatMinimapShareChatMutation } = useMutation(
+    getChatMinimapShareChat,
+  );
 
   const { fileList, setFileList } = useFileStore();
   const { user } = useAuthStore();
@@ -233,6 +238,30 @@ const useChatHooks = () => {
   ) => {
     try {
       const response = await getChatMinimapMutation(payload);
+      if (onSuccess) onSuccess(response);
+      return response;
+    } catch (error) {
+      if (onError) {
+        onError(error);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: toastLang.error,
+          description:
+            (error as any).response?.data.message || errorLang.tryAgain,
+        });
+      }
+      throw error;
+    }
+  };
+
+  const handleGetChatMinimapShareChat = async (
+    payload: IChatMinimapShareRequestPayload,
+    onSuccess?: (response: any) => void,
+    onError?: (error: any) => void,
+  ) => {
+    try {
+      const response = await getChatMinimapShareChatMutation(payload);
       if (onSuccess) onSuccess(response);
       return response;
     } catch (error) {
@@ -515,6 +544,7 @@ const useChatHooks = () => {
     handleSelectAgents,
     handleUpdateSelectedAgent,
     handleGetChatMinimap,
+    handleGetChatMinimapShareChat,
     handleDeleteChat,
     handleChatFeedback,
     handleSuggestReply,
