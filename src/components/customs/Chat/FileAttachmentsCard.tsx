@@ -137,16 +137,16 @@ const FileAttachmentsCard = ({
         }
       }}
       className={cn(
-        'flex gap-1 items-center cursor-pointer hover:bg-background-main/60 bg-background-main px-2 py-1 rounded-lg max-w-[260px] relative border border-stroke-main text-text-paragraph',
+        'relative flex max-w-[260px] cursor-pointer items-center gap-1 rounded-lg border border-stroke-main bg-background-main px-2 py-1 text-text-paragraph hover:bg-background-main/60',
         (disableClickFile || isLoadingApiUrl || isLoading) &&
-          'pointer-events-none ',
+          'pointer-events-none',
       )}
     >
       <span className="w-5 flex-shrink-0">
         {getFileTypeIconForAttachment(fileType)}
       </span>
 
-      <p className="text-xs truncate">{fileName}</p>
+      <p className="truncate text-xs">{fileName}</p>
     </div>
   );
 };

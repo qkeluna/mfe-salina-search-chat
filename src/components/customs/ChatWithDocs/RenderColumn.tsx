@@ -103,21 +103,21 @@ const RenderColumn: React.FC<{
 
   return columnsArray.map((column, columnIndex) => (
     <div key={columnIndex} className="flex w-full">
-      <div className="flex flex-col w-full">
+      <div className="flex w-full flex-col">
         {column.map((language) => {
           return (
             <div
               id={`${language.value}-item-column`}
               key={language.value}
               className={cn(
-                'px-2 py-1 rounded-lg flex flex-row cursor-pointer text-sm w-[120px] focus:bg-hover-main hover:bg-hover-main',
+                'flex w-[120px] cursor-pointer flex-row rounded-lg px-2 py-1 text-sm hover:bg-hover-main focus:bg-hover-main',
                 renderTranslatedLanguage({ language }) &&
-                  'bg-[#F0FFF2] focus:bg-[#F0FFF2] text-black focus:text-black',
+                  'bg-[#F0FFF2] text-black focus:bg-[#F0FFF2] focus:text-black',
                 selectedTranslatedOption({ language }) &&
-                  'bg-[#BEFFC6] focus:bg-[#BEFFC6] text-black focus:text-black',
+                  'bg-[#BEFFC6] text-black focus:bg-[#BEFFC6] focus:text-black',
                 selectedLanguage?.value &&
                   selectedLanguage.value === language.value &&
-                  'bg-[#E8F3FF] focus:bg-[#E8F3FF] text-black focus:text-black',
+                  'bg-[#E8F3FF] text-black focus:bg-[#E8F3FF] focus:text-black',
                 translationLanguage &&
                   translationLanguage === language.value &&
                   'pointer-events-none',
@@ -136,22 +136,22 @@ const RenderColumn: React.FC<{
               }}
             >
               {language.index === 0 && (
-                <span className="pr-3 w-[20px] items-center font-medium text-base text-[#1462EC]">
+                <span className="w-[20px] items-center pr-3 text-base font-medium text-[#1462EC]">
                   {language.firstLetter}
                 </span>
               )}
               {language.index > 0 && (
-                <span className="pr-3 invisible font-bold w-[20px]">
+                <span className="invisible w-[20px] pr-3 font-bold">
                   {language.firstLetter}
                 </span>
               )}
-              <div className="flex items-center justify-between w-[90px] text-base">
+              <div className="flex w-[90px] items-center justify-between text-base">
                 <span className="truncate">{language.label}</span>
                 {selectedTranslatedOption({ language }) && (
                   <div className="items-end">
                     <Icon.CheckCircle
                       checkColor="rgb(34 197 94)"
-                      className="w-4 text-green-500 ml-2 h-full"
+                      className="ml-2 h-full w-4 text-green-500"
                     />
                   </div>
                 )}

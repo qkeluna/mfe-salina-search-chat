@@ -24,12 +24,12 @@ const Password = ({ name, className, reset, placeHolder, register }: Props) => {
         name={name}
         type={type}
         placeholder={reset ? placeHolder : authLang.placeholders.password}
-        className="pr-9 bg-input-and-foreground-main text-text-paragraph"
+        className="bg-input-and-foreground-main pr-9 text-text-paragraph"
         autoComplete={`${register ? 'new-password' : 'off'}`}
       />
       <div
         onClick={hideHandler}
-        className="absolute top-1/2 right-2 -translate-y-1/2"
+        className="absolute right-2 top-1/2 -translate-y-1/2"
       >
         {!hide ? (
           <Eye className="w-5 cursor-pointer text-text-paragraph" />

@@ -9,10 +9,10 @@ import FileMenus from '../MyFiles/FileMenus';
 const SingleAttachment = (props: IFiles) => {
   const { file_name, date_updated, file_type } = props;
   return (
-    <div className="border-stroke-card border rounded-md flex gap-2 w-full bg-red-500/0 px-2 py-2 hover:bg-hover-main">
+    <div className="flex w-full gap-2 rounded-md border border-stroke-card bg-red-500/0 px-2 py-2 hover:bg-hover-main">
       <div
         className={cn(
-          'flex-shrink-0 w-[2.5rem] bg-red-500/0 flex items-center justify-center',
+          'flex w-[2.5rem] flex-shrink-0 items-center justify-center bg-red-500/0',
           file_type === 'youtube' && 'w-[2.5rem]',
           file_type === 'audio' && 'w-[2.3rem]',
           file_type === 'pdf' && 'w-[2rem]',
@@ -25,7 +25,7 @@ const SingleAttachment = (props: IFiles) => {
       <div className="w-[89%] bg-red-500/0">
         <p
           title={file_name}
-          className="text-[1rem] font-semibold truncate w-[92%]"
+          className="w-[92%] truncate text-[1rem] font-semibold"
         >
           {file_name}
         </p>

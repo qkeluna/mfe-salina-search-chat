@@ -40,6 +40,7 @@ export const useVideoChunk = () => {
     const parts: IPart[] = [];
     const CHUNK_SIZE = 10 * 1024 * 1024; // 10MB chunks
     const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     let currentChunk = 0;
 
     try {

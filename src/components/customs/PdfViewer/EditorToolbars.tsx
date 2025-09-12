@@ -52,7 +52,7 @@ const SideMenuContent = (props: any) => {
         <button
           ref={addButtonRef}
           onMouseDown={handleAddButtonMouseDown}
-          className="flex justify-center items-center"
+          className="flex items-center justify-center"
           type="button"
         >
           <AddBlockButton {...props} />
@@ -63,7 +63,7 @@ const SideMenuContent = (props: any) => {
         <button
           ref={dragHandleButtonRef}
           onMouseDown={handleDragHandleButtonMouseDown}
-          className="flex justify-center items-center"
+          className="flex items-center justify-center"
           type="button"
         >
           <DragHandleButton {...props} />
@@ -103,7 +103,7 @@ const FormattingToolbarContent = () => {
               className="rounded-full p-0 px-2"
               variant="ghost"
             >
-              <Icon.NoteWithAi className="w-5 h-5" />
+              <Icon.NoteWithAi className="h-5 w-5" />
             </Button>
           </Menu.Target>
           <Menu.Dropdown>

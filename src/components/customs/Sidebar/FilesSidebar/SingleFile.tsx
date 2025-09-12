@@ -22,6 +22,7 @@ import { IFilesSideBar } from '@/lib/typings/IFile';
 import { cn, formatDateTime } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useWebSocket } from '@/providers/WebsocketProvider';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -34,7 +35,6 @@ import { useMutation } from 'react-query';
 import { useLocation } from 'react-router-dom';
 import ProgressBar from '../../ProgressBar/ProgressBar';
 import FileCheckbox from './FileCheckbox';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 
 type Props = {
   item: IFilesSideBar;

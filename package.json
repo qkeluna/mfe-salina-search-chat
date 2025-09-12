@@ -9,12 +9,13 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "serve": "vite preview --port 3001 --strictPort",
-    "pre-commit": "npx lint-staged",
-    "format": "prettier --write src/**/*.ts{,x} ",
-    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --ignore-path .gitignore --max-warnings=0",
+    "format": "prettier --write src/**/*.ts{,x}",
+    "lint": "eslint src --ext .ts,.tsx --max-warnings=0",
+    "commitlint": "commitlint --edit",
     "test": "vitest",
     "coverage": "vitest run --coverage",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "prepare": "husky install"
   },
   "dependencies": {
     "@blocknote/core": "^0.35.0",
@@ -136,6 +137,8 @@
     "zustand": "^4.4.6"
   },
   "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
     "@iconify/react": "^4.1.1",
     "@jest/globals": "^29.7.0",
     "@originjs/vite-plugin-federation": "^1.3.6",
@@ -154,8 +157,8 @@
     "@types/react-highlight": "^0.12.8",
     "@types/react-responsive-masonry": "^2.1.3",
     "@types/uuid": "^9.0.8",
-    "@typescript-eslint/eslint-plugin": "^6.10.0",
-    "@typescript-eslint/parser": "^6.10.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
     "@vitejs/plugin-react-swc": "^3.3.2",
     "@vitest/coverage-istanbul": "^1.6.0",
     "autoprefixer": "^10.4.16",
@@ -173,6 +176,7 @@
     "eslint-plugin-react": "^7.33.2",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.3",
+    "husky": "^9.1.7",
     "jsdom": "^24.0.0",
     "postcss": "^8.4.31",
     "prettier": "^3.6.2",
@@ -195,8 +199,10 @@
     }
   },
   "lint-staged": {
-    "src/**/*.{js,jsx,ts,tsx}": "yarn format",
-    "src/**/*.{js,jsx,ts,tsx,scss,md}": "yarn lint"
+    "src/**/*.{ts,tsx}": [
+      "prettier --write",
+      "eslint --max-warnings=0"
+    ]
   },
   "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
 }

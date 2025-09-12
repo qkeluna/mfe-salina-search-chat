@@ -8,7 +8,7 @@ const NotificationBanner = () => {
   return (
     <div
       className={cn(
-        'bg-primary-500 py-1  text-background-100 flex justify-center relative',
+        'relative flex justify-center bg-primary-500 py-1 text-background-100',
         !isOpen && 'hidden',
       )}
     >
@@ -18,7 +18,7 @@ const NotificationBanner = () => {
       </p>
       <Button
         id="close-button-notification"
-        className="absolute top-1/2 h-fit right-0 -translate-y-1/2"
+        className="absolute right-0 top-1/2 h-fit -translate-y-1/2"
         variant="link"
         icon={<Icon.Close className="w-4 text-white" />}
         onClick={() => {

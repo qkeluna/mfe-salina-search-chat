@@ -65,7 +65,10 @@ const useUploadFile = () => {
   const isInHomeCard = pathname === '/home';
   const navigate = useNavigate();
   const { singleFile } = useFileStore();
-  const { setOpenUploadVideoModal, setActiveIcon } = useMainStore(['setOpenUploadVideoModal',"setActiveIcon"]);
+  const { setOpenUploadVideoModal, setActiveIcon } = useMainStore([
+    'setOpenUploadVideoModal',
+    'setActiveIcon',
+  ]);
   const { useLinkProcess } = useLinkProcessService();
   const { useUploadVideoFile } = useUploadVideoFileService();
 

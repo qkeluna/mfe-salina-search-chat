@@ -50,7 +50,7 @@ const SearchBar = ({ className }: SearchbarProps) => {
     <Input
       id="search-input-search-bar"
       icon={
-        <Icon.SearchThinIcon className="w-[1.5rem] aspect-square text-placeholder-main" />
+        <Icon.SearchThinIcon className="aspect-square w-[1.5rem] text-placeholder-main" />
       }
       searchTextOffset="pl-[2.5rem]"
       defaultValue={queryValue!}

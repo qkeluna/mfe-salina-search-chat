@@ -16,13 +16,13 @@ const UploadInProgressModal = ({ path }: Props) => {
   return (
     <div className="space-y-3 p-6">
       <div className="flex items-start gap-2">
-        <Icon.WarningIcon className="text-yellow-500 w-[1.3rem] flex-shrink-0 translate-y-[15%]" />
+        <Icon.WarningIcon className="w-[1.3rem] flex-shrink-0 translate-y-[15%] text-yellow-500" />
         <div className="flex flex-col items-start justify-center gap-1.5">
-          <h1 className="font-bold text-xl">{path}</h1>
+          <h1 className="text-xl font-bold">{path}</h1>
           <p className="font-medium text-textPrimary-400">{chatLang.upload}</p>
         </div>
       </div>
-      <div className="w-full flex justify-end">
+      <div className="flex w-full justify-end">
         <Button onClick={() => closeModal()}>Go back</Button>
       </div>
     </div>

@@ -232,7 +232,7 @@ const LanguageDropdownButton = () => {
       >
         <Button
           id="target-language-button-dropdown"
-          className="bg-background-main hover:bg-hover-main text-text-paragraph hover:text-text-paragraph border-stroke-card"
+          className="border-stroke-card bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
           variant="outline"
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
           childClass="flex-row-reverse"

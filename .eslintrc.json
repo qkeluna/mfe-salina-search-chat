@@ -52,6 +52,7 @@
         "controlComponents": ["Input"]
       }
     ],
+    "no-console": ["error", { "allow": ["warn", "error"] }],
     "react/no-children-prop": "off",
     "react/require-default-props": "off",
     "@typescript-eslint/no-unused-vars": "warn",

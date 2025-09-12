@@ -28,7 +28,7 @@ export const ProfileSidebarItem = () => {
         <div className="flex flex-col items-start text-text-paragraph">
           <p className="capitalize">username</p>
           <p
-            className="text-xs font-normal text-icon-main flex items-center gap-2 w-full"
+            className="flex w-full items-center gap-2 text-xs font-normal text-icon-main"
             title={
               user?.username
                 ? user?.username

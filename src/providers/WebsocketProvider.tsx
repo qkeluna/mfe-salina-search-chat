@@ -43,31 +43,31 @@ const WebsocketProvider = ({ children }: SocketProviderProps) => {
   useEffect(() => {
     // Handle connection and disconnection
     socket.on('connect', () => {
-      console.log('Connected to Websocket');
+      console.warn('Connected to Websocket');
       setIsConnected(true);
     });
 
     socket.on('disconnect', () => {
-      console.log('Disconnected from Websocket');
+      console.warn('Disconnected from Websocket');
       setIsConnected(false);
     });
 
     // Handle reconnection attempts
     socket.on('reconnect_attempt', (attempt) => {
-      console.log(`Reconnect attempt ${attempt}`);
+      console.warn(`Reconnect attempt ${attempt}`);
     });
 
     socket.on('reconnect', () => {
-      console.log('Reconnected to Websocket');
+      console.warn('Reconnected to Websocket');
       setIsConnected(true);
     });
 
     socket.on('reconnect_error', (error) => {
-      console.log('Reconnection error:', error);
+      console.warn('Reconnection error:', error);
     });
 
     socket.on('reconnect_failed', () => {
-      console.log('Failed to reconnect after maximum attempts');
+      console.warn('Failed to reconnect after maximum attempts');
     });
 
     return () => {

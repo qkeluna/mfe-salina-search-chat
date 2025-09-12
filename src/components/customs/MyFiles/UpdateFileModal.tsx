@@ -106,7 +106,7 @@ const UpdateFileModal = ({ folderIdPath }: UpdateFileModalProps) => {
   return (
     <div>
       <label htmlFor="createNewFolder-myfiles">
-        <p className="font-bold text-[1.3rem] mb-2">Update File</p>
+        <p className="mb-2 text-[1.3rem] font-bold">Update File</p>
         <Input
           ref={inputRef}
           type="text"
@@ -119,7 +119,7 @@ const UpdateFileModal = ({ folderIdPath }: UpdateFileModalProps) => {
         />
       </label>
 
-      <div className="flex justify-end gap-1 mt-5">
+      <div className="mt-5 flex justify-end gap-1">
         <Button
           id="reset-update-button"
           variant="outline"

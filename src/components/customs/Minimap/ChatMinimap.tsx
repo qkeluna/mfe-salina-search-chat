@@ -181,7 +181,7 @@ const ChatMinimap = ({
             );
           }
         } catch (error) {
-          console.log('ERROR', error);
+          console.error('ERROR', error);
         }
       }
     };

@@ -13,7 +13,7 @@ export const useAnimation = () => {
         {
           visibility: 'visible',
         },
-        timings
+        timings,
       )
       .to('.fade', {
         alpha: 1,
@@ -32,14 +32,14 @@ export const useAnimation = () => {
           duration,
           ease: 'power1.out',
         },
-        timings
+        timings,
       )
       .set(
         '.fade',
         {
           visibility: 'hidden',
         },
-        timings
+        timings,
       );
   };
 
@@ -47,7 +47,7 @@ export const useAnimation = () => {
   const scaleIn = (
     timings: string = '+=0',
     duration: number = 0.2,
-    otherAtt?: any
+    otherAtt?: any,
   ) => {
     timeline.to(
       '.scale',
@@ -57,7 +57,7 @@ export const useAnimation = () => {
         duration,
         ease: 'power1,in',
       },
-      timings
+      timings,
     );
   };
 
@@ -65,7 +65,7 @@ export const useAnimation = () => {
   const scaleOut = (
     timings: string = '+=0',
     duration: number = 0.2,
-    otherAtt?: any
+    otherAtt?: any,
   ) => {
     timeline.to(
       '.scale',
@@ -75,7 +75,7 @@ export const useAnimation = () => {
         duration,
         ease: 'power1,in',
       },
-      timings
+      timings,
     );
   };
 

@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+
+# Get current branch name
+branch=$(git rev-parse --abbrev-ref HEAD)
+
+# Skip hooks on master and staging branches
+if [ "$branch" = "master" ] || [ "$branch" = "staging" ]; then
+  echo "🚫 Skipping commit-msg hooks on $branch branch"
+  exit 0
+fi
+
+echo "📝 Validating commit message on $branch branch..."
+yarn commitlint --edit "$1"

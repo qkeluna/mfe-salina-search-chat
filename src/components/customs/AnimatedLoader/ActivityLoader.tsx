@@ -7,8 +7,8 @@ const ActivityLoader = () => {
   return (
     <div
       className={cn(
-        'rounded-lg py-[1.5rem] pl-[3.4rem] pr-10 rotate-[var(--rotateVal)] relative',
-        'before:content-[""] before:absolute before:w-[150%] before:h-full  before:top-0 before:left-0 before:rounded-lg before:border-2 before:border-stroke-main before:translate-x-[1%] before:pr-10',
+        'relative rotate-[var(--rotateVal)] rounded-lg py-[1.5rem] pl-[3.4rem] pr-10',
+        'before:absolute before:left-0 before:top-0 before:h-full before:w-[150%] before:translate-x-[1%] before:rounded-lg before:border-2 before:border-stroke-main before:pr-10 before:content-[""]',
       )}
       style={
         {
@@ -16,7 +16,7 @@ const ActivityLoader = () => {
         } as React.CSSProperties
       }
     >
-      <div className="flex items-center gap-2 w-[2rem]">
+      <div className="flex w-[2rem] items-center gap-2">
         <LottieReact animationData={LogoLoader} />
       </div>
     </div>

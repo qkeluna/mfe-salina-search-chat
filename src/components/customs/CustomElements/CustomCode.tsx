@@ -36,12 +36,12 @@ const CustomCode = ({ children, className, inline, chatId }: Props) => {
     const codeText = String(children).replace(/\n$/, '');
 
     return (
-      <div className="relative p-4 scrollbar">
+      <div className="scrollbar relative p-4">
         <Highlight className={match ? match[1] : ''}>{codeText}</Highlight>
         <CopyToClipboard text={codeText} onCopy={copyToClipboard}>
           <Button
             id="copy-button-customcode"
-            className=" text-xs absolute right-0 top-0 mr-1  flex items-center justify-center rounded-md p-2 text-white opacity-40 transition duration-300  hover:opacity-90"
+            className="absolute right-0 top-0 mr-1 flex items-center justify-center rounded-md p-2 text-xs text-white opacity-40 transition duration-300 hover:opacity-90"
           >
             {copyStatus[chatId] === 'Copy' ? (
               <div className="flex items-center justify-center gap-1 text-xs">
@@ -49,7 +49,7 @@ const CustomCode = ({ children, className, inline, chatId }: Props) => {
               </div>
             ) : (
               <div className="flex items-center justify-center gap-1 text-xs">
-                <CheckIcon className=" text-green-400 text-xs" />{' '}
+                <CheckIcon className="text-xs text-green-400" />{' '}
                 {copyStatus[chatId]}
               </div>
             )}{' '}
@@ -62,7 +62,7 @@ const CustomCode = ({ children, className, inline, chatId }: Props) => {
     <code
       className={cn(
         '',
-        inline && 'rounded-sm text-black !bg-[#e7ebef]',
+        inline && 'rounded-sm !bg-[#e7ebef] text-black',
         className,
       )}
     >

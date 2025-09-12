@@ -11,6 +11,7 @@ import useMediaQuery from '@/hooks/useMediaQuery';
 import usePDFjsHandler from '@/hooks/usePDFjsHandler';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useDocumentMarkdownStore } from '@/zustand/stores/documentMarkdownStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { motion } from 'framer-motion';
@@ -20,7 +21,6 @@ import { FiX } from 'react-icons/fi';
 import { useLocation } from 'react-router-dom';
 import CustomPDFToolbar from './CustomPDFToolbar';
 import DocumentMarkdown from './DocumentMarkdown';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
 
 interface PdfViewerProps {
   width?: string;

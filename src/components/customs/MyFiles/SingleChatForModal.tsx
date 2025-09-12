@@ -40,16 +40,16 @@ const SingleChatForModal = ({
 
   return (
     <div
-      className="border border-stroke-card rounded-md px-2 py-2 flex items-start gap-3 cursor-pointer"
+      className="flex cursor-pointer items-start gap-3 rounded-md border border-stroke-card px-2 py-2"
       onClick={handleViewChat}
     >
-      <Icon.ChatIcon className="w-[1.5rem] aspect-square" />
+      <Icon.ChatIcon className="aspect-square w-[1.5rem]" />
       <div className="">
         <p className="font-semibold">
           {name === 'New Chat' ? 'Chat with this file' : name}
         </p>
         <p className="hidden">{description}</p>
-        <p className="text-[.7rem] flex items-center gap-1">
+        <p className="flex items-center gap-1 text-[.7rem]">
           <Clock className="h-[10px] w-[10px]" />
           {formatTimeAgoCompact(dateCreated!)}
         </p>

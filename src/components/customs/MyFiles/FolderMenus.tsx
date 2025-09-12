@@ -48,7 +48,7 @@ const FolderMenus = ({
             id="view-folder-button-foldermenu"
             key="view-folder"
             textValue="view-folder"
-            className={`cursor-pointer `}
+            className="cursor-pointer"
             onClick={() => {
               setFolder({ folderName: '' });
               if (folderType === 'notes') {
@@ -56,7 +56,7 @@ const FolderMenus = ({
                 navigate(
                   `${
                     pathname.split('/').length > 2 ? '/notes' : pathname
-                  }/folders/${folderId}`
+                  }/folders/${folderId}`,
                 );
                 return;
               }
@@ -73,7 +73,7 @@ const FolderMenus = ({
           id="rename-folder-button-foldermenu"
           key="rename-folder"
           textValue="rename-folder"
-          className={`cursor-pointer `}
+          className="cursor-pointer"
           onClick={() => {
             setFolder({ folderId, method: 'update', folderName });
             setModalConfig({
@@ -90,7 +90,7 @@ const FolderMenus = ({
           id="delete-folder-button-foldermenu"
           key="delete-folder"
           textValue="delete-folder"
-          className={`cursor-pointer `}
+          className="cursor-pointer"
           onClick={() => {
             const commonSetFolder: Partial<FolderStoreProps> = {
               isOpenModal: true,
@@ -138,7 +138,7 @@ const FolderMenus = ({
               <DropdownMenuItem
                 key="view-chat"
                 textValue="view-chat"
-                className={`cursor-pointer `}
+                className="cursor-pointer"
                 // onClick={() => {
                 //   console.log('clicked child');
                 // }}

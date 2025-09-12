@@ -93,18 +93,18 @@ const ProgressBar = ({
 
   return (
     <div className="w-full">
-      <div className="flex items-center w-full gap-2">
+      <div className="flex w-full items-center gap-2">
         <div
           data-progress={progress}
           className={cn(
-            `flex-auto w-full h-2 border border-[#32D291] rounded-lg bg-gray-500`,
+            `h-2 w-full flex-auto rounded-lg border border-[#32D291] bg-gray-500`,
             className,
           )}
         >
           <div
             ref={bar}
             className={cn(
-              `bg-[#32D291] duration-1000 transition-all ease-out h-full w-0 rounded-full`,
+              `h-full w-0 rounded-full bg-[#32D291] transition-all duration-1000 ease-out`,
               innerClassName,
             )}
             style={{ width: `${progress}%` }}
@@ -114,7 +114,7 @@ const ProgressBar = ({
         {hasStatus && (
           <p
             className={cn(
-              'flex items-center justify-end tabular-nums bg-red-500/0 w-[2.5rem] transition-all duration-1000 ease-in',
+              'flex w-[2.5rem] items-center justify-end bg-red-500/0 tabular-nums transition-all duration-1000 ease-in',
               statusClassname,
             )}
           >
@@ -125,14 +125,14 @@ const ProgressBar = ({
       {timer && (
         <div className="flex items-center gap-1">
           <ClockIcon />
-          <p className="text-xs text-main">
+          <p className="text-main text-xs">
             {minutes.toString().padStart(2, '0')}:
             {seconds.toString().padStart(2, '0')}
           </p>
         </div>
       )}
       {uploadStatus && (
-        <p className={cn('text-xs text-main', errorStatus && 'text-red-500')}>
+        <p className={cn('text-main text-xs', errorStatus && 'text-red-500')}>
           - {errorStatus || uploadStatus}
         </p>
       )}

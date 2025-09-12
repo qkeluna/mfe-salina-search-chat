@@ -128,7 +128,7 @@ const CreateUpdateFolder = ({ folderType }: Props) => {
   return (
     <div>
       <label htmlFor="createNewFolder-myfiles">
-        <p className="font-bold text-[1.3rem] mb-2">
+        <p className="mb-2 text-[1.3rem] font-bold">
           {`${folder.method === 'create' ? 'Create New' : 'Rename'} Folder`}
         </p>
         <Input
@@ -147,7 +147,7 @@ const CreateUpdateFolder = ({ folderType }: Props) => {
         />
       </label>
 
-      <div className="flex justify-end gap-1 mt-5">
+      <div className="mt-5 flex justify-end gap-1">
         <Button
           id="cancel-create-button-folder"
           variant="outline"

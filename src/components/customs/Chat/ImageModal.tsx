@@ -12,13 +12,13 @@ const ImageModal = ({ imageUrlPreview }: Props) => {
         className="h-full"
         src={imageUrlPreview}
         loader={
-          <div className="h-[300px] w-[300px] flex items-center justify-center border border-solid border-gray-500">
+          <div className="flex h-[300px] w-[300px] items-center justify-center border border-solid border-gray-500">
             <Icon icon="svg-spinners:3-dots-fade" />
           </div>
         }
         unloader={
-          <div className="rounded-md h-full w-full flex flex-col items-center justify-center border border-solid border-gray-500">
-            <span className="text-xxs text-center">
+          <div className="flex h-full w-full flex-col items-center justify-center rounded-md border border-solid border-gray-500">
+            <span className="text-center text-xxs">
               Oops! It seems like the image has expired and is no longer
               available for viewing or download. If you have a new one, feel
               free to generate for a fresh experience!

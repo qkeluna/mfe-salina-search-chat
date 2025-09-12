@@ -62,7 +62,7 @@ export default function useVideojsOption({ url }: { url: string }) {
         translated: response.translated,
       });
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 

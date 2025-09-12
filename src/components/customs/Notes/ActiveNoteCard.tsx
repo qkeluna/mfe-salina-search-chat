@@ -58,7 +58,6 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   // eslint-disable-next-line no-useless-escape
   const regex = /[^\*]+/g;
   const lastSavedTitleRef = useRef<string>('');
-  const lastMouseMoveRef = useRef<number>(0);
   const MOUSE_MOVE_DEBOUNCE = 1000; // 1 second debounce
 
   const [NewTitle, setNewTitle] = useState(selectedNote?.title);

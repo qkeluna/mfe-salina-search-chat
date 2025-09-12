@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+
+# Get current branch name
+branch=$(git rev-parse --abbrev-ref HEAD)
+
+# Skip hooks on master and staging branches
+if [ "$branch" = "master" ] || [ "$branch" = "staging" ]; then
+  echo "🚫 Skipping pre-push hooks on $branch branch"
+  exit 0
+fi
+
+echo "🧪 Running tests on $branch branch..."
+yarn test --run
+
+# If tests pass, continue with push
+if [ $? -eq 0 ]; then
+  echo "✅ All tests passed, proceeding with push..."
+  exit 0
+else
+  echo "❌ Tests failed, aborting push"
+  exit 1
+fi

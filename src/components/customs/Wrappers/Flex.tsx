@@ -43,7 +43,7 @@ const Flex = React.forwardRef<HTMLDivElement, FlexProps>(
         {...props}
       />
     );
-  }
+  },
 );
 Flex.displayName = 'Flex';
 

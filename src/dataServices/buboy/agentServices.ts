@@ -49,7 +49,7 @@ export const agentServices = () => {
   const getShareAgents = (
     initialPayload: IShareAgentRequestPayload,
     enabled?: boolean,
-    refetch?: boolean
+    refetch?: boolean,
   ) => {
     return useInfiniteQuery<IShareAgentResponsePayload, Error>(
       ['agents_guest', initialPayload],
@@ -72,7 +72,7 @@ export const agentServices = () => {
         keepPreviousData: false,
         staleTime: Infinity,
         refetchInterval: refetch ? 500 : undefined,
-      }
+      },
     );
   };
 
@@ -164,7 +164,7 @@ export const agentServices = () => {
   };
 
   const getSharedAgentMessagesDao = async (
-    payload: IGetShareAgentMessagesRequestPayload
+    payload: IGetShareAgentMessagesRequestPayload,
   ) => {
     const response = await GET<IGetShareAgentMessagesResponsePayload>({
       url: BUBOY.AGENTS.MESSAGE.SHARED_MESSAGE,
@@ -178,7 +178,7 @@ export const agentServices = () => {
 
   const getSharedAgentMessages = (
     payload: IGetShareAgentMessagesRequestPayload,
-    isLoaded?: boolean
+    isLoaded?: boolean,
   ) => {
     return useInfiniteQuery<IGetShareAgentMessagesResponsePayload, Error>(
       ['shared_agent_messages', payload],
@@ -201,7 +201,7 @@ export const agentServices = () => {
         },
         keepPreviousData: false,
         staleTime: Infinity,
-      }
+      },
     );
   };
 

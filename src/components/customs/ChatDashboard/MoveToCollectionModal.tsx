@@ -149,33 +149,33 @@ const MoveToCollectionModal = ({
   }, [refetchFolder]);
 
   return (
-    <div className="flex flex-col gap-3 h-[72dvh]">
+    <div className="flex h-[72dvh] flex-col gap-3">
       <Heading level={4} className="font-semibold">
         Move to Collection
       </Heading>
 
-      <div className="h-full overflow-y-auto flex flex-col gap-3 scrollbar pb-2 px-1 pr-3 pt-1">
+      <div className="scrollbar flex h-full flex-col gap-3 overflow-y-auto px-1 pb-2 pr-3 pt-1">
         <Input
           id="search-input-movecollection"
           onChange={debounceHandler}
-          className="w-full text-sm py-[6px] px-4"
+          className="w-full px-4 py-[6px] text-sm"
           placeholder="Search"
         />
 
         {isLoadingFolders && (
-          <div className="bg-red-500/0 h-[8rem] flex justify-center items-center">
+          <div className="flex h-[8rem] items-center justify-center bg-red-500/0">
             <AnimatedLoader className="!me-0 text-text-paragraph" />
           </div>
         )}
 
         {foldersDataMemo.length !== 0 && (
-          <div className="flex flex-col w-full gap-3 h-full">
+          <div className="flex h-full w-full flex-col gap-3">
             {foldersDataMemo.map((item) => {
               return (
                 <div
                   key={`chatroom-inside-collection-modal-key-${item._id}`}
                   className={cn(
-                    'cursor-pointer border border-solid border-stroke-card p-4 flex items-center justify-between gap-2 rounded-md hover:bg-hover-main',
+                    'flex cursor-pointer items-center justify-between gap-2 rounded-md border border-solid border-stroke-card p-4 hover:bg-hover-main',
                     currentFolderId === item._id &&
                       'pointer-events-none bg-hover-dropdown',
                     selectedFolderId === item._id &&
@@ -183,8 +183,8 @@ const MoveToCollectionModal = ({
                   )}
                   onClick={() => setSelectedFolderId(item._id)}
                 >
-                  <div className="flex flex-col gap-2 bg-red-500/0 w-[90%]">
-                    <p className="text-sm font-semibold truncate bg-red-500/0">
+                  <div className="flex w-[90%] flex-col gap-2 bg-red-500/0">
+                    <p className="truncate bg-red-500/0 text-sm font-semibold">
                       {item.folder_name}
                     </p>
                     <div className="flex items-center gap-2">
@@ -196,17 +196,17 @@ const MoveToCollectionModal = ({
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-xxs">
-                      <Clock className="h-[10px] w-[10px] mb-[2px]" />{' '}
+                      <Clock className="mb-[2px] h-[10px] w-[10px]" />{' '}
                       {formatTimeAgoCompact(item.date_created)}
                     </div>
                   </div>
 
                   {currentFolderId === item._id && (
-                    <CheckCircle2Icon className="fill-[#BDBDBD] text-white " />
+                    <CheckCircle2Icon className="fill-[#BDBDBD] text-white" />
                   )}
 
                   {selectedFolderId === item._id && (
-                    <CheckCircle2Icon className="fill-[#32D291] text-white " />
+                    <CheckCircle2Icon className="fill-[#32D291] text-white" />
                   )}
                 </div>
               );
@@ -215,16 +215,16 @@ const MoveToCollectionModal = ({
         )}
 
         {!isLoadingFolders && foldersDataMemo.length === 0 && (
-          <div className="flex flex-col items-center h-[3rem] justify-center bg-red-500/0 gap-4 w-full ">
-            <div className="text-center w-full">
-              <span className="font-semibold text-sm mb-1">
+          <div className="flex h-[3rem] w-full flex-col items-center justify-center gap-4 bg-red-500/0">
+            <div className="w-full text-center">
+              <span className="mb-1 text-sm font-semibold">
                 No collection available
               </span>
             </div>
           </div>
         )}
       </div>
-      <div className="flex items-center justify-end gap-2 mt-2">
+      <div className="mt-2 flex items-center justify-end gap-2">
         <Button
           id="cancel-move-button"
           variant="outline"

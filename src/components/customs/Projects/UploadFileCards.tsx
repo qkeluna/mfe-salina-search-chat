@@ -22,7 +22,7 @@ const UploadFileCards = ({ data, handleResetInput }: Props) => {
     if (fileName.endsWith('.pdf'))
       return <Icon.File className="text-[#3090FB]" width={16} height={16} />;
     if (fileName.endsWith('.mp3') || fileName.endsWith('.wav'))
-      return <PiFileAudioBold className="w-4 h-4" />;
+      return <PiFileAudioBold className="h-4 w-4" />;
     if (fileName.match(/\.(mp4|mov)$/))
       return <LuFileVideo width={24} height={24} />;
     if (fileName.match(/\.(doc|docx|txt)$/))
@@ -43,7 +43,7 @@ const UploadFileCards = ({ data, handleResetInput }: Props) => {
         ease: 'easeOut',
       }}
       whileHover={{ scale: 1.02 }}
-      className="relative bg-card-main text-text-paragraph flex gap-2 items-center p-2 rounded-md mt-2 min-w-[150px]"
+      className="relative mt-2 flex min-w-[150px] items-center gap-2 rounded-md bg-card-main p-2 text-text-paragraph"
     >
       <motion.div
         initial={{ scale: 0 }}
@@ -54,13 +54,13 @@ const UploadFileCards = ({ data, handleResetInput }: Props) => {
       </motion.div>
 
       <motion.div
-        className="text-xs flex flex-col items-start font-medium"
+        className="flex flex-col items-start text-xs font-medium"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.1, duration: 0.2, ease: 'easeInOut' }}
       >
         <p>{ellipseText(data.name, 25)}</p>
-        <span className="text-xxs text-text-paragraph font-normal uppercase">
+        <span className="text-xxs font-normal uppercase text-text-paragraph">
           {getFileExtension(data.name)}
         </span>
       </motion.div>
@@ -73,7 +73,7 @@ const UploadFileCards = ({ data, handleResetInput }: Props) => {
           transition={{ delay: 0.15, duration: 0.1, ease: 'easeOut' }}
           whileHover={{ scale: 1.4 }}
           whileTap={{ scale: 0.9 }}
-          className="bg-black hover:cursor-pointer hover:bg-black/70 absolute -right-[6px] -top-[6px] rounded-full p-[3px] transition-colors duration-200"
+          className="absolute -right-[6px] -top-[6px] rounded-full bg-black p-[3px] transition-colors duration-200 hover:cursor-pointer hover:bg-black/70"
           onClick={() => handleResetInput(data.name)}
         >
           <X size={10} className="text-white" />

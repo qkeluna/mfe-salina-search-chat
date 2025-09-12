@@ -100,5 +100,5 @@ export const useChatBotResponseStore = create<ChatBotResponseStoreType>(
     setIsRefetch: (response) => set({ isRefetch: response }),
     isFileUploading: false,
     setIsFileUploading: (response) => set({ isFileUploading: response }),
-  })
+  }),
 );

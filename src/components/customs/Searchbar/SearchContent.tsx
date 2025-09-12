@@ -23,12 +23,12 @@ const SearchContent = () => {
   const { pathname } = useLocation();
 
   return (
-    <div className="grid md:grid-cols-3 gap-2">
+    <div className="grid gap-2 md:grid-cols-3">
       {CONTENT_ITEMS.map((item) => (
         <PopoverClose asChild id={`${item.key}-search-content`}>
           <div
             className={cn(
-              'flex flex-col items-start justify-start gap-2 max-w-[145px] px-4 py-2 rounded-md cursor-pointer hover:bg-hover-source-option',
+              'flex max-w-[145px] cursor-pointer flex-col items-start justify-start gap-2 rounded-md px-4 py-2 hover:bg-hover-source-option',
               item.disabled && 'cursor-not-allowed bg-home-card/40',
               selectedSearchSource &&
                 selectedSearchSource.key === item.key &&
@@ -62,7 +62,7 @@ const SearchContent = () => {
             <SubHeading level={5} className="font-semibold">
               {item.title}
             </SubHeading>
-            <SubHeading level={6} className="text-placeholder-dark font-normal">
+            <SubHeading level={6} className="font-normal text-placeholder-dark">
               {item.description}
             </SubHeading>
           </div>

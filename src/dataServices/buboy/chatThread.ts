@@ -27,7 +27,7 @@ const { POST, GET } = useAxios();
 
 export const chatThreadService = () => {
   const createChatThread = async (
-    payload?: IChatThreadCreateRequestPayload
+    payload?: IChatThreadCreateRequestPayload,
   ) => {
     const transformedPayload =
       transformPayload<IChatThreadCreateRequestPayload>(payload);
@@ -56,7 +56,7 @@ export const chatThreadService = () => {
   };
 
   const createGuestChatThread = async (
-    payload?: IGuestChatThreadCreateRequestPayload
+    payload?: IGuestChatThreadCreateRequestPayload,
   ) => {
     const transformedPayload =
       transformPayload<IGuestChatThreadCreateRequestPayload>(payload);
@@ -70,7 +70,7 @@ export const chatThreadService = () => {
   };
 
   const getGuestChatThread = async (
-    payload?: IGetGuestMessagesRequestPayload
+    payload?: IGetGuestMessagesRequestPayload,
   ) => {
     const transformedPayload =
       transformPayload<IGetGuestMessagesRequestPayload>(payload);
@@ -86,7 +86,7 @@ export const chatThreadService = () => {
 
   const getGuestMessages = (
     payload?: IGetGuestMessagesRequestPayload,
-    enabled?: boolean
+    enabled?: boolean,
   ) => {
     return useInfiniteQuery<IGetGuestMessagesResponsePayload, Error>(
       ['guest_chatThread', payload],
@@ -109,12 +109,12 @@ export const chatThreadService = () => {
         },
         keepPreviousData: false,
         staleTime: Infinity,
-      }
+      },
     );
   };
 
   const shareAgentMessages = async (
-    payload?: IShareAgentMessagesRequestPayload
+    payload?: IShareAgentMessagesRequestPayload,
   ) => {
     const transformedPayload = transformPayload(payload);
 
@@ -140,7 +140,7 @@ export const chatThreadService = () => {
   };
 
   const getChatThreadFilesDao = async (
-    payload?: IGetChatThreadFilesRequestPayload
+    payload?: IGetChatThreadFilesRequestPayload,
   ) => {
     const transformedPayload = transformPayload(payload);
 
@@ -183,12 +183,12 @@ export const chatThreadService = () => {
         staleTime: Infinity,
         retry,
         keepPreviousData: false,
-      }
+      },
     );
   };
 
   const updateChatThreadFile = async (
-    payload: IUpdateChatThreadFileRequestPayload
+    payload: IUpdateChatThreadFileRequestPayload,
   ) => {
     const transformedPayload = transformPayload(payload);
 

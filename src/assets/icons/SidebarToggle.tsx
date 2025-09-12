@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 const SidebarToggle = ({ className }: { className?: string }) => {
   return (
     <svg
-      className={cn('size-4 text-text-paragraph aspect-square', className)}
+      className={cn('aspect-square size-4 text-text-paragraph', className)}
       viewBox="0 0 16 16"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

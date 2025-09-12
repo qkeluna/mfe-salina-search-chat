@@ -123,12 +123,12 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
   };
 
   return (
-    <div className="absolute z-50  h-full flex items-center justify-center   top-0 left-0 right-0">
-      <div className="fixed top-0 left-0 w-[100vw] h-[100vh] bg-black opacity-50 z-20"></div>
-      <div className="z-40 rounded-md w-[50vw] min-h-[500px]  p-4 bg-white flex gap-2 flex-col">
+    <div className="absolute left-0 right-0 top-0 z-50 flex h-full items-center justify-center">
+      <div className="fixed left-0 top-0 z-20 h-[100vh] w-[100vw] bg-black opacity-50"></div>
+      <div className="z-40 flex min-h-[500px] w-[50vw] flex-col gap-2 rounded-md bg-white p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center justify-center gap-2">
-            <p className="font-semibold text-lg">Tags</p>
+            <p className="text-lg font-semibold">Tags</p>
             <LuTags className="h-4 w-4" />
           </div>
           <div onClick={() => close(false)}>
@@ -136,7 +136,7 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
           </div>
         </div>
         {/* End of Top Content */}
-        <div className="grid grid-cols-1 gap-2 w-full ">
+        <div className="grid w-full grid-cols-1 gap-2">
           <div className="flex flex-col gap-2">
             <input
               id="add-tag-input-tagsmodal"
@@ -145,14 +145,14 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
               value={tagValue}
               onChange={(e) => setTagValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="border border-gray p-2 rounded-md placeholder-black outline-none text-[14px]"
+              className="border-gray rounded-md border p-2 text-[14px] placeholder-black outline-none"
               placeholder="+ Add Tag"
             />
-            <div className="flex flex-wrap gap-2 ">
+            <div className="flex flex-wrap gap-2">
               {filteredTags?.map((item: string, idx: number) => (
                 <div
                   title={item}
-                  className="rounded-full  cursor-pointer bg-gray-500 p-1 px-2 font-[500]  flex items-center  gap-2 text-sm"
+                  className="flex cursor-pointer items-center gap-2 rounded-full bg-gray-500 p-1 px-2 text-sm font-[500]"
                   key={`${item}${idx}`}
                 >
                   <div onClick={() => handleEdit(item, idx)}>

@@ -31,8 +31,8 @@ const AttachmentModal = ({ attachments }: Props) => {
   const debounceHandler = _.debounce(handleInputChange, 500);
 
   return (
-    <div className="p-2 flex flex-col gap-3">
-      <p className="font-semibold text-[1.3rem]">Attachments</p>
+    <div className="flex flex-col gap-3 p-2">
+      <p className="text-[1.3rem] font-semibold">Attachments</p>
       <div className="mr-3">
         <Input
           id="attachments-input-attachmentmodal"
@@ -42,13 +42,13 @@ const AttachmentModal = ({ attachments }: Props) => {
       </div>
 
       {attachments?.length === 0 && (
-        <div className="flex justify-center items-center h-[4rem]">
+        <div className="flex h-[4rem] items-center justify-center">
           <p>No Attachment Available</p>
         </div>
       )}
 
       {attachments?.length !== 0 && (
-        <div className="space-y-2 scrollbar max-h-[20rem] pr-1">
+        <div className="scrollbar max-h-[20rem] space-y-2 pr-1">
           {filteredData()?.map((attachment) => {
             return <SingleAttachment {...attachment} />;
           })}

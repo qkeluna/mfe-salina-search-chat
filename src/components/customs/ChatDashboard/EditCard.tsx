@@ -79,7 +79,7 @@ const EditCard = ({ cardId, cardName }: Props) => {
   }, []);
 
   return (
-    <div className="flex flex-col py-4 px-5 gap-3">
+    <div className="flex flex-col gap-3 px-5 py-4">
       <Heading level={4} className="font-semibold">
         Edit
       </Heading>
@@ -91,7 +91,7 @@ const EditCard = ({ cardId, cardName }: Props) => {
         onChange={(e) => setTitle(e.target.value)}
         className="w-full text-sm"
       />
-      <div className="flex items-center justify-end gap-2 mt-2">
+      <div className="mt-2 flex items-center justify-end gap-2">
         <Button
           id="cancel-edit-button"
           variant="outline"

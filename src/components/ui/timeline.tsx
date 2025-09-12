@@ -17,7 +17,7 @@ const TimelineItem = React.forwardRef<
   <li
     ref={ref}
     className={cn(
-      'relative flex flex-col p-4 pr-1 pt-0 pb-4 [&>*]:mb-1',
+      'relative flex flex-col p-4 pb-4 pr-1 pt-0 [&>*]:mb-1',
       className,
     )}
     {...props}
@@ -32,7 +32,7 @@ const TimelineTime = React.forwardRef<
   <p
     ref={ref}
     className={cn(
-      'absolute translate-x-36 md:-translate-x-24 text-sm font-semibold leading-none text-secondary-foreground',
+      'text-secondary-foreground absolute translate-x-36 text-sm font-semibold leading-none md:-translate-x-24',
       className,
     )}
     {...props}
@@ -47,7 +47,7 @@ const TimelineConnector = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'absolute -top-2 left-[24px] -translate-x-1/2 h-full w-px bg-[#32D291]',
+      'absolute -top-2 left-[24px] h-full w-px -translate-x-1/2 bg-[#32D291]',
       className,
     )}
     {...props}
@@ -73,7 +73,7 @@ const TimelineTitle = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn(' text-secondary-foreground text-sm', className)}
+    className={cn('text-secondary-foreground text-sm', className)}
     {...props}
   >
     {children}
@@ -88,7 +88,7 @@ const TimelineIcon = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'flex flex-col size-2 bg-[#32D291] rounded-full ml-[2px] mt-2',
+      'ml-[2px] mt-2 flex size-2 flex-col rounded-full bg-[#32D291]',
       className,
     )}
     {...props}
@@ -102,7 +102,7 @@ const TimelineDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn('text-sm text-muted-foreground max-w-sm', className)}
+    className={cn('text-muted-foreground max-w-sm text-sm', className)}
     {...props}
   />
 ));

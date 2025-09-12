@@ -58,19 +58,19 @@ const FileUploadInput = ({ index }: FileUploadInputProps) => {
       {!fileAttachment[index] || fileAttachment[index]?.deleted ? (
         <>
           <div
-            className={`${isDragging && 'opacity-50 border border-primary-500 '} p-3 w-auto duration-300 transition-all flex flex-col gap-2 border h-fit hover:border-primary-500 border-dashed border-stroke-card rounded-md justify-center items-center`}
+            className={`${isDragging && 'border border-primary-500 opacity-50'} flex h-fit w-auto flex-col items-center justify-center gap-2 rounded-md border border-dashed border-stroke-card p-3 transition-all duration-300 hover:border-primary-500`}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
           >
-            <div className="flex flex-col items-center w-full gap-3">
+            <div className="flex w-full flex-col items-center gap-3">
               <div>
                 <UploadCircle />
               </div>
-              <p className="text-sm font-medium text-center">
+              <p className="text-center text-sm font-medium">
                 <span
                   className={cn(
-                    'underline cursor-pointer',
+                    'cursor-pointer underline',
                     fileAttachment[index] &&
                       fileAttachment[index].deleted === false &&
                       'pointer-events-none opacity-50',
@@ -81,7 +81,7 @@ const FileUploadInput = ({ index }: FileUploadInputProps) => {
                 </span>{' '}
                 or Drop files here
               </p>
-              <p className="text-xs text-center text-textPrimary-400/60 max-w-96">
+              <p className="max-w-96 text-center text-xs text-textPrimary-400/60">
                 AAC, AVI, FLAC, FLV, M4A, M4V, MOV, MP3, MP4, OGG, OGV, WAV,
                 WEBM, WMV, PDF, DOCX, XLSX, PPTX, TXT
               </p>

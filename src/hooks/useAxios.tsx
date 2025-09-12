@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable import/no-cycle */
 /* eslint-disable no-alert */
 /* eslint-disable no-console */
@@ -76,7 +77,7 @@ export const useAxios = () => {
       return response;
     },
     async (error) => {
-      const config = error.config;
+      const { config } = error;
 
       // ADD retry logic when the request is timedout for responding to long requests
       if (
@@ -89,8 +90,10 @@ export const useAxios = () => {
         console.warn(`Timeout. Retrying attempt ${config._retryCount}...`);
 
         // Wait for 1 second before retrying
+        // eslint-disable-next-line no-promise-executor-return
         await new Promise((res) => setTimeout(res, 1000));
 
+        // eslint-disable-next-line @typescript-eslint/return-await
         return await instance(config);
       }
 

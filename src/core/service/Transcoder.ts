@@ -95,7 +95,7 @@ class TranscoderVModel implements Transcoder {
       '/ffmpeg/app.worker.js',
     );
     this.crossOriginIsolationCheckerWorker.onmessage = (event) => {
-      console.log({ crossOriginIsolated: event.data });
+      console.warn({ crossOriginIsolated: event.data });
     };
 
     this.loadffmpeg({ onError });

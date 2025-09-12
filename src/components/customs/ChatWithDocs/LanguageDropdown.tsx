@@ -62,7 +62,7 @@ const LanguageDropdown = ({ languageOptions }: LanguageDropdownProps) => {
   };
 
   return (
-    <div className="seletTranslationsLanguageDropdown flex flex-col p-0 gap-3 bg-background-main w-full py-2">
+    <div className="seletTranslationsLanguageDropdown flex w-full flex-col gap-3 bg-background-main p-0 py-2">
       <div className="flex w-full">
         <RenderColumn
           languageOptions={renderLanguages('docs')}

@@ -32,34 +32,34 @@ export const getFileTypeIcon = (type: string) => {
   //   return <FilesCartoon className="w-full aspect-auto" />;
 
   if (youtubeFile.includes(type))
-    return <Icon.YouTubeCartoon className="w-full aspect-auto" />;
+    return <Icon.YouTubeCartoon className="aspect-auto w-full" />;
 
   if (twitchFile.includes(type))
-    return <Icon.Twitch className="w-full aspect-auto fill-[#A96FFF]" />;
+    return <Icon.Twitch className="aspect-auto w-full fill-[#A96FFF]" />;
 
   if (bbcFile.includes(type))
-    return <Icon.BBC className="w-full aspect-auto fill-slate-800" />;
+    return <Icon.BBC className="aspect-auto w-full fill-slate-800" />;
 
   if (soundcloudFile.includes(type))
-    return <Icon.SoundCloud className="w-full aspect-auto fill-[#FF5602] " />;
+    return <Icon.SoundCloud className="aspect-auto w-full fill-[#FF5602]" />;
 
   if (mixcloudFile.includes(type))
-    return <Icon.MixCloud className="w-full aspect-auto fill-[#000]" />;
+    return <Icon.MixCloud className="aspect-auto w-full fill-[#000]" />;
 
   if (facebookFile.includes(type))
-    return <Icon.Facebook className="w-full aspect-square fill-[#4064AD] " />;
+    return <Icon.Facebook className="aspect-square w-full fill-[#4064AD]" />;
 
   if (tuneinFile.includes(type))
-    return <Icon.Tunein className="w-full aspect-square fill-slate-800" />;
+    return <Icon.Tunein className="aspect-square w-full fill-slate-800" />;
 
   if (audioFile.includes(type))
     // return <FileAudio className="w-full aspect-auto text-[#9747FF]" />;
     return <Icon.Audio3 className="w-full" />;
 
   if (videoFile.includes(type))
-    return <Icon.Video2 className="w-full aspect-auto" />;
+    return <Icon.Video2 className="aspect-auto w-full" />;
 
-  return <Icon.Unknown className="w-full aspect-auto fill-slate-900" />;
+  return <Icon.Unknown className="aspect-auto w-full fill-slate-900" />;
 };
 
 export const getFileTypeIconForAttachment = (type: string) => {
@@ -69,12 +69,12 @@ export const getFileTypeIconForAttachment = (type: string) => {
   //   return <FilesCartoon className="w-full aspect-auto" />;
 
   if (youtubeFile.includes(type))
-    return <Icon.YouTube className="w-full aspect-square" />;
+    return <Icon.YouTube className="aspect-square w-full" />;
 
   if (audioFile.includes(type)) return <Icon.Audio3 className="w-full" />;
 
   if (videoFile.includes(type))
-    return <Icon.Video className="aspect-square w-full text-[#5000FF] " />;
+    return <Icon.Video className="aspect-square w-full text-[#5000FF]" />;
 
-  return <Icon.Unknown className="w-full aspect-auto fill-slate-900" />;
+  return <Icon.Unknown className="aspect-auto w-full fill-slate-900" />;
 };

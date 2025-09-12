@@ -140,17 +140,17 @@ const AddEditTagsModal = ({
   };
 
   return (
-    <div className="modal_floater absolute z-50 h-full flex items-center justify-center top-0 left-0 right-0">
-      <div className="fixed top-0 left-0 w-[100vw] h-[100vh] bg-black opacity-50 z-20"></div>
+    <div className="modal_floater absolute left-0 right-0 top-0 z-50 flex h-full items-center justify-center">
+      <div className="fixed left-0 top-0 z-20 h-[100vh] w-[100vw] bg-black opacity-50"></div>
       <div
         className={cn(
-          'z-40 rounded-md w-[50vw] p-4 bg-background-main flex gap-2 flex-col',
+          'z-40 flex w-[50vw] flex-col gap-2 rounded-md bg-background-main p-4',
           !pathname.includes('notes') && 'w-[90%]',
         )}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center justify-center gap-2">
-            <p className="font-semibold text-lg">
+            <p className="text-lg font-semibold">
               {editIndex !== null ? 'Edit' : 'Add'} Tag
             </p>
             <LuTags className="h-4 w-4" />
@@ -166,7 +166,7 @@ const AddEditTagsModal = ({
           </div>
         </div>
         {/* End of Top Content */}
-        <div className="grid grid-cols-1 gap-2 w-full ">
+        <div className="grid w-full grid-cols-1 gap-2">
           <div className="flex flex-col gap-2">
             <input
               id="add-tag-input-addtags"
@@ -175,7 +175,7 @@ const AddEditTagsModal = ({
               value={tagValue}
               onChange={(e) => setTagValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="border border-stroke-card p-2 rounded-md placeholder-placeholder-main outline-none text-[14px] bg-background-main"
+              className="rounded-md border border-stroke-card bg-background-main p-2 text-[14px] placeholder-placeholder-main outline-none"
               placeholder="+ Add Tag"
             />
           </div>
