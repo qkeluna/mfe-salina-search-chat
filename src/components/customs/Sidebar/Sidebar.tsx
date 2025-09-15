@@ -178,6 +178,7 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
         {sidebarItems.map((item, index) => {
           return (
             <TooltipWrapper
+              key={`${item.key}-tooltip-wrapper`}
               content={item.tooltipContent || item.label}
               side="right"
               tooltipContentProps={{

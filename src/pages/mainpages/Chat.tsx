@@ -1913,7 +1913,13 @@ const Chat = () => {
   }, [chatRoomData]);
 
   useEffect(() => {
-    if (aiSearch && aiSearch === 'true' && rid && query) {
+    if (
+      aiSearch &&
+      aiSearch === 'true' &&
+      rid &&
+      query &&
+      uploadToApp.UploadedFiles.length === 0
+    ) {
       handleQuery({
         file_id: '',
         chat_room_id: rid!,
@@ -2185,13 +2191,17 @@ const Chat = () => {
                         <div
                           className={cn(
                             'w-full bg-background-main',
-                            messages.length === 1 && 'h-full',
+                            messages.length === 1 &&
+                              uploadToApp.UploadedFiles.length === 0 &&
+                              'h-full',
                           )}
                         >
                           <div
                             className={cn(
                               'w-full bg-background-main',
-                              messages.length === 1 && 'h-full',
+                              messages.length === 1 &&
+                                uploadToApp.UploadedFiles.length === 0 &&
+                                'h-full',
                             )}
                           >
                             {messages.filter((item) => item.id !== '0').length >
@@ -2232,7 +2242,7 @@ const Chat = () => {
                             ((isInDocumentView &&
                               uploadToApp.uploadedTo === 'transcript-chat') ||
                               uploadToApp.uploadedTo === 'chat') && (
-                              <div className="relative flex w-full snap-y snap-mandatory items-stretch bg-background-main pb-[10rem]">
+                              <div className="relative flex w-full snap-y snap-mandatory items-end bg-background-main pb-[10rem]">
                                 <div className="w-full flex-grow rounded-t-lg bg-background-main">
                                   <div className="mx-auto max-w-[600px] flex-col pt-10 max-[1100px]:px-4">
                                     {uploadToApp.UploadedFiles.map((item) => {

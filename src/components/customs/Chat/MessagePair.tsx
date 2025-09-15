@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ActivitySidebar from '../Sidebar/ActivitySidebar/ActivitySidebar';
 import AgentSelected from './AgentSelected';
 import BotChat from './BotChat';
@@ -82,6 +82,8 @@ const MessagePair = ({
   const isLastMessage = isLastPair;
   const isHighlighted = highlightedMessagePairIndex === index;
 
+  const [initialQuery, setInitialQuery] = useState<string>(''); // state to store query from shared session storage
+
   const renderUserMessages = () => {
     return userMessages.map((userMessage, userIndex) => {
       const file = userMessage.file?.map((fileItem, fileIndex) => ({
@@ -109,8 +111,15 @@ const MessagePair = ({
 
       // if fileParams and query, override first's message with query
       // this is to handle the case when the user sends a query with file attachment from MFE Home
-      if (fileParams && query && userIndex === 0) {
-        combinedMessage = query;
+      if (userIndex === 0) {
+        const isFileUploadComplete =
+          file && file.length === 1 && file[0].status === 'Done';
+
+        if (initialQuery && !isFileUploadComplete) {
+          combinedMessage = initialQuery;
+        } else if (fileParams && query && !initialQuery) {
+          combinedMessage = query;
+        }
       }
 
       return (
@@ -133,6 +142,27 @@ const MessagePair = ({
       );
     });
   };
+
+  useEffect(() => {
+    if (fileParams && query && !initialQuery) {
+      setInitialQuery(query);
+    }
+  }, [fileParams, query, initialQuery]);
+
+  // remove the initial query when file upload is complete
+  // this will be included in the history
+  useEffect(() => {
+    if (initialQuery && userMessages.length > 0) {
+      const firstUserMessage = userMessages[0];
+      const { file } = firstUserMessage;
+      const isFileUploadComplete =
+        file && file.length === 1 && file[0].status === 'Done';
+
+      if (isFileUploadComplete) {
+        setInitialQuery('');
+      }
+    }
+  }, [initialQuery, userMessages]);
 
   return (
     <div

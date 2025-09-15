@@ -1,7 +1,9 @@
 import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
+import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { useResetChatState } from '@/hooks/useResetChatState';
 import { convertFilesToUploadedFileProps } from '@/lib/helpers/fileConverter';
+import { videoFileTypeChecker } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { homeLang } from '@/lib/lang/homeLang';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -9,12 +11,14 @@ import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
+import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
+import { useNavigate } from 'react-router-dom';
 import SendButtonGroup from '../MessageBar/SendButtonGroup';
 import SourceButtonGroup from '../MessageBar/SourceButtonGroup';
 import UploadFileCards from './UploadFileCards';
@@ -48,13 +52,18 @@ const ProjectMessageBar = ({
 
   // Hooks
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { resetChatState } = useResetChatState();
+  const { logsParameter: geoInfo } = useLogStore();
 
   // Services and Mutations
   const { createChatRoom, getChatroomModels } = bebotChatroomService();
+  const { upload } = bebotUploadService();
 
   const { mutateAsync: createChatroomMutation, isLoading: isCreatingChatroom } =
     useMutation(createChatRoom);
+  const { mutateAsync: uploadMutation, isLoading: isFileUploading } =
+    useMutation(upload);
 
   // Auto-resize textarea
   const autoResizeTextarea = () => {
@@ -106,6 +115,46 @@ const ProjectMessageBar = ({
     });
   };
 
+  const handleUpload = async () => {
+    try {
+      const response = await uploadMutation({
+        file_upload: fileList,
+        platform: 'unified',
+        ...(projectIdToFetch && { project_id: projectIdToFetch }),
+        logs_parameter: geoInfo
+          ? {
+              ip: geoInfo.ip,
+              city: geoInfo.city,
+              region: geoInfo.region,
+              country: geoInfo.country,
+              country_name: geoInfo.country_name,
+              country_code: geoInfo.country_code,
+              country_code_iso3: geoInfo.country_code_iso3,
+              latitude: geoInfo.latitude,
+              longitude: geoInfo.longitude,
+            }
+          : undefined,
+      });
+
+      if (userQuery !== '') {
+        sessionStorage.setItem('query', userQuery);
+      }
+
+      window.location.replace(
+        `${window.location.origin}${MAIN_ROUTES.CHAT}?file=${encodeURIComponent(
+          response.data.files[0].file_name,
+        )}&rid=${response.data.chat_room_id}`,
+      );
+    } catch (error: any) {
+      toast({
+        title: 'Error uploading files',
+        description: error.response?.data.message || errorLang.tryAgain,
+        variant: 'destructive',
+        duration: 3000,
+      });
+    }
+  };
+
   // Handles creating a chatroom redirecting to the chat page
   const handleCreateChatroom = async () => {
     try {
@@ -146,7 +195,7 @@ const ProjectMessageBar = ({
         sessionStorage.setItem('projectId', projectIdToFetch);
         setQuery(userQuery);
 
-        window.location.replace(
+        navigate(
           `${MAIN_ROUTES.CHAT}?search=true&rid=${response.data}${selectedSearchSource ? `&source=${selectedSearchSource.key}` : ''}`,
         );
       }
@@ -169,7 +218,13 @@ const ProjectMessageBar = ({
     )
       return;
 
-    if (userQuery.trim() || fileList.length > 0) {
+    if (fileList.length > 0) {
+      if (fileList.every((file) => videoFileTypeChecker(file.name))) {
+        await handleCreateChatroom();
+      } else if (fileList.every((file) => !videoFileTypeChecker(file.name))) {
+        await handleUpload();
+      }
+    } else if (userQuery.trim()) {
       await handleCreateChatroom();
     }
 
@@ -284,13 +339,14 @@ const ProjectMessageBar = ({
 
         {/* Model Selection, Mic, and Send Button */}
         <SendButtonGroup
-          isCreatingChatroom={isCreatingChatroom}
+          isCreatingChatroom={isCreatingChatroom || isFileUploading}
           handleSend={handleSend}
           query={userQuery}
           fileList={fileList}
           isExpanded
           disableMessageBar={
             isCreatingChatroom ||
+            isFileUploading ||
             (uploadToApp.UploadedFiles.length > 0 &&
               uploadToApp.uploadedTo === 'myFiles')
           }
