@@ -9,6 +9,7 @@ import ProjectMessageBar from '@/components/customs/Projects/ProjectMessageBar';
 import BasicContentSkeleton from '@/components/customs/Skeletons/BasicContentSkeleton';
 import { SkeletonComponent } from '@/components/customs/Skeletons/SkeletonComponent';
 import { TooltipWrapper } from '@/components/customs/Wrappers';
+import CardHoverWrapper from '@/components/customs/Wrappers/CardHoverWrapper';
 import { Button } from '@/components/ui';
 import {
   Breadcrumb,
@@ -202,10 +203,10 @@ const ProjectWorkspace = () => {
       {selectedProject && sortedChatrooms.length > 0 ? (
         <div className="grid grid-cols-2 gap-4">
           {sortedChatrooms.map((chatroom, index) => (
-            <div
+            <CardHoverWrapper
               key={index}
               className={cn(
-                'group flex h-[120px] w-full cursor-pointer flex-col justify-between gap-4 rounded-lg border border-stroke-main bg-card-main p-4 transition-all duration-300 hover:bg-hover-icon hover:shadow-lg',
+                'group flex h-[120px] w-full cursor-pointer flex-col justify-between gap-4 rounded-lg border border-stroke-main bg-card-main p-4 hover:bg-hover-icon',
                 selectedChatroomId === chatroom._id && 'bg-hover-icon',
               )}
               onClick={() => {
@@ -251,7 +252,7 @@ const ProjectWorkspace = () => {
                   </Button>
                 </TooltipWrapper>
               </div>
-            </div>
+            </CardHoverWrapper>
           ))}
         </div>
       ) : isLoadingProject || isFetchingProject ? (

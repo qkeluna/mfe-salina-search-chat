@@ -5,11 +5,12 @@ import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { videoType } from '@/lib/static/videoType';
 import DropdownSort from '../DropdownSort/DropdownSort';
 import FileMenus from '../MyFiles/FileMenus';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 
 const SingleAttachment = (props: IFiles) => {
   const { file_name, date_updated, file_type } = props;
   return (
-    <div className="flex w-full gap-2 rounded-md border border-stroke-card bg-red-500/0 px-2 py-2 hover:bg-hover-main">
+    <CardHoverWrapper className="flex w-full gap-2 rounded-md border border-stroke-card bg-red-500/0 px-2 py-2 hover:bg-hover-main">
       <div
         className={cn(
           'flex w-[2.5rem] flex-shrink-0 items-center justify-center bg-red-500/0',
@@ -49,7 +50,7 @@ const SingleAttachment = (props: IFiles) => {
           />
         </div>
       </div>
-    </div>
+    </CardHoverWrapper>
   );
 };
 

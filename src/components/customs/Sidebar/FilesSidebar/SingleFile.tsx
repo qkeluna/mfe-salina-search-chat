@@ -35,6 +35,7 @@ import { useMutation } from 'react-query';
 import { useLocation } from 'react-router-dom';
 import ProgressBar from '../../ProgressBar/ProgressBar';
 import FileCheckbox from './FileCheckbox';
+import CardHoverWrapper from '../../Wrappers/CardHoverWrapper';
 
 type Props = {
   item: IFilesSideBar;
@@ -314,7 +315,7 @@ const SingleFile = ({
         file_name={item?.file_name}
         file_type={item?.file_type!}
       />
-      <div
+      <CardHoverWrapper
         className={cn(
           'hover:bg-none flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border p-2',
           (disableClickFile || isLoadingApiUrl) && 'pointer-events-none',
@@ -542,7 +543,7 @@ const SingleFile = ({
             <span className="text-xs text-red-500">{errorMessage}</span>
           )}
         </div>
-      </div>
+      </CardHoverWrapper>
     </div>
   );
 };

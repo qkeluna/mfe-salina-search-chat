@@ -121,6 +121,7 @@ module.exports = {
         'single-folder': 'rgb(var(--color-single-folder) / <alpha-value>)',
         'code-block': 'rgb(var(--color-code-block) / <alpha-value>)',
         'skeleton-main': 'rgb(var(--color-skeleton-main) / <alpha-value>)',
+        'folder-main': 'rgb(var(--color-folder-main) / <alpha-value>)',
         'note-card': 'rgb(var(--color-note-card) / <alpha-value>)',
         'tooltip-main': 'rgb(var(--color-tooltip-main) / <alpha-value>)',
 

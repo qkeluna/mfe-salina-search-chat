@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
-import { FILES_LIMIT, SortChatroom } from '@/lib/constants';
+import { SortChatroom } from '@/lib/constants';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { mainLang } from '@/lib/lang/mainLang';
 import { cn } from '@/lib/utils';
@@ -33,6 +33,7 @@ import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import ShuffleLoadAnimation from '../AnimatedLoader/ShuffleLoadAnimation';
 import DeleteModal from '../ChatDashboard/DeleteModal';
 import ChatDashboardSkeleton from '../Skeletons/ChatDashboardSkeleton';
 
@@ -394,23 +395,9 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
       </div>
 
       {isLoadingChatroom || (isRefetching && !isFetchingNextPage) ? (
-        <ResponsiveMasonry
-          className="w-full"
-          columnsCountBreakPoints={breakpoints}
-        >
-          <Masonry gutter="1rem" className="">
-            {Array.from({
-              length: Math.min(chatRoomMemo.length || FILES_LIMIT, FILES_LIMIT),
-            }).map((_, idx) => {
-              return (
-                <ChatDashboardSkeleton
-                  key={`chats-skeleton-key-${Math.random() + idx} `}
-                  count={3}
-                />
-              );
-            })}
-          </Masonry>
-        </ResponsiveMasonry>
+        <div className="flex h-[calc(100vh-300px)] w-full items-center justify-center">
+          <ShuffleLoadAnimation loadingText="chats" />
+        </div>
       ) : (
         chatRoomMemo.length !== 0 &&
         !isLoadingChatroom && (
@@ -449,6 +436,9 @@ const ChatWithDocumentChatrooms = ({ chatDrawer, fileName }: Props) => {
                     <ChatDashboardSkeleton
                       key={`chats-skeleton-key-${Math.random() + idx} `}
                       count={3}
+                      duration={
+                        Math.floor(Math.random() * (getNextPageNumber || 5)) + 1
+                      }
                     />
                   );
                 })}

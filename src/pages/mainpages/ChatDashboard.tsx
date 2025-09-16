@@ -2,6 +2,7 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
+import ShuffleLoadAnimation from '@/components/customs/AnimatedLoader/ShuffleLoadAnimation';
 import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
 import MoveToCollectionModal from '@/components/customs/ChatDashboard/MoveToCollectionModal';
 import SortData from '@/components/customs/DropdownSort/SortData';
@@ -247,27 +248,9 @@ const ChatDashboard = () => {
         )}
       </div>
       {isLoading || (isRefetching && !isFetchingNextPage) ? (
-        <ResponsiveMasonry
-          className="w-full"
-          columnsCountBreakPoints={{
-            350: 1,
-            750: 2,
-            1080: 3,
-          }}
-        >
-          <Masonry gutter="1rem" className="mt-6">
-            {Array.from({
-              length: 20,
-            }).map((_, idx) => {
-              return (
-                <ChatDashboardSkeleton
-                  key={`chats-skeleton-key-${Math.random() + idx} `}
-                  count={3}
-                />
-              );
-            })}
-          </Masonry>
-        </ResponsiveMasonry>
+        <div className="flex h-[calc(100vh-200px)] w-full items-center justify-center">
+          <ShuffleLoadAnimation loadingText="chats" />
+        </div>
       ) : (
         chatRoomItems.length !== 0 &&
         !isLoading && (
@@ -306,6 +289,7 @@ const ChatDashboard = () => {
                     <ChatDashboardSkeleton
                       key={`chats-skeleton-key-${Math.random() + idx} `}
                       count={3}
+                      duration={Math.floor(Math.random() * 5) + 1}
                     />
                   );
                 })}

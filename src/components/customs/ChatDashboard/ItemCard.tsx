@@ -30,6 +30,7 @@ import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import AttachmentModal from './AttachmentModal';
 import EditCard from './EditCard';
 import MoveToCollectionModal from './MoveToCollectionModal';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -133,9 +134,9 @@ const ItemCard = ({
   };
 
   return (
-    <div
+    <CardHoverWrapper
       className={cn(
-        'group relative cursor-pointer overflow-hidden rounded-md bg-card-main p-4 text-text-paragraph shadow-sm outline-transparent transition-all duration-500 hover:bg-input-and-foreground-main hover:shadow-lg hover:outline hover:outline-1 hover:outline-stroke-card',
+        'group relative cursor-pointer rounded-md bg-card-main p-4 text-text-paragraph shadow-sm outline-transparent hover:bg-input-and-foreground-main hover:outline hover:outline-1 hover:outline-stroke-card',
         (isSelectedForBulkDelete || isItemSelected) &&
           'bg-input-and-foreground-main shadow-lg outline outline-1 outline-stroke-card',
       )}
@@ -147,7 +148,7 @@ const ItemCard = ({
         handleNavigate();
       }}
     >
-      <div className="space-y-1">
+      <div className="space-y-1 overflow-hidden">
         <div className="mb-2">
           <div>
             <div className="flex items-center justify-between gap-4">
@@ -316,8 +317,10 @@ const ItemCard = ({
         </div>
       </div>
 
-      <div className="absolute left-0 top-0 aspect-square w-[2rem] -translate-x-1/2 -translate-y-1/2 rotate-45 bg-primary-500 opacity-0 transition-all group-hover:opacity-[1]" />
-    </div>
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-md">
+        <div className="absolute left-0 top-0 aspect-square w-[2rem] -translate-x-1/2 -translate-y-1/2 rotate-45 bg-primary-500 opacity-0 transition-all group-hover:opacity-[1]" />
+      </div>
+    </CardHoverWrapper>
   );
 };
 

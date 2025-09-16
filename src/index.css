@@ -90,6 +90,7 @@
     --color-single-folder: var(--color-lighter-gray);
     --color-code-block: 43 43 43;
     --color-skeleton-main: 232 232 232;
+    --color-folder-main: 234 234 234;
     --color-note-card: var(--color-neutral-card);
     --color-tooltip-main: var(--color-neutral-tooltip);
 
@@ -156,6 +157,7 @@
     --color-single-folder: 57 57 55;
     --color-code-block: 57 57 55;
     --color-skeleton-main: 50 50 48;
+    --color-folder-main: 57 57 55;
     --color-note-card: 57 57 55;
     --color-tooltip-main: 43 42 39;
 

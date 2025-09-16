@@ -35,6 +35,7 @@ import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MoveToFolderModal from '../MyFiles/MoveToFolderModal';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const SingleNoteCard = ({ item, toggle, refetch }: any) => {
@@ -119,9 +120,9 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   //   item?.content?.split('***').join("</p><p style='padding-top: 0px'>") || '';
 
   return (
-    <div
+    <CardHoverWrapper
       className={cn(
-        'group/parent rounded-md duration-300 hover:cursor-pointer hover:bg-hover-card hover:shadow-lg',
+        'group/parent rounded-md hover:cursor-pointer hover:bg-hover-card',
         selectedNote?._id === item._id &&
           !makewithairoute &&
           !documentroute &&
@@ -390,7 +391,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           </div>
         </div>
       </div>
-    </div>
+    </CardHoverWrapper>
   );
 };
 

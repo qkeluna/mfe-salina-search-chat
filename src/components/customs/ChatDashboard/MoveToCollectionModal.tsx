@@ -18,6 +18,7 @@ import { useMutation, useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
 import Heading from '../Typography/Heading';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 
 type Props = {
   isInsideFolder?: boolean;
@@ -33,7 +34,6 @@ const MoveToCollectionModal = ({
   const queryClient = useQueryClient();
   const { getInfiniteFolders } = useFolderService();
   const { closeModal } = useMainStore(['closeModal']);
-  // const navigate = useNavigate();
 
   const [searchParams] = useSearchParams();
   const currentFolderId = searchParams.get('id');
@@ -43,21 +43,12 @@ const MoveToCollectionModal = ({
 
   const { updateFolder } = useFolderService();
 
-  const {
-    // setMoveModalOpen,
-    // setSelectedChatId,
-    selectedChatId,
-    setIsBulkDelete,
-    // selectedChatrooms,
-    setSelectedChatrooms,
-    // setOpenDeleteDialog,
-  } = useChatDashboardStore();
+  const { selectedChatId, setIsBulkDelete, setSelectedChatrooms } =
+    useChatDashboardStore();
 
   const {
     data: foldersData,
     isLoading: isLoadingFolders,
-    // fetchNextPage: fetchNextFolders,
-    // hasNextPage: hasNextFolders,
     refetch: refetchFolder,
   } = getInfiniteFolders(
     {
@@ -79,24 +70,9 @@ const MoveToCollectionModal = ({
   const { mutateAsync: updateFolderMutation, isLoading: updateFolderLoading } =
     useMutation(updateFolder);
 
-  //   const folderItems =
-  //     foldersDataMemo.length > 0
-  //       ? foldersDataMemo.map((item) => {
-  //           return {
-  //             ...item,
-  //             folderItemCount: item.chat_rooms?.length,
-  //           };
-  //         })
-  //       : [];
-
   const handleUpdateFolder = (payload: IUpdateFolderRequestPayload) => {
     updateFolderMutation(payload, {
       onSuccess: async () => {
-        // refetch();
-        // queryClient.invalidateQueries({
-        //   queryKey: ['infiniteChatrooms_inside_folder', 'infinite_folders'],
-        // });
-
         queryClient.resetQueries({
           queryKey: ['infiniteChatrooms_inside_folder'],
         });
@@ -107,8 +83,7 @@ const MoveToCollectionModal = ({
         if (refetchChatroom) {
           refetchChatroom();
         }
-        // setMoveModalOpen(false);
-        // setEditFolderOpen(false);
+
         setSelectedFolderId('');
         closeModal();
         toast({
@@ -116,14 +91,6 @@ const MoveToCollectionModal = ({
           title: toastLang.success,
           description: 'Chat has been moved to collection',
         });
-
-        // if (payload.folder_name && folderId) {
-        //   navigate(
-        //     `${MAIN_ROUTES.CHAT_HOMEPAGE}/${encodeURIComponent(
-        //       payload.folder_name,
-        //     )}?id=${payload.folder_id}`,
-        //   );
-        // }
       },
       onError: (error: any) => {
         toast({
@@ -172,7 +139,7 @@ const MoveToCollectionModal = ({
           <div className="flex h-full w-full flex-col gap-3">
             {foldersDataMemo.map((item) => {
               return (
-                <div
+                <CardHoverWrapper
                   key={`chatroom-inside-collection-modal-key-${item._id}`}
                   className={cn(
                     'flex cursor-pointer items-center justify-between gap-2 rounded-md border border-solid border-stroke-card p-4 hover:bg-hover-main',
@@ -208,7 +175,7 @@ const MoveToCollectionModal = ({
                   {selectedFolderId === item._id && (
                     <CheckCircle2Icon className="fill-[#32D291] text-white" />
                   )}
-                </div>
+                </CardHoverWrapper>
               );
             })}
           </div>

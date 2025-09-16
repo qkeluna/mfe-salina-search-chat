@@ -16,6 +16,7 @@ import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { Clock, MoreVertical } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { TooltipWrapper } from '../Wrappers';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 
 interface Props {
   folderName: string;
@@ -59,9 +60,9 @@ const CollectionCard = ({
   };
 
   return (
-    <div
+    <CardHoverWrapper
       className={cn(
-        'flex w-full cursor-pointer flex-col rounded-md bg-background-home-agents p-4 text-text-paragraph duration-500 hover:bg-placeholder-main hover:shadow-lg',
+        'flex w-full cursor-pointer flex-col rounded-md bg-background-home-agents p-4 text-text-paragraph hover:bg-placeholder-main',
         theme !== 'light' && 'hover:bg-background-home-agents',
       )}
       onClick={() => handleViewFolder()}
@@ -150,7 +151,7 @@ const CollectionCard = ({
       >
         View
       </Button>
-    </div>
+    </CardHoverWrapper>
   );
 };
 

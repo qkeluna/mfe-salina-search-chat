@@ -279,7 +279,9 @@ const MakeWithAiAgents = ({ sort, chatHistoryRefetch, isFavorite }: Props) => {
               key={`myAgentFolder-skeleton-key-${Math.random() + idx}`}
               className="w-full"
             >
-              <MakeWithAiAgentSkeleton />
+              <MakeWithAiAgentSkeleton
+                duration={Math.floor(Math.random() * 10) + 1}
+              />
             </div>
           );
         })}
