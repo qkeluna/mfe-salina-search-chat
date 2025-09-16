@@ -65,7 +65,7 @@ const Modal = ({
         }
       }}
       className={cn(
-        'fixed parent inset-0 w-full z-[50] !bg-trans-200 isolate overflow-auto flex justify-center items-center',
+        'parent fixed inset-0 isolate z-[50] flex w-full items-center justify-center overflow-auto !bg-trans-200',
         rootClassName,
       )}
       // className={`fixed parent invisible fade z-[50] isolate !bg-trans-200 inset-0 w-full h-full ${rootClassName} overflow-auto px-2`}
@@ -74,7 +74,7 @@ const Modal = ({
 
       <div
         className={cn(
-          'bg-background-main scale scale-0 rounded-md p-2 child text-text-paragraph',
+          'scale child scale-0 rounded-md bg-background-main p-2 text-text-paragraph',
           className,
         )}
 
@@ -85,7 +85,7 @@ const Modal = ({
           id="modal-close-button"
           onClick={closeModal}
           className={cn(
-            'absolute top-4 right-4 cursor-pointer',
+            'absolute right-4 top-4 cursor-pointer',
             isUploadingFile && isVideoAttaching && 'pointer-events-none',
           )}
         >

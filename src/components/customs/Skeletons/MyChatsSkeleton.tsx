@@ -10,7 +10,7 @@ const MyChatsSkeleton = ({
 }) => {
   return (
     <Skeleton
-      className={cn('w-full h-full rounded-md', className)}
+      className={cn('h-full w-full rounded-md', className)}
       style={{ animationDelay: `${delay}ms` }}
     />
   );

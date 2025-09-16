@@ -228,9 +228,9 @@ const MoveToFolderModal = ({
 
   return (
     <div>
-      <h2 className="text-[1.2rem] font-semibold mb-3">Move to Folder</h2>
+      <h2 className="mb-3 text-[1.2rem] font-semibold">Move to Folder</h2>
       <div className="flex w-full gap-2 bg-red-500/0 pr-1.5">
-        <div className="flex-1 w-full">
+        <div className="w-full flex-1">
           <Input
             id="search-input-movefolder"
             onChange={debounceHandler}
@@ -263,16 +263,16 @@ const MoveToFolderModal = ({
         </Select> */}
       </div>
 
-      <div className="scrollbar space-y-[.5rem] mt-5 h-[20rem]  mb-3">
+      <div className="scrollbar mb-3 mt-5 h-[20rem] space-y-[.5rem]">
         {isLoadingFolders && (
-          <div className="bg-red-500/0 h-[8rem] flex justify-center items-center">
+          <div className="flex h-[8rem] items-center justify-center bg-red-500/0">
             <AnimatedLoader className="!me-0 text-text-paragraph" />
           </div>
         )}
 
         {!getFolderData.length && !isLoadingFolders && (
-          <div className="bg-red-500/0 h-[15rem] flex justify-center items-center whitespace-pre-wrap">
-            <p className="text-center text-slate-500 font-medium">
+          <div className="flex h-[15rem] items-center justify-center whitespace-pre-wrap bg-red-500/0">
+            <p className="text-center font-medium text-slate-500">
               {`It looks like you don't have a folder. Start creating a\n new one to organize your chat.`}
             </p>
           </div>
@@ -317,7 +317,7 @@ const MoveToFolderModal = ({
             Create new folder
           </Button>
         )}
-        <div className="flex justify-end gap-2 mt-5">
+        <div className="mt-5 flex justify-end gap-2">
           <Button
             id="cancel-move-folder-modal"
             className="border-stroke-card"

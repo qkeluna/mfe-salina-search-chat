@@ -48,7 +48,8 @@ export const getDateDistanceV1 = (
 };
 
 // get File Extension
-export const getFileExtension = (fileName: string): string => {
+export const getFileExtension = (fileName: string | undefined): string => {
+  if (!fileName) return '';
   return fileName.split('.').pop() || '';
 };
 

@@ -106,7 +106,7 @@ const FileMenus = (props: IFiles) => {
           key="new-chat"
           textValue="new-chat"
           //   'bg-[#f1f5f9]' active color
-          className={`cursor-pointer `}
+          className="cursor-pointer"
           onClick={(e) => {
             setVideoLink('');
             e.stopPropagation();
@@ -136,7 +136,7 @@ const FileMenus = (props: IFiles) => {
           key="view-chat"
           textValue="view-chat"
           //   'bg-[#f1f5f9]' active color
-          className={`cursor-pointer `}
+          className="cursor-pointer"
           onClick={(e) => {
             setVideoLink('');
             e.stopPropagation();
@@ -165,7 +165,7 @@ const FileMenus = (props: IFiles) => {
           key="view-transcript"
           textValue="view-transcript"
           //   'bg-[#f1f5f9]' active color
-          className={`cursor-pointer `}
+          className="cursor-pointer"
           onClick={(e) => {
             e.stopPropagation();
             closeModal();
@@ -184,7 +184,7 @@ const FileMenus = (props: IFiles) => {
           key="move-to-folder"
           textValue="move-to-folder"
           //   'bg-[#f1f5f9]' active color
-          className={`cursor-pointer `}
+          className="cursor-pointer"
           onClick={(e) => {
             e.stopPropagation();
             setSingleFile({ fileId });
@@ -210,7 +210,7 @@ const FileMenus = (props: IFiles) => {
           key="remove-from-folder"
           textValue="remove-from-folder"
           //   'bg-[#f1f5f9]' active color
-          className={`cursor-pointer `}
+          className="cursor-pointer"
           onClick={(e) => {
             e.stopPropagation();
             resetFolder();
@@ -233,7 +233,7 @@ const FileMenus = (props: IFiles) => {
             key="rename-file"
             textValue="rename-file"
             //   'bg-[#f1f5f9]' active color
-            className={`cursor-pointer `}
+            className="cursor-pointer"
             onClick={(e) => {
               e.stopPropagation();
               setSingleFile({ fileName, fileId });
@@ -254,7 +254,7 @@ const FileMenus = (props: IFiles) => {
             key="delete-folder"
             textValue="delete-folder"
             //   'bg-[#f1f5f9]' active color
-            className={`cursor-pointer `}
+            className="cursor-pointer"
             onClick={(e) => {
               e.stopPropagation();
               resetFolder();

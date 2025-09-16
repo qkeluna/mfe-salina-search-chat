@@ -232,10 +232,10 @@ const ViewCollection = () => {
   }
 
   return (
-    <div className="gap-4 flex flex-col w-full">
+    <div className="flex w-full flex-col gap-4">
       <div
         className={cn(
-          'flex flex-col items-left justify-between gap-3',
+          'items-left flex flex-col justify-between gap-3',
           isDesktopView && 'flex-row items-center',
         )}
       >
@@ -257,7 +257,7 @@ const ViewCollection = () => {
                 <SlashIcon className="text-textPrimary-500" />
               </BreadcrumbSeparator>
               <BreadcrumbItem className="flex gap-2">
-                <BreadcrumbLink className="truncate max-w-[20rem] text-xl font-semibold hover:underline cursor-default bg-red-500/0 text-text-heading">
+                <BreadcrumbLink className="max-w-[20rem] cursor-default truncate bg-red-500/0 text-xl font-semibold text-text-heading hover:underline">
                   {currentFolderData
                     ? ellipseText(currentFolderData.folder_name, 25)
                     : ''}
@@ -269,12 +269,12 @@ const ViewCollection = () => {
                       asChild
                       className="cursor-pointer"
                     >
-                      <span className="hover:bg-gray-200 rounded-full p-0.5 flex items-center duration-300">
+                      <span className="flex items-center rounded-full p-0.5 duration-300 hover:bg-gray-200">
                         <Icon.ArrowDownHalfTriangle className="w-5 text-textPrimary-500" />
                       </span>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
-                      className="w-auto bg-input-and-foreground-main p-1 rounded-md shadow-sm"
+                      className="w-auto rounded-md bg-input-and-foreground-main p-1 shadow-sm"
                       align="start"
                     >
                       <DropdownMenuGroup>
@@ -282,7 +282,7 @@ const ViewCollection = () => {
                           id="edit-item-collection"
                           key="edit"
                           textValue="Edit"
-                          className="cursor-pointer flex items-center gap-1"
+                          className="flex cursor-pointer items-center gap-1"
                           onClick={() => {
                             setSelectedFolderId(collection as string);
                             setEditFolderOpen(true);
@@ -294,7 +294,7 @@ const ViewCollection = () => {
                           id="delete-item-collection"
                           key="delete"
                           textValue="delete"
-                          className="cursor-pointer flex items-center gap-1"
+                          className="flex cursor-pointer items-center gap-1"
                           onClick={() => {
                             setSelectedFolderId(collection as string);
                             setDeleteFolderOpen(true);
@@ -314,13 +314,13 @@ const ViewCollection = () => {
           id="add-chatroom-button-collection"
           icon={<PlusIcon height={14} width={14} className="text-white" />}
           size="sm"
-          className="font-semibold text-xs max-w-36 ml-auto mt-[2px]"
+          className="ml-auto mt-[2px] max-w-36 text-xs font-semibold"
           onClick={() => setAddToChatroomOpen(true)}
         >
           Add Chatroom
         </Button>
       </div>
-      <div className="flex gap-2 mt-[7px]">
+      <div className="mt-[7px] flex gap-2">
         <Searchbar className="max-[600px]:w-full" />
         <SortData
           selectTriggerClassName="font-normal min-w-0 bg-background-main text-text-paragraph border-stroke-main"
@@ -361,7 +361,7 @@ const ViewCollection = () => {
         <>
           {' '}
           {chatRoomItems.length === 0 && !isChatroomsLoading ? (
-            <div className="flex items-center justify-center p-2 w-full">
+            <div className="flex w-full items-center justify-center p-2">
               <EmptyDashboard />
             </div>
           ) : (
@@ -419,7 +419,7 @@ const ViewCollection = () => {
       {addToChatroomOpen && (
         <Modal
           open={addToChatroomOpen}
-          className="w-[50dvw] h-fit !p-0 overflow-hidden"
+          className="h-fit w-[50dvw] overflow-hidden !p-0"
           onClose={() => {
             setAddToChatroomOpen(false);
             setSelectedChatId([]);

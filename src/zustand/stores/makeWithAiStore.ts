@@ -105,7 +105,7 @@ export const useMakeWithAiStore = create<MakeWithAiStoreType>((set) => {
     setFavoriteAgents: (agent) =>
       set((state) => {
         const isFavorite = state.favoriteAgents.find(
-          (fav: Agent) => fav.key === agent.key
+          (fav: Agent) => fav.key === agent.key,
         );
         const updatedFavoriteAgents = isFavorite
           ? state.favoriteAgents.filter((fav: Agent) => fav.key !== agent.key)
@@ -113,7 +113,7 @@ export const useMakeWithAiStore = create<MakeWithAiStoreType>((set) => {
 
         localStorage.setItem(
           'favoriteAgents',
-          JSON.stringify(updatedFavoriteAgents)
+          JSON.stringify(updatedFavoriteAgents),
         );
 
         return { favoriteAgents: updatedFavoriteAgents };

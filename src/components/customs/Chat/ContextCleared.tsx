@@ -3,7 +3,7 @@ import { Divider } from '../Divider/Divider';
 const ContextCleared = () => {
   return (
     <Divider>
-      <span className="font-semibold text-[10px] ">CONTEXT CLEARED</span>
+      <span className="text-[10px] font-semibold">CONTEXT CLEARED</span>
     </Divider>
   );
 };

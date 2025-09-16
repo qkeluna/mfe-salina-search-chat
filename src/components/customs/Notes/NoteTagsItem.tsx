@@ -51,11 +51,11 @@ const NoteTagsItem = ({
   return (
     <div
       className={cn(
-        'rounded-full border border-stroke-card duration-300 bg-background-main hover:bg-hover-card p-1 px-2 font-[500] max-w-[300px] cursor-pointer   flex items-center gap-1 text-xs',
+        'flex max-w-[300px] cursor-pointer items-center gap-1 rounded-full border border-stroke-card bg-background-main p-1 px-2 text-xs font-[500] duration-300 hover:bg-hover-card',
         (isInChat || isInDocument) && 'max-w-[275px]',
       )}
     >
-      <div className=" truncate " onClick={() => handleEdit(item, idx)}>
+      <div className="truncate" onClick={() => handleEdit(item, idx)}>
         {item}
       </div>
       <button

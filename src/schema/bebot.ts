@@ -275,8 +275,9 @@ export const suggestReplyResponseSchema = z.object({
 
 export const chatMinimapRequestSchema = z.object({ chat_room_Id: z.string() });
 
-export const deleteChatRequestSchema = z.object({ chat_id: z.string() });
+export const chatMinimapShareRequestSchema = z.object({ share_id: z.string() });
 
+export const deleteChatRequestSchema = z.object({ chat_id: z.string() });
 
 export const updateChatRequestSchema = z.object({
   chat_id: z.string(),

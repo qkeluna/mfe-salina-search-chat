@@ -9,20 +9,20 @@ import SubHeading from '../Typography/SubHeading';
 const CreateAgentModalContent = () => {
   return (
     <div className="flex flex-col items-center justify-center">
-      <Heading level={4} className="font-bold mt-8">
+      <Heading level={4} className="mt-8 font-bold">
         {myAgentsLang.createHeading}
       </Heading>
       <SubHeading level={4}>{myAgentsLang.createSubHeading}</SubHeading>
 
-      <div className="grid grid-cols-2 w-full gap-2 my-10">
+      <div className="my-10 grid w-full grid-cols-2 gap-2">
         <div
-          className="py-4 px-6 bg-background-translated w-full rounded-md h-[136px] flex items-center gap-2 cursor-pointer hover:brightness-95"
+          className="flex h-[136px] w-full cursor-pointer items-center gap-2 rounded-md bg-background-translated px-6 py-4 hover:brightness-95"
           onClick={() => {
             window.location.href = MAIN_ROUTES.AGENTS.INSTRUCT_CHAT;
           }}
         >
           <div className="flex items-start gap-2">
-            <div className="rounded-full p-2.5 bg-single-folder flex items-start ">
+            <div className="flex items-start rounded-full bg-single-folder p-2.5">
               <Compass color="#E05044" />
             </div>
             <div className="flex flex-col items-start justify-start">
@@ -34,13 +34,13 @@ const CreateAgentModalContent = () => {
           </div>
         </div>
         <div
-          className="py-4 px-6 bg-background-translated w-full rounded-md h-[136px] flex items-start gap-2 cursor-pointer hover:brightness-95"
+          className="flex h-[136px] w-full cursor-pointer items-start gap-2 rounded-md bg-background-translated px-6 py-4 hover:brightness-95"
           onClick={() => {
             window.location.href = MAIN_ROUTES.AGENTS.CREATE_CHAT;
           }}
         >
-          <div className="flex items-center h-full -mt-2.5">
-            <div className="rounded-full p-2.5 bg-single-folder ">
+          <div className="-mt-2.5 flex h-full items-center">
+            <div className="rounded-full bg-single-folder p-2.5">
               <PlusCircle color="#E05044" />
             </div>
           </div>

@@ -208,6 +208,7 @@ const ChatIconSection = () => {
         {VIDEOCONTAINERS.map((item, index) => {
           return (
             <TooltipWrapper
+              key={`${item.isFor}-tooltip-wrapper`}
               content={item.isFor}
               side="right"
               tooltipContentProps={{

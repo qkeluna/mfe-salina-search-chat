@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ActivitySidebar from '../Sidebar/ActivitySidebar/ActivitySidebar';
 import AgentSelected from './AgentSelected';
 import BotChat from './BotChat';
@@ -82,6 +82,88 @@ const MessagePair = ({
   const isLastMessage = isLastPair;
   const isHighlighted = highlightedMessagePairIndex === index;
 
+  const [initialQuery, setInitialQuery] = useState<string>(''); // state to store query from shared session storage
+
+  const renderUserMessages = () => {
+    return userMessages.map((userMessage, userIndex) => {
+      const file = userMessage.file?.map((fileItem, fileIndex) => ({
+        ...fileItem,
+        file_id: userMessage.file_id?.[fileIndex],
+      }));
+
+      const isLastMessageUser = userIndex === userMessages.length - 1;
+
+      // skip rendering the last if first has file
+      // the message will be combined with the file in the UserChat component
+      const shouldSkipLast =
+        userMessages.length > 1 &&
+        isLastMessageUser &&
+        (userMessages[0]?.file?.length ?? 0) > 0;
+
+      if (shouldSkipLast) return null;
+
+      let combinedMessage = userMessage.message;
+
+      // if multiple messages, combine last's message into first
+      if (userMessages.length > 1 && userIndex === 0) {
+        combinedMessage = userMessages[userMessages.length - 1].message;
+      }
+
+      // if fileParams and query, override first's message with query
+      // this is to handle the case when the user sends a query with file attachment from MFE Home
+      if (userIndex === 0) {
+        const isFileUploadComplete =
+          file && file.length === 1 && file[0].status === 'Done';
+
+        if (initialQuery && !isFileUploadComplete) {
+          combinedMessage = initialQuery;
+        } else if (fileParams && query && !initialQuery) {
+          combinedMessage = query;
+        }
+      }
+
+      return (
+        <UserChat
+          key={`${userMessage.id}-${userIndex}`}
+          message={combinedMessage}
+          file={file}
+          id={userMessage.id}
+          handleDeleteChat={handleDeleteChat}
+          feedback={userMessage.feedback}
+          handleChatFeedback={handleChatFeedback}
+          createdDate={userMessage.createdDate}
+          isLoading={isBotTyping}
+          pairIndex={index + 1}
+          isBotTyping={isBotTyping}
+          isDeleting={isDeleting}
+          messagePair={messagePair}
+          isLoadingFeedback={isLoadingFeedback || isFetchingChatHistory}
+        />
+      );
+    });
+  };
+
+  useEffect(() => {
+    if (fileParams && query && !initialQuery) {
+      setInitialQuery(query);
+    }
+  }, [fileParams, query, initialQuery]);
+
+  // remove the initial query when file upload is complete
+  // this will be included in the history
+  useEffect(() => {
+    if (initialQuery && userMessages.length > 0) {
+      const firstUserMessage = userMessages[0];
+      const { file } = firstUserMessage;
+      const isFileUploadComplete =
+        file && file.length === 1 && file[0].status === 'Done';
+
+      if (isFileUploadComplete) {
+        setInitialQuery('');
+      }
+    }
+  }, [initialQuery, userMessages]);
+
   return (
     <div
       key={`pair-${userMessages[0].id}`}
@@ -98,73 +180,43 @@ const MessagePair = ({
         <div className="flex h-full w-full flex-col-reverse items-center justify-start">
           <div
             className={cn(
-              'flex w-full max-w-[600px] flex-col-reverse p-2 py-5 transition-all duration-1000 max-[1100px]:px-4',
+              'flex w-full max-w-[600px] flex-col-reverse p-2 py-8 transition-all duration-1000 max-[1100px]:px-4',
               isHighlighted &&
                 'bg-[rgba(255,52,52,0.03)] shadow-[0_4px_20px_rgba(255,52,52,0.25)]',
             )}
           >
-            {/* User Messages */}
             <div className="w-full">
-              {userMessages.map((userMessage, userIndex) => {
-                const file = userMessage.file?.map((fileItem, fileIndex) => ({
-                  ...fileItem,
-                  file_id: userMessage.file_id?.[fileIndex], // assuming the arrays have the same length
-                }));
+              {/* User Messages */}
+              {renderUserMessages()}
 
-                return (
-                  <>
-                    <UserChat
-                      message={userMessage.message}
-                      key={`${userMessage.id}-${userIndex}`}
-                      // file={userMessage.file}
-                      file={file}
-                      id={userMessage.id}
-                      handleDeleteChat={handleDeleteChat}
-                      feedback={userMessage.feedback}
-                      handleChatFeedback={handleChatFeedback}
-                      createdDate={userMessage.createdDate}
-                      isLoading={isBotTyping}
-                      pairIndex={index + 1}
-                      isBotTyping={isBotTyping}
-                      isDeleting={isDeleting}
-                      messagePair={messagePair}
-                      isLoadingFeedback={
-                        isLoadingFeedback || isFetchingChatHistory
-                      }
-                    />
-
-                    {/* activity tracker */}
-                    <ActivitySidebar
-                      isLastMessage={isLastMessage}
-                      file={file}
-                      isRequestPending={isRequestPending}
-                      inChatHistory
-                      timelineData={timelineData}
-                      sources={
-                        assistantMessages[0]?.scrapedLinks &&
-                        assistantMessages[0]?.scrapedLinks.length > 0
-                          ? assistantMessages[0].scrapedLinks
-                          : undefined
-                      }
-                      activities={assistantMessages[0]?.metadata?.activities}
-                      isPrevious={!isLastMessage}
-                      messages={messages}
-                    />
-                  </>
-                );
-              })}
-
-              {query && fileParams && (
-                <UserChat
-                  message={query}
-                  id={userMessages[userMessages.length - 1].id}
-                  key={`query-${userMessages[userMessages.length - 1].id}`}
-                  isLoading={isBotTyping}
-                  handleChatFeedback={handleChatFeedback}
-                  handleDeleteChat={handleDeleteChat}
-                  isFileAttachmentQuery
+              {/* Activity Tracker */}
+              {userMessages.length > 0 && (
+                <ActivitySidebar
+                  isLastMessage={isLastMessage}
+                  file={userMessages[userMessages.length - 1].file?.map(
+                    (fileItem, fileIndex) => ({
+                      ...fileItem,
+                      file_id:
+                        userMessages[userMessages.length - 1].file_id?.[
+                          fileIndex
+                        ],
+                    }),
+                  )}
+                  isRequestPending={isRequestPending}
+                  inChatHistory
+                  timelineData={timelineData}
+                  sources={
+                    assistantMessages[0]?.scrapedLinks &&
+                    assistantMessages[0]?.scrapedLinks.length > 0
+                      ? assistantMessages[0].scrapedLinks
+                      : undefined
+                  }
+                  activities={assistantMessages[0]?.metadata?.activities}
+                  isPrevious={!isLastMessage}
+                  messages={messages}
                 />
               )}
+
               {/* Assistant Messages */}
               {assistantMessages.map((assistantMessage, assistantIndex) => (
                 <div key={assistantMessage.id}>

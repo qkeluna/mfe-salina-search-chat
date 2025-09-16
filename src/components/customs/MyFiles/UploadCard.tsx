@@ -115,8 +115,6 @@ const UploadCard = ({
     useUploadVideoThumbnail,
   } = useUploadVideo();
 
-  console.log(upload);
-
   const { handleChunkVideo } = useVideoChunk();
 
   const { mutateAsync: getVideoLinksAsyncMutation } = getVideoLinksMutation();
@@ -264,7 +262,7 @@ const UploadCard = ({
         }));
       });
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
@@ -298,8 +296,7 @@ const UploadCard = ({
       });
 
       PromisedUploadRequest(response.presigned_url[0], params.audioBlob).then(
-        (response) => {
-          console.log(response);
+        () => {
           setfileuploadstatus((prev) => ({
             ...prev,
             audio: true,
@@ -307,7 +304,7 @@ const UploadCard = ({
         },
       );
     } catch (error) {
-      console.log(error);
+      console.error(error);
       setDisplayCurrentStatus(
         transcriptionProcessLang.error('uploading audio'),
       );
@@ -363,7 +360,7 @@ const UploadCard = ({
     // const baseURL = "https://unpkg.com/@ffmpeg/core-mt@0.12.6/dist/esm";
     const ffmpeg = ffmpegRef.current;
     ffmpeg.on('log', ({ message }) => {
-      console.log(message);
+      console.warn(message);
     });
 
     ffmpeg.on('progress', ({ progress: progressValue }) => {
@@ -622,7 +619,7 @@ const UploadCard = ({
         }
       })
       .catch(async (error) => {
-        console.log(error);
+        console.error(error);
         setDisplayCurrentStatus(
           transcriptionProcessLang.error('preparing transcript'),
         );
@@ -648,7 +645,7 @@ const UploadCard = ({
           }
         },
         onError: async (error: any) => {
-          console.log(error);
+          console.error(error);
           setDisplayCurrentStatus(
             transcriptionProcessLang.error('creating file'),
           );
@@ -722,7 +719,7 @@ const UploadCard = ({
         }
       })
       .catch(async (error) => {
-        console.log(error);
+        console.error(error);
         setDisplayCurrentStatus(
           transcriptionProcessLang.error('completing upload'),
         );

@@ -20,7 +20,7 @@ export const Toaster = () => {
             <Toast key={id} {...props}>
               {isFileUpload ? (
                 <div className="grid grid-cols-[auto_1fr] items-start gap-2">
-                  <MdErrorOutline className="text-white w-6 h-6" />
+                  <MdErrorOutline className="h-6 w-6 text-white" />
                   <div className="flex flex-col gap-2">
                     {title && (
                       <ToastTitle className="text-[16px]">{title}</ToastTitle>

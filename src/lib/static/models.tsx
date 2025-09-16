@@ -16,12 +16,12 @@ export const selectOptions = [
   {
     label: 'GPT 4o',
     value: 'gpt-4o',
-    icon: <AiFillThunderbolt className="text-primary-500 size-full" />,
+    icon: <AiFillThunderbolt className="size-full text-primary-500" />,
   },
   {
     label: 'GPT 4.1',
     value: 'gpt-4.1',
-    icon: <AiFillThunderbolt className="text-primary-500 size-full" />,
+    icon: <AiFillThunderbolt className="size-full text-primary-500" />,
   },
   //   h-6 w-6 rounded-full bg-single-folder group-hover:bg-white mr-4 flex items-center justify-center
   // {

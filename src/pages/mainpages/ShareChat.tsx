@@ -6,6 +6,7 @@ import BotChat from '@/components/customs/Chat/BotChat';
 import SourceCard from '@/components/customs/Chat/SourceCard';
 import UserChat from '@/components/customs/Chat/UserChat';
 import ErrorPage from '@/components/customs/Errors/ErrorPage';
+import ChatMinimap from '@/components/customs/Minimap/ChatMinimap';
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
@@ -24,6 +25,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { scrapedLinkSchema } from '@/schema/bebot';
 import '@/styles/scrollbar.css';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { shareStore } from '@/zustand/stores/shareStore';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -56,12 +58,23 @@ const ShareChat = () => {
   const [openSourceModal, setOpenSourceModal] = useState(false);
   const [scrapedLinks] = useState<Array<z.infer<typeof scrapedLinkSchema>>>();
 
-  const { ref: bottomRef, inView: bottomInview } = useInView({
+  const { ref: topRef, inView: topInview } = useInView({
+    threshold: 0,
+  });
+
+  const { ref: bottomRef } = useInView({
     threshold: 0,
   });
   const chatRef = useRef<HTMLDivElement>(null);
 
+  const messageRefs = useRef<(HTMLDivElement | null)[]>([]);
+
   const { theme } = useTheme();
+
+  const [currentlyVisibleMessageIndex, setCurrentlyVisibleMessageIndex] =
+    useState<number | null>(null);
+
+  const { highlightedMessagePairIndex, totalMessagePairs } = useChatroomStore();
 
   // Get shared chat history
   const {
@@ -77,13 +90,36 @@ const ShareChat = () => {
     retry: 1,
   });
 
+  const chatRoomId = sharedHistory?.pages[0].data[0].chat_room_id;
+
+  const messagePairObserver = useRef<IntersectionObserver | null>(null);
+
   // Memoized chat history
   const chatHistory = useMemo(() => {
     if (sharedHistory) {
-      return sharedHistory.pages.flatMap((queryPage) => queryPage.data);
+      return sharedHistory.pages
+        .flatMap((queryPage) => queryPage.data)
+        .reverse();
     }
     return [];
   }, [sharedHistory]);
+
+  // Scroll to bottom when chat history is first loaded
+  useEffect(() => {
+    if (
+      chatHistory &&
+      chatHistory.length > 0 &&
+      chatRef.current &&
+      !isLoading &&
+      !isFetchingNextPage
+    ) {
+      setTimeout(() => {
+        if (chatRef.current) {
+          chatRef.current.scrollTop = chatRef.current.scrollHeight;
+        }
+      }, 100);
+    }
+  }, [chatHistory.length, isLoading, isFetchingNextPage]);
 
   const shareid = searchParams.get('shareid');
   const { setModalConfig, showPdfViewer } = useMainStore([
@@ -139,20 +175,81 @@ const ShareChat = () => {
     }
   };
 
-  // Infinite scroll
+  // Initialize intersection observer for message pairs. For manual scrolling
   useEffect(() => {
-    if (bottomInview) {
-      if (chatRef && chatRef.current && hasNextPage) {
-        fetchNextPage();
-
-        setTimeout(() => {
-          if (chatRef && chatRef.current) {
-            chatRef.current.scrollTop = chatRef.current.scrollHeight - 10;
+    messagePairObserver.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const index = parseInt(
+              entry.target.getAttribute('data-index') || '0',
+              10,
+            );
+            setCurrentlyVisibleMessageIndex(index);
           }
-        }, 500);
+        });
+      },
+      {
+        threshold: 0.3,
+        rootMargin: '-20% 0px -20% 0px',
+      },
+    );
+
+    return () => {
+      if (messagePairObserver.current) {
+        messagePairObserver.current.disconnect();
       }
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleUserScroll = () => {
+      if (messagePairObserver.current) {
+        messageRefs.current.forEach((ref, idx) => {
+          if (ref) {
+            ref.setAttribute('data-index', idx.toString());
+            messagePairObserver.current?.observe(ref);
+          }
+        });
+      }
+    };
+    window.addEventListener('wheel', handleUserScroll, { passive: true });
+  }, []);
+
+  // Observe message pair elements when they change
+  useEffect(() => {
+    if (messagePairObserver.current) {
+      messagePairObserver.current.disconnect();
+
+      messageRefs.current.forEach((ref, index) => {
+        if (ref) {
+          ref.setAttribute('data-index', index.toString());
+          messagePairObserver.current?.observe(ref);
+        }
+      });
     }
-  }, [bottomInview, chatRef, fetchNextPage, hasNextPage]);
+  }, [chatHistory.length]);
+
+  // Infinite scroll
+  // useEffect(() => {
+  //   if (bottomInview) {
+  //     if (chatRef && chatRef.current && hasNextPage) {
+  //       fetchNextPage();
+
+  //       setTimeout(() => {
+  //         if (chatRef && chatRef.current) {
+  //           chatRef.current.scrollTop = chatRef.current.scrollHeight - 10;
+  //         }
+  //       }, 500);
+  //     }
+  //   }
+  // }, [bottomInview, chatRef, fetchNextPage, hasNextPage]);
+
+  useEffect(() => {
+    if (topInview && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [topInview, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   useEffect(() => {
     if (chatRef && chatRef.current) {
@@ -194,10 +291,24 @@ const ShareChat = () => {
   return (
     <div
       className={cn(
-        'relative flex h-[91dvh] w-full justify-center rounded-lg bg-background-main',
+        'relative flex h-[91dvh] w-full rounded-lg bg-background-main',
         !getCurrentUser()?.token && 'h-screen',
       )}
     >
+      <div className="ml-[15px]">
+        <ChatMinimap
+          messagesCount={chatHistory.length}
+          currentlyVisibleIndex={currentlyVisibleMessageIndex}
+          setCurrentlyVisibleMessageIndex={setCurrentlyVisibleMessageIndex}
+          messagePairObserver={messagePairObserver}
+          messageRefs={messageRefs}
+          isFetchingChatHistory={isLoading}
+          chatContainerRef={chatRef}
+          chatRoomId={chatRoomId || ''}
+          shareId={shareid || ''}
+        />
+      </div>
+
       <div
         className={cn(
           'scrollbar flex h-[calc(100vh-95px)] w-full justify-center overflow-x-hidden rounded-md px-4 py-3 2xl:px-[400px]',
@@ -217,83 +328,129 @@ const ShareChat = () => {
                 messagePairs.push(pair);
               }
 
-              return messagePairs.map((pair, pairIndex) => (
-                <div key={`pair-${pairIndex}`} className="space-y-6">
-                  {pair.map((message, messageIndex) => {
-                    const globalIndex = pairIndex * 2 + messageIndex;
-                    return (
-                      <div
-                        key={message._id}
-                        ref={
-                          globalIndex === chatHistory.length - 1
-                            ? bottomRef
-                            : null
-                        }
-                      >
-                        {message.role === 'user' ? (
-                          <div>
-                            {isLoading ? (
-                              <AnimatedLoader className="text-text-paragraph" />
+              const totalPairs = totalMessagePairs;
+              const visibleCount = messagePairs.length;
+
+              return (
+                <>
+                  {hasNextPage && !isFetchingNextPage ? (
+                    <div ref={topRef} />
+                  ) : null}
+
+                  {isFetchingNextPage && (
+                    <div className="flex justify-center py-4">
+                      <AnimatedLoader
+                        className="text-text-paragraph"
+                        height={20}
+                        width={20}
+                      />
+                    </div>
+                  )}
+
+                  {messagePairs.map((pair, pairIndex) => (
+                    <div
+                      key={`pair-${pairIndex}`}
+                      className={cn(
+                        'space-y-6 p-[8px] transition-all duration-1000',
+                        highlightedMessagePairIndex ===
+                          totalPairs - visibleCount + pairIndex &&
+                          'bg-[rgba(255,52,52,0.03)] shadow-[0_4px_20px_rgba(255,52,52,0.25)]',
+                      )}
+                      ref={(el) => {
+                        messageRefs.current[
+                          totalPairs - visibleCount + pairIndex
+                        ] = el;
+                      }}
+                    >
+                      {pair.map((message, messageIndex) => {
+                        const globalIndex = pairIndex * 2 + messageIndex;
+                        return (
+                          <div
+                            key={message._id}
+                            ref={
+                              globalIndex === chatHistory.length - 1
+                                ? bottomRef
+                                : null
+                            }
+                          >
+                            {message.role === 'user' ? (
+                              <div>
+                                {isLoading ? (
+                                  <AnimatedLoader className="text-text-paragraph" />
+                                ) : (
+                                  <UserChat
+                                    isLoading={isLoading}
+                                    message={message.content}
+                                    key={message._id}
+                                    id={message._id}
+                                    file={
+                                      message.files &&
+                                      message.files.length > 0 &&
+                                      message.files[0]
+                                        ? [
+                                            {
+                                              ...message.files[0],
+                                              status: 'Done',
+                                            } as FileItem,
+                                          ]
+                                        : undefined
+                                    }
+                                  />
+                                )}
+                              </div>
                             ) : (
-                              <UserChat
-                                isLoading={isLoading}
-                                message={message.content}
-                                key={message._id}
+                              <BotChat
                                 id={message._id}
-                                file={
-                                  message.files &&
-                                  message.files.length > 0 &&
-                                  message.files[0]
-                                    ? [
-                                        {
-                                          ...message.files[0],
-                                          status: 'Done',
-                                        } as FileItem,
-                                      ]
+                                message={message.content.replace(/~/g, '')}
+                                key={message._id}
+                                suggestedReplies={message.suggested_replies}
+                                imageUrl={message.image_url || ''}
+                                imageErrorMsg={message.error_message || ''}
+                                scrapedLinks={
+                                  message.scraped_links &&
+                                  message.scraped_links.length > 0
+                                    ? message.scraped_links
                                     : undefined
                                 }
+                                sourceContent={message.sources}
+                                createdDate={message.date_created}
+                                isShare
                               />
                             )}
+                            {/* <ChatMinimap
+                                messagesCount={chatHistory.length}
+                                currentlyVisibleIndex={currentlyVisibleMessageIndex}
+                                setCurrentlyVisibleMessageIndex={
+                                  setCurrentlyVisibleMessageIndex
+                                }
+                                messagePairObserver={messagePairObserver}
+                                messageRefs={messageRefs}
+                                isFetchingChatHistory={isLoading}
+                                chatContainerRef={chatRef}
+                                chatRoomId={chatRoomId || ''}
+                              /> */}
+                            <div className="w-full">
+                              {message.is_agent_selected &&
+                                message.agent_name &&
+                                message.agent_name.length > 0 && (
+                                  <div className="mb-4 ml-4 w-full md:mb-0 md:ml-0">
+                                    <AgentSelected
+                                      agentName={
+                                        message.agent_name as Array<
+                                          string | string[]
+                                        >
+                                      }
+                                    />
+                                  </div>
+                                )}
+                            </div>
                           </div>
-                        ) : (
-                          <BotChat
-                            id={message._id}
-                            message={message.content.replace(/~/g, '')}
-                            key={message._id}
-                            suggestedReplies={message.suggested_replies}
-                            imageUrl={message.image_url || ''}
-                            imageErrorMsg={message.error_message || ''}
-                            scrapedLinks={
-                              message.scraped_links &&
-                              message.scraped_links.length > 0
-                                ? message.scraped_links
-                                : undefined
-                            }
-                            sourceContent={message.sources}
-                            createdDate={message.date_created}
-                            isShare
-                          />
-                        )}
-                        <div className="w-full">
-                          {message.is_agent_selected &&
-                            message.agent_name &&
-                            message.agent_name.length > 0 && (
-                              <div className="mb-4 ml-4 w-full md:mb-0 md:ml-0">
-                                <AgentSelected
-                                  agentName={
-                                    message.agent_name as Array<
-                                      string | string[]
-                                    >
-                                  }
-                                />
-                              </div>
-                            )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ));
+                        );
+                      })}
+                    </div>
+                  ))}
+                </>
+              );
             })()}
         </div>
 

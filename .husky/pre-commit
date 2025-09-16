@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+
+# Get current branch name
+branch=$(git rev-parse --abbrev-ref HEAD)
+
+# Skip hooks on master and staging branches
+if [ "$branch" = "master" ] || [ "$branch" = "staging" ]; then
+  echo "🚫 Skipping pre-commit hooks on $branch branch"
+  exit 0
+fi
+
+echo "🔍 Running pre-commit checks on $branch branch..."
+yarn lint-staged

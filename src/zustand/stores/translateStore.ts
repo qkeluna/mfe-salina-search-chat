@@ -1,5 +1,8 @@
 import { create, StateCreator } from 'zustand';
-import { LanguageProps, SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+import {
+  LanguageProps,
+  SelectedLanguage,
+} from '@/lib/typings/ISelectedLanguage';
 import { ITranslatedCloseCaption } from '@/lib/typings/ISalina';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 

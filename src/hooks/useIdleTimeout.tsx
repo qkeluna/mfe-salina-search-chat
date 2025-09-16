@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 const useIdleTimeout = (
   idleTimeoutDuration: number,
-  onTimeout: () => void
+  onTimeout: () => void,
 ): void => {
   const idleTimer = useRef<NodeJS.Timeout | null>(null);
 

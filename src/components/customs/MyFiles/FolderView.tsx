@@ -15,6 +15,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import FilesLoader from '../AnimatedLoader/FilesLoader';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import SingleFile from './SingleFile';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 
 const FolderView = () => {
   const { modalConfig } = useMainStore(['modalConfig']);
@@ -179,7 +180,7 @@ const FolderView = () => {
               {/* <div className="w-[100%] inline-block"></div> */}
               {getFilesData?.map((file, index) => {
                 return (
-                  <div
+                  <CardHoverWrapper
                     key={file._id}
                     className="w-full"
                     ref={index === getFilesData.length - 1 ? bottomRef : null}
@@ -189,7 +190,7 @@ const FolderView = () => {
                       refetch={isRefecthingFiles}
                       {...file}
                     />
-                  </div>
+                  </CardHoverWrapper>
                 );
               })}
 

@@ -5,12 +5,12 @@ import { shallow } from 'zustand/shallow';
 type GenericState = Record<string, any>;
 
 export const createStoreWithSelectors = <T extends GenericState>(
-  store: UseBoundStore<StoreApi<T>>
+  store: UseBoundStore<StoreApi<T>>,
 ): (<K extends keyof T>(keys: K[]) => Pick<T, K>) => {
   const useStore: <K extends keyof T>(keys: K[]) => Pick<T, K> = <
-    K extends keyof T
+    K extends keyof T,
   >(
-    keys: K[]
+    keys: K[],
   ) => {
     return store((state) => {
       const x: any = {};

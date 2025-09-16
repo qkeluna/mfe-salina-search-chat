@@ -136,7 +136,7 @@ const ActivityTrackerItem = ({
             alt={`${website_name} favicon`}
           />
         </AvatarImage>
-        <AvatarFallback className="flex w-full items-center justify-center border bg-white">
+        <AvatarFallback className="flex w-full items-center justify-center border bg-background-main">
           {getInitials(website_name || '')}
         </AvatarFallback>
       </Avatar>

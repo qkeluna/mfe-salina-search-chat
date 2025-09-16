@@ -140,7 +140,7 @@ const ViewChatsModal = ({ fileId, processId, fileType }: Props) => {
 
   return (
     <div>
-      <h1 className="text-[1.5rem] font-semibold mb-3">Chats</h1>
+      <h1 className="mb-3 text-[1.5rem] font-semibold">Chats</h1>
       <div className="pr-4">
         <Input
           id="search-chat-input-viewchats"
@@ -154,7 +154,7 @@ const ViewChatsModal = ({ fileId, processId, fileType }: Props) => {
           id="create-chatroom-button-modal"
           variant="secondary"
           className={cn(
-            'mt-4 disabled:opacity-1 bg-button-new-chat',
+            'disabled:opacity-1 mt-4 bg-button-new-chat',
             isCreatingChatroom && 'pointer-events-none',
           )}
           loading={isCreatingChatroom}
@@ -169,18 +169,18 @@ const ViewChatsModal = ({ fileId, processId, fileType }: Props) => {
       </div>
 
       {isChatroomsLoading && (
-        <div className="min-h-[5rem] flex justify-center items-center">
+        <div className="flex min-h-[5rem] items-center justify-center">
           <AnimatedLoader className="!me-0 text-text-paragraph" />
         </div>
       )}
 
       {!isChatroomsLoading && chatRoomMemo.length === 0 && (
-        <div className="min-h-[5rem] flex justify-center items-center">
+        <div className="flex min-h-[5rem] items-center justify-center">
           No Chats Available
         </div>
       )}
 
-      <div className="scrollbar max-h-[21rem] min-h-[5rem] mt-4 space-y-2 pr-4">
+      <div className="scrollbar mt-4 max-h-[21rem] min-h-[5rem] space-y-2 pr-4">
         {chatRoomMemo.map((chatRoom, index) => {
           return (
             <div

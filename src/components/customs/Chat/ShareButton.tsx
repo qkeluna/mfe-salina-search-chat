@@ -113,7 +113,7 @@ const ShareButton = ({ isDeleting }: Props) => {
   };
 
   return (
-    <div className="flex justify-center items-center">
+    <div className="flex items-center justify-center">
       <div
         className={cn(
           'fixed bottom-[80px] flex gap-3',
@@ -127,7 +127,7 @@ const ShareButton = ({ isDeleting }: Props) => {
             'w-full disabled:opacity-100',
             isChatWithFile && 'w-full',
             showSidebar && !isDesktopView && 'md:w-[18rem]',
-            isTranscription && 'md:w-full relative ml-6 mr-4',
+            isTranscription && 'relative ml-6 mr-4 md:w-full',
           )}
           onClick={() => {
             if (isChatWithFile) {

@@ -41,7 +41,6 @@ const Action = ({
   }&fileId=${currentFileId}&roomId=${currentRoomId}&type=${type}`;
 
   const navTranscription = (navTo: string) => {
-
     if (navTo === transcriptionTabs.CLOSECAPTION) {
       window.location.href = `/transcriptions/closecaption?${params}`;
     } else {
@@ -72,16 +71,16 @@ const Action = ({
       onClick={navigateTo}
       variant="betweenCentered"
       className={cn(
-        `${styleIfNotChatHistory} rounded-md w-full gap-2 p-4 bg-background-translated shadow-sm hover:bg-background-home-agents group cursor-pointer ${isOnTranscription} ${isOnLearn} ${
+        `${styleIfNotChatHistory} group w-full cursor-pointer gap-2 rounded-md bg-background-translated p-4 shadow-sm hover:bg-background-home-agents ${isOnTranscription} ${isOnLearn} ${
           disabled && 'pointer-events-none opacity-50'
         }`,
       )}
     >
-      <BodyText level={5} className="font-semibold w-5/6 text-text-paragraph">
+      <BodyText level={5} className="w-5/6 font-semibold text-text-paragraph">
         {action}
       </BodyText>
       <div className="w-5">
-        <Icon.Send className="w-4 h-4 invisible group-hover:visible text-icon-main" />
+        <Icon.Send className="invisible h-4 w-4 text-icon-main group-hover:visible" />
       </div>
     </Flex>
   );

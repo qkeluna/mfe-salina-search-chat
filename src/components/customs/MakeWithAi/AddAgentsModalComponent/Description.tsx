@@ -1,7 +1,7 @@
 const Description = () => {
   return (
-    <div className="w-full flex items-center justify-center">
-      <p className="text-textPrimary-400 bg-gray-200 text-sm p-4 rounded-md max-w-[580px] w-full">
+    <div className="flex w-full items-center justify-center">
+      <p className="w-full max-w-[580px] rounded-md bg-gray-200 p-4 text-sm text-textPrimary-400">
         Description of the AI appear in this section.
       </p>
     </div>

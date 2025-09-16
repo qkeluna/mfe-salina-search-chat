@@ -26,7 +26,7 @@ export const messageThreadService = () => {
 
   const getMessageThread = (
     payload?: IMessageRequestPayload,
-    retry?: number
+    retry?: number,
   ) => {
     return useInfiniteQuery<IMessageResponsePayload, Error>(
       ['message_thread', payload],
@@ -50,7 +50,7 @@ export const messageThreadService = () => {
         },
         keepPreviousData: false,
         staleTime: Infinity,
-      }
+      },
     );
   };
 

@@ -108,7 +108,7 @@ const TranslateLanguageButton = ({
     <div className={cn('', isInDropdown && 'flex justify-end pr-2')}>
       <Button
         variant="default"
-        className="rounded-[.3rem] cursor-pointer focus:bg-primary-500/90 focus:text-white focus-visible:ring-0"
+        className="cursor-pointer rounded-[.3rem] focus:bg-primary-500/90 focus:text-white focus-visible:ring-0"
         disabled={
           !selectedLanguage.value ||
           !selectedLanguage.label ||

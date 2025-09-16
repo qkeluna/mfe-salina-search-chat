@@ -25,7 +25,7 @@ export const CONTENT_ITEMS: Array<ContentItems> = [
   {
     key: 'academic',
     icon: (
-      <div className="h-[15px] w-[30px] rounded-full flex items-center justify-center">
+      <div className="flex h-[15px] w-[30px] items-center justify-center rounded-full">
         <Icon.Arxiv />
       </div>
     ),
@@ -47,7 +47,7 @@ export const CONTENT_ITEMS: Array<ContentItems> = [
   {
     key: 'wikipedia',
     icon: (
-      <div className="h-4 w-4 rounded-full  flex items-center justify-center">
+      <div className="flex h-4 w-4 items-center justify-center rounded-full">
         <Icon.WikipediaLogo className="size-full" />
       </div>
     ),

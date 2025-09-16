@@ -10,7 +10,7 @@ interface Props {
 const SourceCard = ({ children, onClick }: Props) => {
   return (
     <div
-      className={`py-2 px-4 bg-background-500 flex flex-col items-start justify-evenly gap-1 rounded-md h-full w-full hover:bg-gray-200 ${
+      className={`flex h-full w-full flex-col items-start justify-evenly gap-1 rounded-md bg-background-500 px-4 py-2 hover:bg-gray-200 ${
         onClick && 'cursor-pointer'
       }`}
       onClick={onClick || undefined}

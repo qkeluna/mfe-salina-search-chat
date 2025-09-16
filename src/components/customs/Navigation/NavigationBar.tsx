@@ -79,12 +79,12 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
         <div className="flex flex-col items-start">
           <div
             className={cn(
-              'hover:bg-slate-100 p-2 w-full cursor-pointer rounded-md',
+              'w-full cursor-pointer rounded-md p-2 hover:bg-slate-100',
               theme !== 'light' && 'hover:bg-card-main',
             )}
           >
             <p className="">Username</p>
-            <p className="text-[.8rem] truncate w-[80%] bg-red-500/0 mt-2 font-normal pb-1">
+            <p className="mt-2 w-[80%] truncate bg-red-500/0 pb-1 text-[.8rem] font-normal">
               {user?.username
                 ? ellipseText(user?.username, 15)
                 : ellipseText(
@@ -93,7 +93,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
                   )}
             </p>
           </div>
-          <hr className="w-full mx-1 mb-1 border-stroke-card" />
+          <hr className="mx-1 mb-1 w-full border-stroke-card" />
         </div>
       ),
     },
@@ -156,10 +156,10 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
       key: '4',
       label: (
         <div className="flex flex-col items-start">
-          <hr className="w-full m-1 border-stroke-card" />
+          <hr className="m-1 w-full border-stroke-card" />
           <span
             className={cn(
-              'hover:bg-slate-100 p-2 w-full cursor-pointer rounded-md',
+              'w-full cursor-pointer rounded-md p-2 hover:bg-slate-100',
               theme !== 'light' && 'hover:bg-card-main',
             )}
           >
@@ -178,9 +178,9 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
   ];
 
   return (
-    <nav className="select-none bg-nav-main h-14 px-4 w-full flex items-center justify-between">
+    <nav className="flex h-14 w-full select-none items-center justify-between bg-nav-main px-4">
       <div
-        className="min-[850px]:hidden flex cursor-pointer items-center"
+        className="flex cursor-pointer items-center min-[850px]:hidden"
         onClick={() => setSidebarOpen(!isSidebarOpen)}
       >
         <Icon.Menu className="text-text-main" />
@@ -189,13 +189,13 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
       <div className="flex items-center justify-center gap-2">
         <a
           href={MAIN_ROUTES.HOME}
-          className="hidden min-[850px]:flex justify-center items-center cursor-pointer"
+          className="hidden cursor-pointer items-center justify-center min-[850px]:flex"
           aria-label="Salina Logo"
         >
           <Icon.SalinaLogoBeta className="text-text-main" />
         </a>
 
-        <p className="text-xxs text-center text-icon-main/40">
+        <p className="text-center text-xxs text-icon-main/40">
           {CONFIG.APP_VERSION.replace('-alpha', '')}
         </p>
       </div>
@@ -212,7 +212,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
             id="new-chat-button-navbar"
             variant="secondary"
             childClass="flex !gap-1"
-            className="py-1 px-4 h-8 font-semibold text-xs bg-button-new-chat hover:bg-button-new-chat/80"
+            className="h-8 bg-button-new-chat px-4 py-1 text-xs font-semibold hover:bg-button-new-chat/80"
             size="sm"
             icon={<PlusIcon height={14} width={14} color="white" />}
             onClick={() => {
@@ -231,7 +231,7 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
           </Button>
         </div>
 
-        <NavigationMenu className="bg-transparent z-50 dark:bg-transparent">
+        <NavigationMenu className="z-50 bg-transparent dark:bg-transparent">
           <NavigationMenuList>
             <NavigationMenuItem>
               <NavigationMenuTrigger
@@ -253,11 +253,11 @@ const NavigationBar = ({ isSidebarOpen, setSidebarOpen }: Props) => {
               </NavigationMenuTrigger>
 
               <NavigationMenuContent
-                className="z-[50] relative"
+                className="relative z-[50]"
                 onPointerEnter={(event) => event.preventDefault()}
               >
                 <ul className="grid w-[400px] p-4 pt-2 md:w-[170px]">
-                  <p className="pl-2 hidden font-semibold mb-2 text-[.8rem]">
+                  <p className="mb-2 hidden pl-2 text-[.8rem] font-semibold">
                     Account
                   </p>
                   {items.map((component) => (

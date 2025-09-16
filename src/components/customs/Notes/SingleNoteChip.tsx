@@ -64,7 +64,7 @@ const SingleNoteChip = ({
     return (
       <ContextMenuItem
         id="note-chip-item-context"
-        className="hover:cursor-pointer p-0 hover:bg-gray-400 duration-300 w-full relative rounded-md"
+        className="relative w-full rounded-md p-0 duration-300 hover:cursor-pointer hover:bg-gray-400"
       >
         <div className="" key={item._id}>
           <div
@@ -81,14 +81,14 @@ const SingleNoteChip = ({
           >
             <div className="w-full">
               <p
-                className="font-semibold break-words line-clamp-1 text-start text-xs"
+                className="line-clamp-1 break-words text-start text-xs font-semibold"
                 title={title}
                 dangerouslySetInnerHTML={{
                   __html: title,
                 }}
               />
               <span
-                className="text-xxs text-textPrimary-400 text-left overflow-y-hidden line-clamp-1 break-words"
+                className="line-clamp-1 overflow-y-hidden break-words text-left text-xxs text-textPrimary-400"
                 dangerouslySetInnerHTML={{
                   __html: content,
                 }}
@@ -104,7 +104,7 @@ const SingleNoteChip = ({
     return (
       <div
         id="note-chip-item-context"
-        className="hover:cursor-pointer p-0 hover:bg-gray-400 duration-300 w-full relative rounded-md"
+        className="relative w-full rounded-md p-0 duration-300 hover:cursor-pointer hover:bg-gray-400"
       >
         <div className="" key={item._id}>
           <div
@@ -121,14 +121,14 @@ const SingleNoteChip = ({
           >
             <div className="w-full">
               <p
-                className="font-semibold break-words line-clamp-1 text-start text-xs"
+                className="line-clamp-1 break-words text-start text-xs font-semibold"
                 title={title}
                 dangerouslySetInnerHTML={{
                   __html: title,
                 }}
               />
               <span
-                className="text-xxs text-textPrimary-400 text-left overflow-y-hidden line-clamp-1 break-words"
+                className="line-clamp-1 overflow-y-hidden break-words text-left text-xxs text-textPrimary-400"
                 dangerouslySetInnerHTML={{
                   __html: content,
                 }}
@@ -143,7 +143,7 @@ const SingleNoteChip = ({
   return (
     <DropdownMenuItem
       id="note-chip-item"
-      className="hover:cursor-pointer p-0 hover:bg-gray-400 duration-300 w-full relative rounded-md overflow-hidden"
+      className="relative w-full overflow-hidden rounded-md p-0 duration-300 hover:cursor-pointer hover:bg-gray-400"
     >
       <div key={item._id}>
         <div
@@ -160,14 +160,14 @@ const SingleNoteChip = ({
         >
           <div className="w-full">
             <p
-              className="font-semibold break-words line-clamp-1 text-start text-xs"
+              className="line-clamp-1 break-words text-start text-xs font-semibold"
               title={title}
               dangerouslySetInnerHTML={{
                 __html: title,
               }}
             />
             <span
-              className="text-xxs text-textPrimary-400 text-left overflow-y-hidden line-clamp-1 break-words"
+              className="line-clamp-1 overflow-y-hidden break-words text-left text-xxs text-textPrimary-400"
               dangerouslySetInnerHTML={{
                 __html: content,
               }}

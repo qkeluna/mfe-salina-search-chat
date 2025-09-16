@@ -33,14 +33,14 @@ const useWebSocketHook = () => {
 
       if (jsonMessage.download_percent) {
         setUploadedDlpPercentage(
-          jsonMessage.download_percent > 100 ? 0 : jsonMessage.download_percent
+          jsonMessage.download_percent > 100 ? 0 : jsonMessage.download_percent,
         );
       }
 
       if (jsonMessage.stage_description) {
         setCurrentStateInWords(
           jsonMessage.stage_description ||
-            'Capturing inspiration from the digital airwaves. 📥'
+            'Capturing inspiration from the digital airwaves. 📥',
         );
       }
 

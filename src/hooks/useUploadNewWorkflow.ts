@@ -31,7 +31,6 @@ async function PromisedUploadRequest(
   return await axios
     .put(`${url}`, file, config)
     .then((response) => {
-      console.log('ETag', url, file, response.headers['etag']);
       if (response.headers) {
         return response.headers['etag'];
       }

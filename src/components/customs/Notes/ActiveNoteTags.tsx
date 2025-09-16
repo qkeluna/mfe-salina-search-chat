@@ -116,17 +116,17 @@ const ActiveNoteTags = ({ newTitle, currentContent }: any) => {
   }, [isTagAction]);
 
   return (
-    <div className="h-full w-full max-w-[600px] rounded-md px-2 py-2 border border-stroke-card bg-card-main justify-between  flex flex-col gap-2">
+    <div className="flex h-full w-full max-w-[600px] flex-col justify-between gap-2 rounded-md border border-stroke-card bg-card-main px-2 py-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center justify-center gap-2">
-          <p className="font-semibold text-lg">Tags</p>
+          <p className="text-lg font-semibold">Tags</p>
           <LuTags className="h-4 w-4" />
         </div>
         <div onClick={() => setIsTagAction(true)}>
           <IoMdAdd className="h-4 w-4 cursor-pointer" />
         </div>
       </div>
-      <div className="flex gap-2 flex-wrap">
+      <div className="flex flex-wrap gap-2">
         {!isViewMore
           ? (selectedNote?.tags && Array.isArray(selectedNote.tags)
               ? selectedNote.tags
@@ -156,7 +156,7 @@ const ActiveNoteTags = ({ newTitle, currentContent }: any) => {
       <div className="flex flex-col items-end">
         {selectedNote && selectedNote.tags && selectedNote.tags.length > 5 && (
           <p
-            className="underline cursor-pointer font-semibold text-xs text-primary-500"
+            className="cursor-pointer text-xs font-semibold text-primary-500 underline"
             onClick={() => setIsViewMore(!isViewMore)}
           >
             {isViewMore ? 'SEE LESS' : 'SEE MORE'}

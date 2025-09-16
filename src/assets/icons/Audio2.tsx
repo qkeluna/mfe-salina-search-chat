@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 const Audio2 = ({ className }: { className?: string }) => {
   return (
     <svg
-      className={cn('w-[2rem] aspect-square', className)}
+      className={cn('aspect-square w-[2rem]', className)}
       viewBox="0 0 121 121"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

@@ -25,12 +25,12 @@ const ChatScrapedLinksModal = () => {
       open={openSourceModal}
       onOpenChange={(open) => setOpenSourceModal(open)}
     >
-      <DialogContent className="w-[35rem] max-h-[80vh] p-4 overflow-y-auto scrollbar">
+      <DialogContent className="scrollbar max-h-[80vh] w-[35rem] overflow-y-auto p-4">
         <div className="flex flex-col">
-          <Heading className="font-semibold mb-4" level={6}>
+          <Heading className="mb-4 font-semibold" level={6}>
             Sources
           </Heading>
-          <div className="grid grid-cols-3 w-full gap-2">
+          <div className="grid w-full grid-cols-3 gap-2">
             {chat.chatScrapedLinks &&
               chat.chatScrapedLinks.map((item, index) => (
                 <Link to={item.links} target="_blank" title={item.title}>
@@ -53,7 +53,7 @@ const ChatScrapedLinksModal = () => {
                             />
                           )}
                         </AvatarImage>
-                        <AvatarFallback className="flex items-center justify-center bg-white w-full border">
+                        <AvatarFallback className="flex w-full items-center justify-center border bg-white">
                           {getInitials(item.source)}
                         </AvatarFallback>
                       </Avatar>

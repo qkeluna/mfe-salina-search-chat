@@ -16,6 +16,7 @@ import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { Clock, MoreVertical } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { TooltipWrapper } from '../Wrappers';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 
 interface Props {
   folderName: string;
@@ -59,15 +60,15 @@ const CollectionCard = ({
   };
 
   return (
-    <div
+    <CardHoverWrapper
       className={cn(
-        'flex flex-col w-full bg-background-home-agents rounded-md p-4 cursor-pointer text-text-paragraph hover:shadow-lg hover:bg-placeholder-main duration-500',
+        'flex w-full cursor-pointer flex-col rounded-md bg-background-home-agents p-4 text-text-paragraph hover:bg-placeholder-main',
         theme !== 'light' && 'hover:bg-background-home-agents',
       )}
       onClick={() => handleViewFolder()}
     >
-      <div className="flex items-center gap-2 justify-between">
-        <span className="font-medium text-sm truncate w-full">
+      <div className="flex items-center justify-between gap-2">
+        <span className="w-full truncate text-sm font-medium">
           {folderName}
         </span>
       </div>
@@ -81,7 +82,7 @@ const CollectionCard = ({
         </span>
       </div>
       <div
-        className="flex items-center justify-between text-xxs mt-[10px]"
+        className="mt-[10px] flex items-center justify-between text-xxs"
         onClick={() => handleViewFolder()}
       >
         <div className="flex items-center gap-3">
@@ -102,12 +103,12 @@ const CollectionCard = ({
               asChild
               className="cursor-pointer"
             >
-              <MoreVertical className="cursor-pointer rotate-90 h-4 flex-shrink-0 font-normal text-[#71717A]" />
+              <MoreVertical className="h-4 flex-shrink-0 rotate-90 cursor-pointer font-normal text-[#71717A]" />
             </DropdownMenuTrigger>
           </TooltipWrapper>
           <DropdownMenuContent
             onClick={(e) => e.stopPropagation()}
-            className="w-auto bg-background-main p-1 rounded-md shadow-sm"
+            className="w-auto rounded-md bg-background-main p-1 shadow-sm"
             align="start"
           >
             <DropdownMenuGroup>
@@ -115,7 +116,7 @@ const CollectionCard = ({
                 id="edit-item-collection"
                 key="edit"
                 textValue="Edit"
-                className="cursor-pointer flex items-center gap-1"
+                className="flex cursor-pointer items-center gap-1"
                 onClick={() => {
                   setTitle(folderName);
                   setPrevTitle(folderName);
@@ -129,7 +130,7 @@ const CollectionCard = ({
                 id="delete-item-collection"
                 key="delete"
                 textValue="delete"
-                className="cursor-pointer flex items-center gap-1"
+                className="flex cursor-pointer items-center gap-1"
                 onClick={() => {
                   setTitle(folderName);
                   setSelectedFolderId(folderId);
@@ -145,12 +146,12 @@ const CollectionCard = ({
       <Button
         id="view-button-collection"
         variant="link"
-        className="font-medium text-xs hidden text-primary-500 items-start m-0 p-0"
+        className="m-0 hidden items-start p-0 text-xs font-medium text-primary-500"
         onClick={() => {}}
       >
         View
       </Button>
-    </div>
+    </CardHoverWrapper>
   );
 };
 

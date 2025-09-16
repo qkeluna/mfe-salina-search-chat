@@ -139,6 +139,8 @@ export const BEBOT = {
     SELECT_AGENT: `${CONFIG.BEBOT_API_URL_V2}/chat/select_agent`,
     MINIMAP: (chatId: string) =>
       `${CONFIG.BEBOT_API_URL_V2}/chat/minimap/${chatId}`,
+    MINIMAP_SHARECHAT: (shareId: string) =>
+      `${CONFIG.BEBOT_API_URL_V2}/chat/public/minimap/${shareId}`,
   },
   LLM: {
     QUERY: `${CONFIG.BEBOT_LLM_API_URL}/input/query`,

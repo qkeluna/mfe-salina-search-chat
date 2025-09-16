@@ -97,7 +97,7 @@ export const referenceFileResponseSchema = z.object({
       date_updated: z.string().nullable(),
       _id: z.string(),
       progress_bar: z.number(),
-    })
+    }),
   ),
 });
 
@@ -134,7 +134,7 @@ export const agentFileResponseSchema = z.object({
           }),
         }),
       }),
-    })
+    }),
   ),
 });
 
@@ -160,7 +160,7 @@ export const completeUploadRequestSchema = z.object({
     z.object({
       PartNumber: z.number(),
       ETag: z.string(),
-    })
+    }),
   ),
 });
 

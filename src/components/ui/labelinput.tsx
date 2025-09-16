@@ -26,7 +26,7 @@ const LabelInput = React.forwardRef<HTMLTextAreaElement, InputProps>(
     return (
       <textarea
         className={cn(
-          'flex w-full h-full rounded-md bg-transparent scrollbar text-sm placeholder:text-slate-500 focus:outline-none',
+          'scrollbar flex h-full w-full rounded-md bg-transparent text-sm placeholder:text-slate-500 focus:outline-none',
           className,
         )}
         rows={1}

@@ -142,7 +142,7 @@ const Chat = () => {
     clearQuery,
     chatModels,
     totalMessagePairs,
-    setHighlightedMessagePairIndex,
+    setFromShareChat,
   } = useChatroomStore();
 
   const {
@@ -1124,6 +1124,7 @@ const Chat = () => {
       messagePairs,
       jsx: messagePairs.map((pair, index) => (
         <div
+          className="h-full w-full"
           key={`message-pair-wrapper-${pair.user[0].id}-${index}`}
           ref={(el) => {
             messageRefs.current[totalPairs - visibleCount + index] = el;
@@ -1192,6 +1193,10 @@ const Chat = () => {
     };
   }, []);
 
+  useEffect(() => {
+    setFromShareChat(false);
+  }, []);
+
   // Observe message pair elements when they change
   useEffect(() => {
     if (messagePairObserver.current) {
@@ -1207,41 +1212,41 @@ const Chat = () => {
   }, [messagePairs.length]);
 
   // user scroll to message pair
-  const scrollToMessagePair = async (index: number) => {
-    if (messageRefs.current[index]) {
-      messagePairObserver.current?.disconnect();
-      setCurrentlyVisibleMessageIndex(index);
+  // const scrollToMessagePair = async (index: number) => {
+  //   if (messageRefs.current[index]) {
+  //     messagePairObserver.current?.disconnect();
+  //     setCurrentlyVisibleMessageIndex(index);
 
-      messageRefs.current[index]?.scrollIntoView({ behavior: 'smooth' });
-      setHighlightedMessagePairIndex(index);
-      setTimeout(() => {
-        setHighlightedMessagePairIndex(null);
-      }, 2000);
-    }
+  //     messageRefs.current[index]?.scrollIntoView({ behavior: 'smooth' });
+  //     setHighlightedMessagePairIndex(index);
+  //     setTimeout(() => {
+  //       setHighlightedMessagePairIndex(null);
+  //     }, 2000);
+  //   }
 
-    const interval = setInterval(() => {
-      if (messageRefs.current[index]) {
-        clearInterval(interval);
+  //   const interval = setInterval(() => {
+  //     if (messageRefs.current[index]) {
+  //       clearInterval(interval);
 
-        if (!isFetchingChatHistory) {
-          setTimeout(() => {
-            requestAnimationFrame(() => {
-              messageRefs.current[index]?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start',
-              });
-            });
-          }, 1500);
-          setHighlightedMessagePairIndex(index);
-          setTimeout(() => {
-            setHighlightedMessagePairIndex(null);
-          }, 3000);
-        }
-      } else {
-        chatRef.current?.scrollBy({ top: -5000, behavior: 'smooth' });
-      }
-    }, 500);
-  };
+  //       if (!isFetchingChatHistory) {
+  //         setTimeout(() => {
+  //           requestAnimationFrame(() => {
+  //             messageRefs.current[index]?.scrollIntoView({
+  //               behavior: 'smooth',
+  //               block: 'start',
+  //             });
+  //           });
+  //         }, 1500);
+  //         setHighlightedMessagePairIndex(index);
+  //         setTimeout(() => {
+  //           setHighlightedMessagePairIndex(null);
+  //         }, 3000);
+  //       }
+  //     } else {
+  //       chatRef.current?.scrollBy({ top: -5000, behavior: 'smooth' });
+  //     }
+  //   }, 500);
+  // };
 
   // enable observer when user scrolls
   useEffect(() => {
@@ -1908,7 +1913,13 @@ const Chat = () => {
   }, [chatRoomData]);
 
   useEffect(() => {
-    if (aiSearch && aiSearch === 'true' && rid && query) {
+    if (
+      aiSearch &&
+      aiSearch === 'true' &&
+      rid &&
+      query &&
+      uploadToApp.UploadedFiles.length === 0
+    ) {
       handleQuery({
         file_id: '',
         chat_room_id: rid!,
@@ -2135,10 +2146,13 @@ const Chat = () => {
                     {!chatroomIsLoading ? (
                       <ChatMinimap
                         messagesCount={messagePairs.length}
-                        messagePairs={messagePairs}
-                        onSelectMessage={scrollToMessagePair}
                         currentlyVisibleIndex={currentlyVisibleMessageIndex}
+                        setCurrentlyVisibleMessageIndex={
+                          setCurrentlyVisibleMessageIndex
+                        }
+                        messagePairObserver={messagePairObserver}
                         messageRefs={messageRefs}
+                        isFetchingChatHistory={isFetchingChatHistory}
                         chatContainerRef={chatRef}
                         chatRoomId={currentRoomId || ''}
                       />
@@ -2155,6 +2169,16 @@ const Chat = () => {
                         <div className="" ref={topRef} />
                       ) : null}
 
+                      {/* {isFetchingChatHistory && (
+                        <div className="flex justify-center py-4">
+                          <AnimatedLoader
+                            className="text-text-paragraph"
+                            height={20}
+                            width={20}
+                          />
+                        </div>
+                      )} */}
+
                       {getChatHistoryData.length !== 0 && chatroomIsLoading ? (
                         <div className="flex h-[20rem] flex-1 items-center justify-center">
                           <AnimatedLoader
@@ -2167,13 +2191,17 @@ const Chat = () => {
                         <div
                           className={cn(
                             'w-full bg-background-main',
-                            messages.length === 1 && 'h-full',
+                            messages.length === 1 &&
+                              uploadToApp.UploadedFiles.length === 0 &&
+                              'h-full',
                           )}
                         >
                           <div
                             className={cn(
                               'w-full bg-background-main',
-                              messages.length === 1 && 'h-full',
+                              messages.length === 1 &&
+                                uploadToApp.UploadedFiles.length === 0 &&
+                                'h-full',
                             )}
                           >
                             {messages.filter((item) => item.id !== '0').length >
@@ -2214,7 +2242,7 @@ const Chat = () => {
                             ((isInDocumentView &&
                               uploadToApp.uploadedTo === 'transcript-chat') ||
                               uploadToApp.uploadedTo === 'chat') && (
-                              <div className="relative flex w-full snap-y snap-mandatory items-stretch bg-background-main pb-[10rem]">
+                              <div className="relative flex w-full snap-y snap-mandatory items-end bg-background-main pb-[10rem]">
                                 <div className="w-full flex-grow rounded-t-lg bg-background-main">
                                   <div className="mx-auto max-w-[600px] flex-col pt-10 max-[1100px]:px-4">
                                     {uploadToApp.UploadedFiles.map((item) => {

@@ -17,6 +17,7 @@ import { useSearchParams } from 'react-router-dom';
 import FilesLoader from '../AnimatedLoader/FilesLoader';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import SingleFile from './SingleFile';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 
 const AllFiles = () => {
   const [searchParams] = useSearchParams();
@@ -139,7 +140,7 @@ const AllFiles = () => {
             {/* <div className="w-[100%] inline-block"></div> */}
             {getFilesData?.map((file, index) => {
               return (
-                <div
+                <CardHoverWrapper
                   ref={index === getFilesData.length - 5 ? bottomRef : null}
                   key={file._id}
                   className={cn(
@@ -154,7 +155,7 @@ const AllFiles = () => {
                     refetch={isRefecthingFiles}
                     {...file}
                   />
-                </div>
+                </CardHoverWrapper>
               );
             })}
 
@@ -177,7 +178,7 @@ const AllFiles = () => {
         <>
           {getFilesData?.map((file, index) => {
             return (
-              <div
+              <CardHoverWrapper
                 ref={index === getFilesData.length - 1 ? bottomRef : null}
                 key={file._id}
                 className={cn(
@@ -188,7 +189,7 @@ const AllFiles = () => {
                 // className="w-full"
               >
                 <SingleFile refetch={isRefecthingFiles} {...file} />
-              </div>
+              </CardHoverWrapper>
             );
           })}
 

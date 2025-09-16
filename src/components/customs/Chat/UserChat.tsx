@@ -44,7 +44,6 @@ interface Props {
     user: MessageType[];
     assistant: MessageType[];
   }[];
-  isFileAttachmentQuery?: boolean;
   isLoadingFeedback?: boolean;
 }
 
@@ -88,6 +87,7 @@ const UserChat = ({
   const showUserCard =
     (file && file.length === 1 && file[0].status === 'Done') ||
     currentProgressFromChild === 100 ||
+    message !== '' ||
     !file;
 
   return (
@@ -133,6 +133,45 @@ const UserChat = ({
 
         <div className="flex flex-col items-start gap-1">
           <div className={cn('hidden text-left', showUserCard && 'block')}>
+            {file && file.length > 1 ? (
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                {file.map((file) => (
+                  <div className="flex w-[200px] items-center gap-2 rounded-md border bg-background-main p-2">
+                    <Icon.File
+                      width={30}
+                      height={30}
+                      className="flex-shrink-0 text-[#3090FB]"
+                    />
+                    <div className="w-full min-w-0">
+                      <h1 className="truncate pr-2 text-[.8rem] font-semibold">
+                        {file.file_name}
+                      </h1>
+                      <div className="flex items-center gap-1 text-xs">
+                        <p className="text-[.65rem] uppercase">
+                          {file.file_type}
+                        </p>
+                        <p>•</p>
+                        <p className="text-[.65rem] uppercase">{`${bytesToMB(
+                          file.file_size,
+                        )}MB`}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              file && (
+                <FileCard
+                  file={file[0]}
+                  activityCard
+                  // callback function to get the progress from children to parent
+                  fileStatus={({ progress: progressChild }) => {
+                    setCurrentProgressFromChild(progressChild ?? 0);
+                  }}
+                />
+              )
+            )}
+
             <div className="space-y-2" ref={currentRef}>
               <ReactMarkdown
                 children={message}
@@ -267,45 +306,6 @@ const UserChat = ({
                 }}
               />
             </div>
-
-            {file && file.length > 1 ? (
-              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                {file.map((file) => (
-                  <div className="flex w-[200px] items-center gap-2 rounded-md border bg-background-main p-2">
-                    <Icon.File
-                      width={30}
-                      height={30}
-                      className="flex-shrink-0 text-[#3090FB]"
-                    />
-                    <div className="w-full min-w-0">
-                      <h1 className="truncate pr-2 text-[.8rem] font-semibold">
-                        {file.file_name}
-                      </h1>
-                      <div className="flex items-center gap-1 text-xs">
-                        <p className="text-[.65rem] uppercase">
-                          {file.file_type}
-                        </p>
-                        <p>•</p>
-                        <p className="text-[.65rem] uppercase">{`${bytesToMB(
-                          file.file_size,
-                        )}MB`}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              file && (
-                <FileCard
-                  file={file[0]}
-                  activityCard
-                  // callback function to get the progress from children to parent
-                  fileStatus={({ progress: progressChild }) => {
-                    setCurrentProgressFromChild(progressChild ?? 0);
-                  }}
-                />
-              )
-            )}
 
             <div className="mt-4 flex items-center gap-4">
               {handleChatFeedback && handleDeleteChat && !isShare && !file && (

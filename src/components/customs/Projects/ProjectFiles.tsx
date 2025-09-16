@@ -20,6 +20,7 @@ import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
 import BasicContentSkeleton from '../Skeletons/BasicContentSkeleton';
 import { TooltipWrapper } from '../Wrappers';
 import SelectedFileModal from './SelectedFileModal';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 
 interface Props {
   selectedProject: IProject | undefined;
@@ -167,10 +168,10 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
   if (inMasonry) {
     return combinedItems.length > 0
       ? combinedItems.map((item) => (
-          <div
+          <CardHoverWrapper
             key={`project-item-${item._id}-${item.itemType}`}
             className={cn(
-              'flex cursor-pointer flex-col gap-4 rounded-lg border border-stroke-main bg-input-and-foreground-main p-4 transition-all duration-300 hover:bg-background-main hover:shadow-lg',
+              'flex cursor-pointer flex-col gap-4 rounded-lg border border-stroke-main bg-input-and-foreground-main p-4 hover:bg-background-main',
               selectedItemId === item._id && 'bg-background-main shadow-lg',
             )}
           >
@@ -221,7 +222,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
                 </Button>
               </TooltipWrapper>
             </div>
-          </div>
+          </CardHoverWrapper>
         ))
       : null;
   }
@@ -229,10 +230,10 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
   return combinedItems.length > 0 ? (
     <div className="grid grid-cols-2 gap-4">
       {combinedItems.map((item) => (
-        <div
+        <CardHoverWrapper
           key={`project-item-${item._id}-${item.itemType}`}
           className={cn(
-            'flex h-[100px] cursor-pointer flex-col gap-4 rounded-lg border border-stroke-main bg-input-and-foreground-main p-4 transition-all duration-300 hover:bg-background-main hover:shadow-lg',
+            'flex h-[100px] cursor-pointer flex-col gap-4 rounded-lg border border-stroke-main bg-input-and-foreground-main p-4 hover:bg-background-main',
             selectedItemId === item._id && 'bg-background-main shadow-lg',
           )}
           onClick={() => {
@@ -290,7 +291,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
               </Button>
             </TooltipWrapper>
           </div>
-        </div>
+        </CardHoverWrapper>
       ))}
     </div>
   ) : (

@@ -260,7 +260,7 @@ const SingleFile = (props: Props) => {
 
       setImageUrl(thumbnail);
     } catch (error) {
-      console.log('error uploading thumbnail', error);
+      console.error('error uploading thumbnail', error);
     }
   };
 

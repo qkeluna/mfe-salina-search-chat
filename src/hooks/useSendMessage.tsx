@@ -159,7 +159,7 @@ export const useSendMessage = () => {
       .replace(/{\n"tags":.*/g, '')
       .replace(
         /So, you see, we're always passing the buck. And don't realize that the past is caused by the present as the wake of a ship. Flows back from the prowl Now the.*/g,
-        ''
+        '',
       )
       .replace(/.*"image_url":\s*"([^"]+)".*/, '$1');
     // .replace(`"image_url":`, '');

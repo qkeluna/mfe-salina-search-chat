@@ -7,7 +7,6 @@ import { markDownElements } from '@/hooks/useMarkDown';
 import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
 import { videoType } from '@/lib/static/videoType';
 import {
-  MessageType,
   MinimapMessage,
   MinimapMessagePair,
 } from '@/lib/typings/IBebotChatHistory';
@@ -20,29 +19,35 @@ import remarkGfm from 'remark-gfm';
 
 type ChatMinimapProps = {
   messagesCount: number;
-  messagePairs: {
-    user: MessageType[];
-    assistant: MessageType[];
-  }[];
-  onSelectMessage: (index: number) => void;
   currentlyVisibleIndex: number | null;
+  setCurrentlyVisibleMessageIndex: (index: number) => void;
+  messagePairObserver: React.MutableRefObject<IntersectionObserver | null>;
+  isFetchingChatHistory: boolean;
   messageRefs: React.MutableRefObject<(HTMLDivElement | null)[]>;
   chatContainerRef?: React.RefObject<HTMLDivElement>;
-  chatRoomId: string;
+  chatRoomId?: string;
+  shareId?: string;
 };
 
 const ChatMinimap = ({
   messagesCount,
-  messagePairs,
-  onSelectMessage,
   currentlyVisibleIndex,
+  setCurrentlyVisibleMessageIndex,
+  messagePairObserver,
+  isFetchingChatHistory,
   messageRefs,
   chatContainerRef,
   chatRoomId,
+  shareId,
 }: ChatMinimapProps) => {
-  const { setTotalMessagePairs } = useChatroomStore();
+  const {
+    setTotalMessagePairs,
+    setHighlightedMessagePairIndex,
+    fromShareChat,
+  } = useChatroomStore();
   const { user, salinaToken } = useAuthStore();
-  const { handleGetChatMinimap } = useChatHooks();
+  const { handleGetChatMinimap, handleGetChatMinimapShareChat } =
+    useChatHooks();
 
   const minimapRef = useRef<HTMLDivElement | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -60,49 +65,123 @@ const ChatMinimap = ({
   >([]);
   const [minimapLoading, setMinimapLoading] = useState(true);
 
+  const scrollToMessagePair = async (index: number) => {
+    if (messageRefs.current[index]) {
+      messagePairObserver.current?.disconnect();
+      setCurrentlyVisibleMessageIndex(index);
+
+      messageRefs.current[index]?.scrollIntoView({ behavior: 'smooth' });
+      setHighlightedMessagePairIndex(index);
+      setTimeout(() => {
+        setHighlightedMessagePairIndex(null);
+      }, 2000);
+    }
+
+    const interval = setInterval(() => {
+      if (messageRefs.current[index]) {
+        clearInterval(interval);
+
+        if (!isFetchingChatHistory) {
+          setTimeout(() => {
+            requestAnimationFrame(() => {
+              messageRefs.current[index]?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+              });
+            });
+          }, 1500);
+          setHighlightedMessagePairIndex(index);
+          setTimeout(() => {
+            setHighlightedMessagePairIndex(null);
+          }, 3000);
+        }
+      } else {
+        chatContainerRef?.current?.scrollBy({ top: -5000, behavior: 'smooth' });
+      }
+    }, 500);
+  };
+
   const imageUrl = useMemo(() => {
     return getUserAvatar(user.profile_image, salinaToken.access_token);
   }, [user.profile_image, salinaToken.access_token]);
+
   useEffect(() => {
     const loadMinimapData = async () => {
       if (chatRoomId) {
         try {
-          await handleGetChatMinimap(
-            { chat_room_Id: chatRoomId },
-            (response) => {
-              const responseData = response.data.reverse();
+          if (fromShareChat) {
+            await handleGetChatMinimapShareChat(
+              { share_id: shareId || '' },
+              (response) => {
+                const responseData = response.data.reverse();
 
-              const newMessagePairs: {
-                user: MinimapMessage;
-                assistant: MinimapMessage;
-                total_count: number;
-              }[] = [];
+                const newMessagePairs: {
+                  user: MinimapMessage;
+                  assistant: MinimapMessage;
+                  total_count: number;
+                }[] = [];
 
-              for (let i = 0; i < responseData.length - 1; i += 1) {
-                if (
-                  responseData[i].role === 'user' &&
-                  responseData[i + 1].role === 'assistant'
-                ) {
-                  const userMsg = responseData[i];
-                  const assistantMsg = responseData[i + 1];
+                for (let i = 0; i < responseData.length - 1; i += 1) {
+                  if (
+                    responseData[i].role === 'user' &&
+                    responseData[i + 1].role === 'assistant'
+                  ) {
+                    const userMsg = responseData[i];
+                    const assistantMsg = responseData[i + 1];
 
-                  newMessagePairs.push({
-                    user: { ...userMsg },
-                    assistant: { ...assistantMsg },
-                    total_count:
-                      userMsg.total_content_count +
-                      assistantMsg.total_content_count,
-                  });
+                    newMessagePairs.push({
+                      user: { ...userMsg },
+                      assistant: { ...assistantMsg },
+                      total_count:
+                        userMsg.total_content_count +
+                        assistantMsg.total_content_count,
+                    });
+                  }
                 }
-              }
-              setMinimapMessagePair(newMessagePairs);
-              setTotalMessagePairs(newMessagePairs.length);
+                setMinimapMessagePair(newMessagePairs);
+                setTotalMessagePairs(newMessagePairs.length);
 
-              setMinimapLoading(false);
-            },
-          );
+                setMinimapLoading(false);
+              },
+            );
+          } else {
+            await handleGetChatMinimap(
+              { chat_room_Id: chatRoomId },
+              (response) => {
+                const responseData = response.data.reverse();
+
+                const newMessagePairs: {
+                  user: MinimapMessage;
+                  assistant: MinimapMessage;
+                  total_count: number;
+                }[] = [];
+
+                for (let i = 0; i < responseData.length - 1; i += 1) {
+                  if (
+                    responseData[i].role === 'user' &&
+                    responseData[i + 1].role === 'assistant'
+                  ) {
+                    const userMsg = responseData[i];
+                    const assistantMsg = responseData[i + 1];
+
+                    newMessagePairs.push({
+                      user: { ...userMsg },
+                      assistant: { ...assistantMsg },
+                      total_count:
+                        userMsg.total_content_count +
+                        assistantMsg.total_content_count,
+                    });
+                  }
+                }
+                setMinimapMessagePair(newMessagePairs);
+                setTotalMessagePairs(newMessagePairs.length);
+
+                setMinimapLoading(false);
+              },
+            );
+          }
         } catch (error) {
-          console.log('ERROR', error);
+          console.error('ERROR', error);
         }
       }
     };
@@ -244,11 +323,11 @@ const ChatMinimap = ({
             (_, index) => {
               const isHovered = index === hoveredIndex;
               const position = positions[index];
-              const messagePair = messagePairs[index];
+              const messagePair = minimapMessagePair[index];
 
               return (
                 <div
-                  key={`minimap-segment-${messagePair?.user[0]?.id || index}`}
+                  key={`minimap-segment-${messagePair?.user?._id || index}`}
                   className="absolute cursor-pointer rounded-full transition-all"
                   style={{
                     top: `${position?.top || 0}px`, // add fallback to 0 to avoid undefined error
@@ -256,7 +335,7 @@ const ChatMinimap = ({
                   role="button"
                   tabIndex={0}
                   onClick={() => {
-                    onSelectMessage(index);
+                    scrollToMessagePair(index);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
