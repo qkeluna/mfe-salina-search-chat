@@ -200,6 +200,7 @@ const CreateProjectModal = () => {
             Cancel
           </Button>
           <Button
+            variant="default"
             type="submit"
             onClick={() => {
               if (selectedProject) {
@@ -216,7 +217,7 @@ const CreateProjectModal = () => {
               (projectName.trim() === selectedProject?.name.trim() &&
                 projectDescription.trim() === selectedProject?.description)
             }
-            className="bg-[#E53535] text-white hover:bg-[#E53535]/90 disabled:bg-[#E53535]/50"
+            className="text-white hover:text-white"
           >
             {handleDisplayText().buttonText}
           </Button>
