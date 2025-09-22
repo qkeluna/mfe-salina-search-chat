@@ -14,13 +14,13 @@ export const CONTENT_ITEMS: Array<ContentItems> = [
     key: 'salina',
     icon: <Icon.SalinaBot className="size-4" />,
     title: 'Salina Assistant',
-    description: 'General-purpose assistant bot',
+    description: 'AI assistant for everyday tasks',
   },
   {
     key: 'any',
     icon: <Iconify icon="noto:globe-showing-americas" className="h-4 w-4" />,
     title: 'Web Search',
-    description: `Uncover the web's secrets`,
+    description: `Search the internet for answers`,
   },
   {
     key: 'academic',
@@ -30,19 +30,19 @@ export const CONTENT_ITEMS: Array<ContentItems> = [
       </div>
     ),
     title: 'Arxiv',
-    description: 'Dive into the future of research',
+    description: 'Find academic papers and research',
   },
   {
     key: 'reddit',
     icon: <Icon.RedditNew />,
     title: 'Reddit',
-    description: `Explore the internet's heartbeat`,
+    description: `Browse discussions and communities`,
   },
   {
     key: 'youtube',
     icon: <Icon.YoutubeNew />,
     title: 'Youtube',
-    description: 'Embark on a visual journey',
+    description: 'Search for videos and content',
   },
   {
     key: 'wikipedia',
@@ -52,7 +52,7 @@ export const CONTENT_ITEMS: Array<ContentItems> = [
       </div>
     ),
     title: 'Wikipedia',
-    description: 'Unleash the power of brevity',
+    description: 'Look up facts and encyclopedic information',
   },
   // {
   //   key: 'tiktok',
