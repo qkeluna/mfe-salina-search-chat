@@ -90,11 +90,11 @@ export const TimelineLayout = ({
           return (
             <TimelineItem
               key={`timeline-item-${index}`}
-              className="w-full pb-0"
+              className={cn('w-full pb-0', isFirstItem && 'pt-4')}
             >
               {isProcessing && !isFirstItem && (
                 <AnimatedLoader
-                  className="absolute left-[24px] -translate-x-1/2 text-[#32D291]"
+                  className="absolute left-[10px] -translate-x-1/2 text-[#32D291]"
                   height={18}
                   width={18}
                 />

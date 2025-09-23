@@ -3,12 +3,14 @@
 /* eslint-disable react/no-array-index-key */
 import Icon from '@/assets/icons/Icon';
 import { Button } from '@/components/ui';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { TimelineLayout } from '@/components/ui/timeline-layout';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { processDoneKeywords } from '@/lib/constants';
 import { getActivityIcon, renderValue } from '@/lib/helpers/activityHelper';
 import { containsKeywords } from '@/lib/helpers/boolHelpers';
+import { getFqdn, getImageUrl } from '@/lib/helpers/getFqdn';
 import {
   ActivityItem,
   FileItem,
@@ -16,13 +18,15 @@ import {
 } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
 import { activityMetadataSchema } from '@/schema/bebot';
+import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
-import { DashboardIcon } from '@radix-ui/react-icons';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import ActivityCard from './ActivityCard';
 import ActivityTrackerItem from './ActivityTrackerItem';
+import ReferenceHoverCard from './ReferenceHoverCard';
 
 interface Props {
   timelineData: ActivityItem[];
@@ -61,7 +65,6 @@ const ActivitySidebar = ({
   isRequestPending,
 }: Props) => {
   // States
-  const [showSources, setShowSources] = useState(false);
   const [showMiniSources, setShowMiniSources] = useState(false);
   const [allMiniSources, setAllMiniSources] = useState<
     Array<{
@@ -82,18 +85,22 @@ const ActivitySidebar = ({
   const [totalDuration, setTotalDuration] = useState(0);
 
   // Stores
+  const { salinaToken } = useAuthStore();
   const { timers, setTimers, updateTimer } = useChatroomStore();
   const {
     isDoneGeneratingActivity,
     setIsDoneGeneratingActivity,
     chat,
     setActivityDuration,
+    setSelectedSources,
   } = useChatStore([
     'isDoneGeneratingActivity',
     'setIsDoneGeneratingActivity',
     'chat',
     'setActivityDuration',
+    'setSelectedSources',
   ]);
+  const { setActiveIcon } = useMainStore(['setActiveIcon']);
 
   // Services
   const { updateActivityMetadata } = chatHistoryService();
@@ -176,6 +183,30 @@ const ActivitySidebar = ({
     }
 
     return { items, relatedTerms };
+  };
+
+  // Render avatar for source
+  const renderSourceAvatar = (
+    url: string,
+    website_name: string,
+    size = 'h-6 w-6',
+  ) => {
+    const baseUrl = `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${getFqdn(url)}&size=128`;
+
+    return (
+      <Avatar
+        key={`source-avatar-${website_name}-${url}`}
+        className={cn(size, '!border !border-stroke-card')}
+      >
+        <AvatarImage
+          src={getImageUrl(baseUrl, salinaToken.access_token)}
+          alt={website_name}
+        />
+        <AvatarFallback className="bg-background-main text-xs text-icon-main">
+          {website_name?.charAt(0)?.toUpperCase() || '?'}
+        </AvatarFallback>
+      </Avatar>
+    );
   };
 
   const activitiesData: ActivityItem[] = activities
@@ -454,8 +485,7 @@ const ActivitySidebar = ({
       className={cn(
         'scrollbar scrollbar-hide sticky top-0 my-6 w-[394px] space-y-4 overflow-y-auto bg-home-card px-6 py-10',
         isLastMessage && 'h-[calc(100vh-61px)]',
-        inChatHistory && 'h-fit',
-        inChatHistory && 'static w-full bg-transparent p-0',
+        inChatHistory && 'static h-fit w-full bg-transparent p-0',
       )}
     >
       <ActivityCard
@@ -490,57 +520,54 @@ const ActivitySidebar = ({
       />
 
       {sources && sources.length > 0 && (
-        <ActivityCard
-          isInChatHistory={inChatHistory}
-          type="sources"
-          headerTitle={
-            <div className="flex items-center gap-2">
-              <DashboardIcon height={22} width={22} />
-              <span className="text-base font-semibold">Sources</span>
-            </div>
-          }
-          children={
-            <div className="my-4 flex flex-col gap-2 text-[#3E3E46]">
-              <ActivityTrackerItem
-                key="source-001"
-                source={sources[0]}
-                isSourceCard
-              />
-
-              <ActivityTrackerItem
-                key="source-002"
-                source={sources[1]}
-                isSourceCard
-              />
-
-              <Button
-                variant="link"
-                className="m-0 h-fit p-0 text-left text-xs text-text-paragraph"
-                onClick={() => setShowSources(true)}
-              >
-                View all sources ({sources.length})
-              </Button>
-            </div>
-          }
-        />
-      )}
-
-      <Dialog open={showSources} onOpenChange={(e) => setShowSources(e)}>
-        <DialogContent className="scrollbar h-[80dvh] overflow-y-auto border-stroke-card text-text-paragraph">
-          <DialogTitle>
-            Sources {sources && sources.length > 0 && `(${sources.length})`}
-          </DialogTitle>
-          {sources &&
-            sources.length > 0 &&
-            sources.map((source, index) => (
-              <ActivityTrackerItem
+        <div className="flex flex-col gap-2">
+          <div className="flex gap-2 overflow-x-auto">
+            {sources.slice(0, 3).map((source, index) => (
+              <ReferenceHoverCard
                 key={`source-${index}`}
-                source={source}
-                isSourceCard
-              />
+                content={{
+                  title: source.title,
+                  content: source.content,
+                  websiteName: source.website_name,
+                  href: source.links,
+                }}
+              >
+                <div className="min-w-0 flex-1">
+                  <ActivityTrackerItem source={source} isSourceCard />
+                </div>
+              </ReferenceHoverCard>
             ))}
-        </DialogContent>
-      </Dialog>
+          </div>
+
+          {sources.length > 3 && (
+            <Button
+              variant="link"
+              className="m-0 h-fit p-0 text-left hover:no-underline"
+              onClick={() => {
+                setActiveIcon(['sources']);
+                setSelectedSources(sources);
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <div className="flex -space-x-2">
+                  {sources.slice(0, 3).map((source, index) => (
+                    <div key={`avatar-${index}`} className="relative">
+                      {renderSourceAvatar(
+                        source.links || '',
+                        source.website_name || '',
+                        'h-6 w-6',
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <span className="text-xs text-text-paragraph hover:underline">
+                  Sources ({sources.length})
+                </span>
+              </div>
+            </Button>
+          )}
+        </div>
+      )}
 
       <Dialog
         open={showMiniSources}

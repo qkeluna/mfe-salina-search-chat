@@ -8,12 +8,20 @@ import { IAgent } from '@/lib/typings/IAgentHomepage';
 import { create } from 'zustand';
 import { createStoreWithSelectors } from './createStoreWithSelectors';
 
-type DefaultQueryProps = {
+interface DefaultQueryProps {
   query: string;
   chat_room_id: string;
   isGenerateImage: boolean;
   aiSearch: boolean;
-};
+}
+
+interface SelectedSourcesProps {
+  content: string;
+  source: string;
+  links: string;
+  title: string;
+  website_name: string;
+}
 
 export interface ChatStore {
   payloads: ChatPayloads;
@@ -92,6 +100,9 @@ export interface ChatStore {
 
   isMessageBarFocused: boolean;
   setIsMessageBarFocused: (value: boolean) => void;
+
+  selectedSources: SelectedSourcesProps[];
+  setSelectedSources: (value: SelectedSourcesProps[]) => void;
 }
 
 const chatStore = create<ChatStore>()((set) => {
@@ -194,6 +205,10 @@ const chatStore = create<ChatStore>()((set) => {
     isMessageBarFocused: false,
     setIsMessageBarFocused: (value: boolean) =>
       set({ isMessageBarFocused: value }),
+
+    selectedSources: [],
+    setSelectedSources: (value: SelectedSourcesProps[]) =>
+      set({ selectedSources: value }),
   };
 });
 

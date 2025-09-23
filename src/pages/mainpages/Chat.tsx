@@ -20,6 +20,7 @@ import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import ScrollToElement from '@/components/customs/ScrollToBottom/ScrollToElement';
 import ActivitySidebar from '@/components/customs/Sidebar/ActivitySidebar/ActivitySidebar';
 import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
+import SourcesSidebar from '@/components/customs/Sidebar/ActivitySidebar/SourcesSidebar';
 import FileSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
 import NotesSidebar from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
 import { Button } from '@/components/ui';
@@ -301,6 +302,9 @@ const Chat = () => {
   const [timelineData, setTimelineData] = useState<ActivityItem[]>([
     // ...activitySidebarSampleData,
   ]);
+
+  // track timeline auto scroll state
+  // const [isUserAtBottom, setIsUserAtBottom] = useState(true);
 
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
@@ -1526,6 +1530,22 @@ const Chat = () => {
           return prev;
         }
 
+        // if (!isDuplicate(prev[prev.length - 1], newEntry)) {
+        //   const newTimelineData = [...prev, newEntry];
+
+        //   // trigger immediate scroll after timeline update only if user is at bottom
+        //   setTimeout(() => {
+        //     if (isUserAtBottom && chatRef.current) {
+        //       chatRef.current.scrollTo({
+        //         top: chatRef.current.scrollHeight,
+        //         behavior: 'smooth',
+        //       });
+        //     }
+        //   }, 100);
+
+        //   return newTimelineData;
+        // }
+
         if (!isDuplicate(prev[prev.length - 1], newEntry)) {
           return [...prev, newEntry];
         }
@@ -1547,6 +1567,48 @@ const Chat = () => {
       socket.off('footnotes');
     };
   }, []);
+
+  // auto-scroll to bottom when timeline data updates
+  // only if user is at bottom
+  // useEffect(() => {
+  //   if (timelineData.length > 0 && isUserAtBottom && chatRef.current) {
+  //     setTimeout(() => {
+  //       if (chatRef.current && isUserAtBottom) {
+  //         chatRef.current.scrollTo({
+  //           top: chatRef.current.scrollHeight,
+  //           behavior: 'smooth',
+  //         });
+  //       }
+  //     }, 150);
+  //   }
+  // }, [timelineData.length, isUserAtBottom]);
+
+  // // Reset user position tracking when timeline data is cleared (new query starts)
+  // useEffect(() => {
+  //   if (timelineData.length === 0) {
+  //     setIsUserAtBottom(true);
+  //   }
+  // }, [timelineData.length]);
+
+  // // additional effect to handle timeline content updates
+  // // not just length changes
+  // useEffect(() => {
+  //   if (
+  //     timelineData.length > 0 &&
+  //     isUserAtBottom &&
+  //     chatRef.current &&
+  //     activeIcon.includes('activity-tracker')
+  //   ) {
+  //     setTimeout(() => {
+  //       if (chatRef.current && isUserAtBottom) {
+  //         chatRef.current.scrollTo({
+  //           top: chatRef.current.scrollHeight,
+  //           behavior: 'smooth',
+  //         });
+  //       }
+  //     }, 200);
+  //   }
+  // }, [timelineData, isUserAtBottom, activeIcon]);
 
   // Fetches video data and updates the application state when audioVideoLinks are available.
   useEffect(() => {
@@ -1848,6 +1910,10 @@ const Chat = () => {
       const { scrollTop, scrollHeight, clientHeight } = chatContainer;
 
       setHasUserScrolled(true);
+
+      // check if user is at the bottom (within 50px tolerance)
+      // const isNearBottom = scrollTop + clientHeight >= scrollHeight - 50;
+      // setIsUserAtBottom(isNearBottom);
 
       // Show scroll to top if scrolled more than 100px from top
       setShowScrollToTop(scrollTop > 100);
@@ -2395,6 +2461,10 @@ const Chat = () => {
             >
               <PdfViewer width={isPortrait ? 'w-[85%]' : 'w-full'} />
             </ResizablePanel>
+          )}
+
+          {activeIcon.includes('sources') && !isInDocumentView && (
+            <SourcesSidebar />
           )}
 
           {/* {isInChat && <AgentSidebar width="392px" />} */}

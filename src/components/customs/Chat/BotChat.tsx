@@ -10,6 +10,7 @@
 import Icon from '@/assets/icons/Icon';
 import { Button, Checkbox } from '@/components/ui';
 import {
+  HoverContentProps,
   IChatFeedbackRequestPayload,
   IDeleteChatRequestPayload,
   MessageType,
@@ -18,7 +19,6 @@ import { scrapedLinkSchema } from '@/schema/bebot';
 import '@/styles/CustomTable.css';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
 import { EyeIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
@@ -26,18 +26,12 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { z } from 'zod';
 // import { URLSearchParams } from 'url';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
 import { useToast } from '@/components/ui/use-toast';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { ChildrenProps } from '@/hooks/useMarkDown';
 import useMoveTime from '@/hooks/useMoveTime';
 import useUploadFile from '@/hooks/useUploadFile';
 import { FOOTNOTES_REGEX, MARKDOWN_CLEANUP_REGEX } from '@/lib/constants';
-import { renderAvatar } from '@/lib/helpers/activityHelper';
 import {
   displayFootNote,
   extractTimestampStart,
@@ -50,7 +44,6 @@ import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useDocumentMarkdownStore } from '@/zustand/stores/documentMarkdownStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
@@ -60,6 +53,7 @@ import { motion } from 'framer-motion';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import LazyLoader from '../AnimatedLoader/LazyLoader';
 import CustomCode from '../CustomElements/CustomCode';
+import ReferenceHoverCard from '../Sidebar/ActivitySidebar/ReferenceHoverCard';
 import Heading from '../Typography/Heading';
 import { Grid } from '../Wrappers';
 import Action from './Action';
@@ -67,13 +61,6 @@ import ExpiringMessage from './ExpiringMessage';
 import ImageModal from './ImageModal';
 import ImagePulseLoader from './ImagePulseLoader';
 import MessageActions from './MessageActions';
-
-interface HoverContentProps {
-  title: string;
-  content: React.ReactNode;
-  websiteName?: string;
-  href?: string;
-}
 
 interface ReferenceProps {
   href?: string;
@@ -216,7 +203,6 @@ const BotChat = ({
   const { activePdfTab } = useDocumentMarkdownStore();
 
   const { uploadToApp } = useUploadStore();
-  const { salinaToken } = useAuthStore();
 
   const {
     currentRoomId,
@@ -373,53 +359,6 @@ const BotChat = ({
         {...(disabled && { disabled })}
       >
         {children}
-      </div>
-    );
-  };
-
-  const ReferenceHoverCard = ({
-    children,
-    content,
-  }: {
-    children: React.ReactNode;
-    content: HoverContentProps | null;
-  }) => {
-    if (!content) return children;
-
-    return (
-      <div className="inline-block">
-        <HoverCard openDelay={300} closeDelay={150}>
-          <HoverCardTrigger>{children}</HoverCardTrigger>
-          <HoverCardPrimitive.Portal>
-            <HoverCardContent
-              className="flex flex-col gap-2 p-4 px-2"
-              align="start"
-            >
-              <div className="flex flex-col gap-2 px-1">
-                <h3 className="truncate text-sm font-bold leading-5">
-                  {content.title}
-                </h3>
-
-                {content.websiteName && (
-                  <div className="flex items-center gap-1">
-                    {renderAvatar(
-                      content.href || '',
-                      content.websiteName,
-                      salinaToken.access_token,
-                    )}
-                    <span className="text-xs font-normal">
-                      {content.websiteName}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <p className="scrollbar flex max-h-[120px] w-full flex-col overflow-y-auto">
-                {content.content}
-              </p>
-            </HoverCardContent>
-          </HoverCardPrimitive.Portal>
-        </HoverCard>
       </div>
     );
   };
@@ -1082,7 +1021,10 @@ const BotChat = ({
                 isChatStoreBotTyping &&
                 !isFetchingChatHistory && (
                   <div
-                    className="absolute bottom-0 h-[100px] w-full"
+                    className={cn(
+                      'absolute bottom-0 h-[100px] w-full',
+                      theme === 'light' && 'hidden',
+                    )}
                     style={{
                       background: gradientStyle.background,
                       backgroundSize: 'cover',

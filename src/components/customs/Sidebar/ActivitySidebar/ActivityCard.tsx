@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/accordion';
 import { FileItem } from '@/lib/typings/IBebotChatHistory';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
@@ -38,6 +39,8 @@ const ActivityCard = ({
   isLastMessage,
   type,
 }: Props) => {
+  const { theme } = useTheme();
+
   const { activityHeaderTitle, activityProgress, activityDuration } =
     useChatStore([
       'activityHeaderTitle',
@@ -65,8 +68,8 @@ const ActivityCard = ({
       <div
         className={cn(
           'w-full',
-          isInChatHistory &&
-            'overflow-hidden rounded-md border-2 border-stroke-main',
+          isInChatHistory && 'overflow-hidden rounded-md',
+          type === 'sources' && 'border-2 border-stroke-main',
         )}
       >
         {/* isInChatHistory && isRequestPending && isLastMessage */}
@@ -74,51 +77,16 @@ const ActivityCard = ({
           <>
             <div
               className={cn(
-                'flex w-full flex-1 items-center gap-6 pt-4',
-                file && file.length > 0 && 'pr-4',
+                'flex w-full flex-1 items-center gap-1 pt-4',
+                file && file.length > 0 && 'gap-2',
               )}
             >
               <div className="w-full">
-                {/* {file ? (
-                  file.map((fileItem) => (
-                    <div key={fileItem.file_id} className="w-full pl-[1rem]">
-                      <FileCardProgressbar
-                        fileId={fileItem.file_id!}
-                        isInChatHistory={isInChatHistory}
-                      />
-                    </div>
-                  ))
-                ) : ( */}
-                {/* <div className="w-full pl-4 pr-2 flex flex-col gap-3 ">
-                  <p className="font-semibold text-sm text-text-paragraph ">
-                    {activityHeaderTitle ||
-                      'Analyzing Query Intent and Context...'}
-                  </p>
-                  <Progress
-                    indicatorColor="bg-icon-main"
-                    value={activityProgress}
-                  />
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center justify-center gap-1 text-xxs text-[#71717A]">
-                      <Icon.ClockOutlined
-                        width={12}
-                        height={13}
-                        className="text-[#71717A]"
-                      />
-                      {activityDuration}s
-                    </span>
-                    <p className="text-placeholder-dark text-xs text-right">
-                      {activityProgress} %
-                    </p>
-                  </div>
-                </div> */}
-
                 <ActivityCardProgress
                   status={activityHeaderTitle}
                   progress={activityProgress}
                   duration={Number(activityDuration) || 0}
                 />
-                {/* )} */}
               </div>
 
               {/* file && file.length > 0 */}
@@ -128,7 +96,14 @@ const ActivityCard = ({
                 <ActivityLoader />
               )}
             </div>
-            <div className="w-full px-4 text-text-paragraph">{children}</div>
+            <div
+              className={cn(
+                'w-full text-text-paragraph',
+                type === 'sources' && 'px-4',
+              )}
+            >
+              {children}
+            </div>
           </>
         ) : (
           <>
@@ -148,7 +123,12 @@ const ActivityCard = ({
                       className="size-6 text-accent-main"
                       fillColor
                     />
-                    <p className="text-sm font-semibold text-icon-main">
+                    <p
+                      className={cn(
+                        'text-sm font-normal text-[#484848]',
+                        theme !== 'light' && 'text-[#71717A]',
+                      )}
+                    >
                       Document is ready for analysis
                     </p>
                   </div>
@@ -179,14 +159,25 @@ const ActivityCard = ({
 
             {((isFileProgressBarVisible !== null &&
               !isFileProgressBarVisible) ||
-              !file) && (
-              <ActivitySideBarData
-                headerTitle={headerTitle}
-                children={children}
-                isInChatHistory={isInChatHistory}
-                type={type}
-              />
-            )}
+              !file) &&
+              (type === 'sources' ? (
+                <div className="w-full">
+                  <div className="flex items-center gap-2 px-4 py-4">
+                    {headerTitle}
+                  </div>
+                  <div className="w-full px-4 pb-4 text-text-paragraph">
+                    {children}
+                  </div>
+                </div>
+              ) : (
+                <ActivitySideBarData
+                  headerTitle={headerTitle}
+                  children={children}
+                  isInChatHistory={isInChatHistory}
+                  type={type}
+                  theme={theme}
+                />
+              ))}
           </>
         )}
       </div>
@@ -201,6 +192,7 @@ interface ActivitySideBarDataProps {
   children?: React.ReactNode;
   isInChatHistory?: boolean; // check if the activity card is part of the chat
   type?: 'tasks' | 'sources';
+  theme?: string;
 }
 
 const ActivitySideBarData = ({
@@ -208,6 +200,7 @@ const ActivitySideBarData = ({
   children,
   isInChatHistory,
   type,
+  theme,
 }: ActivitySideBarDataProps) => {
   return (
     <Accordion
@@ -217,17 +210,33 @@ const ActivitySideBarData = ({
       defaultValue={isInChatHistory ? '' : 'item-1'}
     >
       <AccordionItem
-        className="h-fit w-full rounded-md bg-background-main px-4 text-text-paragraph"
+        className={cn(
+          'h-fit w-full rounded-md bg-background-main text-text-paragraph',
+          type === 'sources' && 'px-4',
+        )}
         value="item-1"
       >
         <AccordionTrigger
-          className="flex cursor-pointer items-center justify-between"
-          hasChevron
+          className={cn(
+            'flex cursor-pointer items-center justify-between py-0',
+            type === 'sources' && 'py-4',
+          )}
+          hasChevron={type === 'sources'}
         >
           {isInChatHistory && type === 'tasks' ? (
             <span className="flex items-center gap-2">
-              <Icon.CheckCircle className="size-6 text-accent-main" fillColor />
-              <p className="text-sm font-semibold text-icon-main">
+              <Icon.CheckCircle
+                className="size-6 text-accent-main/10"
+                checkColor="#E05044"
+                strokeColor={theme !== 'light' ? '#71717A' : '#EDEDED'}
+                fillColor
+              />
+              <p
+                className={cn(
+                  'text-sm font-normal text-[#484848]',
+                  theme !== 'light' && 'text-[#71717A]',
+                )}
+              >
                 Analysis Complete
               </p>
             </span>

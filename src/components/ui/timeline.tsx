@@ -17,7 +17,7 @@ const TimelineItem = React.forwardRef<
   <li
     ref={ref}
     className={cn(
-      'relative flex flex-col p-4 pb-4 pr-1 pt-0 [&>*]:mb-1',
+      'relative flex flex-col p-4 px-1 pb-4 pr-1 pt-0 [&>*]:mb-1',
       className,
     )}
     {...props}
@@ -47,7 +47,7 @@ const TimelineConnector = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'absolute -top-2 left-[24px] h-full w-px -translate-x-1/2 bg-[#32D291]',
+      'absolute -top-2 left-[10px] h-full w-px -translate-x-1/2 bg-[#32D291]',
       className,
     )}
     {...props}

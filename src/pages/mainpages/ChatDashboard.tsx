@@ -316,6 +316,7 @@ const ChatDashboard = () => {
           <EmptyDashboard />
         </div>
       )}
+
       {!isRefetching && (
         <div ref={bottomRef} className="invisible">
           refetch at bottom my chats

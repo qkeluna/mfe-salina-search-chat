@@ -177,3 +177,10 @@ export interface MinimapMessagePair {
   assistant: MinimapMessage;
   total_count: number;
 }
+
+export interface HoverContentProps {
+  title: string;
+  content: React.ReactNode;
+  websiteName?: string;
+  href?: string;
+}
