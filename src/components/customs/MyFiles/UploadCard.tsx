@@ -36,6 +36,7 @@ import { IProject } from '@/lib/typings/IProject';
 import { ITranscribeSchema } from '@/lib/typings/ISalina';
 import { IPart, LinkProps, UploadedFileProps } from '@/lib/typings/IUpload';
 import { cn, getFileExtension } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
@@ -92,6 +93,8 @@ const UploadCard = ({
 }: FileCardProps) => {
   const queryClient = useQueryClient();
   const { socket } = useWebSocket();
+  const { theme } = useTheme();
+
   const { logsParameter: geoInfo } = useLogStore();
   const { userVideoInfo } = userVideoInfoService();
   const { setUploadToApp, uploadToApp } = useUploadStore();
@@ -1169,11 +1172,21 @@ const UploadCard = ({
   if (uploadFrom === 'chat') {
     return (
       <div className="w-full">
-        <div className="flex items-center justify-between rounded-md border-2 border-stroke-main p-2">
+        <div className="flex items-center justify-between rounded-md">
           {getProgressBarPercentage() === 100 ? (
             <span className="m-2 flex items-center gap-2">
-              <Icon.CheckCircle className="size-6 text-accent-main" fillColor />
-              <p className="text-sm font-semibold text-icon-main">
+              <Icon.CheckCircle
+                className="size-6 text-accent-main/10"
+                checkColor="#E05044"
+                strokeColor={theme !== 'light' ? '#71717A' : '#EDEDED'}
+                fillColor
+              />
+              <p
+                className={cn(
+                  'text-sm font-normal text-[#484848]',
+                  theme !== 'light' && 'text-[#71717A]',
+                )}
+              >
                 Analysis Complete
               </p>
             </span>
