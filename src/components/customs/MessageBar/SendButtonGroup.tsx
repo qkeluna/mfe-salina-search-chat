@@ -224,7 +224,7 @@ const SendButtonGroup = ({
         id="send-button-chat"
         type="button"
         className={cn(
-          'ml-2 flex h-8 w-8 items-center justify-center rounded-full bg-accent-main transition-all duration-300 hover:bg-accent-main/80 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+          'ml-2 flex h-8 w-8 items-center justify-center rounded-full bg-accent-main transition-all duration-300 hover:bg-accent-main/80 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-disabled-main disabled:opacity-50',
         )}
         onClick={handleSend}
         disabled={

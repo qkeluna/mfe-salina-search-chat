@@ -76,7 +76,7 @@ module.exports = {
         },
         trans: {
           100: 'rgba(0, 0, 0, 0.3)',
-          200: 'rgba(0, 0, 0, 0.7)',
+          200: 'rgba(0, 0, 0, 0.5)',
           300: 'rgba(113, 113, 113, 0.6)',
         },
         gray: {
@@ -124,6 +124,12 @@ module.exports = {
         'folder-main': 'rgb(var(--color-folder-main) / <alpha-value>)',
         'note-card': 'rgb(var(--color-note-card) / <alpha-value>)',
         'tooltip-main': 'rgb(var(--color-tooltip-main) / <alpha-value>)',
+        'popup-menu': 'rgb(var(--color-popup-menu) / <alpha-value>)',
+        'collection-card': 'rgb(var(--color-collection-card) / <alpha-value>)',
+        'card-button': 'rgb(var(--color-card-button) / <alpha-value>)',
+        'card-hover': 'rgb(var(--color-card-hover) / <alpha-value>)',
+        'disabled-main':
+          'rgb(var(--color-disabled-main) / var(--opacity-disabled-main))',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',
@@ -164,6 +170,8 @@ module.exports = {
           'rgb(var(--color-hover-source-option) / <alpha-value>)',
         'hover-button-chat':
           'rgb(var(--color-hover-button-chat) / <alpha-value>)',
+        'hover-collection-card':
+          'rgb(var(--color-hover-collection-card) / <alpha-value>)',
 
         // shadow
         'shadow-main': 'rgb(var(--color-shadow-main) / <alpha-value>)',
@@ -182,9 +190,11 @@ module.exports = {
         -0.1px 14px 11.3px -3.3px hsl(var(--shadow-color) / 0.33),
         -0.1px 23.5px 19px -3.9px hsl(var(--shadow-color) / 0.24),
         -0.2px 36.7px 29.7px -4.6px hsl(var(--shadow-color) / 0.15)`,
-        messageBar: `0px 185px 52px 0px rgb(var(--color-shadow-main) / 0.00), 0px 119px 47px 0px rgb(var(--color-shadow-main) / 0.00), 0px 67px 40px 0px rgb(var(--color-shadow-main) / 0.01), 0px 30px 30px 0px rgb(var(--color-shadow-main) / 0.02), 0px 7px 16px 0px rgb(var(--color-shadow-main) / 0.02)`,
-        messageBarFocused: `0px 31px 9px 0px rgb(var(--color-shadow-main) / 0.00), 0px 20px 8px 0px rgb(var(--color-shadow-main) / 0.01), 0px 11px 7px 0px rgb(var(--color-shadow-main) / 0.02), 0px 5px 5px 0px rgb(var(--color-shadow-main) / 0.03), 0px 1px 3px 0px rgb(var(--color-shadow-main) / 0.04)`,
-        shareChat: `0 31px 9px 0 rgba(0, 0, 0, 0.00), 0 20px 8px 0 rgba(0, 0, 0, 0.01), 0 11px 7px 0 rgba(0, 0, 0, 0.02), 0 5px 5px 0 rgba(0, 0, 0, 0.03), 0 1px 3px 0 rgba(0, 0, 0, 0.04)`,
+        messageBar: `var(--shadow-message-bar-default)`,
+        messageBarFocused: `var(--shadow-message-bar-focused)`,
+        inputFieldFocused: `var(--shadow-inputfield-focused)`,
+        shareChat: `0px 4px 8px 0px rgba(0, 0, 0, 0.04), 0px 12px 24px 0px rgba(0, 0, 0, 0.03), 0px 20px 40px 0px rgba(0, 0, 0, 0.01)`,
+        popupMenu: `0px 4px 10px 0px rgba(0, 0, 0, 0.05), 0px -1px 10px 0px rgba(0, 0, 0, 0.05)`,
       },
 
       screens: {

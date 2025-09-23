@@ -136,9 +136,9 @@ const ItemCard = ({
   return (
     <CardHoverWrapper
       className={cn(
-        'group relative cursor-pointer rounded-md bg-card-main p-4 text-text-paragraph shadow-sm outline-transparent hover:bg-input-and-foreground-main hover:outline hover:outline-1 hover:outline-stroke-card',
+        'group relative cursor-pointer rounded-md bg-card-main p-4 text-text-paragraph shadow-sm outline-transparent hover:bg-hover-collection-card',
         (isSelectedForBulkDelete || isItemSelected) &&
-          'bg-input-and-foreground-main shadow-lg outline outline-1 outline-stroke-card',
+          'bg-hover-collection-card shadow-lg',
       )}
       onClick={() => {
         if (fromModal) {

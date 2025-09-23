@@ -42,7 +42,7 @@ const TooltipWrapper = ({
         <TooltipContent
           side={side}
           className={cn(
-            'max-w-[250px]',
+            'max-w-[250px] border-none text-text-paragraph',
             disableTooltip && 'hidden',
             parentContentClassname,
           )}

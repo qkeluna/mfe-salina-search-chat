@@ -124,9 +124,13 @@ const ChatDashboard = () => {
       </div>
       <div className="flex w-full items-start justify-between gap-2">
         {isBulkDelete ? (
-          <div className="flex w-full items-center justify-between gap-2 rounded-md bg-hover-dropdown text-text-paragraph">
+          <div className="flex w-full items-center justify-between gap-2 rounded-md bg-collection-card text-text-paragraph">
             <div className="flex w-full items-center gap-2">
-              <TooltipWrapper side="bottom" content="Close">
+              <TooltipWrapper
+                side="bottom"
+                content="Close"
+                parentContentClassname="bg-collection-card"
+              >
                 <Button
                   id="bulk-delete-button-chatdashboard"
                   variant="ghost"
@@ -154,6 +158,7 @@ const ChatDashboard = () => {
                     ? 'Deselect all'
                     : 'Select all'
                 }
+                parentContentClassname="bg-collection-card"
               >
                 <Button
                   variant="ghost"
@@ -181,7 +186,11 @@ const ChatDashboard = () => {
                 </Button>
               </TooltipWrapper>
 
-              <TooltipWrapper side="bottom" content="Move to collection">
+              <TooltipWrapper
+                side="bottom"
+                content="Move to collection"
+                parentContentClassname="bg-collection-card"
+              >
                 <Button
                   id="move-button-chatdashboard"
                   variant="ghost"
@@ -208,7 +217,11 @@ const ChatDashboard = () => {
                 </Button>
               </TooltipWrapper>
 
-              <TooltipWrapper side="bottom" content="Delete">
+              <TooltipWrapper
+                side="bottom"
+                content="Delete"
+                parentContentClassname="bg-collection-card"
+              >
                 <Button
                   id="delete-button-chatdashboard"
                   variant="ghost"
@@ -226,7 +239,7 @@ const ChatDashboard = () => {
             <div className="flex w-full gap-2">
               <Searchbar className="max-[600px]:w-full" />
               <SortData
-                selectTriggerClassName="font-normal min-w-0 bg-input-field text-text-paragraph border-stroke-main"
+                selectTriggerClassName="font-medium min-w-0 bg-card-button text-text-paragraph border-none hover:bg-hover-collection-card"
                 setSort={setSort}
                 sortItems={SortChatroom}
                 currentSort={sort}
@@ -236,7 +249,7 @@ const ChatDashboard = () => {
               <Button
                 id="select-button-chatdashboard"
                 variant="outline"
-                className="border-stroke-main bg-input-field px-3 py-2 text-sm text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+                className="border-none bg-card-button px-3 py-2 text-sm text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
                 childClass="gap-1"
                 icon={<Icon.CheckboxUnchecked className="size-4" />}
                 onClick={() => setIsBulkDelete(true)}

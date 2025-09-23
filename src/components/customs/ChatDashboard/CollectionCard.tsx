@@ -62,7 +62,7 @@ const CollectionCard = ({
   return (
     <CardHoverWrapper
       className={cn(
-        'flex w-full cursor-pointer flex-col rounded-md bg-background-home-agents p-4 text-text-paragraph hover:bg-placeholder-main',
+        'flex w-full cursor-pointer flex-col rounded-md bg-collection-card p-4 text-text-paragraph hover:bg-placeholder-main',
         theme !== 'light' && 'hover:bg-background-home-agents',
       )}
       onClick={() => handleViewFolder()}

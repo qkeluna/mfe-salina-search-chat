@@ -23,6 +23,7 @@ import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { motion, useElementScroll } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';

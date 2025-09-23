@@ -89,13 +89,14 @@ const EditCard = ({ cardId, cardName }: Props) => {
         ref={inputRef}
         value={typeof title === 'string' ? title : title.conversation_name}
         onChange={(e) => setTitle(e.target.value)}
-        className="w-full text-sm"
+        className="w-full bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
       />
       <div className="mt-2 flex items-center justify-end gap-2">
         <Button
           id="cancel-edit-button"
           variant="outline"
           size="sm"
+          className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
           onClick={() => closeModal()}
         >
           Cancel

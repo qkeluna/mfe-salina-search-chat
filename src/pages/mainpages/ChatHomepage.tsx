@@ -97,7 +97,7 @@ const ChatHomepage = () => {
             <Button
               id="create-collection-button-chathome"
               variant="outline"
-              className="bg-input-field px-4 py-1 text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+              className="border-none bg-card-button px-4 py-1 text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
               icon={
                 <PlusIcon
                   height={14}
@@ -136,7 +136,7 @@ const ChatHomepage = () => {
                 id="collection-input-chathome"
                 value={collectionName}
                 placeholder="Collection name"
-                className="w-full text-sm"
+                className="w-full bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
                 onChange={(e) => setCollectionName(e.target.value)}
               />
               <Textarea
@@ -153,6 +153,7 @@ const ChatHomepage = () => {
                   variant="outline"
                   size="sm"
                   disabled={addFolderLoading}
+                  className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
                   onClick={() => setCreateModalOpen(false)}
                 >
                   Cancel
@@ -164,8 +165,9 @@ const ChatHomepage = () => {
                   onClick={() => handleAddFolder()}
                   loading={addFolderLoading}
                   disabled={collectionName === '' || addFolderLoading}
+                  className="border-none"
                 >
-                  Create
+                  Create Project
                 </Button>
               </div>
             </div>

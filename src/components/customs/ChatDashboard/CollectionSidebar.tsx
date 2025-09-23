@@ -392,13 +392,14 @@ const CollectionSidebar = ({
                 id="edit-input-collection"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full text-sm"
+                className="w-full bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
               />
               <div className="mt-2 flex items-center justify-end gap-2">
                 <Button
                   id="cancel-edit-button-collection"
                   variant="outline"
                   size="sm"
+                  className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
                   onClick={() => setEditFolderOpen(false)}
                 >
                   Cancel
@@ -451,6 +452,7 @@ const CollectionSidebar = ({
               variant="outline"
               disabled={deleteFolderLoading}
               onClick={() => setDeleteFolderOpen(false)}
+              className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
             >
               Cancel
             </Button>
