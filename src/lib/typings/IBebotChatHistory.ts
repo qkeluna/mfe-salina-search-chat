@@ -70,6 +70,7 @@ export interface MessageType {
   };
   query_id?: string;
   file_id?: string[];
+  worknote_id?: string;
 }
 
 export type IUnifiedQuery = z.infer<typeof unifiedQueryRequestSchema>;

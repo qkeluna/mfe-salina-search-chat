@@ -23,6 +23,7 @@ import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/Ac
 import SourcesSidebar from '@/components/customs/Sidebar/ActivitySidebar/SourcesSidebar';
 import FileSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
 import NotesSidebar from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
+import WorkNoteSidebar from '@/components/customs/Sidebar/Worknote/WorkNoteSidebar';
 import { Button } from '@/components/ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -157,6 +158,7 @@ const Chat = () => {
     setSelectedPlatform,
     setActivePdfID,
     setShowAgentSidebar,
+    setShowWorkNoteSidebar,
     setHasFiles,
     setShowActivitySidebar,
     setShowFilesSidebar,
@@ -176,6 +178,7 @@ const Chat = () => {
     'setSelectedPlatform',
     'setActivePdfID',
     'setShowAgentSidebar',
+    'setShowWorkNoteSidebar',
     'setHasFiles',
     'setShowActivitySidebar',
     'setShowFilesSidebar',
@@ -331,6 +334,8 @@ const Chat = () => {
   // Track currently visible message pair for minimap highlighting
   const [currentlyVisibleMessageIndex, setCurrentlyVisibleMessageIndex] =
     useState<number | null>(null);
+  // Track if user has explicitly closed the WorknoteSidebar
+  const [hasUserClosedSidebar, setHasUserClosedSidebar] = useState(false);
 
   // Fetch chat room data
   const {
@@ -384,6 +389,7 @@ const Chat = () => {
           return {
             id: item._id,
             message: item.content,
+            worknote_id: item.worknote_id,
             type: item.role,
             sources:
               item.sources && item.sources.length > 0 ? item.sources : [],
@@ -456,8 +462,8 @@ const Chat = () => {
         });
         queryClient.invalidateQueries(['chatrooms']);
         chatRoomRefetch();
-      } catch (error) {
-        console.error(error);
+      } catch {
+        // Handle error silently
       }
       return;
     }
@@ -481,8 +487,8 @@ const Chat = () => {
       });
       queryClient.invalidateQueries(['chatrooms']);
       chatRoomRefetch();
-    } catch (error) {
-      console.error(error);
+    } catch {
+      // Handle error silently
     }
   };
 
@@ -495,6 +501,10 @@ const Chat = () => {
           setActivePdfID({ file: res.data[0], page: 1 });
           setShowPdfViewer(true);
 
+          if (isInChat) {
+            setShowWorkNoteSidebar(true);
+          }
+
           if (!isInDocumentView) {
             setActiveIcon(['pdf']);
             setShowActivitySidebar(false);
@@ -505,8 +515,8 @@ const Chat = () => {
 
           setShowAgentSidebar(false);
         },
-        onError: (error) => {
-          console.error(error);
+        onError: () => {
+          // Handle error silently
         },
       },
     );
@@ -535,6 +545,32 @@ const Chat = () => {
     }
 
     return BEBOT.LLM.NORMAL_CHAT;
+  };
+
+  // 🚀 NEW: Simple document block detection for worknote_id extraction
+  const detectDocumentBlocks = (message: string) => {
+    const documentBlockRegex = /```document\s*([\s\S]*?)(?:```|$)/g;
+    const worknoteIdRegex = /worknote_id[=:]"?([^"\s}]+)"?/;
+
+    let documentFound = false;
+    let primaryWorknoteId: string | null = null;
+
+    let match;
+    // eslint-disable-next-line no-cond-assign
+    while ((match = documentBlockRegex.exec(message)) !== null) {
+      documentFound = true;
+      const documentContent = match[1];
+
+      // Check if this document block has a worknote_id
+      const worknoteIdMatch = documentContent.match(worknoteIdRegex);
+      const worknoteId = worknoteIdMatch?.[1];
+
+      if (worknoteId && !primaryWorknoteId) {
+        primaryWorknoteId = worknoteId;
+      }
+    }
+
+    return { worknoteId: primaryWorknoteId, documentFound };
   };
 
   /**
@@ -578,6 +614,7 @@ const Chat = () => {
     if (!keepSidebarOpen) {
       setShowFilesSidebar(false);
       setShowAgentSidebar(false);
+      setShowWorkNoteSidebar(false);
       setShowPdfViewer(false);
       setShowNotes(false);
       setActiveIcon(['chat']);
@@ -818,7 +855,8 @@ const Chat = () => {
         xhr.responseText.includes('"data": ["file_id":') ||
         xhr.responseText.includes('"data": [{') ||
         xhr.responseText.includes('"data": [') ||
-        xhr.responseText.includes('image_url')
+        xhr.responseText.includes('image_url') ||
+        xhr.responseText.includes('worknote_id')
       ) {
         queryClient.invalidateQueries(['chat_history']);
         queryClient.invalidateQueries(['infinite_projects']);
@@ -1154,7 +1192,7 @@ const Chat = () => {
             handleQuery={handleQuery}
             setMessages={setMessages}
             isLoadingFeedback={isLoadingFeedback}
-            botResponse={botResponse}
+            botResponse={index === messagePairs.length - 1 ? botResponse : ''}
             initialFootnotes={initialFootnotes}
             chatRef={chatRef}
             messagePair={messagePairs}
@@ -1832,12 +1870,19 @@ const Chat = () => {
       (botResponse !== '' && !isVideoAttaching) ||
       (botResponse !== '' && isVideoAttaching)
     ) {
+      // 🚀 NEW: Detect document blocks and extract worknote ID
+      const { worknoteId, documentFound } = detectDocumentBlocks(botResponse);
+
       setMessages((prev) =>
         prev.map((item, index) =>
           index === prev.length - 1
             ? {
                 ...item,
-                message: botResponse,
+                message: botResponse, // Keep original message for BotChat to process
+                // Set worknote_id if document was found
+                worknote_id: documentFound
+                  ? worknoteId || undefined
+                  : item.worknote_id,
               }
             : item,
         ),
@@ -2025,6 +2070,28 @@ const Chat = () => {
       }, 100);
     }
   }, [getChatHistoryData.length]);
+
+  // Reset sidebar closure state when new streaming starts or user opens sidebar
+  useEffect(() => {
+    const currentContent =
+      isBotTyping && botResponse
+        ? botResponse
+        : messages[messages.length - 1]?.message || '';
+    const hasDocumentBlocks = /```document\s*([\s\S]*?)(?:```|$)/g.test(
+      currentContent,
+    );
+
+    if (isBotTyping && hasDocumentBlocks) {
+      setHasUserClosedSidebar(false); // Reset closure state when new streaming starts
+    }
+  }, [isBotTyping, botResponse, messages]);
+
+  // Reset closure state when user explicitly opens the sidebar
+  useEffect(() => {
+    if (activeIcon.includes('worknote')) {
+      setHasUserClosedSidebar(false); // Reset closure state when user opens sidebar
+    }
+  }, [activeIcon]);
 
   // Track user scroll
   useEffect(() => {
@@ -2593,6 +2660,47 @@ const Chat = () => {
           )}
 
           {/* {isInChat && <AgentSidebar width="392px" />} */}
+
+          {/* ✅ NEW: WorknoteSidebar with ResizablePanel - opens when document blocks detected */}
+          {(() => {
+            // Check if current content has document blocks
+            const currentContent =
+              isBotTyping && botResponse
+                ? botResponse
+                : messages[messages.length - 1]?.message || '';
+            const hasDocumentBlocks = /```document\s*([\s\S]*?)(?:```|$)/g.test(
+              currentContent,
+            );
+
+            // Show sidebar if:
+            // 1. We're in the chat page, AND
+            // 2. Either:
+            //    a) There are document blocks AND (bot is typing OR user hasn't closed it), OR
+            //    b) User explicitly opened it (worknote icon is active)
+            return (
+              isInChat &&
+              ((hasDocumentBlocks && (isBotTyping || !hasUserClosedSidebar)) ||
+                activeIcon.includes('worknote'))
+            );
+          })() && (
+            <>
+              <ResizableHandle id="resizable-handle-worknote" withHandle />
+              <ResizablePanel
+                defaultSize={60}
+                minSize={30}
+                maxSize={60}
+                order={3}
+              >
+                <WorkNoteSidebar
+                  message={messages[messages.length - 1]?.message || ''}
+                  botResponse={botResponse}
+                  isBotTyping={isBotTyping}
+                  chatId={currentRoomId} // Pass chat_id instead of relying on worknote_id
+                  onClose={() => setHasUserClosedSidebar(true)} // Handle user closing sidebar
+                />
+              </ResizablePanel>
+            </>
+          )}
 
           {activeIcon.includes('notes') && !isInDocumentView && (
             <AnimatePresence mode="popLayout">

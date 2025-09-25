@@ -1234,7 +1234,7 @@ const TranscriptChat = () => {
                               id={message.id}
                               message={message.message.replace(/~/g, '')}
                               key={message.id}
-                              suggestedReplies={message.suggestion}
+                              // suggestedReplies={message.suggestion}
                               handleQuery={handleQuery}
                               setMessages={setMessages}
                               handleDeleteChat={handleDeleteChat}

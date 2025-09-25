@@ -93,6 +93,8 @@ export interface MainStoreState {
   setShowMakeWithAiContent: (value: boolean) => void;
   showActivitySidebar: boolean;
   setShowActivitySidebar: (value: boolean) => void;
+  showWorkNoteSidebar: boolean;
+  setShowWorkNoteSidebar: (value: boolean) => void;
   activeIcon: string[];
   setActiveIcon: (value: string[]) => void;
   addActiveIcon: (value: string) => void;
@@ -218,13 +220,23 @@ const middleWare: StateCreator<MainStoreState> = (set, get) => ({
   setShowActivitySidebar: (value: boolean) =>
     set({ showActivitySidebar: value }),
 
+  showWorkNoteSidebar: false,
+  setShowWorkNoteSidebar: (value: boolean) =>
+    set({ showWorkNoteSidebar: value }),
+
   activeIcon: [],
   setActiveIcon: (value: string[]) => set({ activeIcon: value }),
 
   addActiveIcon: (value: string) =>
     set((state) => {
       const currentActiveIcons = [...state.activeIcon];
-      const sidebarIcons = ['activity-tracker', 'files', 'agents', 'notes'];
+      const sidebarIcons = [
+        'activity-tracker',
+        'files',
+        'agents',
+        'notes',
+        'worknote',
+      ];
 
       // if sidebar icon, filter out any existing sidebar icon and add the new one
       if (sidebarIcons.includes(value)) {

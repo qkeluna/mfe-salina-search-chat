@@ -8,12 +8,12 @@ import '@/styles/scrollbar.css';
 import { useState } from 'react';
 // @ts-ignore
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import Highlight from 'react-highlight';
-import '@/styles/CustomPre.css';
 import { Button } from '@/components/ui';
-import { AiOutlineCopy } from 'react-icons/ai';
-import { CheckIcon } from '@radix-ui/react-icons';
 import { cn } from '@/lib/utils';
+import '@/styles/CustomPre.css';
+import { CheckIcon } from '@radix-ui/react-icons';
+import Highlight from 'react-highlight';
+import { AiOutlineCopy } from 'react-icons/ai';
 
 interface Props {
   inline?: boolean;

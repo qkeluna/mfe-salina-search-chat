@@ -13,6 +13,9 @@
   body {
     position: relative;
   }
+  .border-file-card-worknote {
+    border-width: 1.7px !important;
+  }
 
   .loader:empty {
     position: fixed;
@@ -47,6 +50,7 @@
     --color-button-secondary-hover: 72 72 72;
     --color-button-tertiary: 255 255 255;
     --color-button-tertiary-hover: 235 234 233;
+    --color-button-worknote-save: 196, 196, 196, 1;
 
     /* Neutral Colors */
     --color-neutral-white: 255 255 255;
@@ -93,6 +97,11 @@
     --color-folder-main: 234 234 234;
     --color-note-card: var(--color-neutral-card);
     --color-tooltip-main: var(--color-neutral-tooltip);
+    --color-background-custom: 242 242 247;
+    --color-background-worknote-editor: 249, 249, 249, 1;
+    --color-background-worknote-edit-mode: 242, 242, 247;
+    --color-worknote-file-card: 255, 231, 226, 1;
+    --color-worknote-file-card-hover: 255, 236, 232;
     --color-popup-menu: 249 249 249;
     --color-collection-card: var(--color-lighter-gray);
     --color-card-button: var(--color-background-neutral);
@@ -189,7 +198,14 @@
     --color-header-card: 48 50 53;
     --color-header-button: 32 32 32;
     --color-header-search: 38 40 44;
+        --color-background-custom: 28, 28, 28, 1; 
+    --color-background-worknote-editor: 43 42 39;
+    --color-background-worknote-edit-mode: 28, 28, 32;
+    --color-worknote-file-card: 28, 28, 32;       /* deep muted rose */
+    --color-worknote-file-card-hover: 64, 32, 36; 
+    --color-button-worknote-save: 72, 72, 72, 1;
     
+
     /* icon */
     --color-icon-main: var(--color-neutral-white);
     --color-info-circle: 5 84 153;

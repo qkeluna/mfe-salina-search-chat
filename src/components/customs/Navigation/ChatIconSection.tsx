@@ -100,6 +100,19 @@ const ChatIconSection = () => {
       hidden: !isInTranslateAI,
       active: !isInTranslateAI,
     },
+    {
+      icon: (
+        <Icon.WorkNoteSidebarIcon
+          className={cn(
+            'h-5 w-5 text-icon-main',
+            activeIcon.includes('worknote') && 'text-primary-500',
+          )}
+        />
+      ),
+      type: 'worknote',
+      isFor: 'Work Notes',
+      disabled: false,
+    },
     // Temporarily hidden - uncomment to restore agents module
     // {
     //   icon: (

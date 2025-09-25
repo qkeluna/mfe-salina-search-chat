@@ -27,4 +27,5 @@ export const CONFIG = {
   SIEVE_API_KEY: import.meta.env.VITE_SIEVE_API_KEY || '',
   ASSEMBLYAI_API_KEY: import.meta.env.VITE_ASSEMBLYAI_API_KEY || '',
   BUGSNAG_API_KEY: import.meta.env.VITE_BUGSNAG_API_KEY || '',
+  WORKNOTE_API_URL_V2: 'https://api-staging.salina.app',
 };

@@ -210,6 +210,7 @@ export const chatHistorySchema = z.object({
     activities: z.array(activityMetadataSchema),
   }),
   query_id: z.string().optional(),
+  worknote_id: z.string().optional(),
 });
 
 export const chatHistoryRequestSchema = z.object({

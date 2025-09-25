@@ -262,6 +262,7 @@ const MessageBar = ({
   const { shareChat } = chatHistoryService();
   const { clearContext } = useContextClearService();
   const { selectAgent } = chatHistoryService();
+
   // const { getProjects } = projectHistoryService();
   const { selectedProject, setRefetchSingleProject } = useProjectStore([
     'selectedProject',
@@ -792,7 +793,8 @@ const MessageBar = ({
               autoSave="off"
               autoCapitalize="off"
               onChange={(e) => {
-                setUserQuery(e.target.value);
+                const newValue = e.target.value;
+                setUserQuery(newValue);
                 autoResizeTextarea();
 
                 if (isValidationSuccess) {
