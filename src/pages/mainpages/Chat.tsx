@@ -558,6 +558,7 @@ const Chat = () => {
     is_suggest_reply = false,
     endpoint,
     access_token,
+    keepSidebarOpen = false,
   }: HandleQueryType) => {
     if (isRequestPending) {
       return;
@@ -572,11 +573,15 @@ const Chat = () => {
     setRefetch(false);
     setTimelineData([]);
     setIsDoneFetching(false);
-    setShowFilesSidebar(false);
-    setShowAgentSidebar(false);
-    setShowPdfViewer(false);
-    setShowNotes(false);
-    setActiveIcon(['chat']);
+
+    // Only close sidebars if keepSidebarOpen is false
+    if (!keepSidebarOpen) {
+      setShowFilesSidebar(false);
+      setShowAgentSidebar(false);
+      setShowPdfViewer(false);
+      setShowNotes(false);
+      setActiveIcon(['chat']);
+    }
 
     const xhr = new XMLHttpRequest();
 
@@ -1196,6 +1201,126 @@ const Chat = () => {
       }
     };
   }, []);
+
+  // Handle auto-send functionality for explain text feature
+  useEffect(() => {
+    const autoSend = searchParams.get('autoSend');
+    if (autoSend === 'true' && query && query.trim() !== '') {
+      // Auto-trigger the send functionality
+      const timeoutId = setTimeout(() => {
+        // First, add the user message to the messages array (like NewChatBar does)
+        if (messages && messages.length === 1 && messages[0].id === '0') {
+          setMessages([
+            {
+              id: '0',
+              message: query,
+              type: 'user',
+              feedback: null,
+            },
+          ]);
+        } else {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: prev.length.toString(),
+              message: query,
+              type: 'user',
+              feedback: null,
+            },
+          ]);
+        }
+
+        // Then call handleQuery (like NewChatBar does)
+        handleQuery({
+          file_id: fileID || '',
+          chat_room_id: rid || currentRoomId || '',
+          isGenerateImage: false,
+          is_suggest_reply: false,
+          message: query,
+          platform: 'bebot',
+        });
+
+        // Remove the autoSend parameter to prevent re-sending
+        setSearchParams(
+          (prev) => {
+            prev.delete('autoSend');
+            return prev;
+          },
+          { replace: true },
+        );
+      }, 500); // Small delay to ensure everything is loaded
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [
+    searchParams,
+    query,
+    handleQuery,
+    fileID,
+    rid,
+    currentRoomId,
+    setSearchParams,
+    messages,
+    setMessages,
+  ]);
+
+  // Handle custom event for auto-send without navigation
+  useEffect(() => {
+    const handleAutoSendEvent = (event: CustomEvent) => {
+      const {
+        query: eventQuery,
+        fileId,
+        rid: eventRid,
+        keepSidebarOpen,
+      } = event.detail;
+
+      if (eventQuery && eventQuery.trim() !== '') {
+        // First, add the user message to the messages array
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: prev.length.toString(),
+            message: eventQuery,
+            type: 'user',
+            feedback: null,
+          },
+        ]);
+
+        // Then call handleQuery directly with keepSidebarOpen flag
+        handleQuery({
+          file_id: fileId || '',
+          chat_room_id: eventRid || currentRoomId || '',
+          isGenerateImage: false,
+          is_suggest_reply: false,
+          message: eventQuery,
+          platform: 'bebot',
+          keepSidebarOpen: keepSidebarOpen || false,
+        });
+
+        // Clean up the URL parameter
+        setSearchParams(
+          (prev) => {
+            prev.delete('autoSend');
+            return prev;
+          },
+          { replace: true },
+        );
+      }
+    };
+
+    // Add event listener for custom autoSend event
+    window.addEventListener(
+      'triggerAutoSend',
+      handleAutoSendEvent as EventListener,
+    );
+
+    return () => {
+      window.removeEventListener(
+        'triggerAutoSend',
+        handleAutoSendEvent as EventListener,
+      );
+    };
+  }, [handleQuery, currentRoomId, setSearchParams, setMessages]);
 
   useEffect(() => {
     setFromShareChat(false);

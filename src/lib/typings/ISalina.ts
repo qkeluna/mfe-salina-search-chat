@@ -87,6 +87,7 @@ export type HandleQueryType = {
   endpoint?: string;
   access_token?: string;
   project_id?: string;
+  keepSidebarOpen?: boolean;
 };
 
 export type ICreateProcessIdRequestPayload = z.infer<

@@ -105,8 +105,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
       },
       onError: (error) => {
         setisDeletingNote(false);
-        // eslint-disable-next-line no-console
-        console.error(error);
+        console.warn(error);
       },
     });
   };
