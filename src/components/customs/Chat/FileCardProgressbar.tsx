@@ -2,6 +2,7 @@ import { Progress } from '@/components/ui/progress';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { IUploadProgressResponsePayload } from '@/lib/typings/IBebotUpload';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useEffect, useRef, useState } from 'react';
@@ -29,6 +30,7 @@ const FileCardProgressbar = ({
 }: Props) => {
   const { socket } = useWebSocket();
   const queryClient = useQueryClient();
+  const { theme } = useTheme();
 
   const { setIsUploadingFile } = useChatStore(['setIsUploadingFile']);
 
@@ -138,7 +140,8 @@ const FileCardProgressbar = ({
         <div className={cn('flex w-full flex-col', isInChatHistory && '')}>
           <p
             className={cn(
-              'w-full break-words text-xs font-bold text-text-paragraph',
+              'text-sm font-normal text-[#484848]',
+              theme !== 'light' && 'text-[#71717A]',
               isInChatHistory && 'text-[.9rem]',
             )}
           >
@@ -158,7 +161,8 @@ const FileCardProgressbar = ({
             />
             <span
               className={cn(
-                'text-sm font-bold text-text-paragraph',
+                'text-sm font-normal text-[#484848]',
+                theme !== 'light' && 'text-[#71717A]',
                 isInChatHistory && 'self-end',
               )}
             >

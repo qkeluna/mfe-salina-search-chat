@@ -107,14 +107,7 @@ const ActivityCard = ({
           </>
         ) : (
           <>
-            <div
-              className={cn(
-                'flex w-full gap-2',
-                isFileProgressBarVisible !== null &&
-                  isFileProgressBarVisible &&
-                  'p-2 pl-4 pr-4',
-              )}
-            >
+            <div className="flex w-full gap-2">
               {progressBar === 100 &&
                 isFileProgressBarVisible !== null &&
                 isFileProgressBarVisible && (
