@@ -237,7 +237,7 @@ const UserChat = ({
                   ),
                   blockquote: ({ children, ...props }) => (
                     <blockquote
-                      className="text-default mt-6 border-l-2 pl-6 italic"
+                      className="text-default mt-6 border-l-2 border-text-paragraph/30 pl-6 italic"
                       {...props}
                     >
                       {children}
