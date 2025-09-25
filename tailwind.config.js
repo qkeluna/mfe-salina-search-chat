@@ -130,6 +130,10 @@ module.exports = {
         'card-hover': 'rgb(var(--color-card-hover) / <alpha-value>)',
         'disabled-main':
           'rgb(var(--color-disabled-main) / var(--opacity-disabled-main))',
+        'textarea-main': 'rgb(var(--color-textarea-main) / <alpha-value>)',
+        'header-card': 'rgb(var(--color-header-card) / <alpha-value>)',
+        'header-button': 'rgb(var(--color-header-button) / <alpha-value>)',
+        'header-search': 'rgb(var(--color-header-search) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',
@@ -194,7 +198,7 @@ module.exports = {
         messageBarFocused: `var(--shadow-message-bar-focused)`,
         inputFieldFocused: `var(--shadow-inputfield-focused)`,
         shareChat: `0px 4px 8px 0px rgba(0, 0, 0, 0.04), 0px 12px 24px 0px rgba(0, 0, 0, 0.03), 0px 20px 40px 0px rgba(0, 0, 0, 0.01)`,
-        popupMenu: `0px 4px 10px 0px rgba(0, 0, 0, 0.05), 0px -1px 10px 0px rgba(0, 0, 0, 0.05)`,
+        popupMenu: `0px 4px 20px 0px rgba(0, 0, 0, 0.05), 0px -1px 20px 0px rgba(0, 0, 0, 0.05)`,
       },
 
       screens: {

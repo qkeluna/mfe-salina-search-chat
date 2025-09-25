@@ -21,7 +21,7 @@ import { useNotes } from '@/dataServices/salina/getNotes';
 import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/providers/ThemeProvider';
+// import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -34,8 +34,8 @@ import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { useMutation } from 'react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MoveToFolderModal from '../MyFiles/MoveToFolderModal';
-import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
+import TooltipWrapper from '../Wrappers/TooltipWrapper';
 
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 const SingleNoteCard = ({ item, toggle, refetch }: any) => {
@@ -62,7 +62,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   const [isHover, setIsHover] = useState(false);
   const navigate = useNavigate();
 
-  const { theme } = useTheme();
+  // const { theme } = useTheme();
 
   /**
    * Handles the selection of a note and navigates to the note's detail page.
@@ -121,13 +121,15 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
   return (
     <CardHoverWrapper
       className={cn(
-        'group/parent rounded-md hover:cursor-pointer hover:bg-hover-card',
+        'group/parent rounded-md hover:cursor-pointer hover:bg-hover-collection-card',
         selectedNote?._id === item._id &&
           !makewithairoute &&
           !documentroute &&
           noteId
           ? 'bg-hover-card shadow-shadow-main/15'
-          : 'bg-input-and-foreground-main',
+          : 'bg-card-main',
+        selectedNotesForProject.includes(item) &&
+          'border border-primary-500 bg-hover-collection-card',
       )}
       key={item._id}
       onMouseEnter={() => setIsHover(true)}
@@ -135,8 +137,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
     >
       <div
         className={cn(
-          'flex h-[100px] w-full justify-between gap-[10px] overflow-hidden rounded-t-md border border-stroke-card p-4',
-          selectedNotesForProject.includes(item) && 'border-primary-500',
+          'flex h-[100px] w-full justify-between gap-[10px] overflow-hidden rounded-t-md p-4',
         )}
         onClick={() => {
           if (makewithairoute || documentroute) {
@@ -232,7 +233,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
         </div>
 
         {item?.images?.length !== 0 && (
-          <div className="flex min-w-[100px] items-center justify-center rounded-md border border-stroke-card">
+          <div className="flex min-w-[100px] items-center justify-center rounded-md">
             <img
               // src={item?.images[0]}
               src={getImageUrl(`${item?.images[0]}`, salinaToken.access_token)}
@@ -244,13 +245,12 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
       </div>
       <div
         className={cn(
-          'flex min-h-[33px] items-center justify-between rounded-b-md border-x border-b border-stroke-card bg-background-main p-2 px-4',
-          theme === 'light' && 'bg-[#FBFAF9]',
-          selectedNotesForProject.includes(item) &&
-            'border-primary-500 bg-[#FFF6F5]',
-          selectedNotesForProject.includes(item) &&
-            theme !== 'light' &&
-            'bg-hover-main',
+          'flex min-h-[33px] items-center justify-between rounded-b-md bg-card-main p-2 px-4',
+          // theme === 'light' && 'bg-[#FBFAF9]',
+          selectedNotesForProject.includes(item) && 'bg-hover-collection-card',
+          // selectedNotesForProject.includes(item) &&
+          //   theme !== 'light' &&
+          //   'bg-hover-main',
         )}
       >
         <div className="flex items-center gap-2">

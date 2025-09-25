@@ -171,7 +171,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
           <CardHoverWrapper
             key={`project-item-${item._id}-${item.itemType}`}
             className={cn(
-              'flex cursor-pointer flex-col gap-4 rounded-lg border border-stroke-main bg-input-and-foreground-main p-4 hover:bg-background-main',
+              'flex cursor-pointer flex-col gap-4 rounded-lg bg-input-and-foreground-main p-4 hover:bg-background-main',
               selectedItemId === item._id && 'bg-background-main shadow-lg',
             )}
           >
@@ -233,7 +233,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
         <CardHoverWrapper
           key={`project-item-${item._id}-${item.itemType}`}
           className={cn(
-            'flex h-[100px] cursor-pointer flex-col gap-4 rounded-lg border border-stroke-main bg-input-and-foreground-main p-4 hover:bg-background-main',
+            'flex h-[100px] cursor-pointer flex-col gap-4 rounded-lg bg-input-and-foreground-main p-4 hover:bg-background-main',
             selectedItemId === item._id && 'bg-background-main shadow-lg',
           )}
           onClick={() => {

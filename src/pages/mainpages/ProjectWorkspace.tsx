@@ -206,7 +206,7 @@ const ProjectWorkspace = () => {
             <CardHoverWrapper
               key={index}
               className={cn(
-                'group flex h-[120px] w-full cursor-pointer flex-col justify-between gap-4 rounded-lg border border-stroke-main bg-card-main p-4 hover:bg-hover-icon',
+                'group flex h-[120px] w-full cursor-pointer flex-col justify-between gap-4 rounded-lg bg-card-main p-4 hover:bg-hover-icon',
                 selectedChatroomId === chatroom._id && 'bg-hover-icon',
               )}
               onClick={() => {
@@ -215,7 +215,7 @@ const ProjectWorkspace = () => {
                 navigate(`${MAIN_ROUTES.CHAT}?search=true&rid=${chatroom._id}`);
               }}
             >
-              <p className="break-words text-xs text-text-paragraph">
+              <p className="break-words text-sm font-medium text-text-paragraph">
                 {chatroom.title}
               </p>
 
@@ -229,7 +229,11 @@ const ProjectWorkspace = () => {
                   Last message {formatTimeAgoCompact(chatroom.date_updated)}
                 </span>
 
-                <TooltipWrapper side="bottom" content="Delete">
+                <TooltipWrapper
+                  side="bottom"
+                  content="Delete"
+                  parentContentClassname="bg-card-main"
+                >
                   <Button
                     id="trash-project-button"
                     variant="ghost"

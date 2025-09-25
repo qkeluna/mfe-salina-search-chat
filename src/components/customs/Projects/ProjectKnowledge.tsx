@@ -187,7 +187,7 @@ const ProjectKnowledge = () => {
             <Button
               id="set-instructions-button-projects"
               variant="outline"
-              className="rounded-lg bg-input-and-foreground-main px-2 py-1 text-sm font-medium text-text-paragraph hover:bg-input-and-foreground-main/60 hover:text-text-paragraph"
+              className="rounded-lg border-none bg-input-and-foreground-main px-2 py-1 text-sm font-medium text-text-paragraph hover:bg-input-and-foreground-main/60 hover:text-text-paragraph"
               onClick={() =>
                 setModalConfig({
                   modalOpen: true,

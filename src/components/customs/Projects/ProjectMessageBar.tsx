@@ -282,7 +282,7 @@ const ProjectMessageBar = ({
   return (
     <div
       className={cn(
-        'relative flex min-h-[110px] w-full flex-col items-start rounded-2xl border border-stroke-main bg-message-bar-main p-4 shadow-messageBar transition-all duration-300 ease-in-out',
+        'relative flex min-h-[110px] w-full flex-col items-start rounded-2xl bg-message-bar-main p-4 shadow-messageBar transition-all duration-300 ease-in-out',
         isFocused && 'shadow-messageBarFocused',
       )}
     >

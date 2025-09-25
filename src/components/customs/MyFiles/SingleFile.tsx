@@ -6,36 +6,36 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
+import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { markDownElements } from '@/hooks/useMarkDown';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
 import { getFileTypeIcon, videoFiles } from '@/lib/static/myFiles/fileType';
 import { IFiles } from '@/lib/typings/IFile';
 import { cn, getDateDistanceV1 } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import useMyFilesStore from '@/zustand/stores/myFilesStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { motion } from 'framer-motion';
 import { Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Img } from 'react-image';
 import ReactMarkdown from 'react-markdown';
 import { useMutation } from 'react-query';
-import remarkGfm from 'remark-gfm';
-import { Button } from '@/components/ui';
-import { toast } from '@/components/ui/use-toast';
-import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
-import { getImageUrl } from '@/lib/helpers/getFqdn';
-import { errorLang } from '@/lib/lang/errorLang';
-import { toastLang } from '@/lib/lang/toastLang';
-import { useTheme } from '@/providers/ThemeProvider';
-import { useWebSocket } from '@/providers/WebsocketProvider';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import useMyFilesStore from '@/zustand/stores/myFilesStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { useParams } from 'react-router-dom';
+import remarkGfm from 'remark-gfm';
 import DropdownSort from '../DropdownSort/DropdownSort';
 import AudioVisualizer from '../PIP/AudioVisualizer';
 import FileMenus from './FileMenus';
@@ -425,8 +425,10 @@ const SingleFile = (props: Props) => {
       {!isListLayout && (
         <motion.div
           className={cn(
-            'stom-shadow isolate cursor-pointer overflow-hidden rounded-md border border-stroke-card bg-card-main shadow-sm transition duration-500 hover:shadow-xl',
-            isSelectedToAddFiles && addMyFilesModalOpen && 'border-primary-500',
+            'stom-shadow isolate cursor-pointer overflow-hidden rounded-md bg-card-main shadow-sm transition duration-500 hover:shadow-xl',
+            isSelectedToAddFiles &&
+              addMyFilesModalOpen &&
+              'border border-primary-500',
             addMyFilesModalOpen &&
               isFileInChatroom &&
               'cursor-not-allowed opacity-30 hover:shadow-none',
@@ -464,10 +466,10 @@ const SingleFile = (props: Props) => {
 
           <div
             className={cn(
-              'relative z-10 border-t-2 border-stroke-card bg-background-main p-3 pt-1 text-text-paragraph hover:bg-hover-card',
+              'relative z-10 border-t-2 border-stroke-card bg-card-main p-3 pt-1 text-text-paragraph hover:bg-hover-collection-card',
               isSelectedToAddFiles &&
                 addMyFilesModalOpen &&
-                `${theme === 'light' ? 'bg-[#FFF6F5]' : 'bg-hover-main'}`,
+                `${theme === 'light' ? 'bg-hover-collection-card' : 'bg-hover-collection-card'}`,
             )}
           >
             <div className="my-1 flex w-full items-center gap-[.5rem] bg-red-500/0">

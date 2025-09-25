@@ -14,7 +14,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <div className="relative">
         <textarea
           className={cn(
-            'flex h-auto min-h-[60px] w-full rounded-md border border-stroke-card bg-background-main px-3 py-2 text-sm shadow-sm transition duration-300 placeholder:text-textPrimary-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950 disabled:cursor-not-allowed disabled:opacity-50',
+            'focus-shadow-inputfield-focused flex h-auto min-h-[60px] w-full rounded-md bg-textarea-main px-3 py-2 text-sm shadow-sm transition duration-300 placeholder:text-textPrimary-400 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
             className,
           )}
           maxLength={maxLength}

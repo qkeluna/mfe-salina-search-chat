@@ -52,7 +52,10 @@ const DropdownSort = ({
             innerChildClass={innerChildClass}
             childClass={buttonChildClass}
             disabled={disabled}
-            className={cn('bg-white font-normal text-black', buttonClassName)}
+            className={cn(
+              'border-none bg-white font-normal text-black',
+              buttonClassName,
+            )}
             variant={variant || 'outline'}
             icon={
               icon || (

@@ -59,7 +59,7 @@ const ProjectsDashboard = () => {
           <div className="mt-4 flex w-full gap-2">
             <Searchbar className="max-[600px]:w-full" />
             <SortData
-              selectTriggerClassName="font-normal min-w-0 bg-input-field text-text-paragraph border-stroke-main"
+              selectTriggerClassName="font-normal min-w-0 bg-card-button text-text-paragraph border-none hover:bg-hover-collection-card"
               setSort={setSort}
               sortItems={SortProjects}
               currentSort={sort}

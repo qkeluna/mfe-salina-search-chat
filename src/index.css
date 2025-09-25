@@ -99,6 +99,10 @@
     --color-card-hover: var(--color-button-tertiary-hover);
     --color-disabled-main: 224 80 68;
     --opacity-disabled-main: 0.25;
+    --color-textarea-main: var(--color-background-neutral);
+    --color-header-card: var(--color-button-tertiary-hover);
+    --color-header-button: var(--color-background-neutral);
+    --color-header-search: var(--color-neutral-white);
   
 
     /* icon */
@@ -162,25 +166,29 @@
     --color-accent-main: var(--color-brand-primary);
     --color-message-preview-minimap: 57 57 55;
     --color-user-chat: 57 57 55;
-    --color-card-main: 32 32 32; /* 57 57 55 */
-    --color-input-and-foreground-main: 57 57 55;
+    --color-card-main: 47 47 47 ; /* 32 32 32 */
+    --color-input-and-foreground-main: 48 50 53; /* 57 57 55 */
     --color-input-field: 38 38 38; /* 32 32 32 */ 
     --color-input-custom-textarea: 43 42 39;
     --color-nav-main: 32 32 32;
     --color-home-card: 32 32 32; /* 57 57 55 */
     --color-language-dropdown-nav: 57 57 55;
-    --color-single-folder: 57 57 55;
+    --color-single-folder: 47 47 47;
     --color-code-block: 57 57 55;
     --color-skeleton-main: 50 50 48;
     --color-folder-main: 57 57 55;
     --color-note-card: 57 57 55;
-    --color-tooltip-main: 38 40 44 ; /* 43 42 39 */
-    --color-popup-menu: 38 38 38;
+    --color-tooltip-main: 38 40 44; /* 43 42 39 */
+    --color-popup-menu: 53 53 53; /* 38 38 38 */
     --color-collection-card: 48 50 53;
-    --color-card-button: 32 32 32;
+    --color-card-button: 58 58 58; /* 32 32 32 */
     --color-card-hover: 32 32 32;
     --color-disabled-main: 90 92 96;
     --opacity-disabled-main: 1;
+    --color-textarea-main: 48 50 53;
+    --color-header-card: 48 50 53;
+    --color-header-button: 32 32 32;
+    --color-header-search: 38 40 44;
     
     /* icon */
     --color-icon-main: var(--color-neutral-white);
@@ -212,7 +220,7 @@
     --color-hover-collection-modal: 45 45 45;
     --color-hover-source-option: 45 45 45;
     --color-hover-button-chat: 38 40 44; /* 43 42 39 */
-    --color-hover-collection-card: 24 24 24;
+    --color-hover-collection-card: 53 53 53;
 
     /* shadow */
     --color-shadow-main: 0 0 0;

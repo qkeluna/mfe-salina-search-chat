@@ -21,8 +21,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { CaretDownIcon } from '@radix-ui/react-icons';
-import { motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+// import { useRef } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import DropdownSort from '../DropdownSort/DropdownSort';
@@ -38,10 +37,10 @@ interface Props {
 }
 
 const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
-  const tabs = [
-    { id: 'files', label: 'My Files' },
-    // { id: 'upload', label: 'Upload' },
-  ];
+  // const tabs = [
+  //   { id: 'files', label: 'My Files' },
+  //   // { id: 'upload', label: 'Upload' },
+  // ];
 
   const { pathname } = useLocation();
   const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
@@ -54,11 +53,11 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
 
   const queryClient = useQueryClient();
 
-  const [activeTab, setActiveTab] = useState('files');
+  // const [activeTab, setActiveTab] = useState('files');
 
-  const [tabWidths, setTabWidths] = useState<number[]>([]);
+  // const [tabWidths, setTabWidths] = useState<number[]>([]);
 
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const { selectedFiles, setSelectedFiles, setAddMyFilesModalOpen } =
     useMyFilesStore();
@@ -188,27 +187,76 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
     });
   };
 
-  const getTabIndex = () => tabs.findIndex((tab) => tab.id === activeTab);
+  // const getTabIndex = () => tabs.findIndex((tab) => tab.id === activeTab);
 
-  useEffect(() => {
-    // get the width of each tab
-    const widths = tabRefs.current.map((tab) => tab?.offsetWidth || 0);
-    setTabWidths(widths);
-  }, [tabs]);
+  // useEffect(() => {
+  //   // get the width of each tab
+  //   const widths = tabRefs.current.map((tab) => tab?.offsetWidth || 0);
+  //   setTabWidths(widths);
+  // }, [tabs]);
 
   return (
-    <div className="max-h-[85vh] w-full pt-4">
-      <div className="sticky top-0 z-50 space-y-6 bg-background-main text-text-paragraph">
+    <div className="max-h-[85vh] w-full">
+      <div className="sticky top-0 z-50 mt-[-24px] space-y-6 rounded bg-header-card pb-3 pt-3 text-text-paragraph">
         {/* HEADINGS */}
         <div className="flex gap-6 px-8">
-          <h1 className="text-start text-[24px] font-semibold">
+          <h1 className="text-start text-[20px] font-semibold">
             Select a file
           </h1>
-          <Searchbar />
+          {/* Files Dropdowns */}
+          <div className="flex gap-2">
+            <div>
+              <Searchbar className="bg-header-search" />
+            </div>
+            <div>
+              <DropdownSort
+                buttonClassName="shadow-none focus-visible:ring-slate-950/0 bg-header-button hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
+                buttonChildClass="flex-row-reverse gap-1"
+                icon={<CaretDownIcon className="ml-auto h-4 w-4 opacity-50" />}
+                name={
+                  getActiveSortName({
+                    menuItems: myFilesLang.fileTypes,
+                    paramsValue: activeType!,
+                  }).label || 'File Type'
+                }
+                sortChildren={<FileTypeSort location="my-files" />}
+              />
+            </div>
+
+            <div>
+              <DropdownSort
+                icon={
+                  <Icon.SortIcon className="mr-auto h-[16px] w-[16px] flex-shrink-0" />
+                }
+                innerChildClass="mr-auto block"
+                disabled={!singleFile.hasFiles}
+                buttonClassName="ml-auto w-[6rem] border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-header-button hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
+                name={
+                  getActiveSortName({
+                    menuItems: myFilesLang.menuItem,
+                    paramsValue: activeSort!,
+                  }).label || 'Sort'
+                }
+                sortChildren={<FilesSortComponent />}
+              />
+            </div>
+          </div>
+
+          {/* Close Button */}
+          <div className="ml-auto mr-[-20px]">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="flex h-8 w-8 items-center justify-center p-0 hover:bg-transparent hover:text-text-paragraph"
+              onClick={() => setAddMyFilesModalOpen(false)}
+            >
+              <Icon.Close className="h-4 w-4" />
+            </Button>
+          </div>
           <br />
         </div>
         {/* Tabs */}
-        <div className="relative border-b border-stroke-card px-8">
+        {/* <div className="relative border-b border-stroke-card px-8">
           <div className="flex gap-8 pt-2">
             {tabs.map((tab, index) => (
               <button
@@ -239,42 +287,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
               transition={{ duration: 0.3 }}
             />
           )}
-        </div>
-        {/* Files Dropdowns */}
-        <div className="flex gap-4 px-8">
-          <div>
-            <DropdownSort
-              buttonClassName="border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
-              buttonChildClass="flex-row-reverse gap-1"
-              icon={<CaretDownIcon className="ml-auto h-4 w-4 opacity-50" />}
-              name={
-                getActiveSortName({
-                  menuItems: myFilesLang.fileTypes,
-                  paramsValue: activeType!,
-                }).label || 'File Type'
-              }
-              sortChildren={<FileTypeSort location="my-files" />}
-            />
-          </div>
-
-          <div>
-            <DropdownSort
-              icon={
-                <Icon.SortIcon className="mr-auto h-[16px] w-[16px] flex-shrink-0" />
-              }
-              innerChildClass="mr-auto block"
-              disabled={!singleFile.hasFiles}
-              buttonClassName="ml-auto w-[6rem] border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
-              name={
-                getActiveSortName({
-                  menuItems: myFilesLang.menuItem,
-                  paramsValue: activeSort!,
-                }).label || 'Sort'
-              }
-              sortChildren={<FilesSortComponent />}
-            />
-          </div>
-        </div>
+        </div> */}
       </div>
       {/* Folders */}
       <div className="scrollbar mt-4 h-[55vh] overflow-scroll overflow-x-hidden px-8">
@@ -307,7 +320,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
         ) : (
           <>
             {folder && folder.hasFolders && (
-              <p className="mb-4 font-medium text-text-paragraph">Folders</p>
+              <p className="mb-4 font-semibold text-text-paragraph">Folders</p>
             )}
             <FilesDashboard isModal />
           </>
@@ -315,7 +328,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
       </div>
 
       {selectedFiles.length > 0 && (
-        <div className="fixed bottom-0 flex w-full justify-between border-t border-stroke-card bg-background-main px-8 py-4 text-text-paragraph">
+        <div className="fixed bottom-0 flex w-full justify-between rounded border-t border-stroke-card bg-header-card px-8 py-4 text-text-paragraph">
           <div className="flex items-center gap-2 font-semibold">
             <button onClick={() => setSelectedFiles([])}>
               <Icon.Close className="size-4" />
@@ -329,13 +342,14 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
             <Button
               size="sm"
               variant="outline"
-              className="border-stroke-card bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+              className="bg-card-button text-sm text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
               onClick={() => setSelectedFiles([])}
             >
               Cancel
             </Button>
             <Button
               size="sm"
+              className="text-sm"
               disabled={
                 isLoadingChatroom ||
                 isLoadingChatThreadFile ||
