@@ -42,6 +42,7 @@ import File2 from './File2';
 import File3 from './File3';
 import Folder from './Folder';
 import WorkNoteSidebarIcon from './WorknoteSidebarIcon';
+import ViewWorknoteSidebarIcon from './ViewWorknoteSidebarIcon';
 
 import ActivityListIcon from './ActivityListIcon';
 import Folder2 from './Folder2';
@@ -108,6 +109,7 @@ const Icon = {
   AgentDefaultIcon,
   AgentSidebarIcon,
   WorkNoteSidebarIcon,
+  ViewWorknoteSidebarIcon,
   AiIdea,
   ArrowDownHalfTriangle,
   Arxiv,

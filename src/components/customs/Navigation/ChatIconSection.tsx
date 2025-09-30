@@ -113,6 +113,19 @@ const ChatIconSection = () => {
       isFor: 'Work Notes',
       disabled: false,
     },
+    {
+      icon: (
+        <Icon.ViewWorknoteSidebarIcon
+          className={cn(
+            'h-5 w-5 text-icon-main',
+            activeIcon.includes('viewworknote') && 'text-primary-500',
+          )}
+        />
+      ),
+      type: 'viewworknote',
+      isFor: 'View Work Notes',
+      disabled: false,
+    },
     // Temporarily hidden - uncomment to restore agents module
     // {
     //   icon: (
