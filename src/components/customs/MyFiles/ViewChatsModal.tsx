@@ -6,6 +6,7 @@ import { useInView } from 'react-intersection-observer';
 // import { mainStore } from '@/zustand/stores/mainStore';
 // import { useFileStore } from '@/zustand/stores/fileStore';
 import useDebounceHandler from '@/hooks/useDebounceHandler';
+import { videoFiles } from '@/lib/static/myFiles/fileType';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
@@ -15,8 +16,8 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { PlusIcon } from 'lucide-react';
 import { useMutation } from 'react-query';
 import { useNavigate } from 'react-router-dom';
-import { videoFiles } from '@/lib/static/myFiles/fileType';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 import SingleChatForModal from './SingleChatForModal';
 
 type Props = {
@@ -140,25 +141,21 @@ const ViewChatsModal = ({ fileId, processId, fileType }: Props) => {
 
   return (
     <div>
-      <h1 className="mb-3 text-[1.5rem] font-semibold">Chats</h1>
-      <div className="pr-4">
+      <h2 className="mb-4 text-[20px] font-semibold leading-[32px]">Chats</h2>
+      <div className="flex flex-col gap-4">
         <Input
           id="search-chat-input-viewchats"
-          className=""
           onChange={debounceHandler}
           type="text"
           placeholder="Search Chat"
+          className="bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
         />
 
         <Button
           id="create-chatroom-button-modal"
-          variant="secondary"
-          className={cn(
-            'disabled:opacity-1 mt-4 bg-button-new-chat',
-            isCreatingChatroom && 'pointer-events-none',
-          )}
+          className="w-fit bg-accent-main px-3 py-1.5 text-sm font-medium"
           loading={isCreatingChatroom}
-          // disabled
+          disabled={isCreatingChatroom}
           icon={<PlusIcon height={14} width={14} color="white" />}
           onClick={() => {
             createChatRoomFn({ file_id: fileId, process_id: processId });
@@ -180,10 +177,10 @@ const ViewChatsModal = ({ fileId, processId, fileType }: Props) => {
         </div>
       )}
 
-      <div className="scrollbar mt-4 max-h-[21rem] min-h-[5rem] space-y-2 pr-4">
+      <div className="scrollbar -ml-1 mt-4 max-h-[21rem] min-h-[5rem] space-y-2">
         {chatRoomMemo.map((chatRoom, index) => {
           return (
-            <div
+            <CardHoverWrapper
               className={cn('', isCreatingChatroom && 'pointer-events-none')}
               key={`my-files-view-chatrooms-${chatRoom._id}`}
               ref={index === chatRoomMemo.length - 1 ? bottomRef : null}
@@ -201,7 +198,7 @@ const ViewChatsModal = ({ fileId, processId, fileType }: Props) => {
                 description={chatRoom.description!}
                 dateCreated={chatRoom.date_created}
               />
-            </div>
+            </CardHoverWrapper>
           );
         })}
       </div>

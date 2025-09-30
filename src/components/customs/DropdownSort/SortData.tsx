@@ -59,15 +59,18 @@ const SortData = ({
       >
         <SelectValue placeholder="Sort" className="font-normal" />
       </SelectTrigger>
-      <SelectContent align="end">
+      <SelectContent
+        align="end"
+        className="border-none bg-popup-menu p-2 shadow-inputFieldFocused"
+      >
         {sortItems.map((sort) => (
           <SelectItem
             key={sort.value}
             value={sort.value}
             id={`${sort.value}-button`}
             className={cn(
-              '',
-              currentSort === sort.value && 'bg-message-bar-files',
+              'cursor-pointer hover:bg-card-hover hover:text-text-paragraph focus:bg-card-hover',
+              currentSort === sort.value && 'bg-card-hover',
             )}
           >
             {sort.label}

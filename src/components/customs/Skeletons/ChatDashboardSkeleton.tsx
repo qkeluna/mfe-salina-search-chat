@@ -23,7 +23,7 @@ const ChatDashboardSkeleton = ({
 
   return (
     <SkeletonThemeProvider>
-      <div className="flex cursor-pointer flex-col rounded-md border border-stroke-card bg-card-main p-4">
+      <div className="flex cursor-pointer flex-col rounded-md bg-single-file p-4">
         {/* Title */}
         <div className="flex items-center justify-between">
           <Skeleton height={16} width={180} enableAnimation={enableAnimation} />

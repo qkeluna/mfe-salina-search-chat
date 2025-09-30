@@ -12,6 +12,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import _ from 'lodash';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from 'react-query';
+import Heading from '../Typography/Heading';
 
 type UpdateFileModalProps = {
   folderIdPath?: string;
@@ -104,9 +105,11 @@ const UpdateFileModal = ({ folderIdPath }: UpdateFileModalProps) => {
   }, []);
 
   return (
-    <div>
+    <div className="flex flex-col gap-2 p-5">
       <label htmlFor="createNewFolder-myfiles">
-        <p className="mb-2 text-[1.3rem] font-bold">Update File</p>
+        <Heading level={4} className="mb-2 font-semibold">
+          Update File
+        </Heading>
         <Input
           ref={inputRef}
           type="text"
@@ -116,13 +119,16 @@ const UpdateFileModal = ({ folderIdPath }: UpdateFileModalProps) => {
           placeholder="Update File"
           onChange={debounceHandler}
           onKeyDown={handleKeyDown}
+          className="bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
         />
       </label>
 
-      <div className="mt-5 flex justify-end gap-1">
+      <div className="mt-2 flex justify-end gap-2">
         <Button
           id="reset-update-button"
           variant="outline"
+          size="sm"
+          className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
           onClick={() => {
             closeModal();
             resetSingleFile();
@@ -132,6 +138,8 @@ const UpdateFileModal = ({ folderIdPath }: UpdateFileModalProps) => {
         </Button>
         <Button
           id="submit-update-button"
+          size="sm"
+          className="border-none"
           disabled={isUpdatingFile || !validate.fileName}
           loading={isUpdatingFile}
           onClick={handleSubmit}

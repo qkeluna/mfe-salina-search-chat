@@ -185,7 +185,11 @@ const SourceButtonGroup = ({
             />
           </TooltipWrapper>
         </DropdownMenuTrigger>
-        <DropdownMenuContent id="attachments-dropdown-menu-chat" align="start">
+        <DropdownMenuContent
+          id="attachments-dropdown-menu-chat"
+          align="start"
+          className="border-none bg-popup-menu p-2 shadow-inputFieldFocused"
+        >
           <DropdownMenuGroup>
             <DropdownMenuItem
               data-testid="my-files-button-chatroom"

@@ -3,6 +3,7 @@ import {
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
 import { myFilesLang } from '@/lib/lang/myFilesLang';
+import { cn } from '@/lib/utils';
 import { useSearchParams } from 'react-router-dom';
 
 const MyFilesSortItem = () => {
@@ -17,9 +18,10 @@ const MyFilesSortItem = () => {
           id={`${item.value}-button-myfiles-sort`}
           key={item.value}
           textValue={item.value}
-          className={`cursor-pointer ${
-            activeSort === item.value ? 'bg-hover-main' : ''
-          }`}
+          className={cn(
+            'cursor-pointer hover:bg-card-hover hover:text-text-paragraph focus:bg-card-hover',
+            activeSort === item.value && 'bg-hover-collection-card',
+          )}
           onClick={() => {
             setSearchParams(
               (prevParams) => {

@@ -177,7 +177,7 @@ const BotChat = ({
     background:
       theme === 'light'
         ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-        : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+        : 'linear-gradient(to bottom, transparent, rgba(38, 38, 38, 1))',
     backgroundSize: 'cover',
   });
 
@@ -399,7 +399,7 @@ const BotChat = ({
       background:
         currentTheme === 'light'
           ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-          : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+          : 'linear-gradient(to bottom, transparent, rgba(38, 38, 38, 1))',
       backgroundSize: 'cover',
     });
   }, [theme]);

@@ -384,7 +384,7 @@ const CollectionSidebar = ({
           className="h-fit w-[35dvw] !p-0"
           onClose={() => setEditFolderOpen(false)}
           children={
-            <div className="flex flex-col gap-3 px-8 py-6">
+            <div className="flex flex-col gap-3 p-5">
               <Heading level={4} className="font-semibold">
                 Edit
               </Heading>

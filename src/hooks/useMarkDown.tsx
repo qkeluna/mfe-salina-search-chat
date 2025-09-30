@@ -413,20 +413,25 @@ export const markDownElements: any = ({
         node &&
         node.position &&
         node.position.start.line === node.position.end.line;
+      const isDocument = node?.data?.meta?.includes('document');
 
-      return (
-        <CustomCode
-          inline={isInline}
-          chatId={id}
-          className={cn(
-            'scrollbar custom-code border-none bg-[#e7ebef]',
-            customCode,
-          )}
-          {...props}
-        >
-          {children}
-        </CustomCode>
-      );
+      if (!isDocument) {
+        return (
+          <CustomCode
+            inline={isInline}
+            chatId={id}
+            className={cn(
+              'scrollbar custom-code border-none bg-[#e7ebef]',
+              customCode,
+            )}
+            {...props}
+          >
+            {children}
+          </CustomCode>
+        );
+      }
+
+      return null;
     },
     blockquote: ({ children, ...props }: ChildrenProps) => (
       <blockquote

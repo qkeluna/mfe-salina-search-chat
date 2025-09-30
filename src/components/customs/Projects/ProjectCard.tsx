@@ -65,7 +65,7 @@ const ProjectCard = ({ project }: { project: IProject }) => {
                   </TooltipWrapper>
 
                   <DropdownMenuContent
-                    className="w-auto rounded-md bg-background-main p-1 shadow-sm"
+                    className="w-auto rounded-md bg-popup-menu p-2 shadow-sm"
                     align="start"
                   >
                     <DropdownMenuGroup>

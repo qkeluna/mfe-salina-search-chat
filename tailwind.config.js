@@ -124,6 +124,7 @@ module.exports = {
         'folder-main': 'rgb(var(--color-folder-main) / <alpha-value>)',
         'note-card': 'rgb(var(--color-note-card) / <alpha-value>)',
         'tooltip-main': 'rgb(var(--color-tooltip-main) / <alpha-value>)',
+
         'popup-menu': 'rgb(var(--color-popup-menu) / <alpha-value>)',
         'collection-card': 'rgb(var(--color-collection-card) / <alpha-value>)',
         'card-button': 'rgb(var(--color-card-button) / <alpha-value>)',
@@ -134,6 +135,7 @@ module.exports = {
         'header-card': 'rgb(var(--color-header-card) / <alpha-value>)',
         'header-button': 'rgb(var(--color-header-button) / <alpha-value>)',
         'header-search': 'rgb(var(--color-header-search) / <alpha-value>)',
+        'single-file': 'rgb(var(--color-single-file) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',

@@ -7,7 +7,7 @@ const BasicContentSkeleton = ({ height = 4 }: { height: number }) => {
     <SkeletonThemeProvider>
       <div
         className={cn(
-          'flex cursor-pointer flex-col justify-between rounded-md border border-stroke-card bg-card-main p-4',
+          'flex cursor-pointer flex-col justify-between rounded-md bg-single-file p-4',
           height && `h-[${height}px]`,
         )}
       >

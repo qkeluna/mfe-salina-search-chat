@@ -108,8 +108,8 @@ const CollectionCard = ({
           </TooltipWrapper>
           <DropdownMenuContent
             onClick={(e) => e.stopPropagation()}
-            className="w-auto rounded-md bg-background-main p-1 shadow-sm"
-            align="start"
+            className="w-auto rounded-md bg-popup-menu p-2 shadow-sm"
+            align="center"
           >
             <DropdownMenuGroup>
               <DropdownMenuItem

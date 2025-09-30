@@ -16,7 +16,7 @@ const FilesSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
   const activeSort = searchParams.get('sort') || 'date-created-desc';
 
   return (
-    <DropdownMenuContent className="w-auto">
+    <DropdownMenuContent className="w-auto border-none bg-popup-menu p-2 shadow-inputFieldFocused">
       <DropdownMenuGroup>
         {myFilesLang.menuItem.map((item) => (
           <DropdownMenuItem
@@ -24,8 +24,8 @@ const FilesSortComponent = ({ refetchFiles }: FilesSortComponentPrps) => {
             key={item.value}
             textValue={item.value}
             className={cn(
-              'cursor-pointer',
-              activeSort === item.value && 'bg-home-card',
+              'cursor-pointer hover:bg-card-hover hover:text-text-paragraph focus:bg-card-hover',
+              activeSort === item.value && 'bg-card-hover',
             )}
             onClick={() => {
               if (refetchFiles) {

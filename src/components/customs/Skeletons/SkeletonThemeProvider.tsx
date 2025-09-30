@@ -11,7 +11,7 @@ const SkeletonThemeProvider = ({ children }: SkeletonThemeProps) => {
 
   return (
     <SkeletonTheme
-      baseColor={theme === 'light' ? '#E8E8E8' : '#262626'}
+      baseColor={theme === 'light' ? '#E8E8E8' : '#2D2D2D'}
       highlightColor={theme === 'light' ? '#F5F5F5' : '#404040'}
     >
       {children}

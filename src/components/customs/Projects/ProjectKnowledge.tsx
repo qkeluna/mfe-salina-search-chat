@@ -115,7 +115,10 @@ const ProjectKnowledge = () => {
                 Add Files
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent
+              align="end"
+              className="border-none bg-popup-menu p-2 shadow-inputFieldFocused"
+            >
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   data-testid="my-files-button-projects"
