@@ -26,11 +26,11 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import AttachmentModal from './AttachmentModal';
 import EditCard from './EditCard';
 import MoveToCollectionModal from './MoveToCollectionModal';
-import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -187,6 +187,8 @@ const ItemCard = ({
                 components={markDownElements({
                   customP: 'text-xs leading-[1.8]',
                   customA: 'mb-6 text-xs leading-[1.8] underline break-words',
+                  customLi:
+                    'text-xs leading-[1.8] wrap-break-word max-w-full break-words',
                 })}
               />
             )}

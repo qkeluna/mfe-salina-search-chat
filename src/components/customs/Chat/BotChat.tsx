@@ -866,7 +866,7 @@ const BotChat = ({
                                   ),
                                   li: ({ children, ...props }) => (
                                     <li
-                                      className="text-default ml-5 list-disc"
+                                      className="text-default wrap-break-word ml-5 max-w-full list-disc break-words"
                                       {...props}
                                     >
                                       {children}

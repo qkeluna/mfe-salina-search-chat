@@ -1,25 +1,24 @@
-import {
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
-import { useTheme } from '@/providers/ThemeProvider';
-import { ellipseText } from '@/lib/helpers/ellipseText';
-import { cn } from '@/lib/utils';
-import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { AUTH_ROUTES } from '@/routings/publicRoutes';
-import { useAuthStore } from '@/zustand/stores/authStore';
+import Icon from '@/assets/icons/Icon';
 import {
   AvatarFallback,
   AvatarImage,
   Avatar as ImageAvatar,
 } from '@/components/ui/avatar';
-import { useMemo } from 'react';
-import Icon from '@/assets/icons/Icon';
+import {
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import { ellipseText } from '@/lib/helpers/ellipseText';
 import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { AUTH_ROUTES } from '@/routings/publicRoutes';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useMemo } from 'react';
 
 export const ProfileSidebarItem = () => {
-  const { theme } = useTheme();
+  // ********************** HOOKS ************************
   const { user, removeUser, removeSalinaToken } = useAuthStore();
+  // ********************** HOOKS ************************
 
   const items = [
     {
@@ -49,10 +48,7 @@ export const ProfileSidebarItem = () => {
       key: '2',
       label: 'Account Settings',
       separator: true,
-      className: cn(
-        'hover:bg-slate-100 p-2 cursor-pointer',
-        theme !== 'light' && 'hover:bg-card-main',
-      ),
+      className: 'hover:bg-hover-home-dropdown p-2 cursor-pointer',
       onClick: () => {
         window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
       },
@@ -60,10 +56,7 @@ export const ProfileSidebarItem = () => {
     {
       key: '6',
       label: 'Credits',
-      className: cn(
-        'hover:bg-slate-100 p-2 cursor-pointer',
-        theme !== 'light' && 'hover:bg-card-main',
-      ),
+      className: 'hover:bg-hover-home-dropdown p-2 cursor-pointer',
       onClick: () => {
         window.location.href = MAIN_ROUTES.CREDITS;
       },
@@ -71,10 +64,7 @@ export const ProfileSidebarItem = () => {
     {
       key: '3',
       label: 'Release Notes',
-      className: cn(
-        'hover:bg-slate-100 p-2 cursor-pointer',
-        theme !== 'light' && 'hover:bg-card-main',
-      ),
+      className: 'hover:bg-hover-home-dropdown p-2 cursor-pointer',
       onClick: () => {
         window.location.href = MAIN_ROUTES.RELEASE_NOTES;
       },
@@ -82,10 +72,7 @@ export const ProfileSidebarItem = () => {
     {
       key: '7',
       label: 'Terms of Service',
-      className: cn(
-        'hover:bg-slate-100 p-2 cursor-pointer',
-        theme !== 'light' && 'hover:bg-card-main',
-      ),
+      className: 'hover:bg-hover-home-dropdown p-2 cursor-pointer',
       onClick: () => {
         window.location.href = MAIN_ROUTES.TERMS_OF_SERVICE;
       },
@@ -93,10 +80,7 @@ export const ProfileSidebarItem = () => {
     {
       key: '8',
       label: 'Privacy Policy',
-      className: cn(
-        'hover:bg-slate-100 p-2 cursor-pointer',
-        theme !== 'light' && 'hover:bg-card-main',
-      ),
+      className: 'hover:bg-hover-home-dropdown p-2 cursor-pointer',
       onClick: () => {
         window.location.href = MAIN_ROUTES.PRIVACY_POLICY;
       },
@@ -118,13 +102,13 @@ export const ProfileSidebarItem = () => {
     <>
       {items.map((item) => (
         <>
-          {item.separator && <DropdownMenuSeparator className="opacity-50" />}
+          {item.separator && <DropdownMenuSeparator className="opacity-100" />}
           <DropdownMenuItem
             onClick={(e) => {
               e.stopPropagation();
               item.onClick?.();
             }}
-            className="cursor-pointer"
+            className="hover:bg-hover-home-dropdown cursor-pointer"
             key={item.key}
           >
             {item.label}
