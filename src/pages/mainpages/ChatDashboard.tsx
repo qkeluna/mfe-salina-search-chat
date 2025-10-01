@@ -22,6 +22,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { computeDelay } from '@/lib/utils';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -277,8 +279,19 @@ const ChatDashboard = () => {
           >
             <Masonry gutter="1rem" className="mt-6">
               {chatRoomItems.length > 0 &&
-                chatRoomItems.map((item) => (
-                  <div
+                chatRoomItems.map((item, idx) => (
+                  <motion.div
+                    layout
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{
+                      opacity: 1,
+                      y: 0,
+                      transition: {
+                        delay: computeDelay(idx),
+                        duration: 0.42,
+                        ease: 'easeOut',
+                      },
+                    }}
                     className="w-full"
                     key={item.key}
                     style={{ verticalAlign: 'bottom' }}
@@ -291,13 +304,11 @@ const ChatDashboard = () => {
                       attachments={item?.files}
                       refetchChatRooms={refetch}
                     />
-                  </div>
+                  </motion.div>
                 ))}
 
               {isFetchingNextPage &&
-                Array.from({
-                  length: 5,
-                }).map((_, idx) => {
+                Array.from({ length: 5 }).map((_, idx) => {
                   return (
                     <ChatDashboardSkeleton
                       key={`chats-skeleton-key-${Math.random() + idx} `}

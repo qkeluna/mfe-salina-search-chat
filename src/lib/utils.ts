@@ -142,3 +142,5 @@ export const formatDateTime = (
 
   return `${time} ${formattedDate}`;
 };
+
+export const computeDelay = (index: number) => Math.min(index * 0.06, 0.6);

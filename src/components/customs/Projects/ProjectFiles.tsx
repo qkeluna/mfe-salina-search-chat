@@ -11,16 +11,17 @@ import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IFolderFile } from '@/lib/typings/IBebotFolder';
 import { INoteObject, IProject } from '@/lib/typings/IProject';
-import { cn } from '@/lib/utils';
+import { cn, computeDelay } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
 import BasicContentSkeleton from '../Skeletons/BasicContentSkeleton';
 import { TooltipWrapper } from '../Wrappers';
-import SelectedFileModal from './SelectedFileModal';
 import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
+import SelectedFileModal from './SelectedFileModal';
 
 interface Props {
   selectedProject: IProject | undefined;
@@ -166,134 +167,169 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
 
   // Render individual cards for Masonry
   if (inMasonry) {
-    return combinedItems.length > 0
-      ? combinedItems.map((item) => (
-          <CardHoverWrapper
+    return combinedItems.length > 0 ? (
+      <AnimatePresence>
+        {combinedItems.map((item, idx) => (
+          <motion.div
+            layout
             key={`project-item-${item._id}-${item.itemType}`}
-            className={cn(
-              'flex cursor-pointer flex-col gap-4 rounded-lg bg-input-and-foreground-main p-4 hover:bg-background-main',
-              selectedItemId === item._id && 'bg-background-main shadow-lg',
-            )}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              transition: {
+                delay: computeDelay(idx),
+                duration: 0.42,
+                ease: 'easeOut',
+              },
+            }}
+            exit={{ opacity: 0, y: -12 }}
           >
-            <div className="flex flex-col gap-1">
-              <p
-                className="truncate text-xs font-medium text-text-paragraph"
-                title={
-                  item.itemType === 'file'
-                    ? (item as IFolderFile).file_name
-                    : (item as INoteObject).title
-                }
-              >
-                {item.itemType === 'file'
-                  ? (item as IFolderFile).file_name
-                  : (item as INoteObject).title}
-              </p>
-              <span className="text-xxs text-placeholder-dark">
-                {item.itemType === 'file'
-                  ? `${bytesToMB(Number((item as IFolderFile).file_size))}MB`
-                  : `${(item as INoteObject).tags.length} tags`}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xxs text-text-paragraph">
-                {item.itemType === 'file'
-                  ? (item as IFolderFile).file_type?.toUpperCase()
-                  : 'NOTE'}
-              </span>
-
-              <TooltipWrapper side="bottom" content="Delete">
-                <Button
-                  id={`trash-project-button-${item._id}`}
-                  variant="ghost"
-                  className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (item.itemType === 'file') {
-                      handleRemoveFile(item._id);
-                    } else {
-                      handleRemoveNote(item._id);
-                    }
-                  }}
-                  disabled={isLoading && selectedItemId === item._id}
-                  loading={isLoading && selectedItemId === item._id}
+            <CardHoverWrapper
+              className={cn(
+                'flex cursor-pointer flex-col gap-4 rounded-lg bg-input-and-foreground-main p-4 hover:bg-background-main',
+                selectedItemId === item._id && 'bg-background-main shadow-lg',
+              )}
+            >
+              <div className="flex flex-col gap-1">
+                <p
+                  className="truncate text-xs font-medium text-text-paragraph"
+                  title={
+                    item.itemType === 'file'
+                      ? (item as IFolderFile).file_name
+                      : (item as INoteObject).title
+                  }
                 >
-                  <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
-                </Button>
-              </TooltipWrapper>
-            </div>
-          </CardHoverWrapper>
-        ))
-      : null;
+                  {item.itemType === 'file'
+                    ? (item as IFolderFile).file_name
+                    : (item as INoteObject).title}
+                </p>
+                <span className="text-xxs text-placeholder-dark">
+                  {item.itemType === 'file'
+                    ? `${bytesToMB(Number((item as IFolderFile).file_size))}MB`
+                    : `${(item as INoteObject).tags.length} tags`}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xxs text-text-paragraph">
+                  {item.itemType === 'file'
+                    ? (item as IFolderFile).file_type?.toUpperCase()
+                    : 'NOTE'}
+                </span>
+
+                <TooltipWrapper side="bottom" content="Delete">
+                  <Button
+                    id={`trash-project-button-${item._id}`}
+                    variant="ghost"
+                    className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (item.itemType === 'file') {
+                        handleRemoveFile(item._id);
+                      } else {
+                        handleRemoveNote(item._id);
+                      }
+                    }}
+                    disabled={isLoading && selectedItemId === item._id}
+                    loading={isLoading && selectedItemId === item._id}
+                    loaderColor="text-icon-main" // ✅ added for consistency
+                  >
+                    <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
+                  </Button>
+                </TooltipWrapper>
+              </div>
+            </CardHoverWrapper>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    ) : null;
   }
 
   return combinedItems.length > 0 ? (
-    <div className="grid grid-cols-2 gap-4">
-      {combinedItems.map((item) => (
-        <CardHoverWrapper
-          key={`project-item-${item._id}-${item.itemType}`}
-          className={cn(
-            'flex h-[100px] cursor-pointer flex-col gap-4 rounded-lg bg-input-and-foreground-main p-4 hover:bg-background-main',
-            selectedItemId === item._id && 'bg-background-main shadow-lg',
-          )}
-          onClick={() => {
-            setModalConfig({
-              modalOpen: true,
-              modalChildren: <SelectedFileModal selectedItem={item} />,
-              modalClass: 'w-[min(90%,43rem)] p-0 overflow-hidden',
-            });
-          }}
-        >
-          <div className="flex flex-col gap-1">
-            <p
-              className="truncate text-xs font-medium text-text-paragraph"
-              title={
-                item.itemType === 'file'
-                  ? (item as IFolderFile).file_name
-                  : (item as INoteObject).title
-              }
+    <AnimatePresence>
+      <motion.div layout className="grid grid-cols-2 gap-4">
+        {combinedItems.map((item, idx) => (
+          <motion.div
+            layout
+            key={`project-item-${item._id}-${item.itemType}`}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              transition: {
+                delay: computeDelay(idx),
+                duration: 0.42,
+                ease: 'easeOut',
+              },
+            }}
+            exit={{ opacity: 0, y: -12 }}
+          >
+            <CardHoverWrapper
+              className={cn(
+                'flex h-[100px] cursor-pointer flex-col gap-4 rounded-lg bg-input-and-foreground-main p-4 hover:bg-background-main',
+                selectedItemId === item._id && 'bg-background-main shadow-lg',
+              )}
+              onClick={() => {
+                setModalConfig({
+                  modalOpen: true,
+                  modalChildren: <SelectedFileModal selectedItem={item} />,
+                  modalClass: 'w-[min(90%,43rem)] p-0 overflow-hidden',
+                });
+              }}
             >
-              {item.itemType === 'file'
-                ? (item as IFolderFile).file_name
-                : (item as INoteObject).title || 'Untitled Note'}
-            </p>
-            <span className="min-h-[15px] text-xxs text-placeholder-dark">
-              {item.itemType === 'file' &&
-                `${bytesToMB(Number((item as IFolderFile).file_size))}MB`}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xxs text-text-paragraph">
-              {item.itemType === 'file'
-                ? (item as IFolderFile).file_type?.toUpperCase()
-                : 'NOTE'}
-            </span>
-
-            <TooltipWrapper side="bottom" content="Delete">
-              <Button
-                id={`trash-project-button-${item._id}`}
-                variant="ghost"
-                className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (item.itemType === 'file') {
-                    handleRemoveFile(item._id);
-                  } else {
-                    handleRemoveNote(item._id);
+              <div className="flex flex-col gap-1">
+                <p
+                  className="truncate text-xs font-medium text-text-paragraph"
+                  title={
+                    item.itemType === 'file'
+                      ? (item as IFolderFile).file_name
+                      : (item as INoteObject).title
                   }
-                }}
-                disabled={isLoading && selectedItemId === item._id}
-                loading={isLoading && selectedItemId === item._id}
-                loaderColor="text-icon-main"
-              >
-                <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
-              </Button>
-            </TooltipWrapper>
-          </div>
-        </CardHoverWrapper>
-      ))}
-    </div>
+                >
+                  {item.itemType === 'file'
+                    ? (item as IFolderFile).file_name
+                    : (item as INoteObject).title || 'Untitled Note'}
+                </p>
+                <span className="min-h-[15px] text-xxs text-placeholder-dark">
+                  {item.itemType === 'file' &&
+                    `${bytesToMB(Number((item as IFolderFile).file_size))}MB`}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xxs text-text-paragraph">
+                  {item.itemType === 'file'
+                    ? (item as IFolderFile).file_type?.toUpperCase()
+                    : 'NOTE'}
+                </span>
+
+                <TooltipWrapper side="bottom" content="Delete">
+                  <Button
+                    id={`trash-project-button-${item._id}`}
+                    variant="ghost"
+                    className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (item.itemType === 'file') {
+                        handleRemoveFile(item._id);
+                      } else {
+                        handleRemoveNote(item._id);
+                      }
+                    }}
+                    disabled={isLoading && selectedItemId === item._id}
+                    loading={isLoading && selectedItemId === item._id}
+                    loaderColor="text-icon-main"
+                  >
+                    <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
+                  </Button>
+                </TooltipWrapper>
+              </div>
+            </CardHoverWrapper>
+          </motion.div>
+        ))}
+      </motion.div>
+    </AnimatePresence>
   ) : (
     <div className="flex w-full items-center justify-center">
       <EmptyDashboard type="files" />

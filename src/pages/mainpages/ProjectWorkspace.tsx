@@ -23,12 +23,12 @@ import { projectHistoryService } from '@/dataServices/bebot/project';
 import { markDownElements } from '@/hooks/useMarkDown';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
-import { cn, formatTimeAgoCompact } from '@/lib/utils';
+import { cn, computeDelay, formatTimeAgoCompact } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { SlashIcon } from '@radix-ui/react-icons';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useMutation, useQueryClient } from 'react-query';
@@ -145,6 +145,7 @@ const ProjectWorkspace = () => {
 
   return (
     <motion.div
+      layout
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.1 }}
@@ -201,64 +202,87 @@ const ProjectWorkspace = () => {
 
       {/* Chatrooms */}
       {selectedProject && sortedChatrooms.length > 0 ? (
-        <div className="grid grid-cols-2 gap-4">
-          {sortedChatrooms.map((chatroom, index) => (
-            <CardHoverWrapper
-              key={index}
-              className={cn(
-                'group flex h-[120px] w-full cursor-pointer flex-col justify-between gap-4 rounded-lg bg-card-main p-4 hover:bg-hover-icon',
-                selectedChatroomId === chatroom._id && 'bg-hover-icon',
-              )}
-              onClick={() => {
-                setActiveIcon([]);
-                setShowPdfViewer(false);
-                navigate(`${MAIN_ROUTES.CHAT}?search=true&rid=${chatroom._id}`);
-              }}
-            >
-              <p className="break-words text-sm font-medium text-text-paragraph">
-                {chatroom.title}
-              </p>
-
-              <div className="flex min-h-4 items-center justify-between gap-1">
-                <span className="flex items-center justify-center gap-1 text-xxs font-medium text-placeholder-dark">
-                  <Icon.ClockOutlined
-                    width={12}
-                    height={13}
-                    className="text-placeholder-dark"
-                  />
-                  Last message {formatTimeAgoCompact(chatroom.date_updated)}
-                </span>
-
-                <TooltipWrapper
-                  side="bottom"
-                  content="Delete"
-                  parentContentClassname="bg-card-main"
+        <AnimatePresence>
+          <div className="grid grid-cols-2 gap-4">
+            {sortedChatrooms.map((chatroom, index) => (
+              <motion.div
+                layout
+                key={`chatroom-${chatroom._id}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  transition: {
+                    delay: computeDelay(index),
+                    duration: 0.42,
+                    ease: 'easeOut',
+                  },
+                }}
+                exit={{
+                  opacity: 0,
+                  y: -12,
+                  transition: { duration: 0.2, ease: 'easeIn' },
+                }}
+              >
+                <CardHoverWrapper
+                  className={cn(
+                    'group flex h-[120px] w-full cursor-pointer flex-col justify-between gap-4 rounded-lg bg-card-main p-4 hover:bg-hover-icon',
+                    selectedChatroomId === chatroom._id && 'bg-hover-icon',
+                  )}
+                  onClick={() => {
+                    setActiveIcon([]);
+                    setShowPdfViewer(false);
+                    navigate(
+                      `${MAIN_ROUTES.CHAT}?search=true&rid=${chatroom._id}`,
+                    );
+                  }}
                 >
-                  <Button
-                    id="trash-project-button"
-                    variant="ghost"
-                    className="hidden size-4 items-center justify-center p-0 hover:bg-input-and-foreground-main group-hover:flex"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemoveChatroom(chatroom._id);
-                    }}
-                    disabled={
-                      isUpdateProjectLoading &&
-                      selectedChatroomId === chatroom._id
-                    }
-                    loading={
-                      isUpdateProjectLoading &&
-                      selectedChatroomId === chatroom._id
-                    }
-                    loaderColor="text-icon-main"
-                  >
-                    <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
-                  </Button>
-                </TooltipWrapper>
-              </div>
-            </CardHoverWrapper>
-          ))}
-        </div>
+                  <p className="break-words text-sm font-medium text-text-paragraph">
+                    {chatroom.title}
+                  </p>
+
+                  <div className="flex min-h-4 items-center justify-between gap-1">
+                    <span className="flex items-center justify-center gap-1 text-xxs font-medium text-placeholder-dark">
+                      <Icon.ClockOutlined
+                        width={12}
+                        height={13}
+                        className="text-placeholder-dark"
+                      />
+                      Last message {formatTimeAgoCompact(chatroom.date_updated)}
+                    </span>
+
+                    <TooltipWrapper
+                      side="bottom"
+                      content="Delete"
+                      parentContentClassname="bg-card-main"
+                    >
+                      <Button
+                        id="trash-project-button"
+                        variant="ghost"
+                        className="hidden size-4 items-center justify-center p-0 hover:bg-input-and-foreground-main group-hover:flex"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleRemoveChatroom(chatroom._id);
+                        }}
+                        disabled={
+                          isUpdateProjectLoading &&
+                          selectedChatroomId === chatroom._id
+                        }
+                        loading={
+                          isUpdateProjectLoading &&
+                          selectedChatroomId === chatroom._id
+                        }
+                        loaderColor="text-icon-main"
+                      >
+                        <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
+                      </Button>
+                    </TooltipWrapper>
+                  </div>
+                </CardHoverWrapper>
+              </motion.div>
+            ))}
+          </div>
+        </AnimatePresence>
       ) : isLoadingProject || isFetchingProject ? (
         <div className="grid grid-cols-2 gap-4">
           {Array.from({ length: 4 }).map((_, index) => (

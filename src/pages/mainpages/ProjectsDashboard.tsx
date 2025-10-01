@@ -17,6 +17,8 @@ import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { computeDelay } from '@/lib/utils';
 
 const ProjectsDashboard = () => {
   const { setIsCreateProjectModalOpen } = useProjectStore([
@@ -96,13 +98,26 @@ const ProjectsDashboard = () => {
         >
           <Masonry gutter="1rem" className="mt-6">
             {projects.length > 0 &&
-              projects.map((item) => (
+              projects.map((item, idx) => (
                 <CardHoverWrapper
                   className="w-full"
                   key={`project-card-key-${item.id}`}
                   style={{ verticalAlign: 'bottom' }}
                 >
-                  <ProjectCard project={item} />
+                  <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{
+                      opacity: 1,
+                      y: 0,
+                      transition: {
+                        delay: computeDelay(idx),
+                        duration: 0.42,
+                        ease: 'easeOut',
+                      },
+                    }}
+                  >
+                    <ProjectCard project={item} />
+                  </motion.div>
                 </CardHoverWrapper>
               ))}
 

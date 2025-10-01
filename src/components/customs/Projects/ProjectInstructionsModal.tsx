@@ -97,7 +97,7 @@ const ProjectInstructionsModal = () => {
           id="cancel-edit-button"
           variant="outline"
           size="sm"
-          className="border-none bg-card-button text-sm font-medium hover:bg-hover-collection-card"
+          className="border-none bg-card-button text-sm font-medium hover:bg-hover-collection-card hover:text-text-paragraph"
           disabled={isUpdateProjectLoading}
           onClick={() => closeModal()}
         >
