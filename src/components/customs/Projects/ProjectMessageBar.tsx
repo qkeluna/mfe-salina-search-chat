@@ -43,8 +43,10 @@ const ProjectMessageBar = ({
   // States
   const [userQuery, setUserQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
-  const [isOverflowing, setIsOverflowing] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
+  const [isMicActive, setIsMicActive] = useState(false);
+  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(
+    null,
+  );
 
   // Refs
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -77,23 +79,15 @@ const ProjectMessageBar = ({
       textareaRef.current.style.overflowY = isTextOverflowing
         ? 'auto'
         : 'hidden';
-      setIsOverflowing(isTextOverflowing);
     }
   };
 
   // Handle typing state with debounce
   const handleTyping = useCallback(() => {
-    setIsTyping(true);
-
     // Clear existing timeout
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
     }
-
-    // Set new timeout to detect when user stops typing
-    typingTimeoutRef.current = setTimeout(() => {
-      setIsTyping(false);
-    }, 300);
   }, []);
 
   const resetChatroomState = () => {
@@ -229,7 +223,6 @@ const ProjectMessageBar = ({
     }
 
     setUserQuery('');
-    setIsTyping(false);
 
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
@@ -258,6 +251,12 @@ const ProjectMessageBar = ({
   const handleBlur = () => {
     setIsFocused(false);
   };
+
+  const setUserMessageFromMicFn = (message: string) => {
+    setUserQuery((prevQuery) =>
+      prevQuery ? `${prevQuery} ${message}` : message,
+    );
+  };
   // End of textarea handlers
 
   // Removes a file from the file list
@@ -283,7 +282,7 @@ const ProjectMessageBar = ({
     <div
       className={cn(
         'relative flex min-h-[110px] w-full flex-col items-start rounded-2xl bg-message-bar-main p-4 shadow-messageBar transition-all duration-300 ease-in-out',
-        isFocused && 'shadow-messageBarFocused',
+        (isFocused || isMicActive) && 'shadow-messageBarFocused',
       )}
     >
       {/* Input Area */}
@@ -300,30 +299,29 @@ const ProjectMessageBar = ({
           placeholder={homeLang.placeholders.searchBar}
           rows={1}
           className={cn(
-            'scrollbar min-h-[38px] w-full resize-none overflow-x-hidden rounded-md border-0 bg-transparent text-sm text-text-paragraph placeholder-placeholder-dark focus:outline-none focus:ring-0',
+            'scrollbar min-h-[38px] w-full resize-none overflow-x-hidden rounded-md border-0 bg-transparent text-sm leading-[1.5] text-text-paragraph placeholder-placeholder-dark focus:outline-none focus:ring-0',
+            isMicActive && 'pointer-events-none opacity-50',
           )}
-          style={{
-            fontFamily: 'Inter, sans-serif',
-            lineHeight: '1.5',
-          }}
         />
-
-        {/* Gradient for the textarea to blur last line of text when overflowing */}
-        {isOverflowing && !isTyping && (
-          <div
-            className="pointer-events-none absolute bottom-0 left-0 right-0 h-8"
-            style={{
-              background:
-                'linear-gradient(to bottom, transparent 0%, rgb(var(--color-input-and-foreground-main) / 0.8) 70%, rgb(var(--color-input-and-foreground-main)) 100%)',
-            }}
-          />
-        )}
       </div>
 
       {/* Action Buttons */}
       <div className="flex w-full flex-shrink-0 items-center justify-between gap-1">
         {/* Search Source, Projects, and File Attachment */}
-        <div className="flex flex-shrink-0 items-center">
+        <motion.div
+          className={cn(
+            'flex flex-shrink-0 items-center',
+            isMicActive && 'pointer-events-none',
+          )}
+          animate={{
+            opacity: isMicActive ? 0.6 : 1,
+            scale: isMicActive ? 0.95 : 1,
+          }}
+          transition={{
+            duration: 0.25,
+            ease: [0.4, 0, 0.2, 1],
+          }}
+        >
           <SourceButtonGroup
             selectedSearchSource={selectedSearchSource}
             fileList={fileList}
@@ -335,27 +333,33 @@ const ProjectMessageBar = ({
                 uploadToApp.uploadedTo === 'myFiles')
             }
           />
-        </div>
+        </motion.div>
 
         {/* Model Selection, Mic, and Send Button */}
-        <SendButtonGroup
-          isCreatingChatroom={isCreatingChatroom || isFileUploading}
-          handleSend={handleSend}
-          query={userQuery}
-          fileList={fileList}
-          isExpanded
-          disableMessageBar={
-            isCreatingChatroom ||
-            isFileUploading ||
-            (uploadToApp.UploadedFiles.length > 0 &&
-              uploadToApp.uploadedTo === 'myFiles')
-          }
-          id=""
-          refetch={() => {}}
-          handleSetUserMessageFromMic={(message) => {
-            setUserQuery((prevQuery) => `${prevQuery} ${message}`);
-          }}
-        />
+        <div className="flex flex-shrink-0 items-center justify-center">
+          <SendButtonGroup
+            isCreatingChatroom={isCreatingChatroom || isFileUploading}
+            handleSend={handleSend}
+            query={userQuery}
+            fileList={fileList}
+            isExpanded
+            disableMessageBar={
+              isCreatingChatroom ||
+              isFileUploading ||
+              (uploadToApp.UploadedFiles.length > 0 &&
+                uploadToApp.uploadedTo === 'myFiles')
+            }
+            id=""
+            refetch={() => {}}
+            isMicActive={isMicActive}
+            mediaRecorder={mediaRecorder}
+            setIsMicActive={setIsMicActive}
+            setMediaRecorder={setMediaRecorder}
+            handleSetUserMessageFromMic={(message) => {
+              setUserMessageFromMicFn(message);
+            }}
+          />
+        </div>
       </div>
 
       {/* Selected file cards from the file picker */}

@@ -226,6 +226,7 @@ const MessageActions = ({
               id="cancel-alert-button-chathome"
               variant="outline"
               disabled={isDeleting}
+              className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
               onClick={() => {
                 setOpenDeleteMessageDialog(false);
               }}

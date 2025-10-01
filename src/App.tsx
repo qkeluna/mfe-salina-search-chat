@@ -155,6 +155,7 @@ const App = () => {
             <AlertDialogFooter>
               <Button
                 id="cancel-button-alert"
+                className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
                 variant="outline"
                 onClick={() => setShare({ ...share, shareModalOpen: false })}
               >

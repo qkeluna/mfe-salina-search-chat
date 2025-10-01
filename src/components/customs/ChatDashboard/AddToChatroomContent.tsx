@@ -268,6 +268,7 @@ const AddToChatroomContent = ({
           id="cancel-button-chatroom"
           variant="outline"
           size="sm"
+          className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
           onClick={() => setAddToChatroomOpen(false)}
         >
           Cancel

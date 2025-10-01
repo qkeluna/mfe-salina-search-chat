@@ -93,6 +93,10 @@ const NewChatBar = ({
 
   const [userQuery, setUserQuery] = useState('');
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
+  const [isMicActive, setIsMicActive] = useState(false);
+  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(
+    null,
+  );
 
   const autoResizeTextarea = () => {
     if (textareaRef.current) {
@@ -188,12 +192,13 @@ const NewChatBar = ({
   };
 
   const setUserMessageFromMicFn = (message: string) => {
-    setUserQuery((prevQuery) => `${prevQuery} ${message}`);
+    setUserQuery((prevQuery) =>
+      prevQuery ? `${prevQuery} ${message}` : message,
+    );
   };
 
   const handleFocus = () => {
     setIsMessageBarFocused(true);
-    // textareaRef.current?.focus();
   };
 
   const handleBlur = () => {
@@ -291,8 +296,8 @@ const NewChatBar = ({
       className={cn(
         'relative w-full min-w-[706px] overflow-hidden rounded-2xl bg-message-bar-main shadow-messageBar transition-all duration-300 ease-in-out',
         isMessageBarFocused && 'max-h-[10rem] shadow-messageBarFocused',
-        // isInDocumentChatView && activeIcon.length === 2 && 'min-w-[680px]',
         isInDocumentTranslateAI && 'min-w-full shadow-none',
+        isMicActive && 'shadow-messageBarFocused',
       )}
     >
       <div
@@ -305,9 +310,6 @@ const NewChatBar = ({
           className="relative flex h-full w-full flex-1 flex-col justify-between"
           onClick={handleFocus}
         >
-          {/* Model Selection, Mic, and Send Button */}
-          {/* Voice Input and Send Button */}
-
           <div className="flex items-center justify-between">
             <textarea
               id="query-bar-textarea-chat"
@@ -321,13 +323,10 @@ const NewChatBar = ({
               placeholder={homeLang.placeholders.searchBar}
               rows={1}
               className={cn(
-                'scrollbar flex min-h-0 w-full resize-none items-center justify-between overflow-x-hidden rounded-md border-0 bg-transparent text-sm text-text-paragraph placeholder-placeholder-dark focus:outline-none focus:ring-0 focus:ring-offset-0',
+                'scrollbar flex min-h-0 w-full resize-none items-center justify-between overflow-x-hidden rounded-md border-0 bg-transparent text-sm leading-[1.5] text-text-paragraph placeholder-placeholder-dark focus:outline-none focus:ring-0 focus:ring-offset-0',
                 isMessageBarFocused && 'min-h-[3rem]',
+                isMicActive && 'pointer-events-none opacity-50',
               )}
-              style={{
-                fontFamily: 'Inter, sans-serif',
-                lineHeight: '1.5',
-              }}
             />
           </div>
         </div>
@@ -344,14 +343,22 @@ const NewChatBar = ({
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{
-                opacity: 1,
+                opacity: isMicActive ? 0.6 : 1,
                 y: 0,
-                transition: { delay: 0.1 },
+                scale: isMicActive ? 0.95 : 1,
               }}
-              exit={{ opacity: 0, y: 20, transition: { duration: 0.1 } }}
+              exit={{
+                opacity: 0,
+                y: 20,
+                transition: { duration: 0.1 },
+              }}
               transition={{
-                duration: 0.1,
-                ease: 'easeInOut',
+                duration: isMicActive ? 0.25 : 0.1,
+                ease: isMicActive ? [0.4, 0, 0.2, 1] : 'easeInOut',
+                delay: isMicActive ? 0 : 0.1,
+              }}
+              style={{
+                pointerEvents: isMicActive ? 'none' : 'auto',
               }}
             >
               <SourceButtonGroup
@@ -365,7 +372,7 @@ const NewChatBar = ({
           )}
         </AnimatePresence>
 
-        <div className="flex items-center justify-end">
+        <div className="flex flex-shrink-0 items-center justify-center">
           <SendButtonGroup
             isCreatingChatroom={false}
             handleSend={handleSend}
@@ -375,6 +382,10 @@ const NewChatBar = ({
             disableMessageBar={disableMessageBar ?? false}
             id={id}
             refetch={refetch}
+            isMicActive={isMicActive}
+            mediaRecorder={mediaRecorder}
+            setIsMicActive={setIsMicActive}
+            setMediaRecorder={setMediaRecorder}
             chatroomData={chatroomData}
             handleSetUserMessageFromMic={(message) => {
               setUserMessageFromMicFn(message);

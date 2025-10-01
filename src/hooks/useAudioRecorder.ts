@@ -8,23 +8,23 @@
 import { toast } from '@/components/ui/use-toast';
 import { CONFIG } from '@/config/config';
 import axios from 'axios';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-type Props = {
-  onMessageComplete?: (message: string) => void;
+// API Configuration
+const baseUrl = 'https://api.assemblyai.com/v2';
+const headers = {
+  authorization: CONFIG.ASSEMBLYAI_API_KEY,
 };
 
 /**
  * Custom hook for handling audio recording and transcription using AssemblyAI
  * Provides functionality to record audio, convert it to text, and manage recording states
  */
-const useAudioRecorder = ({ onMessageComplete }: Props = {}) => {
-  // API Configuration
-  const baseUrl = 'https://api.assemblyai.com/v2';
-  const headers = {
-    authorization: CONFIG.ASSEMBLYAI_API_KEY,
-  };
-
+export const useAudioRecorder = ({
+  onTranscriptionComplete,
+}: {
+  onTranscriptionComplete?: (text: string) => void;
+} = {}) => {
   // State Management
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(
     null,
@@ -32,6 +32,7 @@ const useAudioRecorder = ({ onMessageComplete }: Props = {}) => {
   const [isAudioRecording, setIsAudioRecording] = useState(false);
   const [transcription, setTranscription] = useState('');
   const [isSTTLoading, setIsSTTLoading] = useState(false);
+  const isCancelledRef = useRef(false);
 
   /**
    * Handles the transcription process with AssemblyAI
@@ -61,9 +62,12 @@ const useAudioRecorder = ({ onMessageComplete }: Props = {}) => {
 
       if (transcriptionResult.status === 'completed') {
         setTranscription(transcriptionResult.text);
-        onMessageComplete?.(transcriptionResult.text);
+
+        if (onTranscriptionComplete) {
+          onTranscriptionComplete(transcriptionResult.text);
+        }
         setIsSTTLoading(false);
-        break;
+        return;
       } else if (transcriptionResult.status === 'error') {
         throw new Error(`Transcription failed: ${transcriptionResult.error}`);
       }
@@ -76,8 +80,11 @@ const useAudioRecorder = ({ onMessageComplete }: Props = {}) => {
    */
   const handleRecord = async () => {
     setTranscription('');
+    isCancelledRef.current = false;
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
       const recorder = new MediaRecorder(stream);
       let audioChunks: BlobPart[] = [];
 
@@ -100,7 +107,16 @@ const useAudioRecorder = ({ onMessageComplete }: Props = {}) => {
         // downloadLink.click();
         // document.body.removeChild(downloadLink);
 
-        await handleTranscription(audioBlob);
+        // Stop all tracks in the stream to release microphone
+        stream.getTracks().forEach((track) => track.stop());
+
+        // Only process transcription if not cancelled
+        if (!isCancelledRef.current) {
+          await handleTranscription(audioBlob);
+        } else {
+          setIsSTTLoading(false);
+        }
+
         audioChunks = []; // Reset for next recording
       });
 
@@ -121,9 +137,19 @@ const useAudioRecorder = ({ onMessageComplete }: Props = {}) => {
   // Stops audio recording
   const handleStopRecord = () => {
     if (isAudioRecording && mediaRecorder) {
+      isCancelledRef.current = false;
       mediaRecorder.stop();
       setIsAudioRecording(false);
       setIsSTTLoading(true);
+    }
+  };
+
+  // Cancels recording process
+  const handleCancelRecord = () => {
+    if (mediaRecorder) {
+      isCancelledRef.current = true;
+      mediaRecorder.stop();
+      setIsAudioRecording(false);
     }
   };
 
@@ -131,10 +157,10 @@ const useAudioRecorder = ({ onMessageComplete }: Props = {}) => {
     isAudioRecording,
     isSTTLoading,
     transcription,
+    mediaRecorder,
     handleRecord,
     handleStopRecord,
+    handleCancelRecord,
     setTranscription,
   };
 };
-
-export default useAudioRecorder;
