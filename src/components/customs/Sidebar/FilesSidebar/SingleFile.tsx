@@ -20,7 +20,6 @@ import { UPLOAD_LANG } from '@/lib/lang/uploadLang';
 import { videoType } from '@/lib/static/videoType';
 import { IFilesSideBar } from '@/lib/typings/IFile';
 import { cn, formatDateTime } from '@/lib/utils';
-import { useTheme } from '@/providers/ThemeProvider';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatStore } from '@/zustand/stores/chatStore';
@@ -34,8 +33,8 @@ import { MdErrorOutline } from 'react-icons/md';
 import { useMutation } from 'react-query';
 import { useLocation } from 'react-router-dom';
 import ProgressBar from '../../ProgressBar/ProgressBar';
-import FileCheckbox from './FileCheckbox';
 import CardHoverWrapper from '../../Wrappers/CardHoverWrapper';
+import FileCheckbox from './FileCheckbox';
 
 type Props = {
   item: IFilesSideBar;
@@ -95,7 +94,6 @@ const SingleFile = ({
   const { isBotTyping } = useChatStore(['isBotTyping']);
   const { setFileIdError } = useFileStore();
   const { uploadToApp } = useUploadStore();
-  const { theme } = useTheme();
 
   const [displayCurrentStatus, setDisplayCurrentStatus] = useState(
     chatLang.fileUploading,
@@ -317,9 +315,8 @@ const SingleFile = ({
       />
       <CardHoverWrapper
         className={cn(
-          'hover:bg-none flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border p-2',
+          'hover:bg-none flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md bg-card-main p-2',
           (disableClickFile || isLoadingApiUrl) && 'pointer-events-none',
-          theme !== 'light' && 'border-stroke-card',
         )}
         onClick={() => {
           if (item.file_type !== 'note') {
@@ -482,7 +479,7 @@ const SingleFile = ({
                 <div className="mt-1 grid grid-cols-2 justify-center gap-2">
                   <Badge
                     variant="secondary"
-                    className="cursor-pointer justify-center bg-message-bar-files py-2 text-xs font-medium text-text-paragraph hover:bg-message-bar-files/70"
+                    className="cursor-pointer justify-center bg-card-hover py-2 text-xs font-medium text-text-paragraph hover:bg-card-hover/70"
                     onClick={(e) => {
                       e.stopPropagation();
 
@@ -494,7 +491,7 @@ const SingleFile = ({
                   <Badge
                     variant="secondary"
                     className={cn(
-                      'cursor-pointer justify-center bg-message-bar-files py-2 text-xs font-medium text-text-paragraph hover:bg-message-bar-files/70',
+                      'cursor-pointer justify-center bg-card-hover py-2 text-xs font-medium text-text-paragraph hover:bg-card-hover/70',
                       (uploadToApp.UploadedFiles.length !== 0 || isBotTyping) &&
                         'pointer-events-none opacity-50',
                     )}

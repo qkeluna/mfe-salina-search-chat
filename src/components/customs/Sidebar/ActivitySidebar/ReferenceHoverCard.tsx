@@ -25,7 +25,7 @@ const ReferenceHoverCard = ({
         <HoverCardTrigger>{children}</HoverCardTrigger>
         <HoverCardPrimitive.Portal>
           <HoverCardContent
-            className="flex flex-col gap-2 p-4 px-2"
+            className="flex flex-col gap-2 border-none bg-popup-menu p-4 px-2"
             align="start"
           >
             <div className="flex flex-col gap-2 px-1">

@@ -66,7 +66,7 @@ const ModelSelection = () => {
 
       <SelectContent
         id="select-model-content-chat"
-        className="max-h-[250px] border-none bg-popup-menu p-2 shadow-inputFieldFocused"
+        className="max-h-[250px] border-none bg-home-field p-2 shadow-inputFieldFocused"
       >
         <SelectGroup className="group">
           <SelectLabel>
@@ -92,7 +92,7 @@ export const ModelItem = ({ item }: { item: ChatModel }) => {
 
   return (
     <SelectItem
-      className="cursor-pointer"
+      className="cursor-pointer focus:bg-hover-source-option"
       id={`homeroute-model-${item.name}`}
       value={item.model}
       key={item.model}

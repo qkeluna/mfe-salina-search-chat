@@ -882,7 +882,7 @@ const BotChat = ({
                                   ),
                                   strong: ({ children, ...props }) => (
                                     <strong
-                                      className="text-default font-semibold"
+                                      className="text-default !font-semibold"
                                       {...props}
                                     >
                                       {children}

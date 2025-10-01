@@ -2726,63 +2726,6 @@ const Chat = () => {
             </motion.div>
           )}
 
-          {/* {activeIcon.includes('viewworknote') && (
-            <AnimatePresence mode="popLayout">
-              {isNotesClicked ? (
-                <ResizablePanel
-                  defaultSize={resizablePanelWidth({
-                    sizeContainer: 'default',
-                  })}
-                  minSize={resizablePanelWidth({ sizeContainer: 'min' })}
-                  maxSize={resizablePanelWidth({ sizeContainer: 'max' })}
-                  order={2}
-                >
-                  <motion.div
-                    className={cn(
-                      'relative right-auto h-full w-full',
-                      (isPortrait || !isDesktopView) && 'absolute right-0 z-10',
-                      isPortrait && 'w-[80%]',
-                    )}
-                    initial={{ opacity: 0, x: '100%' }}
-                    animate={{ opacity: 1, x: '0%' }}
-                    exit={{ opacity: 0, x: '100%' }}
-                    transition={{
-                      duration: 0.5,
-                      type: 'spring',
-                      ease: 'easeOut',
-                      delay: 0,
-                    }}
-                  >
-                    <div className="h-full">
-                      <ViewWorknoteListSidebar chatroomId={currentRoomId} />
-                    </div>
-                  </motion.div>
-                </ResizablePanel>
-              ) : (
-                <motion.div
-                  className={cn(
-                    'relative right-auto h-full w-[500px]',
-                    (isPortrait || !isDesktopView) && 'absolute right-0 z-10',
-                    isPortrait && 'w-[80%]',
-                  )}
-                  initial={{ opacity: 0, x: '100%' }}
-                  animate={{ opacity: 1, x: '0%' }}
-                  exit={{ opacity: 0, x: '100%' }}
-                  transition={{
-                    duration: 0.5,
-                    type: 'spring',
-                    ease: 'easeOut',
-                    delay: 0,
-                  }}
-                >
-                  <div className="h-full">
-                    <ViewWorknoteListSidebar chatroomId={currentRoomId} />
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          )} */}
-
           {activeIcon.includes('notes') && !isInDocumentView && (
             <AnimatePresence mode="popLayout">
               {isNotesClicked ? (

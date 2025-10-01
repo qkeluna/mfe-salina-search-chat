@@ -7,6 +7,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable consistent-return */
 /* eslint-disable array-callback-return */
+import { Button } from '@/components/ui';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useChatStore } from '@/zustand/stores/chatStore';
@@ -63,13 +64,15 @@ const SourcesSidebar = ({ parentClassname }: SourcesSidebarProps) => {
         >
           <div className="flex justify-between px-6 pt-6">
             <h3 className="text-xl font-semibold">Sources</h3>
-            <FiX
-              className="cursor-pointer"
-              size={24}
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<FiX size={24} />}
               onClick={() => {
                 setActiveIcon([]);
                 setSelectedSources([]);
               }}
+              className="flex size-8 items-center justify-center p-0 hover:bg-hover-main hover:text-text-paragraph"
             />
           </div>
 

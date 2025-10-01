@@ -210,7 +210,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
             </div>
             <div>
               <DropdownSort
-                buttonClassName="shadow-none focus-visible:ring-slate-950/0 bg-header-button hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
+                buttonClassName="shadow-none focus-visible:ring-slate-950/0 bg-header-button hover:bg-header-button/75 text-text-paragraph hover:text-text-paragraph"
                 buttonChildClass="flex-row-reverse gap-1"
                 icon={<CaretDownIcon className="ml-auto h-4 w-4 opacity-50" />}
                 name={
@@ -230,7 +230,7 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
                 }
                 innerChildClass="mr-auto block"
                 disabled={!singleFile.hasFiles}
-                buttonClassName="ml-auto w-[6rem] border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-header-button hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
+                buttonClassName="ml-auto w-[6rem] border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-header-button hover:bg-header-button/75 text-text-paragraph hover:text-text-paragraph"
                 name={
                   getActiveSortName({
                     menuItems: myFilesLang.menuItem,

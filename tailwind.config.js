@@ -112,6 +112,7 @@ module.exports = {
           'rgb(var(--color-input-custom-textarea) / <alpha-value>)',
         'nav-main': 'rgb(var(--color-nav-main) / <alpha-value>)',
         'home-card': 'rgb(var(--color-home-card) / <alpha-value>)',
+        'home-field': 'rgb(var(--color-home-field) / <alpha-value>)',
         'message-bar-files':
           'rgb(var(--color-message-bar-files) / <alpha-value>)',
         'message-bar-main':
@@ -167,6 +168,8 @@ module.exports = {
         'hover-main': 'rgb(var(--color-hover-main) / <alpha-value>)',
         'hover-icon': 'rgb(var(--color-hover-icon) / <alpha-value>)',
         'hover-dropdown': 'rgb(var(--color-hover-dropdown) / <alpha-value>)',
+        'hover-home-dropdown':
+          'rgb(var(--color-hover-home-dropdown) / <alpha-value>)',
         'hover-suggested-replies':
           'rgb(var(--color-hover-suggested-replies) / <alpha-value>)',
         'hover-card': 'rgb(var(--color-hover-card) / <alpha-value>)',
@@ -201,6 +204,7 @@ module.exports = {
         inputFieldFocused: `var(--shadow-inputfield-focused)`,
         shareChat: `0px 4px 8px 0px rgba(0, 0, 0, 0.04), 0px 12px 24px 0px rgba(0, 0, 0, 0.03), 0px 20px 40px 0px rgba(0, 0, 0, 0.01)`,
         popupMenu: `0px 4px 20px 0px rgba(0, 0, 0, 0.05), 0px -1px 20px 0px rgba(0, 0, 0, 0.05)`,
+        popUpDefault: `var(--shadow-pop-up-default)`,
       },
 
       screens: {

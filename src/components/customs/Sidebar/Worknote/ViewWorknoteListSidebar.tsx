@@ -12,6 +12,7 @@ import { FileText } from 'lucide-react';
 import { FiX } from 'react-icons/fi';
 import { useSearchParams } from 'react-router-dom';
 import Searchbar from '../../Searchbar/Searchbar';
+import BasicContentSkeleton from '../../Skeletons/BasicContentSkeleton';
 import CardHoverWrapper from '../../Wrappers/CardHoverWrapper';
 
 interface ViewWorknoteListSidebarProps {
@@ -39,11 +40,19 @@ const ViewWorknoteListSidebar = ({
     isEnabled: activeIcon.includes('viewworknote'),
   });
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = searchParams.get('query') || '';
 
   const handleClose = () => {
     setActiveIcon(activeIcon.filter((icon) => icon !== 'viewworknote'));
+    setSearchParams(
+      (prevParams) => {
+        prevParams.delete('query');
+        prevParams.delete('sort');
+        return prevParams;
+      },
+      { replace: true },
+    );
   };
 
   const handleWorknoteSelect = (worknoteId: string) => {
@@ -90,11 +99,10 @@ const ViewWorknoteListSidebar = ({
               <Button
                 variant="ghost"
                 size="sm"
+                icon={<FiX size={24} />}
                 onClick={handleClose}
-                className="flex h-8 w-8 items-center justify-center p-0"
-              >
-                <FiX className="h-4 w-4" />
-              </Button>
+                className="flex h-8 w-8 items-center justify-center p-0 hover:bg-hover-main hover:text-text-paragraph"
+              />
             </div>
           </div>
 
@@ -109,15 +117,12 @@ const ViewWorknoteListSidebar = ({
           <div className="scrollbar flex-1 overflow-y-auto bg-background-main">
             <div className="p-4">
               {isLoading && (
-                <div className="space-y-2">
-                  {Array.from({ length: 5 }).map((_, idx) => (
-                    <div
-                      key={`worknote-skeleton-${idx}`}
-                      className="animate-pulse rounded-lg border border-stroke-card p-3"
-                    >
-                      <div className="mb-2 h-4 w-3/4 rounded bg-gray-300" />
-                      <div className="h-3 w-1/2 rounded bg-gray-300" />
-                    </div>
+                <div className="grid grid-cols-2 gap-4">
+                  {Array.from({ length: 12 }).map((_, index) => (
+                    <BasicContentSkeleton
+                      key={`worknote-item-skeleton-${index}`}
+                      height={100}
+                    />
                   ))}
                 </div>
               )}

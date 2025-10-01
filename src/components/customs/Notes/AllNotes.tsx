@@ -182,7 +182,10 @@ const AllNotes = ({
           )}
         >
           {Array.from({ length: 5 }, (_, index) => (
-            <NotesCardSkeleton key={`skeleton-${index}`} />
+            <NotesCardSkeleton
+              key={`skeleton-${index}`}
+              duration={Math.floor(Math.random() * 5) + 1}
+            />
           ))}
         </div>
       </div>
@@ -245,7 +248,10 @@ const AllNotes = ({
                     )}
                   >
                     {Array.from({ length: 4 }, (_, index) => (
-                      <NotesCardSkeleton key={`skeleton-${index}`} />
+                      <NotesCardSkeleton
+                        key={`skeleton-${index}`}
+                        duration={Math.floor(Math.random() * 4) + 1}
+                      />
                     ))}
                   </div>
                 )}

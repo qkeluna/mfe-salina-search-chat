@@ -90,6 +90,7 @@
     --color-input-custom-textarea: var(--color-neutral-white);
     --color-nav-main: var(--color-background-neutral);
     --color-home-card: var(--color-background-neutral);
+    --color-home-field: var(--color-background-neutral);
     --color-language-dropdown-nav: 231 239 245;
     --color-single-folder: var(--color-lighter-gray);
     --color-code-block: 43 43 43;
@@ -141,6 +142,7 @@
     --color-hover-main: var(--color-background-neutral);
     --color-hover-icon: 235 234 233;
     --color-hover-dropdown: 235 234 233;
+    --color-hover-home-dropdown: 235 234 233;
     --color-hover-suggested-replies: 15 23 43;
     --color-hover-card: var(--color-neutral-white);
     --color-hover-collection-modal: 246 248 252;
@@ -159,6 +161,9 @@
     --shadow-inputfield-focused:
       0px 12px 24px 0px rgba(0, 0, 0, 0.02),
       0px 0px 6px 0px rgba(0, 0, 0, 0.04), 0px 2px 4px 0px rgba(0, 0, 0, 0.06);
+    --shadow-pop-up-default:
+      0px 4px 10px 0px rgba(0, 0, 0, 0.05),
+      0px -1px 10px 0px rgba(0, 0, 0, 0.05);
 
     /* scrollbar */
     --scrollbar-color: rgba(228, 228, 231, 1);
@@ -183,6 +188,7 @@
     --color-input-custom-textarea: 43 42 39;
     --color-nav-main: 32 32 32;
     --color-home-card: 32 32 32; /* 57 57 55 */
+    --color-home-field: 48 50 53;
     --color-language-dropdown-nav: 57 57 55;
     --color-single-folder: 47 47 47;
     --color-code-block: 57 57 55;
@@ -234,6 +240,7 @@
     --color-hover-main: 108 106 96;
     --color-hover-icon: 45 45 45;
     --color-hover-dropdown: 108 106 96;
+    --color-hover-home-dropdown: 38 40 44;
     --color-hover-suggested-replies: 108 106 96;
     --color-hover-card: 44 44 43;
     --color-hover-collection-modal: 45 45 45;

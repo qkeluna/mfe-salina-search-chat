@@ -108,7 +108,7 @@ export const ProfileSidebarItem = () => {
               e.stopPropagation();
               item.onClick?.();
             }}
-            className="hover:bg-hover-home-dropdown cursor-pointer"
+            className="cursor-pointer hover:bg-hover-home-dropdown"
             key={item.key}
           >
             {item.label}
