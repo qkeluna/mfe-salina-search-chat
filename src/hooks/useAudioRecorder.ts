@@ -22,8 +22,10 @@ const headers = {
  */
 export const useAudioRecorder = ({
   onTranscriptionComplete,
+  setIsMicActive,
 }: {
   onTranscriptionComplete?: (text: string) => void;
+  setIsMicActive?: (isActive: boolean) => void;
 } = {}) => {
   // State Management
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(
@@ -39,39 +41,70 @@ export const useAudioRecorder = ({
    * @param audioBlob - The recorded audio blob to transcribe
    */
   const handleTranscription = async (audioBlob: Blob) => {
-    // Upload audio file to AssemblyAI
-    const uploadResponse = await axios.post(`${baseUrl}/upload`, audioBlob, {
-      headers,
-    });
-    const uploadUrl = uploadResponse.data.upload_url;
+    try {
+      // Upload audio file to AssemblyAI
+      const uploadResponse = await axios.post(`${baseUrl}/upload`, audioBlob, {
+        headers,
+      });
+      const uploadUrl = uploadResponse.data.upload_url;
 
-    // Initialize transcription
-    const response = await axios.post(
-      `${baseUrl}/transcript`,
-      { audio_url: uploadUrl },
-      { headers },
-    );
+      // Initialize transcription
+      const response = await axios.post(
+        `${baseUrl}/transcript`,
+        { audio_url: uploadUrl },
+        { headers },
+      );
 
-    // Poll for transcription results
-    const transcriptId = response.data.id;
-    const pollingEndpoint = `${baseUrl}/transcript/${transcriptId}`;
+      // Poll for transcription results
+      const transcriptId = response.data.id;
+      const pollingEndpoint = `${baseUrl}/transcript/${transcriptId}`;
 
-    while (true) {
-      const pollingResponse = await axios.get(pollingEndpoint, { headers });
-      const transcriptionResult = pollingResponse.data;
-
-      if (transcriptionResult.status === 'completed') {
-        setTranscription(transcriptionResult.text);
-
-        if (onTranscriptionComplete) {
-          onTranscriptionComplete(transcriptionResult.text);
+      while (true) {
+        if (isCancelledRef.current) {
+          setIsSTTLoading(false);
+          setIsMicActive?.(false);
+          return;
         }
-        setIsSTTLoading(false);
-        return;
-      } else if (transcriptionResult.status === 'error') {
-        throw new Error(`Transcription failed: ${transcriptionResult.error}`);
+
+        const pollingResponse = await axios.get(pollingEndpoint, { headers });
+        const transcriptionResult = pollingResponse.data;
+
+        if (transcriptionResult.status === 'completed') {
+          setTranscription(transcriptionResult.text);
+
+          if (onTranscriptionComplete) {
+            onTranscriptionComplete(transcriptionResult.text);
+          }
+          setIsSTTLoading(false);
+          setIsMicActive?.(false);
+          return;
+        } else if (transcriptionResult.status === 'error') {
+          throw new Error(`Transcription failed: ${transcriptionResult.error}`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
       }
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+    } catch (error) {
+      isCancelledRef.current = true;
+      setIsSTTLoading(false);
+      setIsAudioRecording(false);
+      setIsMicActive?.(false);
+
+      const errorMessage = axios.isAxiosError(error)
+        ? `Transcription service error: ${error.response?.data?.error || error.message}`
+        : `Transcription failed: ${error instanceof Error ? error.message : 'Unknown error'}`;
+
+      toast({
+        variant: 'destructive',
+        title: 'Transcription Failed',
+        description: errorMessage,
+        duration: 3000,
+      });
+
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+
+      throw error;
     }
   };
 
@@ -115,6 +148,7 @@ export const useAudioRecorder = ({
           await handleTranscription(audioBlob);
         } else {
           setIsSTTLoading(false);
+          setIsMicActive?.(false);
         }
 
         audioChunks = []; // Reset for next recording
@@ -150,6 +184,7 @@ export const useAudioRecorder = ({
       isCancelledRef.current = true;
       mediaRecorder.stop();
       setIsAudioRecording(false);
+      setIsMicActive?.(false);
     }
   };
 

@@ -52,6 +52,7 @@ const MicButton = ({
         voiceTextResponse(text);
       }
     },
+    setIsMicActive,
   });
 
   const { theme } = useTheme();
@@ -67,7 +68,6 @@ const MicButton = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         handleCancelRecord();
-        setIsMicActive?.(false);
       } else if (e.key === 'm' || e.key === 'M') {
         const textareaElement = document.getElementById(
           'query-bar-textarea-chat',
@@ -129,7 +129,6 @@ const MicButton = ({
               }
               onClick={() => {
                 handleCancelRecord();
-                setIsMicActive?.(false);
               }}
             />
           </TooltipWrapper>
@@ -149,7 +148,6 @@ const MicButton = ({
                 width={width}
                 onClick={() => {
                   handleStopRecord();
-                  setIsMicActive?.(false);
                 }}
               />
             </div>

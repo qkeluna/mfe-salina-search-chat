@@ -159,7 +159,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             </div>
           </div>
           <AlertDialog open={isInactiveModalOpen}>
-            <AlertDialogContent className="shadow-inputFocused border-none">
+            <AlertDialogContent className="border-none shadow-inputFocused">
               <AlertDialogHeader>
                 <AlertDialogDescription
                   className={cn(
