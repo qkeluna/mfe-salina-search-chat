@@ -1,43 +1,43 @@
-import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { TiLightbulb } from 'react-icons/ti';
+import { BsChatDots } from 'react-icons/bs';
 
 interface ExplainPopoverProps {
   selectedText: string;
   rect: DOMRect | null;
   onExplain: (text: string) => void;
-  onClose: () => void;
+  onAskSalina: (text: string) => void;
+  isVisible?: boolean;
 }
 
 const ExplainPopover = ({
   selectedText,
   rect,
   onExplain,
-  onClose,
+  onAskSalina,
+  isVisible = true,
 }: ExplainPopoverProps) => {
-  const [isVisible, setIsVisible] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const [storedText, setStoredText] = useState<string>('');
-
-  const handleClose = () => {
-    setIsVisible(false);
-    onClose();
-  };
 
   const handleExplain = () => {
     // Use stored text in case the original selection was cleared
     const textToExplain = storedText || selectedText;
-
     onExplain(textToExplain);
-    handleClose();
+  };
+
+  const handleAskSalina = () => {
+    // Use stored text in case the original selection was cleared
+    const textToAskSalina = storedText || selectedText;
+    onAskSalina(textToAskSalina);
   };
 
   useEffect(() => {
     if (selectedText && rect) {
       // Store the text immediately when we receive it
       setStoredText(selectedText);
-      setIsVisible(true);
 
       // Position the popover at the bottom-left of the selection
       // Use the rect directly since it's already relative to the viewport
@@ -46,8 +46,8 @@ const ExplainPopover = ({
       let left = rectLeft; // Align with left edge of selection
 
       // Boundary checking to ensure popover stays within viewport
-      const popoverWidth = 100; // Approximate width of the button
-      const popoverHeight = 32; // Approximate height of the button
+      const popoverWidth = 220; // Approximate width for two buttons
+      const popoverHeight = 32; // Approximate height of the buttons
 
       // Prevent going off the left edge
       if (left < 8) {
@@ -65,22 +65,16 @@ const ExplainPopover = ({
       }
 
       const newPosition = { top, left };
-
       setPosition(newPosition);
-    } else if (!selectedText && !rect && isVisible) {
-      // Keep visible even if selection is cleared, but only if we have stored text
-      if (!storedText) {
-        setIsVisible(false);
-      }
     }
-  }, [selectedText, rect, isVisible, storedText]);
+  }, [selectedText, rect]);
 
   // Allow rendering if we have stored text, even if original selection is cleared
   if ((!selectedText && !storedText) || !rect || !isVisible) {
     return null;
   }
 
-  return (
+  const popoverContent = (
     <div
       className="pointer-events-auto fixed z-[60]"
       style={{
@@ -88,37 +82,60 @@ const ExplainPopover = ({
         left: position.left,
       }}
     >
-      <Button
-        variant="default"
-        size="sm"
-        className={cn(
-          'h-8 px-3 text-sm font-medium',
-          'duration-200 animate-in',
-          'bg-background-main text-text-paragraph hover:bg-hover-main',
-          'border border-stroke-card shadow-lg',
-          'flex items-center justify-center gap-1 leading-4',
-        )}
-        onMouseDown={(e) => {
-          // Prevent the mouse down from clearing the selection
-          e.preventDefault();
-          e.stopPropagation();
-        }}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          handleExplain();
-        }}
-      >
-        <TiLightbulb
-          className="h-4 w-4"
-          style={{ display: 'inline-block', verticalAlign: 'middle' }}
-        />
-        <span style={{ verticalAlign: 'middle' }} className="mx-2">
-          Explain
-        </span>
-      </Button>
+      <div className="inline-flex overflow-hidden rounded-lg border border-stroke-card bg-background-main shadow-lg">
+        {/* Ask Salina Button - positioned on the left */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleAskSalina();
+          }}
+          onMouseDown={(e) => {
+            // Prevent the mouse down from clearing the selection
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+          className={cn(
+            'flex items-center gap-1.5 px-3 py-2 text-text-paragraph transition-colors duration-200',
+            'whitespace-nowrap border-stroke-card text-sm font-medium',
+            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950',
+            'hover:bg-hover-main',
+          )}
+        >
+          <TiLightbulb className="h-4 w-4" />
+          <span className="text-sm font-medium">Ask Salina</span>
+        </button>
+
+        {/* Explain Button - positioned on the right */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleExplain();
+          }}
+          onMouseDown={(e) => {
+            // Prevent the mouse down from clearing the selection
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+          className={cn(
+            'flex items-center gap-1.5 px-3 py-2 text-text-paragraph transition-colors duration-200',
+            'whitespace-nowrap text-sm font-medium',
+            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950',
+            'hover:bg-hover-main',
+          )}
+        >
+          <BsChatDots className="h-4 w-4" />
+          <span className="text-sm font-medium">Explain</span>
+        </button>
+      </div>
     </div>
   );
+
+  // Use portal to render directly to document body to bypass any container restrictions
+  return createPortal(popoverContent, document.body);
 };
 
 export default ExplainPopover;

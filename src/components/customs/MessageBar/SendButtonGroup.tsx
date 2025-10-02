@@ -40,6 +40,7 @@ interface Props {
   setMediaRecorder: (mediaRecorder: MediaRecorder | null) => void;
   chatroomData?: any;
   handleSetUserMessageFromMic?: (message: string) => void;
+  hideIcons?: boolean;
 }
 
 const SendButtonGroup = ({
@@ -57,6 +58,7 @@ const SendButtonGroup = ({
   setMediaRecorder,
   chatroomData,
   handleSetUserMessageFromMic,
+  hideIcons = false,
 }: Props) => {
   // Stores
   const { selectedAgent, setSelectedAgent } = useChatroomStore();
@@ -160,7 +162,7 @@ const SendButtonGroup = ({
   return (
     <div id="send-button-group-chat" className="flex items-center">
       <AnimatePresence mode="wait">
-        {currentProject && isExpanded && !isMicActive && (
+        {currentProject && isExpanded && !isMicActive && !hideIcons && (
           <motion.div
             initial={{ opacity: 0, scale: 0.95, x: 10 }}
             animate={{ opacity: 1, scale: 1, x: 0 }}
@@ -179,7 +181,7 @@ const SendButtonGroup = ({
         )}
       </AnimatePresence>
 
-      {selectedAgent && isExpanded && !isMicActive && (
+      {selectedAgent && isExpanded && !isMicActive && !hideIcons && (
         <Button
           id="clear-agents-button-chatroom"
           variant="outline"
@@ -194,7 +196,7 @@ const SendButtonGroup = ({
 
       {/* Chat Model Selection */}
       <AnimatePresence mode="wait">
-        {(isExpanded || isInProjectRoute) && !isMicActive && (
+        {(isExpanded || isInProjectRoute) && !isMicActive && !hideIcons && (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -210,7 +212,7 @@ const SendButtonGroup = ({
         )}
       </AnimatePresence>
 
-      {!isInProjectRoute && !isMicActive && (
+      {!isInProjectRoute && !isMicActive && !hideIcons && (
         <TooltipWrapper content="Clear Context" side="top">
           <Button
             data-testid="context-clear-button-chatroom"

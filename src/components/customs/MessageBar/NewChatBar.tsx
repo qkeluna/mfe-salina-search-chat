@@ -18,6 +18,8 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { PiArrowBendDownRightDuotone } from 'react-icons/pi';
+import Icon from '@/assets/icons/Icon';
 import SendButtonGroup from './SendButtonGroup';
 import SourceButtonGroup from './SourceButtonGroup';
 
@@ -71,11 +73,15 @@ const NewChatBar = ({
     isDoneGeneratingActivity,
     isMessageBarFocused,
     setIsMessageBarFocused,
+    selectedText,
+    setSelectedText,
   } = useChatStore([
     'defaultQuery',
     'isDoneGeneratingActivity',
     'isMessageBarFocused',
     'setIsMessageBarFocused',
+    'selectedText',
+    'setSelectedText',
   ]);
 
   const {
@@ -98,6 +104,11 @@ const NewChatBar = ({
     null,
   );
 
+  // Check if we have selected text to show
+  const hasSelectedText = Boolean(
+    selectedText && selectedText.trim().length > 0,
+  );
+
   const autoResizeTextarea = () => {
     if (textareaRef.current) {
       if (userQuery.trim() === '') {
@@ -117,13 +128,25 @@ const NewChatBar = ({
     if (isDoneGeneratingActivity || disableMessageBar) return;
 
     if (userQuery.trim()) {
+      // Create the final message with selected text context if available
+      let finalMessage = userQuery;
+      if (hasSelectedText) {
+        // Clean the selected text by removing excessive whitespace
+        const cleanedSelectedText = selectedText
+          .replace(/\s+/g, ' ') // Replace multiple whitespace characters with single space
+          .trim(); // Remove leading/trailing whitespace
+
+        // Format with blockquote (vertical line) similar to Explain functionality
+        finalMessage = `${userQuery}\n\n> ${cleanedSelectedText}`;
+      }
+
       setUserQuery(userQuery);
 
       if (messages && messages.length === 1 && messages[0].id === '0') {
         setMessages([
           {
             id: '0',
-            message: userQuery,
+            message: finalMessage,
             type: 'user',
             feedback: null,
             file:
@@ -143,7 +166,7 @@ const NewChatBar = ({
           ...prev,
           {
             id: prev.length.toString(),
-            message: userQuery,
+            message: finalMessage,
             type: 'user',
             feedback: null,
             file:
@@ -165,12 +188,14 @@ const NewChatBar = ({
         chat_room_id: (currentRoomId as string) || activeChatroomId!,
         isGenerateImage:
           (useImageGenerator as boolean) || (generateImage as boolean),
-        message: userQuery,
+        message: finalMessage,
         is_suggest_reply: isSuggestReply,
+        keepSidebarOpen: hasSelectedText, // Keep WorknoteEditor open when using Ask Salina
       });
     }
 
     setUserQuery('');
+    setSelectedText(''); // Clear selected text after sending
     setIsMessageBarFocused(false);
 
     if (textareaRef.current) {
@@ -198,7 +223,10 @@ const NewChatBar = ({
   };
 
   const handleFocus = () => {
-    setIsMessageBarFocused(true);
+    // Don't expand when selected text is present
+    if (!hasSelectedText) {
+      setIsMessageBarFocused(true);
+    }
   };
 
   const handleBlur = () => {
@@ -208,6 +236,10 @@ const NewChatBar = ({
         setIsMessageBarFocused(false);
       }
     }, 150);
+  };
+
+  const handleClearSelectedText = () => {
+    setSelectedText('');
   };
 
   // Handle outside clicks to close the chatbar
@@ -282,7 +314,7 @@ const NewChatBar = ({
 
   return (
     <motion.div
-      onClick={handleFocus}
+      onClick={hasSelectedText ? undefined : handleFocus}
       ref={containerRef}
       initial={{ opacity: 0, y: 10 }}
       animate={{
@@ -303,12 +335,40 @@ const NewChatBar = ({
       <div
         className={cn(
           'h-full p-4 transition-all duration-300 ease-in-out',
-          isMessageBarFocused && 'mb-[2rem] space-y-4',
+          isMessageBarFocused && !hasSelectedText && 'mb-[2rem] space-y-4',
+          hasSelectedText && 'space-y-3',
         )}
       >
+        {/* Selected Text Display */}
+        <AnimatePresence>
+          {hasSelectedText && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+              className="mb-6 rounded-xl bg-stroke-main p-3"
+            >
+              <div className="grid grid-cols-[auto_1fr_auto] items-start gap-3">
+                <PiArrowBendDownRightDuotone className="mt-0.5 h-4 w-4 text-text-paragraph" />
+                <p className="line-clamp-3 text-sm leading-relaxed text-text-paragraph">
+                  {selectedText}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleClearSelectedText}
+                  className="hover:text-text-secondary text-text-paragraph transition-colors"
+                >
+                  <Icon.Close className="h-4 w-4" />
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <div
           className="relative flex h-full w-full flex-1 flex-col justify-between"
-          onClick={handleFocus}
+          onClick={hasSelectedText ? undefined : handleFocus}
         >
           <div className="flex items-center justify-between">
             <textarea
@@ -320,11 +380,15 @@ const NewChatBar = ({
               onKeyDown={handleKeyDown}
               onFocus={handleFocus}
               onBlur={handleBlur}
-              placeholder={homeLang.placeholders.searchBar}
+              placeholder={
+                hasSelectedText
+                  ? 'Ask a question about the selected text...'
+                  : homeLang.placeholders.searchBar
+              }
               rows={1}
               className={cn(
                 'scrollbar flex min-h-0 w-full resize-none items-center justify-between overflow-x-hidden rounded-md border-0 bg-transparent text-sm leading-[1.5] text-text-paragraph placeholder-placeholder-dark focus:outline-none focus:ring-0 focus:ring-offset-0',
-                isMessageBarFocused && 'min-h-[3rem]',
+                isMessageBarFocused && !hasSelectedText && 'min-h-[3rem]',
                 isMicActive && 'pointer-events-none opacity-50',
               )}
             />
@@ -335,11 +399,11 @@ const NewChatBar = ({
       <div
         className={cn(
           'absolute bottom-0 right-0 flex h-[2.1rem] w-fit translate-y-[-30%] items-center justify-between px-4',
-          isMessageBarFocused && 'w-full',
+          isMessageBarFocused && !hasSelectedText && 'w-full',
         )}
       >
         <AnimatePresence>
-          {isMessageBarFocused && (
+          {isMessageBarFocused && !hasSelectedText && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{
@@ -378,7 +442,7 @@ const NewChatBar = ({
             handleSend={handleSend}
             query={userQuery}
             fileList={fileList}
-            isExpanded={isMessageBarFocused}
+            isExpanded={isMessageBarFocused && !hasSelectedText}
             disableMessageBar={disableMessageBar ?? false}
             id={id}
             refetch={refetch}
@@ -390,6 +454,7 @@ const NewChatBar = ({
             handleSetUserMessageFromMic={(message) => {
               setUserMessageFromMicFn(message);
             }}
+            hideIcons={hasSelectedText}
           />
         </div>
       </div>

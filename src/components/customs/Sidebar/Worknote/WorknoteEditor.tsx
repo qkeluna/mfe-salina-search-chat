@@ -3,7 +3,10 @@
 import { useWorknote } from '@/hooks/useWorknote';
 import '@/styles/BlockNoteEditorStyles.css';
 
+import { toast } from '@/components/ui/use-toast';
 import { useWorknoteEditStore } from '@/zustand/stores/worknoteEdit';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useChatStore } from '@/zustand/stores/chatStore';
 import '@blocknote/core/style.css';
 import { BlockNoteView } from '@blocknote/mantine';
 import '@blocknote/mantine/style.css';
@@ -17,6 +20,9 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useTextSelection } from '@/hooks/useTextSelection';
+import ExplainPopover from '../../TextSelection/ExplainPopover';
 
 interface WorkNoteEditorProps {
   worknoteId: string;
@@ -32,6 +38,7 @@ export interface WorkNoteEditorRef {
 const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
   ({ worknoteId, editable, isGenerating = false }, ref) => {
     const containerRef = useRef<HTMLDivElement>(null);
+    const blockNoteContainerRef = useRef<HTMLDivElement>(null);
     const [padding, setPadding] = useState(200);
     const [isInitialLoading, setIsInitialLoading] = useState(true);
 
@@ -48,7 +55,109 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
     // 🚀 NEW: Fetch worknote data to check for document blocks
     const { data: worknoteData } = useWorknote(worknoteId, !!worknoteId);
 
+    // 🚀 Hooks for explain functionality
+    const { setQuery } = useChatroomStore();
+    const location = useLocation();
+
+    // Import chat store for Ask Salina functionality
+    const { setSelectedText } = useChatStore(['setSelectedText']);
+
     const editor = useCreateBlockNote();
+
+    // 🚀 Text selection functionality - only active when not in edit mode
+    const { selection, clearSelection, isSelecting } = useTextSelection(
+      !editable ? blockNoteContainerRef : undefined,
+    );
+
+    // 🚀 Handle text selection explain functionality
+    const handleExplainSelection = useCallback(
+      (selectedText: string) => {
+        // Validate we have content
+        if (!selectedText || selectedText.trim().length === 0) {
+          toast({
+            variant: 'destructive',
+            title: 'No Text Selected',
+            description: 'Please select some text to explain.',
+            duration: 3000,
+          });
+          return;
+        }
+
+        // Clean the selected text by removing excessive whitespace and line breaks
+        const cleanedText = selectedText
+          .replace(/\s+/g, ' ') // Replace multiple whitespace characters with single space
+          .trim(); // Remove leading/trailing whitespace
+
+        // Create explanation query with blockquote formatting (vertical line)
+        const explainQuery = `Please explain this text:\n\n> ${cleanedText}`;
+
+        // Set the query in the chatroom store
+        setQuery(explainQuery);
+
+        // Instead of navigating, trigger auto-send by updating URL params without navigation
+        const searchParams = new URLSearchParams(location.search);
+
+        // Try multiple parameter names to match Chat component logic
+        const fileId = searchParams.get('fileId') || searchParams.get('fileID');
+        const rid = searchParams.get('rid') || searchParams.get('roomId');
+
+        // For worknotes, we may not need fileId - just check if we have a chat room
+        if (rid) {
+          // Add autoSend parameter to current URL without navigation
+          const currentUrl = new URL(window.location.href);
+          currentUrl.searchParams.set('autoSend', 'true');
+
+          // Update URL without triggering navigation/reload
+          window.history.replaceState({}, '', currentUrl.toString());
+
+          // Manually trigger a custom event to notify the Chat component
+          const autoSendEvent = new CustomEvent('triggerAutoSend', {
+            detail: {
+              query: explainQuery,
+              fileId: fileId || null, // Include fileId if available, but don't require it
+              rid,
+              keepSidebarOpen: true,
+            },
+          });
+          window.dispatchEvent(autoSendEvent);
+        } else {
+          // Fallback: Even without URL params, the query is already set in the store
+          // The user can manually click send if auto-send doesn't work
+        }
+
+        // Clear the selection after sending
+        clearSelection();
+      },
+      [setQuery, location.search, clearSelection],
+    );
+
+    // 🚀 Handle Ask Salina functionality
+    const handleAskSalinaSelection = useCallback(
+      (selectedText: string) => {
+        // Validate we have content
+        if (!selectedText || selectedText.trim().length === 0) {
+          toast({
+            variant: 'destructive',
+            title: 'No Text Selected',
+            description: 'Please select some text to ask Salina about.',
+            duration: 3000,
+          });
+          return;
+        }
+
+        // Clean the selected text by removing excessive whitespace and line breaks
+        const cleanedText = selectedText
+          .replace(/\s+/g, ' ') // Replace multiple whitespace characters with single space
+          .trim(); // Remove leading/trailing whitespace
+
+        // Set the selected text in the chat store for NewChatBar to display
+        setSelectedText(cleanedText);
+
+        // Clear the selection after setting the text
+        clearSelection();
+      },
+      [setSelectedText, clearSelection],
+    );
 
     // 🚀 Document block processing functions
     const processDocumentBlocks = useCallback((content: string): string => {
@@ -115,7 +224,6 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
             }
           }, 50);
         } catch (error) {
-          // console.error('Error loading content:', error);
           editor.replaceBlocks(editor.document, []);
           lastLoadedContent.current = '';
           lastLoadedVersionNumber.current = currentVersionNumber;
@@ -212,7 +320,7 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
         lastLoadedContent.current = markdown;
         debouncedSetContent(worknoteId, markdown);
       } catch (error) {
-        // console.error('Error converting editor content to markdown:', error);
+        // Error converting editor content to markdown
       }
     }, [editable, editor, worknoteId, debouncedSetContent]);
 
@@ -302,37 +410,57 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
     const shouldShowBlockNote = hasInitialized.current;
 
     return (
-      <div
-        key={worknoteId} // ✅ force remount on worknoteId change
-        ref={containerRef}
-        className="relative flex h-full w-full justify-center overflow-auto bg-transparent py-[50px] transition-colors duration-500 ease-in-out"
-      >
+      <>
         <div
-          className="pointer-events-none absolute inset-0 transition-opacity duration-500 ease-in-out"
-          style={{
-            backgroundColor: editable
-              ? `rgba(var(--color-background-worknote-edit-mode), 1)`
-              : 'transparent',
-            opacity: editable ? 1 : 0,
-          }}
-        />
-
-        <div
-          className="relative w-full max-w-4xl"
-          style={{ paddingLeft: padding, paddingRight: padding }}
+          key={worknoteId} // ✅ force remount on worknoteId change
+          ref={containerRef}
+          className="relative flex h-full w-full justify-center overflow-auto bg-transparent py-[50px] transition-colors duration-500 ease-in-out"
         >
-          {/* BlockNote editor */}
-          {shouldShowBlockNote && (
-            <BlockNoteView
-              editor={editor}
-              onChange={handleChange}
-              theme={theme}
-              editable={editable}
-              className="h-full w-full !bg-transparent"
-            />
-          )}
+          <div
+            className="pointer-events-none absolute inset-0 transition-opacity duration-500 ease-in-out"
+            style={{
+              backgroundColor: editable
+                ? `rgba(var(--color-background-worknote-edit-mode), 1)`
+                : 'transparent',
+              opacity: editable ? 1 : 0,
+            }}
+          />
+
+          <div
+            className="relative w-full max-w-4xl"
+            style={{ paddingLeft: padding, paddingRight: padding }}
+            ref={blockNoteContainerRef}
+            data-selection-container
+          >
+            {/* BlockNote editor */}
+            {shouldShowBlockNote && (
+              <BlockNoteView
+                editor={editor}
+                onChange={handleChange}
+                theme={theme}
+                editable={editable}
+                className="h-full w-full !bg-transparent"
+              />
+            )}
+          </div>
         </div>
-      </div>
+
+        {/* Text Selection Explain Popover - Rendered outside main container to avoid positioning issues */}
+        {(() => {
+          const shouldShowPopover = !editable && selection && !isSelecting;
+
+          return (
+            shouldShowPopover && (
+              <ExplainPopover
+                selectedText={selection.selectedText}
+                rect={selection.rect}
+                onExplain={handleExplainSelection}
+                onAskSalina={handleAskSalinaSelection}
+              />
+            )
+          );
+        })()}
+      </>
     );
   },
 );

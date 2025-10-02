@@ -4,6 +4,7 @@ interface TextSelectionData {
   selectedText: string;
   range: Range | null;
   rect: DOMRect | null;
+  containerElement: Element | null;
 }
 
 interface UseTextSelectionReturn {
@@ -75,10 +76,21 @@ export const useTextSelection = (
     selectionTimeoutRef.current = setTimeout(() => {
       const rect = range.getBoundingClientRect();
 
+      // Find the container element that supports text selection
+      const container = range.commonAncestorContainer;
+      const targetContainer =
+        (container.nodeType === Node.TEXT_NODE
+          ? container.parentElement
+          : (container as Element)
+        )?.closest('[data-selection-container]') ||
+        containerRef?.current ||
+        null;
+
       setSelection({
         selectedText,
         range,
         rect,
+        containerElement: targetContainer,
       });
       setIsSelecting(false);
     }, 300); // Wait 300ms after selection change to show popover

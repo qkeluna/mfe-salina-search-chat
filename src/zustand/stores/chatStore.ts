@@ -103,6 +103,9 @@ export interface ChatStore {
 
   selectedSources: SelectedSourcesProps[];
   setSelectedSources: (value: SelectedSourcesProps[]) => void;
+
+  selectedText: string;
+  setSelectedText: (value: string) => void;
 }
 
 const chatStore = create<ChatStore>()((set) => {
@@ -209,6 +212,9 @@ const chatStore = create<ChatStore>()((set) => {
     selectedSources: [],
     setSelectedSources: (value: SelectedSourcesProps[]) =>
       set({ selectedSources: value }),
+
+    selectedText: '',
+    setSelectedText: (value: string) => set({ selectedText: value }),
   };
 });
 
