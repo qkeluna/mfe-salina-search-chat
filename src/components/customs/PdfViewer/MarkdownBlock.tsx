@@ -51,6 +51,8 @@ const MarkdownBlock = ({
 
   const [isEditing, setIsEditing] = useState(false);
   const [, setEditInfo] = useState(paragraph);
+  const [originalEditorMarkdown, setOriginalEditorMarkdown] =
+    useState<string>('');
 
   const clickedAddButton = useRef(false);
   const clickedDragHandleButton = useRef(false);
@@ -76,12 +78,14 @@ const MarkdownBlock = ({
   const handleSubmit = async (markdown: string) => {
     setIsEditing(false);
 
-    const [row, col] = getIndices(paragraphID);
-    const markdownSegment = paragraphArray.current.get(row)![col];
-
-    if (markdownSegment.trim() === markdown.trim()) {
+    if (originalEditorMarkdown.trim() === markdown.trim()) {
       return;
     }
+
+    const [row, col] = getIndices(paragraphID);
+    const markdownSegment = paragraphArray.current.get(row)![col];
+    // console.log('markdownSegment', markdownSegment);
+    // console.log('markdown', markdown);
 
     if (markdownSegment) {
       const chunkEditText = markdown
@@ -187,6 +191,8 @@ const MarkdownBlock = ({
 
     async function loadInitialHTML() {
       setIsLoading(true);
+      setOriginalEditorMarkdown('');
+
       try {
         const raw = paragraph.replace('-----', '').trim();
 
@@ -267,6 +273,21 @@ const MarkdownBlock = ({
     isMarkdownLoading,
     activePdfTab,
   ]);
+
+  // store the original markdown of the editor
+  useEffect(() => {
+    if (isEditorReady && !originalEditorMarkdown) {
+      const parseEditor = async () => {
+        try {
+          const markdown = await editor.blocksToMarkdownLossy(editor.document);
+          setOriginalEditorMarkdown(markdown);
+        } catch (error) {
+          console.warn('Failed to parse editor:', error);
+        }
+      };
+      parseEditor();
+    }
+  }, [isEditorReady, originalEditorMarkdown, editor]);
 
   // handle saving of markdown block when clicking outside of the editor
   useEffect(() => {
