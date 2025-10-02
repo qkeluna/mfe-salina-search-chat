@@ -289,7 +289,7 @@ const SingleFile = (props: Props) => {
       }
 
       return (
-        <div className="flex h-[10rem] items-center justify-center bg-card-main px-5">
+        <div className="flex h-[10rem] items-center justify-center bg-card-main px-5 text-text-paragraph">
           <FileProgress
             fileType={file_type!}
             displayCurrentStatus={displayCurrentStatus}

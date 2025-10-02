@@ -81,7 +81,10 @@ const CreateProjectModal = () => {
         toast({
           variant: 'destructive',
           title: toastLang.error,
-          description: error.response?.data.message || errorLang.tryAgain,
+          description:
+            error.response?.data.message ||
+            error.response?.data.server_response ||
+            errorLang.tryAgain,
           duration: 3000,
         });
       },

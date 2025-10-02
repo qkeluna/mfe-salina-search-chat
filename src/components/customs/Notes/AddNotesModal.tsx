@@ -29,7 +29,7 @@ const AddNotesModal = () => {
   //   // { id: 'upload', label: 'Upload' },
   // ];
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const activeSort = searchParams.get('sort');
   const folderId = searchParams.get('fid');
   const searchQuery = searchParams.get('query');
@@ -119,14 +119,6 @@ const AddNotesModal = () => {
     );
   };
 
-  // const getTabIndex = () => tabs.findIndex((tab) => tab.id === activeTab);
-
-  // useEffect(() => {
-  //   // get the width of each tab
-  //   const widths = tabRefs.current.map((tab) => tab?.offsetWidth || 0);
-  //   setTabWidths(widths);
-  // }, [tabs]);
-
   return (
     <div className="max-h-[85vh] w-full">
       <div className="sticky top-0 z-50 mt-[-24px] space-y-6 rounded bg-header-card pb-3 pt-3 text-text-paragraph">
@@ -158,53 +150,52 @@ const AddNotesModal = () => {
               variant="ghost"
               size="sm"
               className="flex h-8 w-8 items-center justify-center p-0 hover:bg-transparent hover:text-text-paragraph"
-              onClick={() => setOpenNotesModal(false)}
+              onClick={() => {
+                setOpenNotesModal(false);
+                setSearchParams(
+                  (prevParams) => {
+                    prevParams.delete('fid');
+                    return prevParams;
+                  },
+                  { replace: true },
+                );
+              }}
             >
               <Icon.Close className="h-4 w-4" />
             </Button>
           </div>
           <br />
         </div>
-
-        {/* Tabs */}
-        {/* <div className="relative border-b border-stroke-card px-8">
-          <div className="flex gap-8 pt-2">
-            {tabs.map((tab, index) => (
-              <button
-                key={tab.id}
-                ref={(el) => {
-                  tabRefs.current[index] = el;
-                }}
-                className={`cursor-pointer px-2 pb-2 text-sm ${
-                  activeTab === tab.id ? 'text-primary-500' : ''
-                }`}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {tabWidths.length > 0 && (
-            <motion.div
-              className="absolute bottom-0 left-4 mx-4 h-0.5 bg-primary-500"
-              initial={{ width: tabWidths[getTabIndex()], x: 0 }}
-              animate={{
-                width: tabWidths[getTabIndex()],
-                x: tabWidths
-                  .slice(0, getTabIndex())
-                  .reduce((a, b) => a + b + 32, 0), // Add gap-8 (32px) to the calculation
-              }}
-              transition={{ duration: 0.3 }}
-            />
-          )}
-        </div> */}
       </div>
 
       {/* Folders */}
       <div className="scrollbar mt-4 h-[55vh] overflow-scroll overflow-x-hidden px-8">
-        {folder && folder.hasFolders && (
+        {folder && folder.hasFolders && !folderId && (
           <p className="mb-4 font-medium text-text-paragraph">Folders</p>
+        )}
+
+        {folderId && (
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              icon={<Icon.Back className="size-4" />}
+              id="notes-modal-back-button"
+              className="-ml-[14px] text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+              size="sm"
+              onClick={() => {
+                setSearchParams(
+                  (prevParams) => {
+                    prevParams.delete('fid');
+                    return prevParams;
+                  },
+                  { replace: true },
+                );
+              }}
+            />
+            <p className="max-w-[20rem] cursor-default truncate text-lg font-semibold text-text-paragraph">
+              {folder.folderName}
+            </p>
+          </div>
         )}
 
         {!folderId && <AllFolders folderType="notes" isModal />}
@@ -216,7 +207,7 @@ const AddNotesModal = () => {
       </div>
 
       {selectedNotesForProject.length > 0 && (
-        <div className="fixed bottom-0 flex w-full justify-between bg-header-card px-8 py-4 text-text-paragraph">
+        <div className="fixed bottom-[-1px] z-[999] flex w-full justify-between bg-header-card px-8 py-4 text-text-paragraph">
           <div className="flex items-center gap-2 font-semibold">
             <button onClick={() => setSelectedNotesForProject([])}>
               <Icon.Close className="size-4" />

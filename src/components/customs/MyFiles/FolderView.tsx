@@ -6,7 +6,6 @@ import { GetFilesPayload } from '@/lib/typings/IFile';
 import { cn } from '@/lib/utils';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useFolderStore } from '@/zustand/stores/folderStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { useEffect, useMemo } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -14,15 +13,14 @@ import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useParams, useSearchParams } from 'react-router-dom';
 import FilesLoader from '../AnimatedLoader/FilesLoader';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
-import SingleFile from './SingleFile';
 import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
+import SingleFile from './SingleFile';
 
 const FolderView = () => {
-  const { modalConfig } = useMainStore(['modalConfig']);
   const { getFolders } = useFolderService();
   const { folderIdPath } = useParams();
-  const { setFolder, folder } = useFolderStore();
-  const { setSingleFile, singleFile, isListLayout } = useFileStore();
+  const { setFolder } = useFolderStore();
+  const { setSingleFile, isListLayout } = useFileStore();
   const { addMyFilesModalOpen } = useMyFilesStore();
   const { getInifiniteFiles } = useFileServices();
   const [searchParams] = useSearchParams();
@@ -61,13 +59,13 @@ const FolderView = () => {
   } = getInifiniteFiles({
     keyName: 'single_folder_files',
     payload: {
-      folder_id: foldersData?.data[0]._id,
       page: 1,
       limit: 10,
       sort: activeSort || 'date-created-desc',
       platform: 'unified',
       file_name: fileNameSort!,
       file_type: fileTypeSort!,
+      ...(fid && { folder_id: fid }),
     },
     isEnabled: !!foldersData?.data[0]._id,
     staleTime: 0,
@@ -113,15 +111,6 @@ const FolderView = () => {
     setSingleFile({ hasFiles: false });
   }, [getFilesData]);
 
-  useEffect(() => {
-    setFolder({ folderName: foldersData?.data[0].folder_name! });
-  }, [
-    modalConfig.modalOpen,
-    foldersData,
-    singleFile.isOpenModal,
-    folder.isOpenModal,
-  ]);
-
   if (getFilesLoading || (isRefecthingFiles && !isFetchingNextPage)) {
     if (isListLayout) {
       return (
@@ -157,7 +146,7 @@ const FolderView = () => {
 
   if (!getFilesData?.length && !isFolderDataLoading) {
     return (
-      <div className="ltter flex h-[10rem] items-center justify-center bg-red-600/0 text-[1.1rem]">
+      <div className="flex h-[10rem] items-center justify-center text-[1.1rem] text-text-paragraph">
         Empty Folder
       </div>
     );

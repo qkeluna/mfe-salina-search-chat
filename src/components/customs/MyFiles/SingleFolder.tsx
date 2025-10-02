@@ -26,9 +26,9 @@ const SingleFolder = ({
   const { addMyFilesModalOpen } = useMyFilesStore();
 
   const handleViewFolder = () => {
-    setFolder({ folderName: '' });
+    setFolder({ folderName: folder_name });
+
     if (folder_type === 'notes' || folderType === 'notes') {
-      // navigate(`${pathname}/folders/${_id}`);
       setSearchParams(
         (prev) => {
           prev.set('fid', _id);
@@ -50,6 +50,7 @@ const SingleFolder = ({
       )}
       onClick={() => {
         if (addMyFilesModalOpen) {
+          setFolder({ folderName: folder_name });
           setSearchParams(
             (prev) => {
               prev.set('fid', _id);

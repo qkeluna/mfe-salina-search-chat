@@ -1,10 +1,10 @@
 /* eslint-disable consistent-return */
-import { cn } from '@/lib/utils';
-import { ClockIcon } from '@radix-ui/react-icons';
-import { CSSPlugin } from 'gsap';
 import { gsap } from 'gsap/all';
+import { CSSPlugin } from 'gsap';
 import { useEffect, useRef, useState } from 'react';
+import { cn } from '@/lib/utils';
 import { useStopwatch } from 'react-timer-hook';
+import { ClockIcon } from '@radix-ui/react-icons';
 
 interface Props {
   className?: string;
@@ -97,7 +97,7 @@ const ProgressBar = ({
         <div
           data-progress={progress}
           className={cn(
-            `h-2 w-full flex-auto rounded-lg border border-[#32D291] bg-gray-500`,
+            `border-progressbar-bg bg-progressbar-bg h-2 w-full flex-auto rounded-lg border`,
             className,
           )}
         >
@@ -122,20 +122,28 @@ const ProgressBar = ({
           </p>
         )}
       </div>
-      {timer && (
-        <div className="flex items-center gap-1">
-          <ClockIcon />
-          <p className="text-main text-xs">
-            {minutes.toString().padStart(2, '0')}:
-            {seconds.toString().padStart(2, '0')}
+      <div className="flex items-center gap-1">
+        {timer && (
+          <div className="flex items-center gap-1">
+            <ClockIcon />
+            <p className="text-main text-xs tabular-nums">
+              {minutes.toString().padStart(2, '0')}:
+              {seconds.toString().padStart(2, '0')}
+            </p>
+          </div>
+        )}
+        {uploadStatus && (
+          <p
+            className={cn(
+              'text-main truncate text-xs',
+              errorStatus && 'text-red-500',
+            )}
+            title={errorStatus || uploadStatus}
+          >
+            - {errorStatus || uploadStatus}
           </p>
-        </div>
-      )}
-      {uploadStatus && (
-        <p className={cn('text-main text-xs', errorStatus && 'text-red-500')}>
-          - {errorStatus || uploadStatus}
-        </p>
-      )}
+        )}
+      </div>
     </div>
   );
 };
