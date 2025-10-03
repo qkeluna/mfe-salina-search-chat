@@ -18,7 +18,7 @@ import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { computeDelay } from '@/lib/utils';
+import { slideUpDelay } from '@/lib/animations';
 
 const ProjectsDashboard = () => {
   const { setIsCreateProjectModalOpen } = useProjectStore([
@@ -104,18 +104,7 @@ const ProjectsDashboard = () => {
                   key={`project-card-key-${item.id}`}
                   style={{ verticalAlign: 'bottom' }}
                 >
-                  <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{
-                      opacity: 1,
-                      y: 0,
-                      transition: {
-                        delay: computeDelay(idx),
-                        duration: 0.42,
-                        ease: 'easeOut',
-                      },
-                    }}
-                  >
+                  <motion.div {...slideUpDelay(idx)}>
                     <ProjectCard project={item} />
                   </motion.div>
                 </CardHoverWrapper>

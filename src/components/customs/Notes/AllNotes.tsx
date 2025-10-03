@@ -21,12 +21,14 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
+import { fadeRight, slideUpDelay } from '@/lib/animations';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   useLocation,
   useNavigate,
@@ -163,46 +165,49 @@ const AllNotes = ({
     return (
       <div className="h-full">
         {makewithairoute && isPasteToNotes && (
-          <div className="-mt-6 flex w-full flex-col gap-2">
+          <motion.div className="-mt-6 flex w-full flex-col gap-2" layout>
             {Array.from({ length: 5 }, (_, index) => (
-              <Skeleton
-                progressAnimate
-                className="h-10 w-full"
-                key={`skeleton-${index}`}
-              />
+              <motion.div key={`skeleton-${index}`} {...slideUpDelay(index)}>
+                <Skeleton progressAnimate className="h-10 w-full" />
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         )}
 
-        <div
+        <motion.div
           className={cn(
             'grid grid-cols-[repeat(auto-fit,minmax(392px,1fr))] gap-4',
             (chatroute || documentroute) && 'grid-cols-1',
             isInModal && 'grid-cols-[repeat(auto-fill,minmax(392px,1fr))]',
           )}
+          layout
         >
           {Array.from({ length: 5 }, (_, index) => (
-            <NotesCardSkeleton
-              key={`skeleton-${index}`}
-              duration={Math.floor(Math.random() * 5) + 1}
-            />
+            <motion.div key={`skeleton-${index}`} {...slideUpDelay(index)}>
+              <NotesCardSkeleton duration={Math.floor(Math.random() * 5) + 1} />
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-full w-full flex-col gap-4">
-      {notes?.length === 0 && !isLoading ? (
-        <EmptyDashboard
-          create={handleCreateNewNote}
-          isLoading={isCreatingNewNote}
-          className={isInModal ? 'mt-0 h-fit' : undefined}
-        />
-      ) : (
-        <>
-          <div
+    <motion.div className="flex h-full w-full flex-col gap-4" layout>
+      <AnimatePresence mode="popLayout">
+        {notes?.length === 0 && !isLoading && (
+          <EmptyDashboard
+            create={handleCreateNewNote}
+            isLoading={isCreatingNewNote}
+            className={isInModal ? 'mt-0 h-fit' : undefined}
+            key="empty-dashboard"
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence mode="popLayout">
+        {notes?.length > 0 && (
+          <motion.div
             className={cn(
               'grid gap-4 pb-8',
               // noteId || makewithairoute || chatroute || documentroute
@@ -213,15 +218,16 @@ const AllNotes = ({
               isInModal &&
                 'grid-cols-[repeat(auto-fill,minmax(392px,1fr))] text-text-paragraph',
             )}
+            layout
+            key="notes-grid"
           >
             {/* @ts-ignore */}
             {true &&
               notes.map((item, index) => (
-                <div key={`${item}-${index}`}>
+                <motion.div key={`${item._id}`} layout {...slideUpDelay(index)}>
                   {isPasteToNotes ? (
                     <SingleNoteChip
                       item={item}
-                      key={item._id}
                       contents={contents}
                       isContextMenu={isContextMenu}
                       isTranslate={isTranslate}
@@ -231,36 +237,43 @@ const AllNotes = ({
                       item={item}
                       toggle={setToggleView}
                       refetch={() => refetch()}
-                      key={item._id}
                     />
                   )}
-                </div>
+                </motion.div>
               ))}
 
             {hasNextPage && (
-              <div ref={ref}>
+              <motion.div ref={ref} layout>
                 {isFetchingNextPage && (
-                  <div
+                  <motion.div
                     className={cn(
                       'grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4',
                       (chatroute || documentroute) &&
                         'grid-cols-[repeat(auto-fit,minmax(300px,1fr))]',
                     )}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
                   >
                     {Array.from({ length: 4 }, (_, index) => (
-                      <NotesCardSkeleton
-                        key={`skeleton-${index}`}
-                        duration={Math.floor(Math.random() * 4) + 1}
-                      />
+                      <motion.div
+                        key={`fetch-skeleton-${index}`}
+                        {...slideUpDelay(index)}
+                      >
+                        <NotesCardSkeleton
+                          duration={Math.floor(Math.random() * 4) + 1}
+                        />
+                      </motion.div>
                     ))}
-                  </div>
+                  </motion.div>
                 )}
-              </div>
+              </motion.div>
             )}
-          </div>
-        </>
-      )}
-    </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 };
 
