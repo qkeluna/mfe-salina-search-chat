@@ -4,7 +4,14 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import { Button } from '@/components/ui';
 import { useInfiniteWorknotes } from '@/hooks/useWorknote';
-import { cn } from '@/lib/utils';
+import { cn, computeDelay } from '@/lib/utils';
+import {
+  emptyState,
+  iconSpin,
+  textFadeUp,
+  slideUpDelay,
+  fadeDelay,
+} from '@/lib/animations';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -114,81 +121,111 @@ const ViewWorknoteListSidebar = ({
           </div>
 
           {/* Worknotes List */}
-          <div className="scrollbar flex-1 overflow-y-auto bg-background-main">
+          <motion.div
+            className="scrollbar flex-1 overflow-y-auto bg-background-main"
+            layout
+          >
             <div className="p-4">
               {isLoading && (
                 <div className="grid grid-cols-2 gap-4">
                   {Array.from({ length: 12 }).map((_, index) => (
-                    <BasicContentSkeleton
+                    <motion.div
                       key={`worknote-item-skeleton-${index}`}
-                      height={100}
-                    />
+                      layout
+                      {...slideUpDelay(index)}
+                    >
+                      <BasicContentSkeleton height={100} />
+                    </motion.div>
                   ))}
                 </div>
               )}
 
-              {!isLoading && filteredWorknotes.length === 0 && (
-                <div className="flex flex-col items-center justify-center py-8 text-center">
-                  <FileText className="text-text-muted mb-2 h-12 w-12" />
-                  <p className="text-text-muted text-sm">
-                    {searchQuery ? 'No worknotes found' : 'No worknotes yet'}
-                  </p>
-                </div>
-              )}
-
-              {!isLoading && filteredWorknotes.length > 0 && (
-                <div className="grid max-w-lg grid-cols-2 gap-3">
-                  {filteredWorknotes.map((worknote) => (
-                    <CardHoverWrapper
-                      className="w-full rounded-lg"
-                      key={`project-card-key-${worknote._id}`}
-                      style={{ verticalAlign: 'bottom' }}
+              <AnimatePresence mode="popLayout">
+                {!isLoading && filteredWorknotes.length === 0 && (
+                  <motion.div
+                    className="flex flex-col items-center justify-center py-8 text-center"
+                    {...emptyState}
+                  >
+                    <motion.div {...iconSpin}>
+                      <FileText className="text-text-muted mb-2 h-12 w-12" />
+                    </motion.div>
+                    <motion.p
+                      className="text-text-muted text-sm"
+                      {...textFadeUp}
                     >
-                      <div
+                      {searchQuery ? 'No worknotes found' : 'No worknotes yet'}
+                    </motion.p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence mode="popLayout">
+                {!isLoading && filteredWorknotes.length > 0 && (
+                  <motion.div className="grid max-w-lg grid-cols-2 gap-3">
+                    {filteredWorknotes.map((worknote, idx) => (
+                      <motion.div
                         key={worknote._id}
-                        onClick={() => handleWorknoteSelect(worknote._id)}
-                        className="h-32 cursor-pointer gap-4 rounded-lg bg-card-main p-4 shadow-sm transition-colors hover:border-primary-500 hover:bg-single-folder"
+                        layout
+                        {...slideUpDelay(idx)}
                       >
-                        <div className="flex h-[100px] flex-col justify-between">
-                          <div className="mb-1 flex flex-col gap-2">
-                            <span className="line-clamp-2 text-sm font-medium">
-                              {worknote.title || 'Untitled'}
-                            </span>
-                            <span className="text-text-muted mt-auto flex-shrink-0 text-xs text-placeholder-dark">
-                              {worknote.total_versions > 1
-                                ? `${worknote.total_versions} versions`
-                                : '1 version'}
-                            </span>
+                        <CardHoverWrapper
+                          className="w-full rounded-lg"
+                          style={{ verticalAlign: 'bottom' }}
+                        >
+                          <div
+                            onClick={() => handleWorknoteSelect(worknote._id)}
+                            className="h-32 cursor-pointer gap-4 rounded-lg bg-card-main p-4 shadow-sm transition-colors hover:border-primary-500 hover:bg-single-folder"
+                          >
+                            <div className="flex h-[100px] flex-col justify-between">
+                              <div className="mb-1 flex flex-col gap-2">
+                                <span className="line-clamp-2 text-sm font-medium">
+                                  {worknote.title || 'Untitled'}
+                                </span>
+                                <span className="text-text-muted mt-auto flex-shrink-0 text-xs text-placeholder-dark">
+                                  {worknote.total_versions > 1
+                                    ? `${worknote.total_versions} versions`
+                                    : '1 version'}
+                                </span>
+                              </div>
+                              <div className="text-text-muted text-xs">
+                                <span>
+                                  Last edited{' '}
+                                  {new Date(
+                                    worknote.updated_at || worknote.created_at,
+                                  ).toLocaleDateString()}
+                                </span>
+                              </div>
+                            </div>
                           </div>
-                          <div className="text-text-muted text-xs">
-                            <span>
-                              Last edited{' '}
-                              {new Date(
-                                worknote.updated_at || worknote.created_at,
-                              ).toLocaleDateString()}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </CardHoverWrapper>
-                  ))}
+                        </CardHoverWrapper>
+                      </motion.div>
+                    ))}
 
-                  {/* Load More Button */}
-                  {hasNextPage && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => fetchNextPage()}
-                      disabled={isFetchingNextPage}
-                      className="mt-4 w-full"
-                    >
-                      {isFetchingNextPage ? 'Loading...' : 'Load More'}
-                    </Button>
-                  )}
-                </div>
-              )}
+                    {/* Load More Button */}
+                    {hasNextPage && (
+                      <motion.div
+                        className="col-span-2 mt-4"
+                        layout
+                        {...fadeDelay(
+                          computeDelay(filteredWorknotes.length) + 0.1,
+                        )}
+                      >
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => fetchNextPage()}
+                          disabled={isFetchingNextPage}
+                          className="w-full"
+                        >
+                          {isFetchingNextPage ? 'Loading...' : 'Load More'}
+                        </Button>
+                      </motion.div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
-          </div>
+          </motion.div>
         </motion.aside>
       )}
     </AnimatePresence>

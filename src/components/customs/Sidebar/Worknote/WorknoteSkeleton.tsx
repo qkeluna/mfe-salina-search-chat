@@ -1,6 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { motion } from 'framer-motion';
 import { useMemo } from 'react';
+import { skeletonShimmerCustom } from '@/lib/animations';
 
 const WorknoteSkeleton = () => {
   // Pool of possible widths
@@ -28,13 +29,7 @@ const WorknoteSkeleton = () => {
           <motion.div
             // eslint-disable-next-line react/no-array-index-key
             key={i}
-            animate={{ width: [s.start, s.end, s.start] }}
-            transition={{
-              duration: 2, // slightly slower for smoother feel
-              repeat: Infinity,
-              ease: 'easeInOut',
-              delay: i * 0.1, // staggered animation
-            }}
+            {...skeletonShimmerCustom(s.start, s.end, i * 0.1)}
           >
             <Skeleton className="h-5 rounded-md" />
           </motion.div>
