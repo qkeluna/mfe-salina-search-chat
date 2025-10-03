@@ -24,6 +24,85 @@ import { useLocation } from 'react-router-dom';
 import { useTextSelection } from '@/hooks/useTextSelection';
 import ExplainPopover from '../../TextSelection/ExplainPopover';
 
+// Worknote-specific wrapper for ExplainPopover that handles scroll coordinate updates
+interface WorknoteExplainPopoverProps {
+  selection: {
+    selectedText: string;
+    range: Range | null;
+    rect: DOMRect | null;
+    containerElement: Element | null;
+  };
+  containerRef: React.RefObject<HTMLElement>;
+  onExplain: (text: string) => void;
+  onAskSalina: (text: string) => void;
+  isDisabled?: boolean;
+}
+
+const WorknoteExplainPopover = ({
+  selection,
+  containerRef,
+  onExplain,
+  onAskSalina,
+  isDisabled = false,
+}: WorknoteExplainPopoverProps) => {
+  const [liveRect, setLiveRect] = useState<DOMRect | null>(null);
+
+  useEffect(() => {
+    if (!selection.range || !selection.selectedText) {
+      setLiveRect(null);
+      return undefined;
+    }
+
+    const updatePosition = () => {
+      try {
+        // Get live coordinates from the current range
+        const currentRect = selection.range!.getBoundingClientRect();
+        setLiveRect(currentRect);
+      } catch (error) {
+        console.warn('Error updating Worknote popover position:', error);
+        setLiveRect(null);
+      }
+    };
+
+    // Update position immediately
+    updatePosition();
+
+    // Update position on container scroll and window resize
+    const handleUpdate = () => updatePosition();
+
+    // Listen to container scroll if available
+    if (containerRef.current) {
+      containerRef.current.addEventListener('scroll', handleUpdate);
+    }
+
+    // Listen to window scroll and resize as fallback
+    window.addEventListener('scroll', handleUpdate, true);
+    window.addEventListener('resize', handleUpdate);
+
+    return () => {
+      if (containerRef.current) {
+        containerRef.current.removeEventListener('scroll', handleUpdate);
+      }
+      window.removeEventListener('scroll', handleUpdate, true);
+      window.removeEventListener('resize', handleUpdate);
+    };
+  }, [selection.range, selection.selectedText, containerRef]);
+
+  if (!liveRect || !selection.selectedText) {
+    return null;
+  }
+
+  return (
+    <ExplainPopover
+      selectedText={selection.selectedText}
+      rect={liveRect}
+      onExplain={onExplain}
+      onAskSalina={onAskSalina}
+      isDisabled={isDisabled}
+    />
+  );
+};
+
 interface WorkNoteEditorProps {
   worknoteId: string;
   editable: boolean;
@@ -61,6 +140,18 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
 
     // Import chat store for Ask Salina functionality
     const { setSelectedText } = useChatStore(['setSelectedText']);
+
+    // 🚀 Get loading states to disable ExplainPopover when bot is active
+    const { isBotTyping: chatIsBotTyping } = useChatStore(['isBotTyping']);
+    const worknoteIsBotTyping = worknoteState?.isBotTyping || false;
+
+    // 🚀 Determine if ExplainPopover should be disabled
+    // Disable when: bot is typing, generating content, or in initial loading
+    const isExplainPopoverDisabled =
+      chatIsBotTyping ||
+      worknoteIsBotTyping ||
+      isGenerating ||
+      isInitialLoading;
 
     const editor = useCreateBlockNote();
 
@@ -445,21 +536,16 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
           </div>
         </div>
 
-        {/* Text Selection Explain Popover - Rendered outside main container to avoid positioning issues */}
-        {(() => {
-          const shouldShowPopover = !editable && selection && !isSelecting;
-
-          return (
-            shouldShowPopover && (
-              <ExplainPopover
-                selectedText={selection.selectedText}
-                rect={selection.rect}
-                onExplain={handleExplainSelection}
-                onAskSalina={handleAskSalinaSelection}
-              />
-            )
-          );
-        })()}
+        {/* Text Selection Explain Popover - With scroll-aware positioning */}
+        {!editable && selection && !isSelecting && (
+          <WorknoteExplainPopover
+            selection={selection}
+            containerRef={containerRef}
+            onExplain={handleExplainSelection}
+            onAskSalina={handleAskSalinaSelection}
+            isDisabled={isExplainPopoverDisabled}
+          />
+        )}
       </>
     );
   },

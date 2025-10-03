@@ -34,6 +34,225 @@ interface PDFWindow extends Window {
   PDFViewerApplication: any;
 }
 
+// PDF-specific wrapper for ExplainPopover that handles iframe coordinate transformation
+interface PdfExplainPopoverProps {
+  selectedText: string;
+  iframeRef: React.RefObject<HTMLIFrameElement>;
+  onExplain: (text: string) => void;
+  onAskSalina: (text: string) => void;
+  isDisabled?: boolean;
+}
+
+// Doc-specific wrapper for ExplainPopover that handles scroll coordinate updates
+interface DocExplainPopoverProps {
+  selection: {
+    selectedText: string;
+    range: Range | null;
+    rect: DOMRect | null;
+    containerElement: Element | null;
+  };
+  containerRef: React.RefObject<HTMLElement>;
+  onExplain: (text: string) => void;
+  onAskSalina: (text: string) => void;
+  isDisabled?: boolean;
+}
+
+const DocExplainPopover = ({
+  selection,
+  containerRef,
+  onExplain,
+  onAskSalina,
+  isDisabled = false,
+}: DocExplainPopoverProps) => {
+  const [liveRect, setLiveRect] = useState<DOMRect | null>(null);
+
+  useEffect(() => {
+    if (!selection.range || !selection.selectedText) {
+      setLiveRect(null);
+      return;
+    }
+
+    const updatePosition = () => {
+      try {
+        // Get live coordinates from the current range
+        const currentRect = selection.range!.getBoundingClientRect();
+        setLiveRect(currentRect);
+      } catch (error) {
+        console.warn('Error updating Doc popover position:', error);
+        setLiveRect(null);
+      }
+    };
+
+    // Update position immediately
+    updatePosition();
+
+    // Update position on container scroll and window resize
+    const handleUpdate = () => updatePosition();
+
+    // Listen to container scroll if available
+    if (containerRef.current) {
+      containerRef.current.addEventListener('scroll', handleUpdate);
+    }
+
+    // Listen to window scroll and resize as fallback
+    window.addEventListener('scroll', handleUpdate, true);
+    window.addEventListener('resize', handleUpdate);
+
+    return () => {
+      if (containerRef.current) {
+        containerRef.current.removeEventListener('scroll', handleUpdate);
+      }
+      window.removeEventListener('scroll', handleUpdate, true);
+      window.removeEventListener('resize', handleUpdate);
+    };
+  }, [selection.range, selection.selectedText, containerRef]);
+
+  if (!liveRect || !selection.selectedText) {
+    return null;
+  }
+
+  return (
+    <ExplainPopover
+      selectedText={selection.selectedText}
+      rect={liveRect}
+      onExplain={onExplain}
+      onAskSalina={onAskSalina}
+      isDisabled={isDisabled}
+    />
+  );
+};
+
+const PdfExplainPopover = ({
+  selectedText,
+  iframeRef,
+  onExplain,
+  onAskSalina,
+  isDisabled = false,
+}: PdfExplainPopoverProps) => {
+  const [adjustedRect, setAdjustedRect] = useState<DOMRect | null>(null);
+
+  useEffect(() => {
+    if (!selectedText || !iframeRef.current) {
+      setAdjustedRect(null);
+      return;
+    }
+
+    const updatePosition = () => {
+      const iframeElement = iframeRef.current;
+      if (!iframeElement) return;
+
+      try {
+        // Get current selection from iframe to get updated coordinates
+        const iframeSelection = iframeElement.contentWindow?.getSelection();
+        if (!iframeSelection || iframeSelection.rangeCount === 0) {
+          setAdjustedRect(null);
+          return;
+        }
+
+        const range = iframeSelection.getRangeAt(0);
+        const currentRect = range.getBoundingClientRect();
+        const iframeViewportRect = iframeElement.getBoundingClientRect();
+
+        // Transform current iframe coordinates to viewport coordinates
+        const newAdjustedRect = new DOMRect(
+          currentRect.left + iframeViewportRect.left,
+          currentRect.top + iframeViewportRect.top,
+          currentRect.width,
+          currentRect.height,
+        );
+
+        setAdjustedRect(newAdjustedRect);
+      } catch (error) {
+        console.warn('Error updating PDF popover position:', error);
+        setAdjustedRect(null);
+      }
+    };
+
+    // Update position immediately
+    updatePosition();
+
+    // Update position on iframe scroll and window resize
+    const handleUpdate = () => updatePosition();
+
+    // Listen to iframe's internal scroll events
+    const setupIframeScrollListener = () => {
+      try {
+        const iframeDoc =
+          iframeRef.current?.contentDocument ||
+          iframeRef.current?.contentWindow?.document;
+        if (iframeDoc) {
+          iframeDoc.addEventListener('scroll', handleUpdate, true);
+          // Also listen to the iframe window's scroll
+          iframeRef.current?.contentWindow?.addEventListener(
+            'scroll',
+            handleUpdate,
+            true,
+          );
+        }
+      } catch (error) {
+        console.warn(
+          'Could not access iframe document for scroll listeners:',
+          error,
+        );
+      }
+    };
+
+    // Listen to main window resize (but not scroll, since PDF scrolls internally)
+    window.addEventListener('resize', handleUpdate);
+
+    // Set up iframe scroll listeners
+    setupIframeScrollListener();
+
+    // If iframe is not loaded yet, wait for it to load
+    const handleIframeLoad = () => {
+      setupIframeScrollListener();
+      updatePosition();
+    };
+
+    if (iframeRef.current) {
+      iframeRef.current.addEventListener('load', handleIframeLoad);
+    }
+
+    return () => {
+      window.removeEventListener('resize', handleUpdate);
+      // Clean up iframe scroll listeners
+      try {
+        const iframeDoc =
+          iframeRef.current?.contentDocument ||
+          iframeRef.current?.contentWindow?.document;
+        if (iframeDoc) {
+          iframeDoc.removeEventListener('scroll', handleUpdate, true);
+        }
+        iframeRef.current?.contentWindow?.removeEventListener(
+          'scroll',
+          handleUpdate,
+          true,
+        );
+      } catch (error) {
+        console.warn('Could not remove iframe scroll listeners:', error);
+      }
+
+      if (iframeRef.current) {
+        iframeRef.current.removeEventListener('load', handleIframeLoad);
+      }
+    };
+  }, [selectedText, iframeRef]);
+
+  if (!adjustedRect) {
+    return null;
+  }
+
+  return (
+    <ExplainPopover
+      selectedText={selectedText}
+      rect={adjustedRect}
+      onExplain={onExplain}
+      onAskSalina={onAskSalina}
+      isDisabled={isDisabled}
+    />
+  );
+};
+
 const DocumentMarkdown = () => {
   const { activePdfID, querySentence, isReferenceClicked } = useMainStore([
     'activePdfID',
@@ -41,9 +260,10 @@ const DocumentMarkdown = () => {
     'isReferenceClicked',
   ]);
   const { user } = useAuthStore();
-  const { isUploadingFile, setSelectedText } = useChatStore([
+  const { isUploadingFile, setSelectedText, isBotTyping } = useChatStore([
     'isUploadingFile',
     'setSelectedText',
+    'isBotTyping',
   ]);
   const { isSlowProcessDone, setQuery } = useChatroomStore();
   const { activePdfTab, setActivePdfTab, highlightedBlockId } =
@@ -58,6 +278,15 @@ const DocumentMarkdown = () => {
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isLoadingNextPage, setIsLoadingNextPage] = useState<boolean>(false);
+
+  // 🚀 Determine if ExplainPopover should be disabled
+  // Disable when: bot is typing, uploading files, loading content, or saving
+  const isExplainPopoverDisabled =
+    isBotTyping ||
+    isUploadingFile ||
+    isLoading ||
+    isSaving ||
+    isLoadingNextPage;
   const [markdown, setMarkdown] = useState<string[]>([]);
 
   const [hasNextPage, setHasNextPage] = useState<boolean>(true);
@@ -70,11 +299,12 @@ const DocumentMarkdown = () => {
   const pdfRef = useRef<HTMLIFrameElement>(null);
   const blockRefs = useRef<HTMLDivElement | null>(null);
 
-  // Text selection functionality for Doc tab
-  const { selection, clearSelection, isSelecting } =
-    useTextSelection(blockRefs);
+  // Text selection functionality for Doc tab - only when on document tab
+  const { selection, clearSelection, isSelecting } = useTextSelection(
+    activePdfTab === 'document' ? blockRefs : undefined,
+  );
 
-  // PDF text selection state
+  // Simple PDF text selection state
   const [pdfSelection, setPdfSelection] = useState<{
     selectedText: string;
     rect: DOMRect | null;
@@ -82,31 +312,15 @@ const DocumentMarkdown = () => {
   const [isPdfSelecting, setIsPdfSelecting] = useState(false);
   const pdfSelectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Manual selection detection state
-  const [manualSelection, setManualSelection] = useState<{
-    selectedText: string;
-    rect: DOMRect | null;
-  } | null>(null);
-  const [isManualSelecting, setIsManualSelecting] = useState(false);
-  const manualSelectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const mouseDownPos = useRef<{ x: number; y: number } | null>(null);
-
   // Clear PDF selection function
   const clearPdfSelection = useCallback(() => {
     setPdfSelection(null);
     setIsPdfSelecting(false);
-    setManualSelection(null);
-    setIsManualSelecting(false);
 
     // Clear any pending selection timeout
     if (pdfSelectionTimeoutRef.current) {
       clearTimeout(pdfSelectionTimeoutRef.current);
       pdfSelectionTimeoutRef.current = null;
-    }
-
-    if (manualSelectionTimeoutRef.current) {
-      clearTimeout(manualSelectionTimeoutRef.current);
-      manualSelectionTimeoutRef.current = null;
     }
 
     // Clear selection in PDF iframe if it exists
@@ -122,80 +336,7 @@ const DocumentMarkdown = () => {
     }
   }, []);
 
-  // Manual selection detection for PDF
-  const handlePdfMouseDown = useCallback(
-    (event: MouseEvent) => {
-      if (activePdfTab !== 'pdf' || !pdfRef.current) {
-        return;
-      }
-
-      const iframeRect = pdfRef.current.getBoundingClientRect();
-      const x = event.clientX - iframeRect.left;
-      const y = event.clientY - iframeRect.top;
-
-      // Check if click is inside iframe
-      if (x >= 0 && x <= iframeRect.width && y >= 0 && y <= iframeRect.height) {
-        mouseDownPos.current = { x: event.clientX, y: event.clientY };
-      }
-    },
-    [activePdfTab],
-  );
-
-  const handlePdfMouseUp = useCallback(
-    (event: MouseEvent) => {
-      if (activePdfTab !== 'pdf' || !pdfRef.current || !mouseDownPos.current) {
-        return;
-      }
-
-      const iframeRect = pdfRef.current.getBoundingClientRect();
-      const x = event.clientX - iframeRect.left;
-      const y = event.clientY - iframeRect.top;
-
-      // Check if mouse up is inside iframe
-      if (x >= 0 && x <= iframeRect.width && y >= 0 && y <= iframeRect.height) {
-        // Calculate distance moved
-        const deltaX = Math.abs(event.clientX - mouseDownPos.current.x);
-        const deltaY = Math.abs(event.clientY - mouseDownPos.current.y);
-
-        // If mouse moved significantly, it might be a selection
-        if (deltaX > 5 || deltaY > 5) {
-          // Try to get selection from iframe
-          try {
-            const iframeSelection =
-              pdfRef.current.contentWindow?.getSelection();
-
-            if (iframeSelection && iframeSelection.rangeCount > 0) {
-              const selectedText = iframeSelection.toString().trim();
-              if (selectedText) {
-                const range = iframeSelection.getRangeAt(0);
-                const rect = range.getBoundingClientRect();
-
-                const adjustedRect = new DOMRect(
-                  rect.left + iframeRect.left,
-                  rect.top + iframeRect.top,
-                  rect.width,
-                  rect.height,
-                );
-
-                setManualSelection({
-                  selectedText,
-                  rect: adjustedRect,
-                });
-                setIsManualSelecting(false);
-              }
-            }
-          } catch (error) {
-            console.warn('Error in manual selection detection:', error);
-          }
-        }
-      }
-
-      mouseDownPos.current = null;
-    },
-    [activePdfTab],
-  );
-
-  // Handle PDF text selection
+  // Handle PDF text selection - simplified version
   const handlePdfSelectionChange = useCallback(() => {
     if (!pdfRef.current?.contentWindow) {
       return;
@@ -211,13 +352,10 @@ const DocumentMarkdown = () => {
       }
 
       if (!iframeSelection || iframeSelection.rangeCount === 0) {
-        // Clear selection after longer delay for PDF to allow click handlers to execute
+        // Clear selection after delay to allow click handlers to execute
         pdfSelectionTimeoutRef.current = setTimeout(() => {
           setPdfSelection(null);
           setIsPdfSelecting(false);
-          // Also clear manual selection to ensure complete cleanup
-          setManualSelection(null);
-          setIsManualSelecting(false);
         }, 200);
         return;
       }
@@ -227,17 +365,13 @@ const DocumentMarkdown = () => {
       if (!selectedText) {
         setPdfSelection(null);
         setIsPdfSelecting(false);
-        // Also clear manual selection to ensure complete cleanup
-        setManualSelection(null);
-        setIsManualSelecting(false);
         return;
       }
 
       // Set selecting state immediately
       setIsPdfSelecting(true);
 
-      // Delay showing the popover longer for PDF to ensure selection is complete
-      // PDF text selection often takes longer than regular text selection
+      // Delay showing the popover to ensure selection is complete
       pdfSelectionTimeoutRef.current = setTimeout(() => {
         // Double-check that selection still exists after the delay
         const currentSelection = pdfRef.current?.contentWindow?.getSelection();
@@ -246,33 +380,22 @@ const DocumentMarkdown = () => {
           const range = currentSelection.getRangeAt(0);
           const rect = range.getBoundingClientRect();
 
-          // Convert iframe coordinates to main window coordinates
-          const iframeRect = pdfRef.current!.getBoundingClientRect();
-
-          const adjustedRect = new DOMRect(
-            rect.left + iframeRect.left,
-            rect.top + iframeRect.top,
-            rect.width,
-            rect.height,
-          );
-
+          // Store the original selection data without coordinate transformation
+          // The ExplainPopover will handle positioning relative to the iframe
           setPdfSelection({
             selectedText,
-            rect: adjustedRect,
+            rect, // Use the original iframe-relative rect
           });
           setIsPdfSelecting(false);
         } else {
           setPdfSelection(null);
           setIsPdfSelecting(false);
-          // Also clear manual selection to ensure complete cleanup
-          setManualSelection(null);
-          setIsManualSelecting(false);
         }
-      }, 600); // Reduced delay to 600ms for faster PDF popover response
+      }, 300); // Reduced delay to 300ms to match Doc version
     } catch (error) {
       console.warn('Error handling PDF selection:', error);
     }
-  }, [activePdfTab, isPdfSelecting, pdfSelection, manualSelection]);
+  }, []);
 
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
@@ -498,7 +621,7 @@ const DocumentMarkdown = () => {
     sendThemeToIframe(pdfRef);
   }, [theme]);
 
-  // Set up PDF text selection listeners
+  // Set up PDF text selection listeners - simplified version
   useEffect(() => {
     const iframe = pdfRef.current;
     if (!iframe || activePdfTab !== 'pdf') {
@@ -516,15 +639,11 @@ const DocumentMarkdown = () => {
             'selectionchange',
             handlePdfSelectionChange,
           );
-          iframeDoc.removeEventListener('mouseup', handlePdfSelectionChange);
 
           iframeDoc.addEventListener(
             'selectionchange',
             handlePdfSelectionChange,
           );
-
-          // Also listen for mouseup to catch selection changes
-          iframeDoc.addEventListener('mouseup', handlePdfSelectionChange);
         }
       } catch (error) {
         console.warn(
@@ -535,16 +654,10 @@ const DocumentMarkdown = () => {
     };
 
     const handleIframeLoadForSelection = () => {
-      // Multiple attempts to ensure PDF.js is fully loaded
+      // Single attempt after iframe loads
       setTimeout(() => {
         setupSelectionListeners();
       }, 500);
-      setTimeout(() => {
-        setupSelectionListeners();
-      }, 1500);
-      setTimeout(() => {
-        setupSelectionListeners();
-      }, 3000);
     };
 
     // Set up listeners when iframe loads
@@ -566,7 +679,6 @@ const DocumentMarkdown = () => {
             'selectionchange',
             handlePdfSelectionChange,
           );
-          iframeDoc.removeEventListener('mouseup', handlePdfSelectionChange);
         }
       } catch (error) {
         console.warn('Could not remove iframe selection listeners:', error);
@@ -574,79 +686,16 @@ const DocumentMarkdown = () => {
     };
   }, [handlePdfSelectionChange, activePdfTab]);
 
-  // Add manual mouse event listeners as fallback
+  // Clear selection when switching away from PDF tab
   useEffect(() => {
     if (activePdfTab !== 'pdf') {
-      // Clear any existing selection when switching away from PDF tab
       setPdfSelection(null);
       setIsPdfSelecting(false);
-      setManualSelection(null);
-      setIsManualSelecting(false);
-      return;
+    } else {
+      // Clear Doc selection when switching to PDF tab
+      clearSelection();
     }
-
-    document.addEventListener('mousedown', handlePdfMouseDown);
-    document.addEventListener('mouseup', handlePdfMouseUp);
-
-    return () => {
-      document.removeEventListener('mousedown', handlePdfMouseDown);
-      document.removeEventListener('mouseup', handlePdfMouseUp);
-    };
-  }, [activePdfTab, handlePdfMouseDown, handlePdfMouseUp]);
-
-  // Periodic selection checker as last resort
-  useEffect(() => {
-    if (activePdfTab !== 'pdf') {
-      return;
-    }
-
-    const checkSelection = () => {
-      if (!pdfRef.current?.contentWindow) {
-        return;
-      }
-
-      try {
-        const iframeSelection = pdfRef.current.contentWindow.getSelection();
-
-        if (iframeSelection && iframeSelection.rangeCount > 0) {
-          const selectedText = iframeSelection.toString().trim();
-          if (selectedText && !pdfSelection && !manualSelection) {
-            const range = iframeSelection.getRangeAt(0);
-            const rect = range.getBoundingClientRect();
-            const iframeRect = pdfRef.current.getBoundingClientRect();
-
-            const adjustedRect = new DOMRect(
-              rect.left + iframeRect.left,
-              rect.top + iframeRect.top,
-              rect.width,
-              rect.height,
-            );
-
-            setManualSelection({
-              selectedText,
-              rect: adjustedRect,
-            });
-          }
-        } else {
-          // Clear selection if we had one but now there's no selection in the iframe
-          if (pdfSelection || manualSelection) {
-            setPdfSelection(null);
-            setIsPdfSelecting(false);
-            setManualSelection(null);
-            setIsManualSelecting(false);
-          }
-        }
-      } catch (error) {
-        console.warn('Periodic checker error:', error);
-      }
-    };
-
-    const interval = setInterval(checkSelection, 1000); // Check every second
-
-    return () => {
-      clearInterval(interval);
-    };
-  }, [activePdfTab, pdfSelection, manualSelection]);
+  }, [activePdfTab, clearSelection]);
 
   // Clear selection when clicking outside PDF area
   useEffect(() => {
@@ -657,8 +706,6 @@ const DocumentMarkdown = () => {
       if (pdfRef.current && !pdfRef.current.contains(event.target as Node)) {
         setPdfSelection(null);
         setIsPdfSelecting(false);
-        setManualSelection(null);
-        setIsManualSelecting(false);
       }
     };
 
@@ -867,22 +914,16 @@ const DocumentMarkdown = () => {
             )}
           </div>
 
-          {/* Text Selection Explain Popover - Only show when selection is complete */}
-          {(() => {
-            const shouldShowPopover =
-              activePdfTab === 'document' && selection && !isSelecting;
-
-            return (
-              shouldShowPopover && (
-                <ExplainPopover
-                  selectedText={selection.selectedText}
-                  rect={selection.rect}
-                  onExplain={handleExplainSelection}
-                  onAskSalina={handleAskSalinaSelection}
-                />
-              )
-            );
-          })()}
+          {/* Text Selection Explain Popover - With scroll-aware positioning */}
+          {activePdfTab === 'document' && selection && !isSelecting && (
+            <DocExplainPopover
+              selection={selection}
+              containerRef={blockRefs}
+              onExplain={handleExplainSelection}
+              onAskSalina={handleAskSalinaSelection}
+              isDisabled={isExplainPopoverDisabled}
+            />
+          )}
         </TabsContent>
         <TabsContent value="pdf" className="relative mt-0">
           <iframe
@@ -897,28 +938,16 @@ const DocumentMarkdown = () => {
 
           <CustomPDFToolbar pdfRef={pdfRef} />
 
-          {/* PDF Text Selection Explain Popover - Only show when selection is complete */}
-          {(() => {
-            // Use either automatic or manual selection
-            const currentSelection = pdfSelection || manualSelection;
-            const isCurrentlySelecting = isPdfSelecting || isManualSelecting;
-            const shouldShowPdfPopover =
-              activePdfTab === 'pdf' &&
-              currentSelection &&
-              !isCurrentlySelecting;
-
-            return (
-              shouldShowPdfPopover &&
-              currentSelection && (
-                <ExplainPopover
-                  selectedText={currentSelection.selectedText}
-                  rect={currentSelection.rect}
-                  onExplain={handlePdfExplainSelection}
-                  onAskSalina={handlePdfAskSalinaSelection}
-                />
-              )
-            );
-          })()}
+          {/* PDF Text Selection Explain Popover - Simplified like Doc version */}
+          {activePdfTab === 'pdf' && pdfSelection && !isPdfSelecting && (
+            <PdfExplainPopover
+              selectedText={pdfSelection.selectedText}
+              iframeRef={pdfRef}
+              onExplain={handlePdfExplainSelection}
+              onAskSalina={handlePdfAskSalinaSelection}
+              isDisabled={isExplainPopoverDisabled}
+            />
+          )}
         </TabsContent>
       </Tabs>
     </div>

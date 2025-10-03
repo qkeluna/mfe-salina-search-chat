@@ -10,6 +10,7 @@ interface ExplainPopoverProps {
   onExplain: (text: string) => void;
   onAskSalina: (text: string) => void;
   isVisible?: boolean;
+  isDisabled?: boolean;
 }
 
 const ExplainPopover = ({
@@ -18,17 +19,20 @@ const ExplainPopover = ({
   onExplain,
   onAskSalina,
   isVisible = true,
+  isDisabled = false,
 }: ExplainPopoverProps) => {
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const [storedText, setStoredText] = useState<string>('');
 
   const handleExplain = () => {
+    if (isDisabled) return;
     // Use stored text in case the original selection was cleared
     const textToExplain = storedText || selectedText;
     onExplain(textToExplain);
   };
 
   const handleAskSalina = () => {
+    if (isDisabled) return;
     // Use stored text in case the original selection was cleared
     const textToAskSalina = storedText || selectedText;
     onAskSalina(textToAskSalina);
@@ -96,11 +100,14 @@ const ExplainPopover = ({
             e.preventDefault();
             e.stopPropagation();
           }}
+          disabled={isDisabled}
           className={cn(
             'flex items-center gap-1.5 px-3 py-2 text-text-paragraph transition-colors duration-200',
             'whitespace-nowrap border-stroke-card text-sm font-medium',
             'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950',
-            'hover:bg-hover-main',
+            isDisabled
+              ? 'cursor-not-allowed opacity-50'
+              : 'cursor-pointer hover:bg-hover-main',
           )}
         >
           <TiLightbulb className="h-4 w-4" />
@@ -120,11 +127,14 @@ const ExplainPopover = ({
             e.preventDefault();
             e.stopPropagation();
           }}
+          disabled={isDisabled}
           className={cn(
             'flex items-center gap-1.5 px-3 py-2 text-text-paragraph transition-colors duration-200',
             'whitespace-nowrap text-sm font-medium',
             'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950',
-            'hover:bg-hover-main',
+            isDisabled
+              ? 'cursor-not-allowed opacity-50'
+              : 'cursor-pointer hover:bg-hover-main',
           )}
         >
           <BsChatDots className="h-4 w-4" />
