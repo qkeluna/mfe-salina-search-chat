@@ -21,7 +21,7 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
-import { fadeRight, slideUpDelay } from '@/lib/animations';
+import { slideUpDelay } from '@/lib/animations';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
