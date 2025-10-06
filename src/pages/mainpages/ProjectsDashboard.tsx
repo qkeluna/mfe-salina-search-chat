@@ -3,6 +3,7 @@ import ShuffleLoadAnimation from '@/components/customs/AnimatedLoader/ShuffleLoa
 import DeleteModal from '@/components/customs/ChatDashboard/DeleteModal';
 import SortData from '@/components/customs/DropdownSort/SortData';
 import EmptyDashboard from '@/components/customs/EmptyDashboard/EmptyDashboard';
+import EmptySearch from '@/components/customs/EmptySearch/EmptySearch';
 import CreateProjectModal from '@/components/customs/Projects/CreateProjectModal';
 import ProjectCard from '@/components/customs/Projects/ProjectCard';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
@@ -135,7 +136,15 @@ const ProjectsDashboard = () => {
         !isFetchingNextPage &&
         projects.length === 0 && (
           <div className="flex w-full items-center justify-center p-2">
-            <EmptyDashboard />
+            {projectName ? (
+              <EmptySearch
+                title="No projects found"
+                description={`We couldn't find any projects matching your search.
+Try searching by project name, or clear your search to see all projects.`}
+              />
+            ) : (
+              <EmptyDashboard />
+            )}
           </div>
         )}
 

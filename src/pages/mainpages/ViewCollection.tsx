@@ -5,6 +5,7 @@ import AddToChatroomContent from '@/components/customs/ChatDashboard/AddToChatro
 import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
 import SortData from '@/components/customs/DropdownSort/SortData';
 import EmptyDashboard from '@/components/customs/EmptyDashboard/EmptyDashboard';
+import EmptySearch from '@/components/customs/EmptySearch/EmptySearch';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
 import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
 import { Modal } from '@/components/customs/Wrappers';
@@ -363,7 +364,15 @@ const ViewCollection = () => {
           {' '}
           {chatRoomItems.length === 0 && !isChatroomsLoading ? (
             <div className="flex w-full items-center justify-center p-2">
-              <EmptyDashboard />
+              {searchTitle ? (
+                <EmptySearch
+                  title="No chats found"
+                  description={`We couldn't find any chats matching your search.
+Try different keywords or clear your search to see all chats.`}
+                />
+              ) : (
+                <EmptyDashboard />
+              )}
             </div>
           ) : (
             <ResponsiveMasonry

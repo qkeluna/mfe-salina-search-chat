@@ -325,7 +325,15 @@ const ChatDashboard = () => {
 
       {!isLoading && chatRoomItems.length === 0 && (
         <div className="flex w-full items-center justify-center p-2">
-          {titleQuery ? <EmptySearch /> : <EmptyDashboard />}
+          {titleQuery ? (
+            <EmptySearch
+              title="No chats found"
+              description={`We couldn't find any chats matching your search.
+Try different keywords or clear your search to see all chats.`}
+            />
+          ) : (
+            <EmptyDashboard />
+          )}
         </div>
       )}
 

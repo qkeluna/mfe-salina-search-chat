@@ -32,6 +32,10 @@ import { cn } from '@/lib/utils';
 interface EmptySearchProps {
   /** Optional custom CSS classes to override default styling */
   className?: string;
+  /** Title text to display */
+  title: string;
+  /** Description text to display */
+  description: string;
 }
 
 /**
@@ -49,7 +53,7 @@ interface EmptySearchProps {
  *
  * For those cases, use EmptyDashboard instead.
  */
-const EmptySearch = ({ className }: EmptySearchProps) => {
+const EmptySearch = ({ className, title, description }: EmptySearchProps) => {
   return (
     <div
       className={cn(
@@ -64,11 +68,12 @@ const EmptySearch = ({ className }: EmptySearchProps) => {
 
       {/* Empty search message */}
       <div className="flex flex-col items-center gap-2">
-        <p className="font-semibold">No chats found</p>
-        <p className="text-center">
-          We couldn&apos;t find any chats matching your search. <br />
-          Try different keywords or clear your search to see all chats.
-        </p>
+        <p className="font-semibold">{title}</p>
+        <div className="text-center">
+          {description.split('\n').map((line) => (
+            <p key={line.slice(0, 20)}>{line}</p>
+          ))}
+        </div>
       </div>
     </div>
   );
