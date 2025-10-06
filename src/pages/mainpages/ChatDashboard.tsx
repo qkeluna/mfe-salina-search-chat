@@ -7,6 +7,7 @@ import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
 import MoveToCollectionModal from '@/components/customs/ChatDashboard/MoveToCollectionModal';
 import SortData from '@/components/customs/DropdownSort/SortData';
 import EmptyDashboard from '@/components/customs/EmptyDashboard/EmptyDashboard';
+import EmptySearch from '@/components/customs/EmptySearch/EmptySearch';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
 import ChatDashboardSkeleton from '@/components/customs/Skeletons/ChatDashboardSkeleton';
 import Heading from '@/components/customs/Typography/Heading';
@@ -324,7 +325,7 @@ const ChatDashboard = () => {
 
       {!isLoading && chatRoomItems.length === 0 && (
         <div className="flex w-full items-center justify-center p-2">
-          <EmptyDashboard />
+          {titleQuery ? <EmptySearch /> : <EmptyDashboard />}
         </div>
       )}
 
