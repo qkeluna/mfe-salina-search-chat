@@ -1,32 +1,156 @@
 import Icon from '@/assets/icons/Icon';
 import { TooltipWrapper } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { useToast } from '@/components/ui/use-toast';
+import {
+  useAddWorknoteToFiles,
+  useSelectedWorknote,
+} from '@/hooks/useWorknote';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useState } from 'react';
 
 interface WorkNoteAddToNoteProps {
   onAdd?: () => void;
   disabled?: boolean;
+  worknoteId: string;
+  currentVersionNumber: number;
 }
 
 const WorkNoteAddToNote = ({
   onAdd,
   disabled = false,
+  worknoteId,
+  currentVersionNumber,
 }: WorkNoteAddToNoteProps) => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { toast } = useToast();
+  const currentRoomId = useChatroomStore((state) => state.currentRoomId);
+
+  const chatRoomId = currentRoomId;
+
+  const { mutateAsync: addWorknoteToFiles, isLoading } =
+    useAddWorknoteToFiles();
+  const { worknoteData } = useSelectedWorknote();
+
+  const handleButtonClick = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleConfirmAdd = async () => {
+    try {
+      if (!worknoteId) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'No worknote selected',
+        });
+        return;
+      }
+
+      if (!chatRoomId) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'No chat room selected',
+        });
+        return;
+      }
+      // console.log("worknoteId", worknoteId);
+      // console.log("currentVersionNumber", currentVersionNumber);
+
+      await addWorknoteToFiles({
+        worknote_id: worknoteId,
+        format: 'pdf', // Default format, could be made configurable
+        version_number: currentVersionNumber,
+        chat_room_id: chatRoomId,
+      });
+
+      toast({
+        variant: 'success',
+        title: 'Success',
+        description: 'Worknote has been added to files',
+      });
+
+      // Call the original onAdd callback if provided
+      onAdd?.();
+      setIsModalOpen(false);
+    } catch (error) {
+      console.error('Error adding worknote to files:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to add worknote to files',
+      });
+    }
+  };
+
   return (
-    <TooltipWrapper
-      content="Add to Files"
-      side="top"
-      tooltipContentProps={{ sideOffset: 5 }}
-    >
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={onAdd}
-        className="flex h-8 w-[36px] items-center justify-center bg-[rgb(var(--color-button-secondary))] p-0 hover:bg-[rgb(var(--color-button-secondary-hover))]"
-        disabled={disabled}
+    <>
+      <TooltipWrapper
+        content="Add to Files"
+        side="top"
+        tooltipContentProps={{ sideOffset: 5 }}
       >
-        <Icon.Plus className="h-4 w-4 text-white" />
-      </Button>
-    </TooltipWrapper>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleButtonClick}
+          className="flex h-8 w-[36px] items-center justify-center bg-[rgb(var(--color-button-secondary))] p-0 hover:bg-[rgb(var(--color-button-secondary-hover))]"
+          disabled={disabled}
+        >
+          <Icon.Plus className="h-4 w-4 text-white" />
+        </Button>
+      </TooltipWrapper>
+
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="w-[40rem] max-w-[40rem] border-none p-6">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-semibold text-text-paragraph">
+              Add this Worknote to Files
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <p className="text-sm text-text-paragraph">
+              Title: {worknoteData?.title ?? 'Untitled'} [Version{' '}
+              {worknoteData?.current_version ?? '1'}] <br />
+              This will be stored as a reusable file and accessible across all
+              modules.
+            </p>
+
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleModalClose}
+                className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
+              >
+                Cancel
+              </Button>
+              <Button
+                loading={isLoading}
+                variant="default"
+                onClick={handleConfirmAdd}
+                className="text-white hover:text-white"
+                disabled={isLoading}
+              >
+                Add to Files
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 

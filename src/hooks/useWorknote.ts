@@ -178,6 +178,39 @@ export const useCompareWorknoteVersion = () => {
   );
 };
 
+export const useAddWorknoteToFiles = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    (payload: {
+      worknote_id: string;
+      format: 'pdf' | 'docx' | 'txt' | 'worknote';
+      version_number: number;
+      project_id?: string;
+      chat_room_id: string;
+    }) =>
+      worknoteService.addWorknoteToFiles({
+        worknote_id: payload.worknote_id,
+        format: payload.format,
+        version_number: payload.version_number,
+        project_id: payload.project_id,
+        chat_room_id: payload.chat_room_id,
+      }),
+    {
+      onSuccess: (data: WorknoteApiResponse) => {
+        // 🔄 invalidate queries that might be affected
+        // eslint-disable-next-line no-underscore-dangle
+        queryClient.invalidateQueries(['worknote', data.data._id]);
+        queryClient.invalidateQueries(['files']); // optional if you have files list
+        queryClient.invalidateQueries(['infinite_worknotes']);
+      },
+      onError: (error) => {
+        console.error('API ADD TO FILES not working:', error);
+      },
+    },
+  );
+};
+
 /* ------------------------ Composite Hooks ------------------------ */
 
 /**

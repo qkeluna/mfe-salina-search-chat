@@ -146,6 +146,20 @@ export const worknoteService = {
     return response.data;
   },
 
+  addWorknoteToFiles: async (payload: {
+    worknote_id: string;
+    format?: string;
+    version_number?: number;
+    project_id?: string;
+    chat_room_id?: string;
+  }) => {
+    const response = await POST<WorknoteApiResponse>({
+      url: WORKNOTE.ADD_WORKNOTE_TO_FILES,
+      data: payload,
+    });
+    return response.data;
+  },
+
   deleteWorknote: async (id: string) => {
     const response = await DELETE<undefined, undefined>({
       url: WORKNOTE.DELETE_WORKNOTE(id),

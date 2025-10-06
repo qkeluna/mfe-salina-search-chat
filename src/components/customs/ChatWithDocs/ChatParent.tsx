@@ -5,6 +5,7 @@ import ChatIconSection from '@/components/customs/Navigation/ChatIconSection';
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import FilesSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
 import TranscriptNotes from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
+import WorkNoteSidebar from '@/components/customs/Sidebar/Worknote/WorkNoteSidebar';
 import ChatroomProvider from '@/components/customs/Wrappers/ChatroomProvider';
 import {
   AlertDialog,
@@ -53,6 +54,8 @@ const ChatParent = () => {
     setShowDocumentChat,
     setShowActivitySidebar,
     activeIcon,
+    showWorkNoteSidebar,
+    setShowWorkNoteSidebar,
   } = useMainStore([
     'showPdfViewer',
     'showDocumentChat',
@@ -62,6 +65,8 @@ const ChatParent = () => {
     'setShowDocumentChat',
     'setShowActivitySidebar',
     'activeIcon',
+    'showWorkNoteSidebar',
+    'setShowWorkNoteSidebar',
   ]);
   const { isNotesClicked } = transcribeStore(['isNotesClicked']);
   const { setFileTranslatedData } = useTranslatedStore([
@@ -203,6 +208,19 @@ const ChatParent = () => {
     },
     autoStart: false,
   });
+
+  const hasDocumentBlocks = chatRoomData?.pages?.[0]?.data?.some(
+    (message: any) =>
+      message.content?.includes('```document') || message.worknote_id,
+  );
+
+  const shouldShowWorknoteSidebar = () => {
+    return (
+      isInChat &&
+      ((hasDocumentBlocks && (isBotTyping || !showWorkNoteSidebar)) ||
+        activeIcon.includes('worknote'))
+    );
+  };
 
   useEffect(() => {
     if (openRedirectModal) {
@@ -392,6 +410,23 @@ const ChatParent = () => {
                   </motion.div>
                 )}
               </AnimatePresence>
+            )}
+
+            {/* Add worknote sidebar */}
+            {shouldShowWorknoteSidebar() && (
+              <>
+                <ResizableHandle id="resizable-handle-worknote" withHandle />
+                <ResizablePanel
+                  defaultSize={60}
+                  minSize={30}
+                  maxSize={60}
+                  order={3}
+                >
+                  <WorkNoteSidebar
+                    onClose={() => setShowWorkNoteSidebar(false)}
+                  />
+                </ResizablePanel>
+              </>
             )}
 
             {/* <AgentSidebar

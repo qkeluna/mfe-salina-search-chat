@@ -83,6 +83,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
+import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -338,6 +339,8 @@ const Chat = () => {
   // Track if user has explicitly closed the WorknoteSidebar
   const [hasUserClosedSidebar, setHasUserClosedSidebar] = useState(false);
 
+  const worknoteIdFromParams = searchParams.get('worknoteId');
+  const { selectWorknote } = useWorknoteUI();
   // Fetch chat room data
   const {
     data: chatRoomData,
@@ -1213,6 +1216,12 @@ const Chat = () => {
 
   // Intersection observer for tracking visible message pairs
   const messagePairObserver = useRef<IntersectionObserver | null>(null);
+
+  useEffect(() => {
+    if (worknoteIdFromParams && isInChat) {
+      selectWorknote(worknoteIdFromParams);
+    }
+  }, [worknoteIdFromParams, isInChat, selectWorknote]);
 
   // Initialize intersection observer for message pairs. For manual scrolling
   useEffect(() => {
@@ -2404,6 +2413,7 @@ const Chat = () => {
                   >
                     {!chatroomIsLoading ? (
                       <ChatMinimap
+                        chatHistory={getChatHistoryData}
                         messagesCount={messagePairs.length}
                         currentlyVisibleIndex={currentlyVisibleMessageIndex}
                         setCurrentlyVisibleMessageIndex={

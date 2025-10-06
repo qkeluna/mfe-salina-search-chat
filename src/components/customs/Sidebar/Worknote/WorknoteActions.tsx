@@ -486,7 +486,12 @@ const WorkNoteActions = ({
           </div>
 
           <TooltipWrapper content="Add to Note" side="top">
-            <WorkNoteAddToNote onAdd={onAdd} disabled={disabled} />
+            <WorkNoteAddToNote
+              onAdd={onAdd}
+              disabled={disabled}
+              worknoteId={worknoteId}
+              currentVersionNumber={currentVersionNumber}
+            />
           </TooltipWrapper>
         </div>
       )}

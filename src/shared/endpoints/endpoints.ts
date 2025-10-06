@@ -375,6 +375,7 @@ export const WORKNOTE = {
   RESTORE_WORKNOTE_VERSION: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/restore`,
   COMPARE_WORKNOTE_VERSION: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/compare`,
   EXPORT_WORKNOTE: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/export`,
+  ADD_WORKNOTE_TO_FILES: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/tofile`,
 
   // PUT endpoints
   UPDATE_WORKNOTE: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/update`,
