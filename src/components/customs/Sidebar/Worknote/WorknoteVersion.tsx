@@ -2,7 +2,7 @@
 import { TooltipWrapper } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
 import { CheckIcon, ChevronDownIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface Version {
   version_number: number; // use version_number instead of id
@@ -25,16 +25,37 @@ const WorknoteVersion = ({
   const [open, setOpen] = useState(false);
   const [selectedVersionNumber, setSelectedVersionNumber] =
     useState(currentVersionNumber);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // ✅ Keep local state in sync with prop changes (but don’t override user clicks immediately)
+  // ✅ Keep local state in sync with prop changes (but don't override user clicks immediately)
   useEffect(() => {
     setSelectedVersionNumber(currentVersionNumber);
   }, [currentVersionNumber]);
 
+  // Handle click outside to close dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+
+    if (open) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [open]);
+
   if (versions.length < 2) return null;
 
   return (
-    <div className="relative">
+    <div className="relative" ref={dropdownRef}>
       <TooltipWrapper content="Versions" side="top">
         <Button
           variant="ghost"
@@ -68,8 +89,8 @@ const WorknoteVersion = ({
       {open && (
         <div className="absolute right-0 z-50 mt-1 max-h-[16.6rem] w-52 space-y-1 overflow-auto rounded-md border bg-background-main p-1 shadow-md">
           {[...versions]
-            .slice()
-            .reverse()
+            // ✅ sort by version_number descending (latest first)
+            .sort((a, b) => b.version_number - a.version_number)
             .map((v) => (
               <button
                 key={v.version_number}

@@ -68,6 +68,16 @@ const WorknoteDownloadFile = ({
       // Create jsPDF and render HTML
       // eslint-disable-next-line new-cap
       const pdf = new jsPDF('p', 'pt', 'a4');
+
+      // set metadata (important for web viewers)
+      pdf.setProperties({
+        title: getBaseFileName(fileName),
+        subject: 'Exported Worknote',
+        author: 'Your App Name',
+        keywords: 'worknote, export, pdf',
+        creator: 'Your App Name',
+      });
+
       await pdf.html(container, {
         callback: () => {
           pdf.save(`${getBaseFileName(fileName)}.pdf`);

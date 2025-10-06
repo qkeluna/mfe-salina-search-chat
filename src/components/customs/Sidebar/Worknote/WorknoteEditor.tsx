@@ -1,5 +1,10 @@
+/* eslint-disable no-cond-assign */
+/* eslint-disable no-continue */
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable consistent-return */
 /* eslint-disable no-empty */
 /* eslint-disable no-inner-declarations */
+import { useApplySmartSuggestions } from '@/hooks/useApplySmartSuggestions';
 import { useWorknote } from '@/hooks/useWorknote';
 import '@/styles/BlockNoteEditorStyles.css';
 
@@ -130,6 +135,18 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
       (state) => state.worknotes[worknoteId],
     );
     const setContent = useWorknoteEditStore((state) => state.setContent);
+    const {
+      smartSuggestions,
+      isShowingSuggestions,
+      acceptSuggestion,
+      rejectSuggestion,
+    } = useWorknoteEditStore((state) => ({
+      smartSuggestions: state.worknotes[worknoteId]?.smartSuggestions || [],
+      isShowingSuggestions:
+        state.worknotes[worknoteId]?.isShowingSuggestions || false,
+      acceptSuggestion: state.acceptSuggestion,
+      rejectSuggestion: state.rejectSuggestion,
+    }));
 
     // 🚀 NEW: Fetch worknote data to check for document blocks
     const { data: worknoteData } = useWorknote(worknoteId, !!worknoteId);
@@ -276,19 +293,20 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
     const storeContent = worknoteState?.content || '';
     const currentVersionNumber = worknoteState?.currentVersionNumber || 1;
 
-    // Process content - prioritize store content, then worknote data
+    // Process content - NO modification before BlockNote parsing
     const displayContent = React.useMemo(() => {
+      let content = '';
+
       // Priority 1: Store content
       if (storeContent) {
-        return processDocumentBlocks(storeContent);
+        content = processDocumentBlocks(storeContent);
+      } else if (worknoteData?.data?.content) {
+        // Priority 2: Worknote data with document blocks
+        content = processDocumentBlocks(worknoteData.data.content);
       }
 
-      // Priority 2: Worknote data with document blocks
-      if (worknoteData?.data?.content) {
-        return processDocumentBlocks(worknoteData.data.content);
-      }
-
-      return '';
+      // Return unmodified content - suggestions will be applied via DOM manipulation
+      return content;
     }, [storeContent, worknoteData?.data?.content, processDocumentBlocks]);
 
     // 🚀 Load content into editor
@@ -335,6 +353,20 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
       }, 800),
       [setContent],
     );
+
+    // 🚀 Apply smart suggestions using custom hook
+    useApplySmartSuggestions({
+      containerRef,
+      editor,
+      smartSuggestions,
+      isShowingSuggestions,
+      worknoteId,
+      currentContent: storeContent,
+      onAcceptSuggestion: (suggestionId) =>
+        acceptSuggestion(worknoteId, suggestionId),
+      onRejectSuggestion: (suggestionId) =>
+        rejectSuggestion(worknoteId, suggestionId),
+    });
 
     useImperativeHandle(ref, () => ({
       getHTML: async () => editor.blocksToFullHTML(editor.document),
@@ -505,7 +537,7 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
         <div
           key={worknoteId} // ✅ force remount on worknoteId change
           ref={containerRef}
-          className="relative flex h-full w-full justify-center overflow-auto bg-transparent py-[50px] transition-colors duration-500 ease-in-out"
+          className="worknote-editor-container relative flex h-full w-full justify-center overflow-auto bg-transparent py-[50px] transition-colors duration-500 ease-in-out"
         >
           <div
             className="pointer-events-none absolute inset-0 transition-opacity duration-500 ease-in-out"

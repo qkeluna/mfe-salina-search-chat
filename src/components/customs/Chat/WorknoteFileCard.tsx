@@ -6,12 +6,16 @@ import { ellipseText } from '@/lib/helpers/ellipseText';
 import { videoType } from '@/lib/static/videoType';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
+import {
+  useWorknoteEditStore,
+  useWorknoteUI,
+} from '@/zustand/stores/worknoteEdit';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
-import { useWorknote } from '@/hooks/useWorknote';
+import { useUpdateWorknote, useWorknote } from '@/hooks/useWorknote';
+import { useQueryClient } from 'react-query';
 import { DummyFile } from './DummyFile';
 
 interface WorknoteDummyFileCardProps {
@@ -31,9 +35,26 @@ const WorknoteDummyFileCard = ({
   ]);
 
   const { selectWorknote, isWorknoteSelected } = useWorknoteUI();
+  const queryClient = useQueryClient();
+  const updateWorknote = useUpdateWorknote();
+
+  // ✅ Get title from Zustand store
+  const worknoteTitle = useWorknoteEditStore((state) =>
+    worknoteId ? state.worknotes[worknoteId]?.title : null,
+  );
 
   // ✅ Check if this is a temporary worknote ID
   const isTemporaryId = worknoteId?.startsWith('temp_');
+
+  // Check if this specific worknote is being updated
+  const isUpdating =
+    queryClient.isMutating({
+      mutationKey: ['updateWorknote'],
+      predicate: (mutation) => {
+        // Check if this specific worknote is being updated
+        return mutation.options.variables?.id === worknoteId;
+      },
+    }) > 0;
   // ✅ Fetch worknote by ID passed via props (only for real IDs)
   const {
     data: worknoteData,
@@ -42,16 +63,118 @@ const WorknoteDummyFileCard = ({
   } = useWorknote(worknoteId || '', !!worknoteId && !isTemporaryId);
 
   const [showSkeleton, setShowSkeleton] = useState(true);
+  const [, forceUpdate] = useState({});
 
-  // ✅ Build DummyFile object
+  // Debug: Monitor worknoteData changes
+  useEffect(() => {
+    if (worknoteData?.data) {
+      // eslint-disable-next-line no-console
+      console.log(
+        `🔄 WorknoteFileCard [${worknoteId}] - Data updated:`,
+        worknoteData.data.title,
+      );
+    }
+  }, [worknoteData?.data, worknoteId]);
+
+  // ✅ Force re-render when Zustand title changes
+  useEffect(() => {
+    if (worknoteTitle) {
+      // eslint-disable-next-line no-console
+      console.log(
+        `🔄 WorknoteFileCard [${worknoteId}] - Zustand title updated:`,
+        worknoteTitle,
+      );
+      // Force a re-render to ensure component updates
+      forceUpdate({});
+    }
+  }, [worknoteTitle, worknoteId]);
+
+  // ✅ Compute title with proper priority logic
+  const source = worknoteData?.data;
+
+  // ✅ Emulate WorknoteDownloadFile pattern: Use Zustand title as primary source
+  const fileName = React.useMemo(() => {
+    // Same pattern as WorkNoteSidebar: worknoteTitle || worknoteData?.title || fallback
+    return source?.title || worknoteTitle || 'Untitled Work Note';
+  }, [worknoteTitle, source?.title]);
+
+  // ✅ Auto-sync title changes to API
+  useEffect(() => {
+    // Only update if we have a valid worknote ID, it's not temporary, and title changed
+    if (
+      worknoteId &&
+      !isTemporaryId &&
+      worknoteTitle &&
+      worknoteTitle !== 'Untitled Work Note' &&
+      source?.title &&
+      worknoteTitle !== source.title.replace(/ - \d{1,2}\/\d{1,2}\/\d{4}$/, '')
+    ) {
+      // Debounce the API call to avoid too many requests
+      const timeoutId = setTimeout(async () => {
+        try {
+          // eslint-disable-next-line no-console
+          console.log(
+            `🔄 WorknoteFileCard [${worknoteId}] - Updating title via API:`,
+            worknoteTitle,
+          );
+
+          await updateWorknote.mutateAsync({
+            id: worknoteId,
+            title: worknoteTitle,
+          });
+
+          // eslint-disable-next-line no-console
+          console.log('✅ WorknoteFileCard - Title updated successfully');
+        } catch (updateError) {
+          // eslint-disable-next-line no-console
+          console.error(
+            '❌ WorknoteFileCard - Failed to update title:',
+            updateError,
+          );
+        }
+      }, 1000); // 1 second debounce
+
+      return () => clearTimeout(timeoutId);
+    }
+    return undefined;
+  }, [worknoteId, worknoteTitle, source?.title, isTemporaryId, updateWorknote]);
+
+  // ✅ Display title with streaming priority (emulating WorknoteDownloadFile pattern)
+  const displayTitle = React.useMemo(() => {
+    // Priority 1: Streaming title (for real-time updates)
+    if (streamingTitle) {
+      return streamingTitle;
+    }
+
+    // Priority 2: Use fileName (which follows WorkNoteSidebar pattern)
+    const cleanedFileName = fileName.replace(/ - \d{1,2}\/\d{1,2}\/\d{4}$/, '');
+
+    return cleanedFileName;
+  }, [streamingTitle, fileName]);
+
+  // Enhanced debugging
+  if (worknoteId) {
+    // eslint-disable-next-line no-console
+    console.log(`🔍 WorknoteFileCard [${worknoteId}] - Title sources:`, {
+      streamingTitle,
+      worknoteTitle,
+      worknoteTitleType: typeof worknoteTitle,
+      worknoteTitleLength: worknoteTitle?.length,
+      sourceTitle: source?.title,
+      fileName, // New: fileName following WorkNoteSidebar pattern
+      finalDisplayTitle: displayTitle,
+      isWorknoteTitleTruthy: !!worknoteTitle,
+    });
+  }
+
+  // ✅ Build DummyFile object - emulating WorknoteDownloadFile pattern
   const file: DummyFile | null = React.useMemo(() => {
-    const source = worknoteData?.data;
-
-    const displayTitle =
-      streamingTitle ||
-      (source?.title
-        ? source.title.replace(/ - \d{1,2}\/\d{1,2}\/\d{4}$/, '')
-        : 'Untitled Work Note');
+    // Debug: Log when file object is recreated
+    // eslint-disable-next-line no-console
+    console.log(
+      `🔄 WorknoteFileCard [${worknoteId}] - Rebuilding file object with title:`,
+      displayTitle,
+    );
 
     // Handle temporary worknote IDs
     if (isTemporaryId) {
@@ -83,14 +206,20 @@ const WorknoteDummyFileCard = ({
 
     return {
       file_id: source._id,
-      file_name: displayTitle,
+      file_name: displayTitle, // ✅ Use displayTitle (follows WorknoteDownloadFile pattern)
       content: source.content,
       file_type: 'text',
       date_generated: source.created_at,
       version: source.current_version,
       file_size: source.content.length,
     };
-  }, [worknoteData?.data, streamingTitle, isTemporaryId, worknoteId]);
+  }, [
+    source, // ✅ Direct dependency on source
+    displayTitle, // ✅ Direct dependency on computed title (following pattern)
+    isTemporaryId,
+    worknoteId,
+    streamingTitle,
+  ]);
 
   // Skeleton animation - hide when we have data or after timeout
   useEffect(() => {
@@ -179,7 +308,7 @@ const WorknoteDummyFileCard = ({
           {/* Right content */}
           <div className="flex w-full items-center justify-between">
             <div className="ml-2 flex w-full flex-col items-start justify-start gap-1 px-2 py-4 text-text-paragraph">
-              {(showSkeleton || isLoading) && !file ? (
+              {(showSkeleton || isLoading || isUpdating) && !file ? (
                 <div className="flex w-full flex-col gap-2">
                   <motion.div
                     animate={{ width: ['50%', '95%', '50%'] }}
@@ -202,8 +331,16 @@ const WorknoteDummyFileCard = ({
                 </div>
               ) : (
                 <>
-                  <span className="w-full text-sm font-medium">
-                    {ellipseText(file.file_name || 'Untitled Work Note', 50)}
+                  <span
+                    className={cn(
+                      'w-full text-sm font-medium',
+                      isUpdating && 'animate-pulse opacity-70',
+                    )}
+                  >
+                    {ellipseText(fileName || 'Untitled Work Note', 50)}
+                    {isUpdating && (
+                      <span className="ml-2 text-xs">Updating...</span>
+                    )}
                   </span>
                   <span
                     className={cn(

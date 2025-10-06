@@ -5,6 +5,7 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable no-underscore-dangle */
+import { useToast } from '@/components/ui/use-toast';
 import Icon from '@/assets/icons/Icon';
 import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { homeLang } from '@/lib/lang/homeLang';
@@ -16,6 +17,7 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { PiArrowBendDownRightDuotone } from 'react-icons/pi';
@@ -97,6 +99,9 @@ const NewChatBar = ({
     'generateImage',
   ]);
 
+  const { isAnyWorknoteEditing } = useWorknoteUI();
+  const { toast } = useToast();
+
   const [userQuery, setUserQuery] = useState('');
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
   const [isMicActive, setIsMicActive] = useState(false);
@@ -130,6 +135,18 @@ const NewChatBar = ({
       disableMessageBar
     )
       return;
+
+    // Prevent sending messages when WorkNote is in editing mode
+    if (isAnyWorknoteEditing) {
+      toast({
+        title: 'Exit Edit Mode',
+        description:
+          'Save your changes or cancel to exit edit mode before sending messages.',
+        variant: 'destructive',
+        duration: 3000,
+      });
+      return;
+    }
 
     if (userQuery.trim()) {
       // Create the final message with selected text context if available
@@ -212,6 +229,19 @@ const NewChatBar = ({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
+
+      // Prevent sending messages when WorkNote is in editing mode
+      if (isAnyWorknoteEditing) {
+        toast({
+          title: 'Exit Edit Mode',
+          description:
+            'Save your changes or cancel to exit edit mode before sending messages.',
+          variant: 'destructive',
+          duration: 3000,
+        });
+        return;
+      }
+
       handleSend();
     }
   };
@@ -330,7 +360,7 @@ const NewChatBar = ({
         ease: [0.4, 0, 0.2, 1],
       }}
       className={cn(
-        'relative w-full min-w-[706px] overflow-hidden rounded-2xl bg-message-bar-main shadow-messageBar transition-all duration-300 ease-in-out',
+        'relative w-full overflow-hidden rounded-2xl bg-message-bar-main shadow-messageBar transition-all duration-300 ease-in-out',
         isMessageBarFocused && 'max-h-[10rem] shadow-messageBarFocused',
         isInDocumentTranslateAI && 'min-w-full shadow-none',
         isMicActive && 'shadow-messageBarFocused',

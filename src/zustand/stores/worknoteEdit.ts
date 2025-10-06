@@ -1,3 +1,7 @@
+import {
+  EditHistoryEntry,
+  SmartSuggestion,
+} from '@/dataServices/bebot/worknote';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 
@@ -12,15 +16,22 @@ export interface DocumentBlock {
 
 export interface WorknoteEditState {
   content: string;
+  title: string; // ✅ Add title field
   hasChanges: boolean;
   lastSavedVersionId: number;
   lastSavedContent: string;
+  lastSavedTitle: string; // ✅ Add last saved title
   isLoading: boolean;
   currentVersionNumber: number; // Track which version is currently being viewed
   isStreaming: boolean; // Track if content is currently streaming
   streamingContent: string; // Separate streaming content that gets appended
   documentBlocks: DocumentBlock[]; // Document blocks from BotChat
   isBotTyping: boolean; // Track if bot is currently typing
+  // NEW: Add edit history
+  editHistory: EditHistoryEntry[];
+  // NEW: Add smart suggestions state
+  smartSuggestions: SmartSuggestion[];
+  isShowingSuggestions: boolean;
 }
 
 export interface WorknoteUIState {
@@ -28,6 +39,9 @@ export interface WorknoteUIState {
   isWorknotesSidebarOpen: boolean;
   isGenerating: boolean;
   lastCreatedWorknoteId: string | null;
+  // Track if any worknote is currently in editing mode
+  isAnyWorknoteEditing: boolean;
+  editingWorknoteId: string | null;
   // Track processed messages to prevent duplicate worknote creation
   processedMessageIds: Set<string>;
   // Store the last created worknote data for immediate UI display
@@ -52,6 +66,8 @@ export interface WorknoteEditStore {
     id: string,
     initialContent: string,
     versionId?: number,
+    initialTitle?: string,
+    editHistory?: EditHistoryEntry[],
   ) => void;
   setContent: (id: string, content: string) => void;
   markSaved: (id: string, versionId: number, content: string) => void;
@@ -59,6 +75,11 @@ export interface WorknoteEditStore {
   resetChanges: (id: string) => void;
   clearWorknote: (id: string) => void;
   selectVersion: (id: string, versionNumber: number, content: string) => void;
+
+  // ✅ Title management actions
+  setTitle: (id: string, title: string) => void;
+  markTitleSaved: (id: string, title: string) => void;
+  getTitle: (id: string) => string | null;
 
   // Streaming content actions
   startStreaming: (id: string) => void;
@@ -83,6 +104,8 @@ export interface WorknoteEditStore {
   closeWorknotesSidebar: () => void;
   setGenerating: (generating: boolean) => void;
   setLastCreatedWorknote: (id: string | null) => void;
+  // Editing state actions
+  setWorknoteEditing: (id: string | null, isEditing: boolean) => void;
   // New actions for message tracking and worknote creation
   addProcessedMessageId: (messageId: string) => void;
   isMessageProcessed: (messageId: string) => boolean;
@@ -102,6 +125,23 @@ export interface WorknoteEditStore {
   hasUnsavedChanges: (id: string) => boolean;
   getSelectedWorknoteId: () => string | null;
   isWorknoteSelected: (id: string) => boolean;
+
+  // NEW: Edit history actions
+  addEditHistoryEntry: (
+    id: string,
+    entry: Omit<EditHistoryEntry, 'edit_id' | 'timestamp' | 'edited_by'>,
+  ) => void;
+  getEditHistory: (id: string) => EditHistoryEntry[];
+  restoreToEditHistoryEntry: (id: string, editId: number) => void;
+  clearEditHistory: (id: string) => void;
+
+  // NEW: Smart suggestions actions
+  setSmartSuggestions: (id: string, suggestions: SmartSuggestion[]) => void;
+  showSuggestions: (id: string) => void;
+  hideSuggestions: (id: string) => void;
+  acceptSuggestion: (id: string, suggestionId: number) => void;
+  rejectSuggestion: (id: string, suggestionId: number) => void;
+  clearSuggestions: (id: string) => void;
 }
 
 // ======================
@@ -117,6 +157,8 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
         isWorknotesSidebarOpen: false,
         isGenerating: false,
         lastCreatedWorknoteId: null,
+        isAnyWorknoteEditing: false,
+        editingWorknoteId: null,
         processedMessageIds: new Set<string>(),
         lastCreatedWorknote: null,
       },
@@ -126,25 +168,47 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
         id: string,
         initialContent: string,
         versionId = 1,
+        initialTitle?: string, // ✅ Make title optional
+        editHistory: EditHistoryEntry[] = [], // Add edit history parameter
       ) => {
         set(
-          (state) => ({
-            worknotes: {
-              ...state.worknotes,
-              [id]: {
-                content: initialContent,
-                hasChanges: false,
-                lastSavedVersionId: versionId,
-                lastSavedContent: initialContent,
-                isLoading: false,
-                currentVersionNumber: versionId,
-                isStreaming: false,
-                streamingContent: '',
-                documentBlocks: [],
-                isBotTyping: false,
+          (state) => {
+            const existing = state.worknotes[id];
+            // ✅ Preserve existing title if no new title provided
+            const title =
+              initialTitle || existing?.title || 'Untitled Work Note';
+
+            // Debug: Log title preservation
+            // eslint-disable-next-line no-console
+            console.log(`🔍 initializeWorknote [${id}] - Title logic:`, {
+              providedTitle: initialTitle,
+              existingTitle: existing?.title,
+              finalTitle: title,
+            });
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  content: initialContent,
+                  title, // ✅ Use preserved or new title
+                  hasChanges: false,
+                  lastSavedVersionId: versionId,
+                  lastSavedContent: initialContent,
+                  lastSavedTitle: title, // ✅ Use preserved or new title
+                  isLoading: false,
+                  currentVersionNumber: versionId,
+                  isStreaming: false,
+                  streamingContent: '',
+                  documentBlocks: [],
+                  isBotTyping: false,
+                  editHistory, // Initialize with edit history from API
+                  smartSuggestions: [], // Initialize empty smart suggestions
+                  isShowingSuggestions: false, // Initialize not showing suggestions
+                },
               },
-            },
-          }),
+            };
+          },
           false,
           'initializeWorknote',
         );
@@ -160,15 +224,20 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   ...state.worknotes,
                   [id]: {
                     content,
+                    title: 'Untitled Work Note', // ✅ Add title
                     hasChanges: true,
                     lastSavedVersionId: 1,
                     lastSavedContent: '',
+                    lastSavedTitle: 'Untitled Work Note', // ✅ Add last saved title
                     isLoading: false,
                     currentVersionNumber: 1,
                     isStreaming: false,
                     streamingContent: '',
                     documentBlocks: [],
                     isBotTyping: false,
+                    editHistory: [], // Initialize empty edit history for new content
+                    smartSuggestions: [], // Initialize empty smart suggestions
+                    isShowingSuggestions: false, // Initialize not showing suggestions
                   },
                 },
               };
@@ -302,15 +371,20 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   ...state.worknotes,
                   [id]: {
                     content: '',
+                    title: 'Untitled Work Note', // ✅ Add title
                     hasChanges: false,
                     lastSavedVersionId: 1,
                     lastSavedContent: '',
+                    lastSavedTitle: 'Untitled Work Note', // ✅ Add last saved title
                     isLoading: false,
                     currentVersionNumber: 1,
                     isStreaming: true,
                     streamingContent: '',
                     documentBlocks: [],
                     isBotTyping: false,
+                    editHistory: [], // Initialize empty edit history
+                    smartSuggestions: [], // Initialize empty smart suggestions
+                    isShowingSuggestions: false, // Initialize not showing suggestions
                   },
                 },
               };
@@ -400,15 +474,20 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   ...state.worknotes,
                   [id]: {
                     content: '',
+                    title: 'Untitled Work Note', // ✅ Add title
                     hasChanges: false,
                     lastSavedVersionId: 1,
                     lastSavedContent: '',
+                    lastSavedTitle: 'Untitled Work Note', // ✅ Add last saved title
                     isLoading: false,
                     currentVersionNumber: 1,
                     isStreaming: false,
                     streamingContent: '',
                     documentBlocks: blocks,
                     isBotTyping,
+                    editHistory: [], // Initialize empty edit history
+                    smartSuggestions: [], // Initialize empty smart suggestions
+                    isShowingSuggestions: false, // Initialize not showing suggestions
                   },
                 },
               };
@@ -465,6 +544,8 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   isWorknotesSidebarOpen: false,
                   isGenerating: false,
                   lastCreatedWorknoteId: null,
+                  isAnyWorknoteEditing: false,
+                  editingWorknoteId: null,
                   lastCreatedWorknote: null,
                 },
               };
@@ -503,6 +584,8 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
               isWorknotesSidebarOpen: false,
               isGenerating: false,
               lastCreatedWorknoteId: null,
+              isAnyWorknoteEditing: false,
+              editingWorknoteId: null,
               processedMessageIds: new Set(),
               lastCreatedWorknote: null,
             },
@@ -583,6 +666,20 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
         );
       },
 
+      setWorknoteEditing: (id: string | null, isEditing: boolean) => {
+        set(
+          (state) => ({
+            ui: {
+              ...state.ui,
+              isAnyWorknoteEditing: isEditing,
+              editingWorknoteId: isEditing ? id : null,
+            },
+          }),
+          false,
+          'setWorknoteEditing',
+        );
+      },
+
       // New actions for message tracking and worknote creation
       addProcessedMessageId: (messageId: string) => {
         set(
@@ -658,6 +755,320 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
       isWorknoteSelected: (id: string) => {
         return get().ui.selectedWorknoteId === id;
       },
+
+      // ✅ Title management actions
+      setTitle: (id: string, title: string) => {
+        // eslint-disable-next-line no-console
+        console.log(`🔍 setTitle [${id}] - Setting title to:`, title);
+        set(
+          (state) => ({
+            worknotes: {
+              ...state.worknotes,
+              [id]: {
+                ...state.worknotes[id],
+                title,
+                hasChanges: true,
+              },
+            },
+          }),
+          false,
+          'setTitle',
+        );
+      },
+
+      markTitleSaved: (id: string, title: string) => {
+        // eslint-disable-next-line no-console
+        console.log(
+          `🔍 markTitleSaved [${id}] - Marking title as saved:`,
+          title,
+        );
+        set(
+          (state) => ({
+            worknotes: {
+              ...state.worknotes,
+              [id]: {
+                ...state.worknotes[id],
+                title,
+                lastSavedTitle: title,
+                hasChanges: false,
+              },
+            },
+          }),
+          false,
+          'markTitleSaved',
+        );
+      },
+
+      getTitle: (id: string) => {
+        const state = get();
+        return state.worknotes[id]?.title || null;
+      },
+
+      // NEW: Edit history actions
+      addEditHistoryEntry: (
+        id: string,
+        entry: Omit<EditHistoryEntry, 'edit_id' | 'timestamp' | 'edited_by'>,
+      ) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            const newEntry: EditHistoryEntry = {
+              edit_id: Date.now(), // Simple ID generation
+              timestamp: new Date().toISOString(),
+              edited_by: 'current-user', // You might want to get this from auth context
+              ...entry,
+            };
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  editHistory: [...current.editHistory, newEntry],
+                },
+              },
+            };
+          },
+          false,
+          'addEditHistoryEntry',
+        );
+      },
+
+      getEditHistory: (id: string) => {
+        return get().worknotes[id]?.editHistory || [];
+      },
+
+      restoreToEditHistoryEntry: (id: string, editId: number) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            const targetEntry = current.editHistory.find(
+              (entry) => entry.edit_id === editId,
+            );
+            if (!targetEntry || !targetEntry.previous_content) return state;
+
+            // Restore content to the previous state
+            const newContent = targetEntry.previous_content;
+
+            // Add restoration entry to history
+            const restorationEntry: EditHistoryEntry = {
+              edit_id: Date.now(),
+              timestamp: new Date().toISOString(),
+              type: 'content_update',
+              edited_by: 'current-user',
+              summary: `Restored to edit from ${new Date(targetEntry.timestamp).toLocaleString()}`,
+              previous_content: current.content,
+              new_content: newContent,
+            };
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  content: newContent,
+                  hasChanges: true,
+                  editHistory: [...current.editHistory, restorationEntry],
+                },
+              },
+            };
+          },
+          false,
+          'restoreToEditHistoryEntry',
+        );
+      },
+
+      clearEditHistory: (id: string) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  editHistory: [],
+                },
+              },
+            };
+          },
+          false,
+          'clearEditHistory',
+        );
+      },
+
+      // NEW: Smart suggestions actions
+      setSmartSuggestions: (id: string, suggestions: SmartSuggestion[]) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  smartSuggestions: suggestions,
+                },
+              },
+            };
+          },
+          false,
+          'setSmartSuggestions',
+        );
+      },
+
+      showSuggestions: (id: string) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  isShowingSuggestions: true,
+                },
+              },
+            };
+          },
+          false,
+          'showSuggestions',
+        );
+      },
+
+      hideSuggestions: (id: string) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  isShowingSuggestions: false,
+                },
+              },
+            };
+          },
+          false,
+          'hideSuggestions',
+        );
+      },
+
+      acceptSuggestion: (id: string, suggestionId: number) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            const suggestion = current.smartSuggestions.find(
+              (s) => s.id === suggestionId,
+            );
+            if (!suggestion) return state;
+
+            let newContent = current.content;
+            const startPos = suggestion.start_position;
+            const endPos = suggestion.end_position;
+
+            if (startPos !== undefined && endPos !== undefined) {
+              const before = newContent.substring(0, startPos);
+              const after = newContent.substring(endPos);
+
+              if (suggestion.change_type === 'delete') {
+                newContent = `${before}${after}`;
+              } else if (suggestion.change_type === 'replace') {
+                newContent = `${before}${suggestion.suggested_text}${after}`;
+              } else if (
+                suggestion.change_type === 'insert' &&
+                suggestion.inserted_text
+              ) {
+                const originalText = newContent.substring(startPos, endPos);
+                newContent = `${before}${originalText}${suggestion.inserted_text}${after}`;
+              }
+            }
+
+            // Remove the accepted suggestion
+            const updatedSuggestions = current.smartSuggestions.filter(
+              (s) => s.id !== suggestionId,
+            );
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  content: newContent,
+                  smartSuggestions: updatedSuggestions,
+                  hasChanges:
+                    newContent.trim() !== current.lastSavedContent.trim(),
+                },
+              },
+            };
+          },
+          false,
+          'acceptSuggestion',
+        );
+      },
+
+      rejectSuggestion: (id: string, suggestionId: number) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            // Remove the rejected suggestion
+            const updatedSuggestions = current.smartSuggestions.filter(
+              (s) => s.id !== suggestionId,
+            );
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  smartSuggestions: updatedSuggestions,
+                },
+              },
+            };
+          },
+          false,
+          'rejectSuggestion',
+        );
+      },
+
+      clearSuggestions: (id: string) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  smartSuggestions: [],
+                  isShowingSuggestions: false,
+                },
+              },
+            };
+          },
+          false,
+          'clearSuggestions',
+        );
+      },
     }),
     {
       name: 'worknote-edit-store',
@@ -690,6 +1101,18 @@ export const useWorknoteEditState = (id: string) => {
     // Cleanup actions
     clearWorknoteState: state.clearWorknoteState,
     clearAllWorknoteStates: state.clearAllWorknoteStates,
+    // Edit history actions
+    addEditHistoryEntry: state.addEditHistoryEntry,
+    getEditHistory: state.getEditHistory,
+    restoreToEditHistoryEntry: state.restoreToEditHistoryEntry,
+    clearEditHistory: state.clearEditHistory,
+    // Smart suggestions actions
+    setSmartSuggestions: state.setSmartSuggestions,
+    showSuggestions: state.showSuggestions,
+    hideSuggestions: state.hideSuggestions,
+    acceptSuggestion: state.acceptSuggestion,
+    rejectSuggestion: state.rejectSuggestion,
+    clearSuggestions: state.clearSuggestions,
   }));
 
   return {
@@ -707,6 +1130,7 @@ export const useWorknoteUI = () => {
     closeWorknotesSidebar: state.closeWorknotesSidebar,
     setGenerating: state.setGenerating,
     setLastCreatedWorknote: state.setLastCreatedWorknote,
+    setWorknoteEditing: state.setWorknoteEditing,
     getSelectedWorknoteId: state.getSelectedWorknoteId,
     isWorknoteSelected: state.isWorknoteSelected,
     // New actions for message tracking

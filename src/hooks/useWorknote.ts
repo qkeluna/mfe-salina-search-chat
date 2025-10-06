@@ -1,5 +1,10 @@
 import {
   CreateWorknotePayload,
+  RestoreEditHistoryApiResponse,
+  RestoreEditHistoryPayload,
+  SmartSuggestionsApiResponse,
+  UpdateNewVersionPayload,
+  UpdateSameVersionPayload,
   UpdateWorknotePayload,
   WorknoteApiResponse,
   WorknoteVersion,
@@ -68,6 +73,20 @@ export const useWorknoteVersions = (id: string, enabled: boolean = true) => {
   });
 };
 
+// Fetch smart suggestions for worknote content
+export const useSmartSuggestions = (
+  payload: { worknote_id: string },
+  enabled: boolean = false,
+) => {
+  return useQuery<SmartSuggestionsApiResponse>({
+    queryKey: ['smart_suggestions', payload.worknote_id],
+    queryFn: () => worknoteService.getSmartSuggestions(payload),
+    enabled: enabled && !!payload.worknote_id,
+    staleTime: 0, // Don't cache suggestions, always fetch fresh
+    retry: 1, // Only retry once on failure
+  });
+};
+
 /* ---------------------------- Mutations ---------------------------- */
 
 // Create worknote
@@ -93,6 +112,7 @@ export const useCreateWorknote = () => {
 export const useUpdateWorknote = () => {
   const queryClient = useQueryClient();
   return useMutation(
+    ['updateWorknote'],
     async (payload: UpdateWorknotePayload) => {
       const updated = await worknoteService.updateWorknote(payload);
       return updated;
@@ -101,13 +121,88 @@ export const useUpdateWorknote = () => {
       onSuccess: (data, variables) => {
         // eslint-disable-next-line no-console
         console.log('✅ Hook SUCCESS - useUpdateWorknote:', data);
-        queryClient.setQueryData(['worknote', variables.id], data);
+        // eslint-disable-next-line no-console
+        console.log(`🔄 Invalidating queries for worknote: ${variables.id}`);
+        // Invalidate the specific worknote query to force refetch with updated data
+        queryClient.invalidateQueries(['worknote', variables.id]);
         queryClient.invalidateQueries(['worknote_versions', variables.id]);
         queryClient.invalidateQueries(['infinite_worknotes']);
+        // eslint-disable-next-line no-console
+        console.log('✅ Cache invalidation completed');
       },
       onError: (error) => {
         // eslint-disable-next-line no-console
         console.log('❌ API PUT not working - useUpdateWorknote hook:', error);
+      },
+    },
+  );
+};
+
+// NEW: Update same version (preserves edit history, no version increment)
+export const useUpdateSameVersion = () => {
+  const queryClient = useQueryClient();
+  return useMutation(
+    ['updateSameVersion'],
+    async (payload: UpdateSameVersionPayload) => {
+      const updated = await worknoteService.updateSameVersion(payload);
+      return updated;
+    },
+    {
+      onSuccess: (data, variables) => {
+        // eslint-disable-next-line no-console
+        console.log('✅ Hook SUCCESS - useUpdateSameVersion:', data);
+        // eslint-disable-next-line no-console
+        console.log(
+          `🔄 Invalidating worknote data for same version save: ${variables.id}`,
+        );
+        // ✅ FIX: Invalidate worknote query to get updated edit_history from API
+        queryClient.invalidateQueries(['worknote', variables.id]);
+        queryClient.invalidateQueries(['infinite_worknotes']);
+        // DON'T invalidate versions query since version didn't change
+        // eslint-disable-next-line no-console
+        console.log('✅ Same version cache invalidation completed');
+      },
+      onError: (error) => {
+        // eslint-disable-next-line no-console
+        console.log(
+          '❌ API PUT not working - useUpdateSameVersion hook:',
+          error,
+        );
+      },
+    },
+  );
+};
+
+// NEW: Update as new version (increments version)
+export const useUpdateNewVersion = () => {
+  const queryClient = useQueryClient();
+  return useMutation(
+    ['updateNewVersion'],
+    async (payload: UpdateNewVersionPayload) => {
+      const updated = await worknoteService.updateNewVersion(payload);
+      return updated;
+    },
+    {
+      onSuccess: (data, variables) => {
+        // eslint-disable-next-line no-console
+        console.log('✅ Hook SUCCESS - useUpdateNewVersion:', data);
+        // eslint-disable-next-line no-console
+        console.log(
+          `🔄 Invalidating worknote and versions data for new version: ${variables.id}`,
+        );
+        // ✅ FIX: Invalidate both worknote and versions queries
+        queryClient.invalidateQueries(['worknote', variables.id]);
+        queryClient.invalidateQueries(['worknote_versions', variables.id]);
+        queryClient.invalidateQueries(['infinite_worknotes']);
+        // eslint-disable-next-line no-console
+        console.log('✅ New version cache invalidation completed');
+      },
+      onError: (error) => {
+        // eslint-disable-next-line no-console
+        console.log(
+          '❌ API PUT not working - useUpdateNewVersion hook:',
+          error,
+        );
       },
     },
   );
@@ -150,6 +245,35 @@ export const useRestoreWorknoteVersion = () => {
         // eslint-disable-next-line no-console
         console.log(
           '❌ API POST not working - useRestoreWorknoteVersion hook:',
+          error,
+        );
+      },
+    },
+  );
+};
+
+// Restore worknote to specific edit history
+export const useRestoreWorknoteEditHistory = () => {
+  const queryClient = useQueryClient();
+  return useMutation(
+    (payload: RestoreEditHistoryPayload) =>
+      worknoteService.restoreWorknoteEditHistory(payload),
+    {
+      onSuccess: (data: RestoreEditHistoryApiResponse) => {
+        // eslint-disable-next-line no-console
+        console.log('✅ Hook SUCCESS - useRestoreWorknoteEditHistory:', data);
+        // Invalidate queries to refetch updated worknote data
+        queryClient.invalidateQueries(['worknote', data.data.worknote_id]);
+        queryClient.invalidateQueries([
+          'worknote_versions',
+          data.data.worknote_id,
+        ]);
+        queryClient.invalidateQueries(['infinite_worknotes']);
+      },
+      onError: (error) => {
+        // eslint-disable-next-line no-console
+        console.log(
+          '❌ API POST not working - useRestoreWorknoteEditHistory hook:',
           error,
         );
       },

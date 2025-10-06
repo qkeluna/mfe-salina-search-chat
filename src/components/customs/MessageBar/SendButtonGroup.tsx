@@ -16,6 +16,7 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
 import { useMemo } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -72,6 +73,7 @@ const SendButtonGroup = ({
 
   const { pathname } = useLocation();
   const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
+  const { isAnyWorknoteEditing } = useWorknoteUI();
 
   // Services and Mutations
   const { selectAgent } = chatHistoryService();
@@ -328,7 +330,8 @@ const SendButtonGroup = ({
               (query.trim() === '' && fileList.length === 0) ||
               fileList.length > 3 ||
               disableMessageBar ||
-              isCreatingChatroom
+              isCreatingChatroom ||
+              isAnyWorknoteEditing
             }
           >
             {isCreatingChatroom ? (

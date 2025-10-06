@@ -62,6 +62,8 @@ export interface ChatStore {
 
   isError: boolean;
   setIsError: (value: boolean) => void;
+  hasUserClosedWorknoteSidebar: boolean;
+  setHasUserClosedWorknoteSidebar: (value: boolean) => void;
 
   agentQuery: DefaultQueryProps;
   setAgentQuery: (value: Partial<DefaultQueryProps>) => void;
@@ -161,6 +163,10 @@ const chatStore = create<ChatStore>()((set) => {
 
     isError: false,
     setIsError: (value) => set({ isError: value }),
+
+    hasUserClosedWorknoteSidebar: false,
+    setHasUserClosedWorknoteSidebar: (value) =>
+      set({ hasUserClosedWorknoteSidebar: value }),
 
     agentQuery: {
       query: '',

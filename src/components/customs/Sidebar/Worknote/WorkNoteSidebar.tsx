@@ -3,8 +3,9 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import { TooltipWrapper } from '@/components/customs/Wrappers';
 import { Button, Input } from '@/components/ui';
+import { useToast } from '@/components/ui/use-toast';
 import useMediaQuery from '@/hooks/useMediaQuery';
-import { useSelectedWorknote } from '@/hooks/useWorknote';
+import { useSelectedWorknote, useUpdateWorknote } from '@/hooks/useWorknote';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import {
@@ -57,14 +58,18 @@ const WorkNoteSidebar = ({
   const [isEditing, setIsEditing] = useState(false);
   const [fileNameState, setFileNameState] = useState(propFileName);
   const [isRenaming, setIsRenaming] = useState(false);
+  const [closeAttempts, setCloseAttempts] = useState(0);
 
   // ✅ Streaming state management
   const [isShowingStreaming, setIsShowingStreaming] = useState(false);
   const [streamingContent, setStreamingContent] = useState('');
   const [hasStreamingCompleted, setHasStreamingCompleted] = useState(false);
 
-  const { initializeWorknote, clearWorknote } = useWorknoteEditStore();
-  const { selectWorknote } = useWorknoteUI();
+  const { toast } = useToast();
+
+  const { initializeWorknote, setTitle, markTitleSaved } =
+    useWorknoteEditStore();
+  const { setWorknoteEditing } = useWorknoteUI();
   const { activeIcon, setActiveIcon } = useMainStore([
     'activeIcon',
     'setActiveIcon',
@@ -77,8 +82,30 @@ const WorkNoteSidebar = ({
     hasSelectedWorknote,
   } = useSelectedWorknote();
 
-  const fileName = worknoteData?.title || fileNameState;
+  const updateWorknote = useUpdateWorknote();
+
   const worknoteId = selectedWorknoteId;
+
+  // ✅ Get title from Zustand store
+  const worknoteTitle = useWorknoteEditStore((state) =>
+    worknoteId ? state.worknotes[worknoteId]?.title : null,
+  );
+
+  // ✅ Use Zustand title as the source of truth
+  const fileName = worknoteTitle || worknoteData?.title || fileNameState;
+
+  // Debug: Log title sources
+  useEffect(() => {
+    if (worknoteId) {
+      // eslint-disable-next-line no-console
+      console.log(`🔍 WorknoteSidebar [${worknoteId}] - Title sources:`, {
+        worknoteTitle,
+        worknoteDataTitle: worknoteData?.title,
+        fileNameState,
+        finalFileName: fileName,
+      });
+    }
+  }, [worknoteId, worknoteTitle, worknoteData?.title, fileNameState, fileName]);
 
   // ✅ Get document blocks and bot typing state at component level (after worknoteId is defined)
   const documentBlocks = useWorknoteEditStore((state) =>
@@ -92,43 +119,50 @@ const WorkNoteSidebar = ({
   const shouldShowLoading =
     isLoading || (worknoteLoading && hasValidWorknoteId);
 
-  // ✅ Streaming orchestration logic - BASED ON CHAT_ID for StreamingMarkdownViewer
+  // ✅ Streaming orchestration logic - Stream AFTER analysis is complete
   useEffect(() => {
-    // Check if we have document blocks in the current botResponse or message
-    const currentContent =
-      isBotTyping && botResponse ? botResponse : message || '';
+    // Check if we have document blocks in the message (after bot finished typing)
+    const currentContent = message || '';
     const hasDocumentBlocksInContent =
       /```document\s*([\s\S]*?)(?:```|$)/g.test(currentContent);
 
-    // Only trigger streaming for NEW bot responses during typing
-    if (hasDocumentBlocksInContent && chatId && isBotTyping) {
-      // We have NEW document content during streaming
-      if (!isShowingStreaming && !hasStreamingCompleted) {
-        // Start streaming when we have NEW content and haven't streamed yet
+    // ✅ Check if this worknote already has content (indicating it's an existing worknote)
+    const worknoteState = worknoteId
+      ? useWorknoteEditStore.getState().worknotes[worknoteId]
+      : null;
+    const hasExistingContent =
+      worknoteState?.content && worknoteState.content.trim().length > 0;
 
+    // ✅ Only trigger streaming for NEW worknotes (no existing content)
+    // Skip streaming if:
+    // 1. The worknote already has content in Zustand (it's been rendered before)
+    // 2. The worknote has document blocks already (it's been initialized)
+    if (
+      hasDocumentBlocksInContent &&
+      chatId &&
+      !isBotTyping &&
+      !hasExistingContent
+    ) {
+      // Analysis is complete, start the typewriter animation for NEW worknotes only
+      if (!isShowingStreaming && !hasStreamingCompleted) {
+        // Start streaming animation when analysis is complete
         setStreamingContent(currentContent);
         setIsShowingStreaming(true);
         setHasStreamingCompleted(false);
-      } else if (isShowingStreaming && currentContent !== streamingContent) {
-        // Update streaming content if it changed during streaming
-
-        setStreamingContent(currentContent);
       }
     } else if (!hasDocumentBlocksInContent && isShowingStreaming) {
       // No document blocks anymore, stop streaming
-
       setIsShowingStreaming(false);
       setHasStreamingCompleted(false);
       setStreamingContent('');
     }
   }, [
-    botResponse,
     message,
     isBotTyping,
     isShowingStreaming,
     hasStreamingCompleted,
     streamingContent,
-    chatId, // Use chatId for streaming logic
+    chatId,
     worknoteId,
     isGeneratingWorknote,
   ]);
@@ -154,6 +188,86 @@ const WorkNoteSidebar = ({
     setStreamingContent('');
   }, [chatId]);
 
+  // ✅ Click-outside handler to prevent interactions during editing mode
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isEditing) {
+        const target = event.target as Element;
+
+        // Allow clicks on WorkNote editing toolbar (undo, redo, cancel, save buttons)
+        const isEditingToolbarClick = !!target.closest(
+          '[data-editing-toolbar="worknote"]',
+        );
+
+        // Allow clicks inside the BlockNote editor
+        const isBlockNoteEditor = !!target.closest('.bn-editor');
+
+        // Allow clicks on the WorkNote editor container
+        const isWorknoteEditorContainer = !!target.closest(
+          '.worknote-editor-container',
+        );
+
+        // Allow clicks on the WorkNote sidebar content area
+        const isWorknoteSidebarContent = !!target.closest(
+          '.worknote-sidebar-content',
+        );
+
+        // Allow clicks on dropdown menus (save dropdown) and save buttons
+        const isDropdownMenuClick =
+          !!target.closest('[data-worknote-save-buttons]') ||
+          !!target.closest('[data-radix-dropdown-menu-content]') ||
+          !!target.closest('[data-radix-dropdown-menu-trigger]') ||
+          !!target.closest('[data-radix-dropdown-menu-item]') ||
+          !!target.closest('[data-radix-popper-content-wrapper]') ||
+          !!target.closest('[role="menu"]') ||
+          !!target.closest('[role="menuitem"]') ||
+          !!target.closest('button[aria-haspopup="menu"]') ||
+          !!target.closest('[data-state="open"]');
+
+        // Allow clicks on toast notifications
+        const isToastClick =
+          !!target.closest('[data-sonner-toast]') ||
+          !!target.closest('[data-radix-toast-viewport]');
+
+        // Allow any of these interactions
+        if (
+          isEditingToolbarClick ||
+          isBlockNoteEditor ||
+          isWorknoteEditorContainer ||
+          isWorknoteSidebarContent ||
+          isDropdownMenuClick ||
+          isToastClick
+        ) {
+          return true;
+        }
+
+        // Block all other interactions and show warning
+        event.preventDefault();
+        event.stopPropagation();
+
+        return false;
+      }
+      return true;
+    };
+
+    if (isEditing) {
+      document.addEventListener('click', handleClickOutside, true);
+
+      return () => {
+        document.removeEventListener('click', handleClickOutside, true);
+      };
+    }
+
+    return undefined;
+  }, [isEditing, toast]);
+
+  // ✅ Update local state when Zustand title changes
+  useEffect(() => {
+    if (worknoteTitle) {
+      setFileNameState(worknoteTitle);
+    }
+  }, [worknoteTitle]);
+
   useEffect(() => {
     if (!worknoteId) return;
 
@@ -162,42 +276,155 @@ const WorkNoteSidebar = ({
         worknoteId,
         worknoteData.content,
         worknoteData.current_version,
+        worknoteData.title, // ✅ Pass title to initializeWorknote
+        worknoteData.edit_history || [], // Pass edit history from API
       );
       setFileNameState(worknoteData.title);
     } else if (propContent) {
-      initializeWorknote(worknoteId, propContent, 1);
+      initializeWorknote(worknoteId, propContent, 1, propFileName);
     }
-  }, [worknoteData, worknoteId, propContent, initializeWorknote]);
+  }, [worknoteData, worknoteId, propContent, propFileName, initializeWorknote]);
+
+  // ✅ Restore worknote data on mount if we have a selected ID but no data yet
+  useEffect(() => {
+    if (worknoteId && !worknoteData && !worknoteLoading) {
+      // The useSelectedWorknote hook should automatically fetch the data
+      // This effect just ensures we're ready to handle the data when it arrives
+      // eslint-disable-next-line no-console
+      console.log(
+        `🔄 WorkNoteSidebar - Restoring worknote data for ID: ${worknoteId}`,
+      );
+    }
+  }, [worknoteId, worknoteData, worknoteLoading]);
+
+  // ✅ Auto-open worknote sidebar when a worknote is restored from localStorage
+  useEffect(() => {
+    if (worknoteId && !activeIcon.includes('worknote')) {
+      // eslint-disable-next-line no-console
+      console.log(
+        `🔄 WorkNoteSidebar - Auto-opening sidebar for restored worknote: ${worknoteId}`,
+      );
+      setActiveIcon([...activeIcon, 'worknote']);
+    }
+  }, [worknoteId, activeIcon, setActiveIcon]);
 
   const handleLoadVersion = (versionContent: string) => {
     if (!worknoteId) return;
     initializeWorknote(worknoteId, versionContent);
   };
 
-  const handleSaveFileName = () => {
-    if (!fileNameState.trim()) setFileNameState('Untitled Work Note');
+  const handleSaveFileName = async () => {
+    if (!fileNameState.trim()) {
+      setFileNameState('Untitled Work Note');
+      setIsRenaming(false);
+      return;
+    }
+
+    // Only update if we have a valid worknote ID and the title actually changed
+    if (
+      worknoteId &&
+      worknoteId !== 'generating' &&
+      fileNameState !== fileName
+    ) {
+      try {
+        // ✅ Update Zustand store immediately for instant UI feedback
+        setTitle(worknoteId, fileNameState.trim());
+
+        // eslint-disable-next-line no-console
+        console.log(
+          `🔄 Updating worknote [${worknoteId}] title: "${fileNameState.trim()}"`,
+        );
+
+        await updateWorknote.mutateAsync({
+          id: worknoteId,
+          title: fileNameState.trim(),
+        });
+
+        // ✅ Mark title as saved in Zustand
+        markTitleSaved(worknoteId, fileNameState.trim());
+
+        // eslint-disable-next-line no-console
+        console.log('✅ Worknote title updated successfully');
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error('❌ Failed to update worknote title:', error);
+        // ✅ Revert Zustand title on error
+        setTitle(worknoteId, fileName);
+        setFileNameState(fileName);
+      }
+    }
+
     setIsRenaming(false);
-    // TODO: Implement API call to update worknote title
   };
 
-  const handleEditStart = () => setIsEditing(true);
-  const handleEditCancel = () => setIsEditing(false);
+  const handleEditStart = () => {
+    setIsEditing(true);
+    if (worknoteId) {
+      setWorknoteEditing(worknoteId, true);
+    }
+  };
+
+  const handleEditCancel = () => {
+    setIsEditing(false);
+    setCloseAttempts(0); // Reset close attempts when editing is cancelled
+    if (worknoteId) {
+      setWorknoteEditing(worknoteId, false);
+    }
+  };
 
   const handleClose = () => {
+    // Prevent closing when in editing mode, but allow force close after 2 attempts
+    if (isEditing) {
+      const newAttempts = closeAttempts + 1;
+      setCloseAttempts(newAttempts);
+
+      if (newAttempts >= 2) {
+        // Force close after 2 attempts
+        setIsEditing(false);
+        if (worknoteId) {
+          setWorknoteEditing(worknoteId, false);
+        }
+        setCloseAttempts(0);
+      } else {
+        toast({
+          title: 'Exit Edit Mode',
+          description:
+            newAttempts === 1
+              ? 'Save your changes or cancel to exit edit mode. Click X again to force close.'
+              : 'Save your changes or cancel to exit edit mode before closing the sidebar.',
+          variant: 'destructive',
+          duration: 3000,
+        });
+        return;
+      }
+    }
+
+    // Reset close attempts when not editing
+    setCloseAttempts(0);
+
+    // Deactivate worknote icon but PRESERVE worknote data (like ChatIconSection does)
     setActiveIcon(activeIcon.filter((icon) => icon !== 'worknote'));
-    if (worknoteId) clearWorknote(worknoteId);
-    selectWorknote(null);
+    // ✅ REMOVED: clearWorknote(worknoteId) - this was clearing the data
+    // ✅ REMOVED: selectWorknote(null) - this was clearing the selection
+    // The worknote data will remain in the store for when user reopens
+
+    // Call the onClose callback to notify Chat.tsx that user explicitly closed the sidebar
     if (onClose) onClose();
   };
 
   const handleCopy = () => onCopy?.();
 
-  // ✅ Determine what to show - FIXED
+  // ✅ Determine what to show
   const hasDocumentBlocks = documentBlocks && documentBlocks.length > 0;
   const shouldShowStreamingViewer = isShowingStreaming && streamingContent;
   const shouldShowEditor =
     !isShowingStreaming &&
     (hasStreamingCompleted || (!hasDocumentBlocks && !isGeneratingWorknote));
+
+  // ✅ Check if we have worknote data even without a selected ID (for refresh scenarios)
+  const hasWorknoteData = worknoteData && worknoteData.content;
+  const shouldShowEditorWithData =
+    shouldShowEditor && (worknoteId || hasWorknoteData);
 
   return (
     <AnimatePresence mode="popLayout">
@@ -231,54 +458,86 @@ const WorkNoteSidebar = ({
                     }
                   }}
                   autoFocus
-                  className="truncate text-lg font-semibold"
+                  style={{ width: `${Math.max(fileNameState.length, 1)}ch` }}
+                  className="mb-[5px] mt-1.5 h-full w-auto min-w-[1ch] max-w-[510px] truncate border-none bg-transparent p-0 text-lg font-semibold shadow-none focus:ring-0"
                 />
               ) : (
                 <TooltipWrapper
-                  content="Double-click to rename"
+                  content="Click to rename"
                   side="top"
                   tooltipContentProps={{ sideOffset: 5 }}
                 >
-                  <h2
-                    className="cursor-pointer truncate text-lg font-semibold"
-                    onDoubleClick={() => setIsRenaming(true)}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    className="cursor-pointer truncate pt-0.5 text-lg font-semibold"
+                    style={{
+                      maxWidth: `${Math.max(fileNameState.length, 4)}ch`,
+                      minWidth: '4ch',
+                    }}
+                    onClick={() => setIsRenaming(true)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        setIsRenaming(true);
+                      }
+                    }}
                   >
                     {fileNameState}
-                  </h2>
+                  </div>
                 </TooltipWrapper>
               )}
 
-              <div className="ml-2 flex items-center gap-[24px]">
-                {worknoteId && (
-                  <WorkNoteActions
-                    fileName={fileNameState}
-                    onCopy={handleCopy}
-                    onEnhance={onEnhance}
-                    onAdd={onAdd}
-                    disabled={shouldShowLoading || isShowingStreaming}
-                    isEditing={isEditing}
-                    onEditStart={handleEditStart}
-                    onCancel={handleEditCancel}
-                    onEditComplete={() => setIsEditing(false)}
-                    onLoadVersion={handleLoadVersion}
-                    worknoteId={worknoteId}
-                    totalVersions={worknoteData?.total_versions || 1}
-                  />
-                )}
+              <AnimatePresence>
+                {!isRenaming && (
+                  <motion.div
+                    className="ml-2 flex items-center gap-[24px]"
+                    initial={{ x: 0, opacity: 1 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    exit={{ x: 100, opacity: 0 }}
+                    transition={{ duration: 0.2, ease: 'easeOut' }}
+                  >
+                    {worknoteId && (
+                      <WorkNoteActions
+                        fileName={fileNameState}
+                        onCopy={handleCopy}
+                        onEnhance={onEnhance}
+                        onAdd={onAdd}
+                        disabled={shouldShowLoading || isShowingStreaming}
+                        isEditing={isEditing}
+                        onEditStart={handleEditStart}
+                        onCancel={handleEditCancel}
+                        onEditComplete={() => {
+                          setIsEditing(false);
+                          setCloseAttempts(0); // Reset close attempts when editing is completed
+                        }}
+                        onLoadVersion={handleLoadVersion}
+                        worknoteId={worknoteId}
+                        totalVersions={worknoteData?.total_versions || 1}
+                      />
+                    )}
 
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleClose}
-                  className="flex h-8 w-8 items-center justify-center p-0 text-text-main"
-                >
-                  <FiX className="h-5 w-5" />
-                </Button>
-              </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleClose}
+                      className="flex h-8 w-8 items-center justify-center p-0 text-text-main"
+                    >
+                      <FiX className="h-5 w-5" />
+                    </Button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Content */}
-            <div className="scrollbar h-screen flex-1 overflow-y-auto bg-background-translated">
+            <div
+              className="scrollbar worknote-sidebar-content h-screen flex-1 overflow-y-auto transition-colors duration-500 ease-in-out"
+              style={{
+                backgroundColor: isEditing
+                  ? `rgba(var(--color-background-worknote-edit-mode), 1)`
+                  : 'rgb(var(--color-background-translated))',
+              }}
+            >
               <div className="p-0">
                 <div className="space-y-4">
                   <AnimatePresence mode="sync">
@@ -302,9 +561,9 @@ const WorkNoteSidebar = ({
                               isBotTyping={isBotTyping}
                               chatId={chatId}
                             />
-                          ) : shouldShowEditor && worknoteId ? (
+                          ) : shouldShowEditorWithData ? (
                             <WorkNoteEditor
-                              worknoteId={worknoteId}
+                              worknoteId={worknoteId || 'temp_restored'}
                               editable={isEditing}
                               isGenerating={false}
                             />

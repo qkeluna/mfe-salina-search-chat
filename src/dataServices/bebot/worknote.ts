@@ -14,7 +14,52 @@ export interface CreateWorknotePayload {
   project_id?: string | null;
 }
 
+export interface EditHistoryEntry {
+  edit_id: number;
+  timestamp: string;
+  type: 'create' | 'content_update' | 'title_update' | 'formatting';
+  edited_by: string;
+  summary: string;
+  previous_content?: string;
+  new_content?: string;
+}
+
 export interface UpdateWorknotePayload {
+  id: string;
+  title?: string;
+  content?: string;
+  tags?: string[];
+  is_public?: boolean;
+  folder_id?: string | null;
+  project_id?: string | null;
+  // NEW: Add edit history fields
+  create_new_version?: boolean; // Default: true (current behavior)
+  new_edit_entry?: {
+    type: 'content_update' | 'title_update' | 'formatting';
+    summary: string;
+    previous_content?: string;
+    new_content?: string;
+  };
+}
+
+// Separate payload types for clarity
+export interface UpdateSameVersionPayload {
+  id: string;
+  title?: string;
+  content?: string;
+  tags?: string[];
+  is_public?: boolean;
+  folder_id?: string | null;
+  project_id?: string | null;
+  new_edit_entry: {
+    type: 'content_update' | 'title_update' | 'formatting';
+    summary: string;
+    previous_content?: string;
+    new_content?: string;
+  };
+}
+
+export interface UpdateNewVersionPayload {
   id: string;
   title?: string;
   content?: string;
@@ -40,6 +85,8 @@ export interface WorknoteData {
   updated_at: string;
   last_edited_at: string;
   status: string;
+  // NEW: Add edit history
+  edit_history: EditHistoryEntry[];
 }
 
 export interface WorknoteApiResponse {
@@ -68,6 +115,7 @@ export interface WorknoteVersion {
   content: string;
   label: string;
   createdAt: string;
+  edit_history?: EditHistoryEntry[]; // Add edit history to version data
 }
 
 export interface WorknoteVersionsApiResponse {
@@ -75,6 +123,51 @@ export interface WorknoteVersionsApiResponse {
   server_response: string;
   data: WorknoteVersion[];
   metadata: any;
+}
+
+export interface SmartSuggestion {
+  id: number;
+  type: 'delete' | 'replace' | 'insert';
+  category: 'formatting' | 'grammar' | 'punctuation' | 'clarity' | 'engagement';
+  original: string;
+  suggested_text: string;
+  deleted_text?: string; // For delete operations
+  explanation: string;
+  original_text: string;
+  change_type: 'delete' | 'replace' | 'insert';
+  start_position: number;
+  end_position: number;
+  inserted_text?: string; // For insert operations
+  insertion_position?: number; // For insert operations
+  original_start_position?: number; // For insert operations
+  original_end_position?: number; // For insert operations
+}
+
+export interface SmartSuggestionsApiResponse {
+  success: boolean;
+  message: string;
+  data: {
+    smart_suggestions: SmartSuggestion[];
+  };
+}
+
+export interface RestoreEditHistoryPayload {
+  worknote_id: string;
+  version_number: number;
+  edit_id: number;
+}
+
+export interface RestoreEditHistoryApiResponse {
+  success: boolean;
+  server_response: string;
+  data: {
+    worknote_id: string;
+    restored_from_version: number;
+    restored_from_edit: number;
+    new_edit_id: number;
+    current_version: number;
+    message: string;
+  };
 }
 
 // ======================
@@ -124,12 +217,67 @@ export const worknoteService = {
     return response.data;
   },
 
+  // ========================================
+  // NEW: Separate functions for version handling
+  // ========================================
+  // These functions provide clear separation between:
+  // 1. Same version updates: preserves edit_history, no version increment
+  // 2. New version updates: creates new version, clears edit history
+
+  // NEW: Update same version (preserves edit history, no version increment)
+  updateSameVersion: async (payload: UpdateSameVersionPayload) => {
+    const response = await PUT<WorknoteApiResponse, any>({
+      url: WORKNOTE.UPDATE_WORKNOTE,
+      data: {
+        ...payload,
+        create_new_version: false, // Explicitly set to false
+      },
+    });
+    return response.data;
+  },
+
+  // NEW: Update as new version (increments version)
+  updateNewVersion: async (payload: UpdateNewVersionPayload) => {
+    const response = await PUT<WorknoteApiResponse, any>({
+      url: WORKNOTE.UPDATE_WORKNOTE,
+      data: {
+        ...payload,
+        create_new_version: true, // Explicitly set to true
+      },
+    });
+    return response.data;
+  },
+
+  // NEW: Get worknote for same version updates (includes edit_history)
+  getWorknoteForSameVersionUpdate: async (id: string) => {
+    const response = await GET<WorknoteApiResponse>({
+      url: WORKNOTE.GET_USER_WORKNOTE_BY_ID(id),
+    });
+    return response.data;
+  },
+
+  // NEW: Get worknote versions for new version updates
+  getWorknoteForNewVersionUpdate: async (id: string) => {
+    const response = await GET<WorknoteVersionsApiResponse>({
+      url: WORKNOTE.GET_WORKNOTE_VERSIONS(id),
+    });
+    return response.data;
+  },
+
   restoreWorknoteVersion: async (payload: {
     worknote_id: string;
     version_number: string;
   }) => {
     const response = await POST<WorknoteApiResponse>({
       url: WORKNOTE.RESTORE_WORKNOTE_VERSION,
+      data: payload,
+    });
+    return response.data;
+  },
+
+  restoreWorknoteEditHistory: async (payload: RestoreEditHistoryPayload) => {
+    const response = await POST<RestoreEditHistoryApiResponse>({
+      url: WORKNOTE.RESTORE_WORKNOTE_EDIT_HISTORY,
       data: payload,
     });
     return response.data;
@@ -171,6 +319,14 @@ export const worknoteService = {
       url: WORKNOTE.GET_DOWNLOAD_EXPORTED_WORKNOTE(id, format),
       responseType: 'blob', // <-- important
     } as any);
+    return response.data;
+  },
+
+  getSmartSuggestions: async (payload: { worknote_id: string }) => {
+    const response = await POST<SmartSuggestionsApiResponse>({
+      url: WORKNOTE.SMART_SUGGESTIONS,
+      data: payload,
+    });
     return response.data;
   },
 };

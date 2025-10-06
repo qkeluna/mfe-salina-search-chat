@@ -1,0 +1,132 @@
+import Icon from '@/assets/icons/Icon';
+import { TooltipWrapper } from '@/components/customs/Wrappers';
+import { Button } from '@/components/ui';
+import { useToast } from '@/components/ui/use-toast';
+import { useSmartSuggestions } from '@/hooks/useWorknote';
+import { useWorknoteEditStore } from '@/zustand/stores/worknoteEdit';
+import { Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+
+interface WorknoteSmartSuggestionProps {
+  worknoteId: string;
+  disabled?: boolean;
+  onEnhance?: () => void;
+}
+
+const WorknoteSmartSuggestion = ({
+  worknoteId,
+  disabled = false,
+  onEnhance,
+}: WorknoteSmartSuggestionProps) => {
+  const { toast } = useToast();
+  const [fetchEnabled, setFetchEnabled] = useState(false);
+  const hasProcessedData = useRef(false);
+
+  const {
+    setSmartSuggestions,
+    showSuggestions,
+    hideSuggestions,
+    isShowingSuggestions,
+  } = useWorknoteEditStore((state) => ({
+    setSmartSuggestions: state.setSmartSuggestions,
+    showSuggestions: state.showSuggestions,
+    hideSuggestions: state.hideSuggestions,
+    isShowingSuggestions:
+      state.worknotes[worknoteId]?.isShowingSuggestions || false,
+  }));
+
+  // Fetch smart suggestions when triggered
+  const {
+    data: suggestionsData,
+    isLoading,
+    error,
+  } = useSmartSuggestions({ worknote_id: worknoteId }, fetchEnabled);
+
+  // Process suggestions when data arrives (only once per fetch)
+  useEffect(() => {
+    if (suggestionsData?.data?.smart_suggestions && !hasProcessedData.current) {
+      // eslint-disable-next-line no-console
+      console.log(
+        '🔍 Processing smart suggestions:',
+        suggestionsData.data.smart_suggestions,
+      );
+      setSmartSuggestions(worknoteId, suggestionsData.data.smart_suggestions);
+      showSuggestions(worknoteId);
+      hasProcessedData.current = true;
+      setFetchEnabled(false); // Disable fetching after processing
+    }
+  }, [suggestionsData, worknoteId, setSmartSuggestions, showSuggestions]);
+
+  // Handle error
+  useEffect(() => {
+    if (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Smart Suggestions Failed',
+        description: 'Could not fetch smart suggestions. Please try again.',
+      });
+      setFetchEnabled(false);
+      hasProcessedData.current = false;
+    }
+  }, [error, toast]);
+
+  // Reset hasProcessedData when worknoteId changes
+  useEffect(() => {
+    hasProcessedData.current = false;
+  }, [worknoteId]);
+
+  const handleEnhanceClick = () => {
+    if (!worknoteId) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No worknote selected.',
+      });
+      return;
+    }
+
+    // Prevent multiple fetches
+    if (isLoading || fetchEnabled) {
+      // eslint-disable-next-line no-console
+      console.log('🔍 Already fetching suggestions, skipping...');
+      return;
+    }
+
+    // eslint-disable-next-line no-console
+    console.log('🔍 Smart suggestion button clicked - triggering fetch');
+
+    // First trigger editing mode, then fetch suggestions
+    onEnhance?.(); // This should trigger editing mode
+    hasProcessedData.current = false; // Reset before fetching
+    setFetchEnabled(true); // This will trigger the useSmartSuggestions hook
+  };
+
+  const handleHideSuggestions = () => {
+    hideSuggestions(worknoteId);
+  };
+
+  return (
+    <TooltipWrapper
+      content={isShowingSuggestions ? 'Hide Suggestions' : 'Smart Suggestions'}
+      side="top"
+    >
+      <Button
+        variant={isShowingSuggestions ? 'default' : 'ghost'}
+        size="sm"
+        onClick={
+          isShowingSuggestions ? handleHideSuggestions : handleEnhanceClick
+        }
+        className="flex h-8 w-8 items-center justify-center p-0"
+        disabled={disabled || isLoading}
+      >
+        {isLoading ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <Icon.MagicWand className="h-4 w-4" />
+        )}
+      </Button>
+    </TooltipWrapper>
+  );
+};
+
+export default WorknoteSmartSuggestion;
