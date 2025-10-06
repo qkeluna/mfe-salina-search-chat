@@ -45,11 +45,6 @@ const WorknoteSmartSuggestion = ({
   // Process suggestions when data arrives (only once per fetch)
   useEffect(() => {
     if (suggestionsData?.data?.smart_suggestions && !hasProcessedData.current) {
-      // eslint-disable-next-line no-console
-      console.log(
-        '🔍 Processing smart suggestions:',
-        suggestionsData.data.smart_suggestions,
-      );
       setSmartSuggestions(worknoteId, suggestionsData.data.smart_suggestions);
       showSuggestions(worknoteId);
       hasProcessedData.current = true;
@@ -87,13 +82,8 @@ const WorknoteSmartSuggestion = ({
 
     // Prevent multiple fetches
     if (isLoading || fetchEnabled) {
-      // eslint-disable-next-line no-console
-      console.log('🔍 Already fetching suggestions, skipping...');
       return;
     }
-
-    // eslint-disable-next-line no-console
-    console.log('🔍 Smart suggestion button clicked - triggering fetch');
 
     // First trigger editing mode, then fetch suggestions
     onEnhance?.(); // This should trigger editing mode

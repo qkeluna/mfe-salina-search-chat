@@ -65,8 +65,6 @@ const WorkNoteAddToNote = ({
         });
         return;
       }
-      // console.log("worknoteId", worknoteId);
-      // console.log("currentVersionNumber", currentVersionNumber);
 
       await addWorknoteToFiles({
         worknote_id: worknoteId,

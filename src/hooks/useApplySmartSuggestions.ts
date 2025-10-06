@@ -36,7 +36,6 @@ export const useApplySmartSuggestions = ({
         const blocks = await editor.tryParseMarkdownToBlocks(content);
         editor.replaceBlocks(editor.document, blocks);
       } catch (error) {
-        // eslint-disable-next-line no-console
         console.error('Error reloading editor content:', error);
       }
     },
@@ -105,9 +104,6 @@ export const useApplySmartSuggestions = ({
           spanElement.remove();
         }
       });
-
-      // eslint-disable-next-line no-console
-      console.log(`✅ Removed suggestion ${suggestionId} from DOM`);
     },
     [containerRef],
   );
@@ -226,15 +222,6 @@ export const useApplySmartSuggestions = ({
         editor.document,
       );
 
-      // eslint-disable-next-line no-console
-      console.log('📝 Markdown content length:', markdownContent.length);
-      // eslint-disable-next-line no-console
-      console.log(
-        '🔍 Processing',
-        smartSuggestions.length,
-        'smart suggestions',
-      );
-
       // Get all text nodes in the editor
       const getTextContent = () => {
         const walker = document.createTreeWalker(
@@ -281,32 +268,6 @@ export const useApplySmartSuggestions = ({
 
       // Apply each suggestion
       pendingSuggestions.forEach((suggestion) => {
-        // eslint-disable-next-line no-console
-        console.log(
-          `\n🎯 Processing suggestion ${suggestion.id} (${suggestion.change_type}):`,
-          {
-            start: suggestion.start_position,
-            end: suggestion.end_position,
-            originalText: suggestion.original_text?.substring(0, 80),
-            suggestedText:
-              suggestion.change_type === 'replace'
-                ? suggestion.suggested_text?.substring(0, 80)
-                : undefined,
-            insertedText:
-              suggestion.change_type === 'insert'
-                ? (suggestion as any).inserted_text?.substring(0, 80)
-                : undefined,
-            deletedText:
-              suggestion.change_type === 'delete'
-                ? (suggestion as any).deleted_text?.substring(0, 80)
-                : undefined,
-            insertionPosition:
-              suggestion.change_type === 'insert'
-                ? (suggestion as any).insertion_position
-                : undefined,
-          },
-        );
-
         let startPos = suggestion.start_position;
         let endPos = suggestion.end_position;
 
@@ -315,14 +276,7 @@ export const useApplySmartSuggestions = ({
         // Handle INSERT type differently
         if (suggestion.change_type === 'insert') {
           const insertedText = (suggestion as any).inserted_text || '';
-          const insertionPos = (suggestion as any).insertion_position;
-
-          // eslint-disable-next-line no-console
-          console.log(`➕ [Suggestion ${suggestion.id}] INSERT:`, {
-            insertedText,
-            insertionPos,
-            originalText: suggestion.original_text?.substring(0, 100),
-          });
+          // const insertionPos = (suggestion as any).insertion_position;
 
           if (suggestion.original_text && insertedText) {
             const textInEditor = suggestion.original_text
@@ -351,22 +305,12 @@ export const useApplySmartSuggestions = ({
             }
 
             if (domIndex === -1) {
-              // eslint-disable-next-line no-console
-              console.warn(
-                `❌ [Suggestion ${suggestion.id}] Could not find text in DOM:`,
-                textInEditor.substring(0, 100),
-              );
               return;
             }
 
             const domInsertPos = endPunctuation
               ? domIndex + textWithoutEndPunctuation.length
               : domIndex + textInEditor.length;
-
-            // eslint-disable-next-line no-console
-            console.log(
-              `✅ [Suggestion ${suggestion.id}] Found insert position ${endPunctuation ? 'before punctuation' : 'at end'} (DOM ${domInsertPos})`,
-            );
 
             for (const { start, end, node } of nodeMap) {
               if (domInsertPos >= start && domInsertPos <= end) {
@@ -421,10 +365,6 @@ export const useApplySmartSuggestions = ({
 
                 insertRange.insertNode(insertSpan);
 
-                // eslint-disable-next-line no-console
-                console.log(
-                  `✅ [Suggestion ${suggestion.id}] INSERT span created successfully${endPunctuation ? ' (with punctuation replacement)' : ''}`,
-                );
                 break;
               }
             }
@@ -439,11 +379,6 @@ export const useApplySmartSuggestions = ({
           (suggestion as any).deleted_text
         ) {
           textToHighlight = (suggestion as any).deleted_text;
-          // eslint-disable-next-line no-console
-          console.log(
-            `🗑️ [Suggestion ${suggestion.id}] Using deleted_text:`,
-            textToHighlight,
-          );
         } else {
           while (
             startPos > 0 &&
@@ -490,24 +425,9 @@ export const useApplySmartSuggestions = ({
         }
 
         if (domIndex === -1) {
-          // eslint-disable-next-line no-console
-          console.warn(
-            `❌ [Suggestion ${suggestion.id}] Could not find text in DOM:`,
-            {
-              textToHighlight: textToHighlight.substring(0, 100),
-              originalText: suggestion.original_text?.substring(0, 100),
-              startPos,
-              endPos,
-              changeType: suggestion.change_type,
-            },
-          );
+          console.warn('Could not find text in DOM:', textToHighlight);
           return;
         }
-
-        // eslint-disable-next-line no-console
-        console.log(
-          `✅ [Suggestion ${suggestion.id}] Found at DOM position ${domIndex}`,
-        );
 
         const domStartPos = domIndex;
         const domEndPos = domIndex + textToHighlight.length;

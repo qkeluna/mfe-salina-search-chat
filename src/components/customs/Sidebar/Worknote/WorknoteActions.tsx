@@ -100,23 +100,6 @@ const WorkNoteActions = ({
 
   const currentVersionNumber = worknoteState?.currentVersionNumber || 1;
 
-  // ✅ Debug: Log edit history status
-  // eslint-disable-next-line no-console
-  console.log('🔍 Edit History Status:', {
-    worknoteId,
-    currentVersionNumber,
-    editHistoryLength: editHistory.length,
-    editHistory,
-    shouldShowHistoryIcon: editHistory.length > 0,
-    worknoteState: worknoteState
-      ? {
-          currentVersionNumber: worknoteState.currentVersionNumber,
-          hasEditHistory: worknoteState.editHistory?.length > 0,
-          editHistoryCount: worknoteState.editHistory?.length || 0,
-        }
-      : null,
-  });
-
   const apiVersions: APIWorknoteVersion[] = Array.isArray(versionsResponse)
     ? versionsResponse
     : [];
@@ -360,12 +343,6 @@ const WorkNoteActions = ({
         // ✅ Get the updated edit history AFTER adding the entry
         const updatedEditHistory = getEditHistory(worknoteId);
 
-        // eslint-disable-next-line no-console
-        console.log('🔍 Before saving - Edit History:', {
-          editHistoryLength: updatedEditHistory.length,
-          editHistory: updatedEditHistory,
-        });
-
         await updateSameVersion.mutateAsync({
           id: worknoteId,
           content: trimmedContent,
@@ -388,12 +365,6 @@ const WorkNoteActions = ({
         );
         onLoadVersion(trimmedContent);
 
-        // eslint-disable-next-line no-console
-        console.log('🔍 After saving - Edit History:', {
-          editHistoryLength: getEditHistory(worknoteId).length,
-          editHistory: getEditHistory(worknoteId),
-        });
-
         toast({
           variant: 'success',
           title: toastLang.success,
@@ -415,13 +386,6 @@ const WorkNoteActions = ({
 
   const handleSelectVersion = (version: Version) => {
     if (!worknoteState || !worknoteId) return;
-
-    // eslint-disable-next-line no-console
-    console.log('🔍 Switching to version:', {
-      version_number: version.version_number,
-      edit_history_length: version.edit_history?.length || 0,
-      edit_history: version.edit_history,
-    });
 
     selectVersion(worknoteId, version.version_number, version.content);
     // ✅ FIX: Pass edit history when switching versions
@@ -456,9 +420,6 @@ const WorkNoteActions = ({
         edit_id: editId,
       });
 
-      // eslint-disable-next-line no-console
-      console.log('✅ Restore edit history response:', response);
-
       toast({
         variant: 'success',
         title: 'Restored Successfully',
@@ -469,7 +430,6 @@ const WorkNoteActions = ({
       setLoading(targetWorknoteId, false);
     } catch (error) {
       setLoading(targetWorknoteId, false);
-      // eslint-disable-next-line no-console
       console.error('❌ Failed to restore edit history:', error);
       toast({
         variant: 'destructive',
@@ -484,10 +444,7 @@ const WorkNoteActions = ({
   const handleSelectEdit = (editContent: string, editId: number) => {
     if (!worknoteId) return;
     // eslint-disable-next-line no-console
-    console.log('🔍 Preview edit:', {
-      editId,
-      contentPreview: editContent.substring(0, 100),
-    });
+    console.log(editId);
     // This will update the editor content to show the selected edit
     onLoadVersion(editContent);
   };

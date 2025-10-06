@@ -178,14 +178,6 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
             const title =
               initialTitle || existing?.title || 'Untitled Work Note';
 
-            // Debug: Log title preservation
-            // eslint-disable-next-line no-console
-            console.log(`🔍 initializeWorknote [${id}] - Title logic:`, {
-              providedTitle: initialTitle,
-              existingTitle: existing?.title,
-              finalTitle: title,
-            });
-
             return {
               worknotes: {
                 ...state.worknotes,
@@ -758,8 +750,6 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
 
       // ✅ Title management actions
       setTitle: (id: string, title: string) => {
-        // eslint-disable-next-line no-console
-        console.log(`🔍 setTitle [${id}] - Setting title to:`, title);
         set(
           (state) => ({
             worknotes: {
@@ -777,11 +767,6 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
       },
 
       markTitleSaved: (id: string, title: string) => {
-        // eslint-disable-next-line no-console
-        console.log(
-          `🔍 markTitleSaved [${id}] - Marking title as saved:`,
-          title,
-        );
         set(
           (state) => ({
             worknotes: {

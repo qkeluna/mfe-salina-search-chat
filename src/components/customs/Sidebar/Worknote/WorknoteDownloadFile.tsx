@@ -99,7 +99,7 @@ const WorknoteDownloadFile = ({
         size="sm"
         onClick={handleDownload}
         disabled={disabled}
-        className="flex h-8 w-8 items-center justify-center p-0 hover:bg-hover-main disabled:opacity-50"
+        className="flex h-8 w-8 items-center justify-center p-0 disabled:opacity-50"
       >
         <Icon.Download className="h-4 w-4" />
       </Button>

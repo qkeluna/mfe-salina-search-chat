@@ -94,19 +94,6 @@ const WorkNoteSidebar = ({
   // ✅ Use Zustand title as the source of truth
   const fileName = worknoteTitle || worknoteData?.title || fileNameState;
 
-  // Debug: Log title sources
-  useEffect(() => {
-    if (worknoteId) {
-      // eslint-disable-next-line no-console
-      console.log(`🔍 WorknoteSidebar [${worknoteId}] - Title sources:`, {
-        worknoteTitle,
-        worknoteDataTitle: worknoteData?.title,
-        fileNameState,
-        finalFileName: fileName,
-      });
-    }
-  }, [worknoteId, worknoteTitle, worknoteData?.title, fileNameState, fileName]);
-
   // ✅ Get document blocks and bot typing state at component level (after worknoteId is defined)
   const documentBlocks = useWorknoteEditStore((state) =>
     worknoteId ? state.worknotes[worknoteId]?.documentBlocks || [] : [],
@@ -285,25 +272,9 @@ const WorkNoteSidebar = ({
     }
   }, [worknoteData, worknoteId, propContent, propFileName, initializeWorknote]);
 
-  // ✅ Restore worknote data on mount if we have a selected ID but no data yet
-  useEffect(() => {
-    if (worknoteId && !worknoteData && !worknoteLoading) {
-      // The useSelectedWorknote hook should automatically fetch the data
-      // This effect just ensures we're ready to handle the data when it arrives
-      // eslint-disable-next-line no-console
-      console.log(
-        `🔄 WorkNoteSidebar - Restoring worknote data for ID: ${worknoteId}`,
-      );
-    }
-  }, [worknoteId, worknoteData, worknoteLoading]);
-
   // ✅ Auto-open worknote sidebar when a worknote is restored from localStorage
   useEffect(() => {
     if (worknoteId && !activeIcon.includes('worknote')) {
-      // eslint-disable-next-line no-console
-      console.log(
-        `🔄 WorkNoteSidebar - Auto-opening sidebar for restored worknote: ${worknoteId}`,
-      );
       setActiveIcon([...activeIcon, 'worknote']);
     }
   }, [worknoteId, activeIcon, setActiveIcon]);
@@ -330,11 +301,6 @@ const WorkNoteSidebar = ({
         // ✅ Update Zustand store immediately for instant UI feedback
         setTitle(worknoteId, fileNameState.trim());
 
-        // eslint-disable-next-line no-console
-        console.log(
-          `🔄 Updating worknote [${worknoteId}] title: "${fileNameState.trim()}"`,
-        );
-
         await updateWorknote.mutateAsync({
           id: worknoteId,
           title: fileNameState.trim(),
@@ -342,12 +308,8 @@ const WorkNoteSidebar = ({
 
         // ✅ Mark title as saved in Zustand
         markTitleSaved(worknoteId, fileNameState.trim());
-
-        // eslint-disable-next-line no-console
-        console.log('✅ Worknote title updated successfully');
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.error('❌ Failed to update worknote title:', error);
+        console.error('Failed to update worknote title:', error);
         // ✅ Revert Zustand title on error
         setTitle(worknoteId, fileName);
         setFileNameState(fileName);

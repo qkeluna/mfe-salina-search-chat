@@ -167,14 +167,14 @@ const WorknoteHistoryVersion = ({
                   handleSelectEdit(entry);
                 }
               }}
-              className={`cursor-pointer rounded-md border-b px-3 py-2 transition-colors last:border-b-0 hover:bg-gray-200 ${bgClass}`}
+              className={`cursor-pointer rounded-md border-b px-3 py-2 transition-colors last:border-b-0 hover:bg-card-button ${bgClass}`}
             >
               <div className="mb-2 flex items-start justify-between gap-2">
                 <div className="flex flex-1 flex-col gap-1">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">{date}</span>
                     {isLatest && (
-                      <span className="rounded bg-red-500 px-2 py-0.5 text-xs font-medium text-white">
+                      <span className="rounded bg-red-500 px-2 py-0.5 text-xs font-medium text-text-paragraph">
                         Latest
                       </span>
                     )}

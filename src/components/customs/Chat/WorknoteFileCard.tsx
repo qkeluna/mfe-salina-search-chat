@@ -65,25 +65,9 @@ const WorknoteDummyFileCard = ({
   const [showSkeleton, setShowSkeleton] = useState(true);
   const [, forceUpdate] = useState({});
 
-  // Debug: Monitor worknoteData changes
-  useEffect(() => {
-    if (worknoteData?.data) {
-      // eslint-disable-next-line no-console
-      console.log(
-        `🔄 WorknoteFileCard [${worknoteId}] - Data updated:`,
-        worknoteData.data.title,
-      );
-    }
-  }, [worknoteData?.data, worknoteId]);
-
   // ✅ Force re-render when Zustand title changes
   useEffect(() => {
     if (worknoteTitle) {
-      // eslint-disable-next-line no-console
-      console.log(
-        `🔄 WorknoteFileCard [${worknoteId}] - Zustand title updated:`,
-        worknoteTitle,
-      );
       // Force a re-render to ensure component updates
       forceUpdate({});
     }
@@ -112,25 +96,12 @@ const WorknoteDummyFileCard = ({
       // Debounce the API call to avoid too many requests
       const timeoutId = setTimeout(async () => {
         try {
-          // eslint-disable-next-line no-console
-          console.log(
-            `🔄 WorknoteFileCard [${worknoteId}] - Updating title via API:`,
-            worknoteTitle,
-          );
-
           await updateWorknote.mutateAsync({
             id: worknoteId,
             title: worknoteTitle,
           });
-
-          // eslint-disable-next-line no-console
-          console.log('✅ WorknoteFileCard - Title updated successfully');
         } catch (updateError) {
-          // eslint-disable-next-line no-console
-          console.error(
-            '❌ WorknoteFileCard - Failed to update title:',
-            updateError,
-          );
+          console.error('Failed to update title:', updateError);
         }
       }, 1000); // 1 second debounce
 
@@ -152,30 +123,8 @@ const WorknoteDummyFileCard = ({
     return cleanedFileName;
   }, [streamingTitle, fileName]);
 
-  // Enhanced debugging
-  if (worknoteId) {
-    // eslint-disable-next-line no-console
-    console.log(`🔍 WorknoteFileCard [${worknoteId}] - Title sources:`, {
-      streamingTitle,
-      worknoteTitle,
-      worknoteTitleType: typeof worknoteTitle,
-      worknoteTitleLength: worknoteTitle?.length,
-      sourceTitle: source?.title,
-      fileName, // New: fileName following WorkNoteSidebar pattern
-      finalDisplayTitle: displayTitle,
-      isWorknoteTitleTruthy: !!worknoteTitle,
-    });
-  }
-
   // ✅ Build DummyFile object - emulating WorknoteDownloadFile pattern
   const file: DummyFile | null = React.useMemo(() => {
-    // Debug: Log when file object is recreated
-    // eslint-disable-next-line no-console
-    console.log(
-      `🔄 WorknoteFileCard [${worknoteId}] - Rebuilding file object with title:`,
-      displayTitle,
-    );
-
     // Handle temporary worknote IDs
     if (isTemporaryId) {
       return {

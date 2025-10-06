@@ -67,15 +67,6 @@ export const useDocumentDetection = (): UseDocumentDetectionReturn => {
         };
 
         setGenerationEvents((prev) => [...prev.slice(-9), event]); // Keep last 10 events
-
-        // Console log for debugging
-        // eslint-disable-next-line no-console
-        console.log('📝 Document request detected:', {
-          request: result.requestType,
-          docType: result.documentType,
-          confidence: result.confidence,
-          text: text.substring(0, 100) + (text.length > 100 ? '...' : ''),
-        });
       }
 
       return result;
@@ -129,19 +120,6 @@ export const useDocumentDetection = (): UseDocumentDetectionReturn => {
       };
 
       setGenerationEvents((prev) => [...prev.slice(-9), event]);
-
-      // Note: Auto-creation is now handled directly by BotChat.tsx
-      // No need to dispatch events since WorknoteDummyFileCard is rendered inline
-
-      // Console log for debugging
-      // eslint-disable-next-line no-console
-      console.log('🤖 Bot document generation detected:', {
-        contentLength: content.length,
-        documentType,
-        hasHeaders: /^#{1,6}\s/gm.test(content),
-        contentPreview:
-          content.substring(0, 150) + (content.length > 150 ? '...' : ''),
-      });
     }
 
     return isDocumentGenerated;
