@@ -78,7 +78,7 @@ const TranscriptChat = () => {
   const [refetch, setRefetch] = useState(false);
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [createChatroomLoading, setCreateChatroomLoading] = useState(false);
-
+  const [isDeletingChat, setIsDeletingChat] = useState(false);
   const [botResponse, setBotResponse] = useState('');
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
 
@@ -128,7 +128,6 @@ const TranscriptChat = () => {
     isVideoAttaching,
     setIsVideoAttaching,
     setIsBotTyping: setChatStoreBotTyping,
-    setIsLoading,
     defaultQuery,
     setDefaultQuery,
     setIsUploadingFile,
@@ -139,7 +138,6 @@ const TranscriptChat = () => {
     'setIsUploadingFile',
     'isVideoAttaching',
     'setIsBotTyping',
-    'setIsLoading',
     'defaultQuery',
     'setDefaultQuery',
     'setIsDoneFetching',
@@ -646,12 +644,12 @@ const TranscriptChat = () => {
   };
 
   const handleDeleteChat = (payload: IDeleteChatRequestPayload) => {
-    setIsLoading(true);
+    setIsDeletingChat(true);
     deleteChatMutation(payload, {
       onSuccess: () => {
         queryClient.invalidateQueries(['chat_history']);
         chatHistoryRefresh().then(() => {
-          setIsLoading(false);
+          setIsDeletingChat(false);
         });
       },
       onError: (error: any) => {
@@ -660,6 +658,7 @@ const TranscriptChat = () => {
           title: toastLang.error,
           description: error.response?.data.message || errorLang.tryAgain,
         });
+        setIsDeletingChat(false);
       },
     });
   };
@@ -1239,6 +1238,7 @@ const TranscriptChat = () => {
                                 isLoadingFeedback={
                                   isLoadingFeedback || isFetchingChatHistory
                                 }
+                                isDeleting={isDeletingChat}
                               />
                             )}
                           </>
@@ -1284,13 +1284,16 @@ const TranscriptChat = () => {
                               sourceContent={message.sources}
                               isHideAction
                               isLastMessage={index === messages.length - 1}
-                              botResponse={botResponse}
+                              botResponse={
+                                index === messages.length - 1 ? botResponse : ''
+                              }
                               initialFootnotes={initialFootnotes}
                               isChatHistoryLoading={isLoading}
                               isFetchingChatHistory={isFetchingChatHistory}
                               isLoadingFeedback={
                                 isLoadingFeedback || isFetchingChatHistory
                               }
+                              isDeleting={isDeletingChat}
                             />
                           </div>
                         )}

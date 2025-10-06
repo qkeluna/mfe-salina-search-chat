@@ -115,7 +115,7 @@ const InstructBotObjectives = ({
                   onChange={(e) => handleTextareaChange(e, index)}
                   placeholder="Enter input"
                   className={cn(
-                    'h-10 min-h-0 resize-none overflow-y-hidden border-stroke-card bg-background-main pr-10 text-text-paragraph',
+                    'h-10 min-h-0 resize-none overflow-y-hidden bg-message-bar-main pr-10 text-sm text-text-paragraph focus:shadow-inputFieldFocused',
                     isEmbed && 'focus-visible:ring-0',
                   )}
                   inputs={inputValues[index]?.length || 0}
@@ -148,7 +148,7 @@ const InstructBotObjectives = ({
                   onChange={(e) => handleTextareaChange(e, index)}
                   placeholder="Enter input"
                   className={cn(
-                    'h-10 min-h-0 resize-none overflow-y-hidden border-stroke-card bg-background-main pr-10 text-text-paragraph',
+                    'h-10 min-h-0 resize-none overflow-y-hidden bg-message-bar-main pr-10 text-sm text-text-paragraph focus:shadow-inputFieldFocused',
                     isEmbed && 'focus-visible:ring-0',
                   )}
                   inputs={inputValues[index]?.length || 0}

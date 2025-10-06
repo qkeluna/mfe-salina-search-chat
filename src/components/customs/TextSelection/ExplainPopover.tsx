@@ -1,8 +1,8 @@
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TiLightbulb } from 'react-icons/ti';
 import { BsChatDots } from 'react-icons/bs';
+import { TiLightbulb } from 'react-icons/ti';
 
 interface ExplainPopoverProps {
   selectedText: string;
@@ -104,7 +104,7 @@ const ExplainPopover = ({
           className={cn(
             'flex items-center gap-1.5 px-3 py-2 text-text-paragraph transition-colors duration-200',
             'whitespace-nowrap border-stroke-card text-sm font-medium',
-            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950',
+            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#71717A]',
             isDisabled
               ? 'cursor-not-allowed opacity-50'
               : 'cursor-pointer hover:bg-hover-main',
@@ -131,7 +131,7 @@ const ExplainPopover = ({
           className={cn(
             'flex items-center gap-1.5 px-3 py-2 text-text-paragraph transition-colors duration-200',
             'whitespace-nowrap text-sm font-medium',
-            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950',
+            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#71717A]',
             isDisabled
               ? 'cursor-not-allowed opacity-50'
               : 'cursor-pointer hover:bg-hover-main',

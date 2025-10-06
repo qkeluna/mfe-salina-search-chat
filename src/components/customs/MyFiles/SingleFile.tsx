@@ -416,7 +416,7 @@ const SingleFile = (props: Props) => {
                 />
               }
               sortChildren={<FileMenus {...props} />}
-              buttonClassName="border-none shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-transparent p-0"
+              buttonClassName="border-none shadow-none focus-visible:ring-[#71717A]/0 bg-transparent hover:bg-transparent p-0"
             />
           </div>
         </div>
@@ -619,7 +619,7 @@ const SingleFile = (props: Props) => {
                         }
                         sortChildren={<FileMenus {...props} />}
                         variant="ghost"
-                        buttonClassName="border-none shadow-none focus-visible:ring-slate-950/0 bg-transparent p-1 rounded-full h-fit hover:bg-hover-main hover:text-text-paragraph"
+                        buttonClassName="border-none shadow-none focus-visible:ring-[#71717A]/0 bg-transparent p-1 rounded-full h-fit hover:bg-hover-main hover:text-text-paragraph"
                       />
                     )}
                   </div>

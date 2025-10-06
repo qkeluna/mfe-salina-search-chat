@@ -76,8 +76,8 @@ const CustomAICard = ({
     <div
       id={`${titleId}-card`}
       className={cn(
-        'flex w-full cursor-pointer items-center gap-4 rounded-md border border-stroke-card p-3 duration-300 hover:bg-hover-main',
-        selectedAgent?.agent_name === title && 'rounded-md bg-hover-card',
+        'flex w-full cursor-pointer items-center gap-4 rounded-md bg-card-main p-3 duration-300 hover:bg-hover-collection-card',
+        selectedAgent?.agent_name === title && 'bg-hover-collection-card',
       )}
       onClick={onClick}
     >
