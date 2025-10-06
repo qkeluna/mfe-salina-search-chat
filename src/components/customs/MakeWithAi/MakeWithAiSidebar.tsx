@@ -75,11 +75,11 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
           onValueChange={setCurrentTab}
         >
           <div className="flex items-center justify-between px-6">
-            <TabsList className="bg-home-card">
+            <TabsList className="bg-single-folder">
               <TabsTrigger
                 id="all-tab-makewithai"
                 value="all"
-                className="z-10 data-[state=inactive]:text-placeholder-main"
+                className="z-10 font-normal data-[state=inactive]:text-placeholder-main"
                 disabled={isAgentsLoading}
               >
                 All
@@ -87,7 +87,7 @@ const MakeWithAiSidebar = ({ chatHistoryRefetch, chat }: Props) => {
               <TabsTrigger
                 id="favorites-tab-makewithai"
                 value="favorites"
-                className="data-[state=inactive]:text-placeholder-main"
+                className="font-normal data-[state=inactive]:text-placeholder-main"
                 disabled={isAgentsLoading}
               >
                 Favorites

@@ -5,6 +5,7 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable no-underscore-dangle */
+import Icon from '@/assets/icons/Icon';
 import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { homeLang } from '@/lib/lang/homeLang';
 import { MessageType } from '@/lib/typings/IBebotChatHistory';
@@ -17,9 +18,8 @@ import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
 import { PiArrowBendDownRightDuotone } from 'react-icons/pi';
-import Icon from '@/assets/icons/Icon';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import SendButtonGroup from './SendButtonGroup';
 import SourceButtonGroup from './SourceButtonGroup';
 
@@ -125,7 +125,11 @@ const NewChatBar = ({
 
   // Main handler for sending messages
   const handleSend = async () => {
-    if (isDoneGeneratingActivity || disableMessageBar) return;
+    if (
+      (isDoneGeneratingActivity && !isInDocumentTranslateAI) ||
+      disableMessageBar
+    )
+      return;
 
     if (userQuery.trim()) {
       // Create the final message with selected text context if available

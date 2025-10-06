@@ -130,7 +130,7 @@ const AddNotesModal = () => {
           <Searchbar className="bg-header-search" />
           <div className="flex">
             <DropdownSort
-              buttonClassName="w-fit border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-header-button hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
+              buttonClassName="w-fit border-stroke-card shadow-none focus-visible:ring-[#71717A]/0 bg-header-button hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
               buttonChildClass="justify-start"
               iconClassName="w-6 h-6"
               icon={<ArrowUpWideNarrow className="size-5 text-icon-main" />}

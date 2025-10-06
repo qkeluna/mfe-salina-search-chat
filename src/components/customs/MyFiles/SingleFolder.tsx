@@ -81,7 +81,7 @@ const SingleFolder = ({
           />
         }
         buttonClassName={cn(
-          'border-none shadow-none focus-visible:ring-slate-950/0 ml-auto bg-transparent hover:bg-transparent',
+          'border-none shadow-none focus-visible:ring-[#71717A]/0 ml-auto bg-transparent hover:bg-transparent',
           addMyFilesModalOpen && 'hidden',
         )}
       />
