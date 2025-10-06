@@ -15,6 +15,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import {
   ProfileSidebarItem,
@@ -55,6 +56,40 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
   const { theme } = useTheme();
 
   const navigate = useNavigate();
+
+  // Animation variants for staggered entry
+  const containerVariants = {
+    closed: {
+      transition: {
+        staggerChildren: 0.05,
+        staggerDirection: -1,
+      },
+    },
+    open: {
+      transition: {
+        staggerChildren: 0.08,
+      },
+    },
+  };
+
+  const itemVariants = {
+    closed: {
+      opacity: 0,
+      x: -20,
+      transition: {
+        duration: 0.2,
+        ease: 'easeInOut',
+      },
+    },
+    open: {
+      opacity: 1,
+      x: 0,
+      transition: {
+        duration: 0.3,
+        ease: 'easeOut',
+      },
+    },
+  };
 
   const sidebarItems = [
     {
@@ -166,16 +201,17 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
   };
 
   return (
-    <div
+    <motion.div
       className={cn(
-        'mt-3 flex h-full w-full flex-1 cursor-default flex-col items-center justify-between gap-4 px-2',
+        'mt-3 flex h-full w-full flex-1 cursor-default flex-col items-start justify-between gap-4 px-2',
       )}
+      variants={containerVariants}
+      animate={isSidebarOpen ? 'open' : 'closed'}
     >
-      <div
-        className={cn(
-          'flex w-full flex-1 flex-col gap-2',
-          !isSidebarOpen && 'items-center',
-        )}
+      <motion.div
+        className={cn('flex w-full flex-1 flex-col gap-2')}
+        variants={containerVariants}
+        animate={isSidebarOpen ? 'open' : 'closed'}
       >
         {sidebarItems.map((item, index) => {
           return (
@@ -212,11 +248,15 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                           )}
                         >
                           {item.child.dropdownTrigger}
-                          {isSidebarOpen && (
-                            <span className="ml-1 text-xs font-normal text-icon-main">
-                              {item.label}
-                            </span>
-                          )}
+                          <motion.span
+                            className={cn(
+                              'ml-1 truncate text-xs font-normal text-icon-main',
+                              !isSidebarOpen && 'hidden',
+                            )}
+                            variants={itemVariants}
+                          >
+                            {item.label}
+                          </motion.span>
                         </p>
                       }
                       dropdownContent={item.child.dropdownContent}
@@ -226,21 +266,22 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
                   <>
                     <div className="p-1">{item.icon}</div>
 
-                    <span
+                    <motion.span
                       className={cn(
-                        'text-xs font-normal text-icon-main',
+                        'truncate text-xs font-normal text-icon-main',
                         !isSidebarOpen && 'hidden',
                       )}
+                      variants={itemVariants}
                     >
                       {item.label}
-                    </span>
+                    </motion.span>
                   </>
                 )}
               </div>
             </TooltipWrapper>
           );
         })}
-      </div>
+      </motion.div>
 
       <div className="hidden w-full">
         <div
@@ -250,19 +291,15 @@ const Sidebar = ({ isSidebarOpen }: Props) => {
           )}
         >
           <span
-            className={`m-0 text-center text-xxs text-icon-main/40 ${
+            className={`m-0 truncate text-center text-xxs text-icon-main/40 ${
               isSidebarOpen ? 'mt-0 text-left' : ''
             }`}
-            // className={cn(
-            //   'text-xxs text-center text-black/40 m-0 mt-4',
-            //   isSidebarOpen && 'mt-2',
-            // )}
           >
             {CONFIG.APP_VERSION}
           </span>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
