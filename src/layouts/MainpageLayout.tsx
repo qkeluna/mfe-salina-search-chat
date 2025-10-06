@@ -31,7 +31,7 @@ import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -46,6 +46,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     pathname === '/chats/chat' || pathname === '/chats/document/chat';
   const isLearn = pathname.includes('/learn');
   const isInVideoChat = pathname.includes('/transcriptions/chat');
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
 
   const { removeUser, removeSalinaToken } = useAuthStore();
   const {
@@ -65,6 +66,13 @@ const MainpageLayout = ({ className, children }: ILayout) => {
 
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
+
+  // Handle header visibility when sidebar state changes
+  useEffect(() => {
+    if (isSidebarOpen) {
+      setIsHeaderVisible(true);
+    }
+  }, [isSidebarOpen]);
 
   const handleOnLogout = () => {
     removeUser();
@@ -129,8 +137,8 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             >
               <div
                 className={cn(
-                  'mb-1 mt-3 flex items-center justify-start pl-[.9rem]',
-                  isSidebarOpen && 'w-[200px] gap-3',
+                  'mb-1 mt-3 flex items-center justify-start gap-3 pl-[.9rem]',
+                  isSidebarOpen && 'w-[200px]',
                 )}
               >
                 <Button
@@ -145,27 +153,24 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 <motion.div
                   className={cn(
                     'flex flex-shrink-0 items-center gap-2',
-                    !isSidebarOpen && 'hidden',
+                    !isHeaderVisible && 'hidden',
                   )}
-                  variants={{
-                    closed: {
-                      opacity: 0,
-                      x: -20,
-                      transition: {
-                        duration: 0.2,
-                        ease: 'easeInOut',
-                      },
-                    },
-                    open: {
-                      opacity: 1,
-                      x: 0,
-                      transition: {
-                        duration: 0.3,
-                        ease: 'easeOut',
-                      },
-                    },
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={
+                    isSidebarOpen
+                      ? { opacity: 1, x: 0 }
+                      : { opacity: 0, x: -20 }
+                  }
+                  transition={{
+                    delay: 0,
+                    duration: isSidebarOpen ? 0.3 : 0.2,
+                    ease: isSidebarOpen ? 'easeOut' : 'easeInOut',
                   }}
-                  animate={isSidebarOpen ? 'open' : 'closed'}
+                  onAnimationComplete={() => {
+                    if (!isSidebarOpen) {
+                      setIsHeaderVisible(false);
+                    }
+                  }}
                 >
                   <a
                     href={MAIN_ROUTES.HOME}
