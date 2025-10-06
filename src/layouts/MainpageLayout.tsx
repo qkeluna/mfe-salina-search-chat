@@ -34,6 +34,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { useRef } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 import { useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 
 const MainpageLayout = ({ className, children }: ILayout) => {
   const parentRef = useRef<HTMLDivElement | null>(null);
@@ -113,16 +114,23 @@ const MainpageLayout = ({ className, children }: ILayout) => {
           )} */}
 
           <div className={cn('flex h-screen items-start justify-start')}>
-            <div
+            <motion.div
               className={cn(
-                'hidden h-full cursor-pointer select-none flex-col items-center bg-nav-main pb-6 min-[850px]:flex',
+                'hidden h-full cursor-pointer select-none flex-col bg-nav-main pb-6 min-[850px]:flex',
                 theme !== 'light' && 'border-stroke-card/50',
               )}
+              animate={{
+                width: isSidebarOpen ? 200 : 48,
+              }}
+              transition={{
+                duration: 0.3,
+                ease: [0.4, 0, 0.2, 1],
+              }}
             >
               <div
                 className={cn(
-                  'mb-1 mt-3 flex items-center gap-3',
-                  isSidebarOpen && 'w-[200px] pl-[.9rem]',
+                  'mb-1 mt-3 flex items-center justify-start pl-[.9rem]',
+                  isSidebarOpen && 'w-[200px] gap-3',
                 )}
               >
                 <Button
@@ -134,21 +142,46 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                   }
                 />
 
-                {isSidebarOpen && (
-                  <div className="flex flex-shrink-0 items-center gap-2">
-                    <a href={MAIN_ROUTES.HOME} className="flex-shrink-0">
-                      <Icon.SalinaLogoWithName className="h-[1.5rem] flex-shrink-0" />
-                    </a>
-
-                    <p className="text-xxs text-text-paragraph opacity-50">
-                      {CONFIG.APP_VERSION.replace('-alpha', '')}
-                    </p>
-                  </div>
-                )}
+                <motion.div
+                  className={cn(
+                    'flex flex-shrink-0 items-center gap-2',
+                    !isSidebarOpen && 'hidden',
+                  )}
+                  variants={{
+                    closed: {
+                      opacity: 0,
+                      x: -20,
+                      transition: {
+                        duration: 0.2,
+                        ease: 'easeInOut',
+                      },
+                    },
+                    open: {
+                      opacity: 1,
+                      x: 0,
+                      transition: {
+                        duration: 0.3,
+                        ease: 'easeOut',
+                      },
+                    },
+                  }}
+                  animate={isSidebarOpen ? 'open' : 'closed'}
+                >
+                  <a
+                    href={MAIN_ROUTES.HOME}
+                    className="flex-shrink-0"
+                    aria-label="Salina Logo"
+                  >
+                    <Icon.SalinaLogoWithName className="h-[1.5rem] flex-shrink-0" />
+                  </a>
+                  <p className="text-xxs text-text-paragraph opacity-50">
+                    {CONFIG.APP_VERSION.replace('-alpha', '')}
+                  </p>
+                </motion.div>
               </div>
 
               <Sidebar isSidebarOpen={isSidebarOpen} />
-            </div>
+            </motion.div>
 
             <div className="flex w-full flex-col">
               {/* Contents */}
