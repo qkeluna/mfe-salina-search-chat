@@ -32,6 +32,7 @@ const StreamingMarkdownViewer: React.FC<StreamingMarkdownViewerProps> = ({
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const hasCompletedRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null); // Add container ref for responsive padding
+  const messagesEndRef = useRef<HTMLDivElement>(null); // Scroll anchor for auto-scroll
 
   // NEW: Process document blocks from botResponse with improved cleaning
   const processedDocumentContent = React.useMemo(() => {
@@ -209,6 +210,11 @@ const StreamingMarkdownViewer: React.FC<StreamingMarkdownViewerProps> = ({
     };
   }, [isStreaming, startStreaming, effectiveContent, onStreamingComplete]);
 
+  // Auto-scroll to bottom whenever displayed content updates (follows streaming text)
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [displayedContent]);
+
   // Responsive padding (copied from WorknoteEditor)
   useEffect(() => {
     if (!containerRef.current) return;
@@ -255,6 +261,9 @@ const StreamingMarkdownViewer: React.FC<StreamingMarkdownViewerProps> = ({
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
             {displayedContent}
           </ReactMarkdown>
+
+          {/* Invisible scroll target - keeps latest content visible */}
+          <div ref={messagesEndRef} />
         </div>
       </div>
     </div>

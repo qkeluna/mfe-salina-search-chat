@@ -25,7 +25,7 @@ import {
   useWorknoteUI,
 } from '@/zustand/stores/worknoteEdit';
 import { ChevronDownIcon, Redo2, Undo2 } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import WorkNoteAddToNote from './WorknoteAddToNote';
 import WorknoteDownloadFile from './WorknoteDownloadFile';
 import WorknoteHistoryVersion from './WorknoteHistoryVersion';
@@ -52,8 +52,8 @@ interface WorkNoteActionsProps {
   onCancel: () => void;
   onLoadVersion: (versionContent: string) => void;
   worknoteId: string;
-  totalVersions?: number;
-  onEditComplete?: () => void; // ✅ new callback to hide buttons after save
+
+  onEditComplete?: () => void;
 }
 
 const WorkNoteActions = ({
@@ -68,7 +68,7 @@ const WorkNoteActions = ({
   onCancel,
   onLoadVersion,
   worknoteId,
-  totalVersions = 1,
+
   onEditComplete, // ✅ receive callback
 }: WorkNoteActionsProps) => {
   const { toast } = useToast();
@@ -94,7 +94,14 @@ const WorkNoteActions = ({
 
   const editHistory = getEditHistory(worknoteId);
 
-  const shouldFetchVersions = totalVersions > 1 && !!worknoteId;
+  // ✅ Track the last known versions count to detect when new version is saved
+  const lastVersionsCountRef = useRef<number>(0);
+  // ✅ Track if this is the first mount to skip auto-selection on initial load
+  const isInitialMountRef = useRef<boolean>(true);
+
+  // ✅ FIX: Always fetch versions when worknoteId exists
+  // This ensures immediate UI updates after saving new versions
+  const shouldFetchVersions = !!worknoteId;
   const { data: versionsResponse, isLoading: versionsLoading } =
     useWorknoteVersions(worknoteId, shouldFetchVersions);
 
@@ -111,25 +118,43 @@ const WorkNoteActions = ({
     edit_history: v.edit_history || [], // Include edit history from API
   }));
 
+  // ✅ Auto-select latest version ONLY when a new version is created (versions count increases)
   useEffect(() => {
-    if (!worknoteState && versions.length > 0 && worknoteId) {
-      const latestVersion = Math.max(...versions.map((v) => v.version_number));
-      const latest = versions.find((v) => v.version_number === latestVersion);
-
-      if (latest) {
-        // ✅ FIX: Pass edit history when initializing latest version
-        initializeWorknote(
-          worknoteId,
-          latest.content,
-          latest.version_number,
-          undefined, // Let initializeWorknote preserve existing title
-          latest.edit_history || [], // Pass edit history from version
-        );
-        onLoadVersion(latest.content);
-        selectVersion(worknoteId, latest.version_number, latest.content);
+    if (versions.length > 0 && worknoteId && worknoteState) {
+      // Skip auto-selection on initial mount
+      if (isInitialMountRef.current) {
+        lastVersionsCountRef.current = versions.length;
+        isInitialMountRef.current = false;
+        return;
       }
+
+      const latestVersion = Math.max(...versions.map((v) => v.version_number));
+
+      // Only auto-select if versions count increased (new version was saved)
+      const versionsCountIncreased =
+        versions.length > lastVersionsCountRef.current;
+
+      if (versionsCountIncreased && currentVersionNumber !== latestVersion) {
+        const latest = versions.find((v) => v.version_number === latestVersion);
+
+        if (latest) {
+          // ✅ Switch to latest version after save
+          initializeWorknote(
+            worknoteId,
+            latest.content,
+            latest.version_number,
+            worknoteState.title, // Preserve existing title
+            latest.edit_history || [], // Pass edit history from version
+          );
+          onLoadVersion(latest.content);
+          selectVersion(worknoteId, latest.version_number, latest.content);
+        }
+      }
+
+      // Update the ref to current count
+      lastVersionsCountRef.current = versions.length;
     }
-  }, [versions, worknoteId]);
+  }, [versions, worknoteId, currentVersionNumber]);
 
   const hasContentChanged = worknoteState?.hasChanges || false;
   const content = worknoteState?.content || '';
@@ -314,14 +339,25 @@ const WorkNoteActions = ({
           content: trimmedContent,
         });
 
+        // ✅ Calculate new version number (should be current max + 1)
+        const currentMaxVersion =
+          versions.length > 0
+            ? Math.max(...versions.map((v) => v.version_number))
+            : 0;
         const newVersionNumber =
-          updateResult.data?.current_version || versions.length + 1;
+          updateResult.data?.current_version || currentMaxVersion + 1;
+
+        // ✅ Immediately update to the new version
         selectVersion(worknoteId, newVersionNumber, trimmedContent);
         markSaved(worknoteId, newVersionNumber, trimmedContent);
         clearEditHistory(worknoteId); // Clear history for new version
-        initializeWorknote(worknoteId, trimmedContent, newVersionNumber);
+        initializeWorknote(
+          worknoteId,
+          trimmedContent,
+          newVersionNumber,
+          worknoteState.title, // Preserve title
+        );
         onLoadVersion(trimmedContent);
-        // FIXED: Removed refetchVersions() - cache invalidation handles this automatically
 
         toast({
           variant: 'success',
@@ -335,6 +371,7 @@ const WorkNoteActions = ({
           summary: 'Content updated',
           previous_content: worknoteState.lastSavedContent,
           new_content: trimmedContent,
+          version_number: worknoteState.currentVersionNumber,
         };
 
         // Add to local history first
@@ -542,11 +579,11 @@ const WorkNoteActions = ({
 
               <DropdownMenuContent
                 align="end"
-                className="w-47 hover:bg-gray-400"
+                className="w-47 hover:bg-hover-dropdown"
               >
                 <DropdownMenuItem
                   onClick={() => handleSave(true)}
-                  className="cursor-default hover:bg-transparent focus:bg-transparent active:bg-transparent"
+                  className="text-neutral-text cursor-default hover:bg-transparent focus:bg-transparent active:bg-transparent"
                 >
                   Save as new version
                 </DropdownMenuItem>
@@ -556,16 +593,14 @@ const WorkNoteActions = ({
         </div>
       ) : (
         <div className="flex items-center gap-3">
-          {!versionsLoading &&
-            totalVersions > 1 &&
-            versions.length > 1 &&
-            shouldFetchVersions && (
-              <WorknoteVersion
-                versions={versions}
-                currentVersionNumber={currentVersionNumber}
-                onSelectVersion={handleSelectVersion}
-              />
-            )}
+          {/* ✅ Show version dropdown when we have 2+ versions */}
+          {!versionsLoading && versions.length > 1 && (
+            <WorknoteVersion
+              versions={versions}
+              currentVersionNumber={currentVersionNumber}
+              onSelectVersion={handleSelectVersion}
+            />
+          )}
 
           <div className="flex gap-0">
             {/* Edit History Dropdown - only show if there's edit history */}

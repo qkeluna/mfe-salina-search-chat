@@ -13,7 +13,7 @@ import {
   useWorknoteUI,
 } from '@/zustand/stores/worknoteEdit';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import StreamingMarkdownViewer from './StreamingMarkdownViewer';
 import WorkNoteActions from './WorknoteActions';
@@ -60,14 +60,17 @@ const WorkNoteSidebar = ({
   const [isRenaming, setIsRenaming] = useState(false);
   const [closeAttempts, setCloseAttempts] = useState(0);
 
-  // ✅ Streaming state management
+  // ✅ Streaming state management - tied to chatId, NOT worknoteId
   const [isShowingStreaming, setIsShowingStreaming] = useState(false);
   const [streamingContent, setStreamingContent] = useState('');
   const [hasStreamingCompleted, setHasStreamingCompleted] = useState(false);
 
+  // ✅ Track which chatIds have been streamed (not worknoteIds)
+  const streamedChatIdsRef = useRef<Set<string>>(new Set());
+
   const { toast } = useToast();
 
-  const { initializeWorknote, setTitle, markTitleSaved } =
+  const { initializeWorknote, setTitle, markTitleSaved, markAsStreamed } =
     useWorknoteEditStore();
   const { setWorknoteEditing } = useWorknoteUI();
   const { activeIcon, setActiveIcon } = useMainStore([
@@ -94,9 +97,19 @@ const WorkNoteSidebar = ({
   // ✅ Use Zustand title as the source of truth
   const fileName = worknoteTitle || worknoteData?.title || fileNameState;
 
-  // ✅ Get document blocks and bot typing state at component level (after worknoteId is defined)
+  // ✅ Get document blocks and streaming state at component level (after worknoteId is defined)
   const documentBlocks = useWorknoteEditStore((state) =>
     worknoteId ? state.worknotes[worknoteId]?.documentBlocks || [] : [],
+  );
+
+  // ✅ Get persisted streaming state from store
+  const hasBeenStreamed = useWorknoteEditStore((state) =>
+    worknoteId ? state.worknotes[worknoteId]?.hasBeenStreamed || false : false,
+  );
+
+  // ✅ Check if worknote has content in Zustand store
+  const worknoteContent = useWorknoteEditStore((state) =>
+    worknoteId ? state.worknotes[worknoteId]?.content : null,
   );
 
   const hasValidWorknoteId = hasSelectedWorknote && worknoteId !== 'generating';
@@ -106,74 +119,80 @@ const WorkNoteSidebar = ({
   const shouldShowLoading =
     isLoading || (worknoteLoading && hasValidWorknoteId);
 
-  // ✅ Streaming orchestration logic - Stream AFTER analysis is complete
+  // ✅ Streaming orchestration logic - Stream ONLY ONCE per CHAT MESSAGE (not per worknote)
   useEffect(() => {
+    // Skip if no chatId or worknoteId
+    if (!chatId || !worknoteId) {
+      return;
+    }
+
+    // ✅ Check if this specific chat message has already been streamed
+    const hasStreamedThisChat = streamedChatIdsRef.current.has(chatId);
+
+    // ✅ If worknote already has content (from API or previous session), skip streaming
+    if (
+      hasBeenStreamed ||
+      hasStreamedThisChat ||
+      (worknoteContent && worknoteContent.trim().length > 0)
+    ) {
+      return;
+    }
+
     // Check if we have document blocks in the message (after bot finished typing)
     const currentContent = message || '';
     const hasDocumentBlocksInContent =
       /```document\s*([\s\S]*?)(?:```|$)/g.test(currentContent);
 
-    // ✅ Check if this worknote already has content (indicating it's an existing worknote)
-    const worknoteState = worknoteId
-      ? useWorknoteEditStore.getState().worknotes[worknoteId]
-      : null;
-    const hasExistingContent =
-      worknoteState?.content && worknoteState.content.trim().length > 0;
+    // ✅ Only trigger streaming if:
+    // 1. We have document blocks in the message
+    // 2. Bot has finished typing
+    // 3. This chat message has NEVER been streamed before
+    // 4. We're not already showing streaming
+    // 5. Worknote doesn't have content yet
+    if (hasDocumentBlocksInContent && !isBotTyping && !isShowingStreaming) {
+      // eslint-disable-next-line no-console
+      console.log(
+        `🎬 Starting streaming animation for chat: ${chatId}, worknote: ${worknoteId}`,
+      );
 
-    // ✅ Only trigger streaming for NEW worknotes (no existing content)
-    // Skip streaming if:
-    // 1. The worknote already has content in Zustand (it's been rendered before)
-    // 2. The worknote has document blocks already (it's been initialized)
-    if (
-      hasDocumentBlocksInContent &&
-      chatId &&
-      !isBotTyping &&
-      !hasExistingContent
-    ) {
-      // Analysis is complete, start the typewriter animation for NEW worknotes only
-      if (!isShowingStreaming && !hasStreamingCompleted) {
-        // Start streaming animation when analysis is complete
-        setStreamingContent(currentContent);
-        setIsShowingStreaming(true);
-        setHasStreamingCompleted(false);
-      }
-    } else if (!hasDocumentBlocksInContent && isShowingStreaming) {
-      // No document blocks anymore, stop streaming
-      setIsShowingStreaming(false);
+      // Start streaming animation
+      setStreamingContent(currentContent);
+      setIsShowingStreaming(true);
       setHasStreamingCompleted(false);
-      setStreamingContent('');
+
+      // ✅ Track this chatId as streamed (prevents re-streaming when switching worknotes)
+      streamedChatIdsRef.current.add(chatId);
     }
   }, [
+    chatId,
+    worknoteId,
+    hasBeenStreamed,
+    worknoteContent,
     message,
     isBotTyping,
     isShowingStreaming,
-    hasStreamingCompleted,
-    streamingContent,
-    chatId,
-    worknoteId,
-    isGeneratingWorknote,
   ]);
 
   // ✅ Handle streaming completion - Store in worknote using worknoteId
   const handleStreamingComplete = useCallback(
     (processedContent?: string) => {
+      // eslint-disable-next-line no-console
+      console.log(
+        `✅ Streaming completed for chat: ${chatId}, worknote: ${worknoteId}`,
+      );
+
       setIsShowingStreaming(false);
       setHasStreamingCompleted(true);
 
       // Store the processed document content in the worknote store using worknoteId
       if (worknoteId && processedContent) {
         initializeWorknote(worknoteId, processedContent, 1);
+        // ✅ Mark this worknote as streamed in the store (persisted)
+        markAsStreamed(worknoteId);
       }
     },
-    [worknoteId, initializeWorknote],
+    [worknoteId, chatId, initializeWorknote, markAsStreamed],
   );
-
-  // ✅ Reset streaming state when chatId changes (for StreamingMarkdownViewer)
-  useEffect(() => {
-    setIsShowingStreaming(false);
-    setHasStreamingCompleted(false);
-    setStreamingContent('');
-  }, [chatId]);
 
   // ✅ Click-outside handler to prevent interactions during editing mode
   useEffect(() => {
@@ -255,6 +274,7 @@ const WorkNoteSidebar = ({
     }
   }, [worknoteTitle]);
 
+  // ✅ Initialize worknote from API data and mark as already streamed
   useEffect(() => {
     if (!worknoteId) return;
 
@@ -267,14 +287,47 @@ const WorkNoteSidebar = ({
         worknoteData.edit_history || [], // Pass edit history from API
       );
       setFileNameState(worknoteData.title);
+
+      // ✅ CRITICAL FIX: Mark worknote as already streamed when loaded from API
+      // This prevents re-streaming on page refresh
+      if (worknoteData.content && worknoteData.content.trim().length > 0) {
+        markAsStreamed(worknoteId);
+      }
     } else if (propContent) {
       initializeWorknote(worknoteId, propContent, 1, propFileName);
+      // If we have propContent, also mark as streamed
+      if (propContent.trim().length > 0) {
+        markAsStreamed(worknoteId);
+      }
     }
-  }, [worknoteData, worknoteId, propContent, propFileName, initializeWorknote]);
+  }, [
+    worknoteData,
+    worknoteId,
+    propContent,
+    propFileName,
+    initializeWorknote,
+    markAsStreamed,
+  ]);
+
+  // ✅ Restore worknote data on mount if we have a selected ID but no data yet
+  useEffect(() => {
+    if (worknoteId && !worknoteData && !worknoteLoading) {
+      // The useSelectedWorknote hook should automatically fetch the data
+      // This effect just ensures we're ready to handle the data when it arrives
+      // eslint-disable-next-line no-console
+      console.log(
+        `🔄 WorkNoteSidebar - Restoring worknote data for ID: ${worknoteId}`,
+      );
+    }
+  }, [worknoteId, worknoteData, worknoteLoading]);
 
   // ✅ Auto-open worknote sidebar when a worknote is restored from localStorage
   useEffect(() => {
     if (worknoteId && !activeIcon.includes('worknote')) {
+      // eslint-disable-next-line no-console
+      console.log(
+        `🔄 WorkNoteSidebar - Auto-opening sidebar for restored worknote: ${worknoteId}`,
+      );
       setActiveIcon([...activeIcon, 'worknote']);
     }
   }, [worknoteId, activeIcon, setActiveIcon]);
@@ -301,6 +354,11 @@ const WorkNoteSidebar = ({
         // ✅ Update Zustand store immediately for instant UI feedback
         setTitle(worknoteId, fileNameState.trim());
 
+        // eslint-disable-next-line no-console
+        console.log(
+          `🔄 Updating worknote [${worknoteId}] title: "${fileNameState.trim()}"`,
+        );
+
         await updateWorknote.mutateAsync({
           id: worknoteId,
           title: fileNameState.trim(),
@@ -308,8 +366,12 @@ const WorkNoteSidebar = ({
 
         // ✅ Mark title as saved in Zustand
         markTitleSaved(worknoteId, fileNameState.trim());
+
+        // eslint-disable-next-line no-console
+        console.log('✅ Worknote title updated successfully');
       } catch (error) {
-        console.error('Failed to update worknote title:', error);
+        // eslint-disable-next-line no-console
+        console.error('❌ Failed to update worknote title:', error);
         // ✅ Revert Zustand title on error
         setTitle(worknoteId, fileName);
         setFileNameState(fileName);
@@ -518,7 +580,7 @@ const WorkNoteSidebar = ({
                               content={streamingContent}
                               onStreamingComplete={handleStreamingComplete}
                               isStreaming
-                              speed={5}
+                              speed={2}
                               botResponse={botResponse}
                               isBotTyping={isBotTyping}
                               chatId={chatId}

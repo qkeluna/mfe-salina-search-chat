@@ -27,6 +27,7 @@ export interface WorknoteEditState {
   streamingContent: string; // Separate streaming content that gets appended
   documentBlocks: DocumentBlock[]; // Document blocks from BotChat
   isBotTyping: boolean; // Track if bot is currently typing
+  hasBeenStreamed: boolean; // ✅ Track if this worknote has been streamed (persisted)
   // NEW: Add edit history
   editHistory: EditHistoryEntry[];
   // NEW: Add smart suggestions state
@@ -93,6 +94,9 @@ export interface WorknoteEditStore {
     isBotTyping: boolean,
   ) => void;
   clearDocumentBlocks: (id: string) => void;
+
+  // Streaming state actions
+  markAsStreamed: (id: string) => void;
 
   // Cleanup actions
   clearWorknoteState: (worknoteId?: string) => void;
@@ -194,6 +198,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   streamingContent: '',
                   documentBlocks: [],
                   isBotTyping: false,
+                  hasBeenStreamed: existing?.hasBeenStreamed || false, // ✅ Preserve streaming state
                   editHistory, // Initialize with edit history from API
                   smartSuggestions: [], // Initialize empty smart suggestions
                   isShowingSuggestions: false, // Initialize not showing suggestions
@@ -227,6 +232,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     streamingContent: '',
                     documentBlocks: [],
                     isBotTyping: false,
+                    hasBeenStreamed: false, // ✅ Initialize as not streamed
                     editHistory: [], // Initialize empty edit history for new content
                     smartSuggestions: [], // Initialize empty smart suggestions
                     isShowingSuggestions: false, // Initialize not showing suggestions
@@ -374,6 +380,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     streamingContent: '',
                     documentBlocks: [],
                     isBotTyping: false,
+                    hasBeenStreamed: false, // ✅ Initialize as not streamed
                     editHistory: [], // Initialize empty edit history
                     smartSuggestions: [], // Initialize empty smart suggestions
                     isShowingSuggestions: false, // Initialize not showing suggestions
@@ -477,6 +484,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     streamingContent: '',
                     documentBlocks: blocks,
                     isBotTyping,
+                    hasBeenStreamed: false, // ✅ Initialize as not streamed
                     editHistory: [], // Initialize empty edit history
                     smartSuggestions: [], // Initialize empty smart suggestions
                     isShowingSuggestions: false, // Initialize not showing suggestions
@@ -520,6 +528,28 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
           },
           false,
           'clearDocumentBlocks',
+        );
+      },
+
+      // ✅ Mark worknote as streamed (persisted in store)
+      markAsStreamed: (id: string) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  hasBeenStreamed: true,
+                },
+              },
+            };
+          },
+          false,
+          'markAsStreamed',
         );
       },
 
@@ -1083,6 +1113,7 @@ export const useWorknoteEditState = (id: string) => {
     // Document blocks actions
     setDocumentBlocks: state.setDocumentBlocks,
     clearDocumentBlocks: state.clearDocumentBlocks,
+    markAsStreamed: state.markAsStreamed,
     // Cleanup actions
     clearWorknoteState: state.clearWorknoteState,
     clearAllWorknoteStates: state.clearAllWorknoteStates,
