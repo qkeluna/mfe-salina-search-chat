@@ -200,7 +200,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
       if (overlay) {
         playerEl.setAttribute('data-theme', theme);
 
-        const backgroundColor = theme === 'dark' ? '#1a1a1a' : '#f5f5f5';
+        const backgroundColor = theme === 'dark' ? '#3A3A3A' : '#f5f5f5';
         overlay.style.background = backgroundColor;
       }
     }
@@ -250,7 +250,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
           const pipOverlay = document.createElement('div');
           pipOverlay.className = 'pip-audio-visualizer-overlay';
 
-          const backgroundColor = theme === 'dark' ? '#1a1a1a' : 'transparent';
+          const backgroundColor = theme === 'dark' ? '#3A3A3A' : 'transparent';
           pipOverlay.style.cssText = `
             position: absolute;
             top: 0;
@@ -353,7 +353,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
           const fullscreenOverlay = document.createElement('div');
           fullscreenOverlay.className = 'fullscreen-audio-visualizer-overlay';
 
-          const backgroundColor = theme === 'dark' ? '#1a1a1a' : '#f5f5f5';
+          const backgroundColor = theme === 'dark' ? '#3A3A3A' : '#f5f5f5';
           fullscreenOverlay.style.cssText = `
             position: absolute;
             top: 0;

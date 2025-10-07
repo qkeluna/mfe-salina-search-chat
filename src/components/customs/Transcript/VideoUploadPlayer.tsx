@@ -112,7 +112,7 @@ const VideoUploadPlayer = memo(() => {
     <div
       ref={videoContainerRef}
       className={cn(
-        'relative isolate h-full w-full overflow-hidden rounded-lg bg-nav-main',
+        'relative isolate h-full w-full overflow-hidden rounded-lg bg-audio-visualizer',
         isAudioFile && 'rounded-none',
       )}
     >

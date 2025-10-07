@@ -6,7 +6,6 @@ import { createNoise3D } from 'simplex-noise';
 import * as THREE from 'three';
 
 interface AudioVisualizer3DProps {
-  isIconOnly?: boolean;
   className?: string;
 }
 
@@ -15,10 +14,7 @@ let globalAudioContext: AudioContext | null = null;
 let globalAudioSource: MediaElementAudioSourceNode | null = null;
 let globalMediaElement: HTMLMediaElement | null = null;
 
-const AudioVisualizer3D = ({
-  className,
-  isIconOnly = false,
-}: AudioVisualizer3DProps) => {
+const AudioVisualizer3D = ({ className }: AudioVisualizer3DProps) => {
   const {
     videoJSPlayerRef,
     isVideoPlaying,
@@ -133,7 +129,7 @@ const AudioVisualizer3D = ({
 
     // Camera with dynamic aspect ratio
     const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
-    camera.position.z = isIconOnly ? 50 : 100;
+    camera.position.z = 100;
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({
@@ -379,11 +375,8 @@ const AudioVisualizer3D = ({
 
     // Render static blob immediately when Three.js scene is ready
     const timer = setTimeout(() => {
-      if (sceneRef.current && sphereRef.current) {
-        // Always render static for isIconOnly mode, or when video is not playing
-        if (isIconOnly || !isVideoPlaying) {
-          renderStatic();
-        }
+      if (sceneRef.current && sphereRef.current && !isVideoPlaying) {
+        renderStatic();
       }
     }, 100);
 
@@ -391,30 +384,21 @@ const AudioVisualizer3D = ({
       if (cleanupThreeJS) cleanupThreeJS();
       clearTimeout(timer);
     };
-  }, [isIconOnly]);
+  }, []);
 
   // Initialize audio analysis when player is ready
   useEffect(() => {
-    if (videoJSPlayerRef && !isInitialized && sceneRef.current && !isIconOnly) {
+    if (videoJSPlayerRef && !isInitialized && sceneRef.current) {
       const timer = setTimeout(() => {
         initializeAudioAnalysis();
       }, 100);
 
       return () => clearTimeout(timer);
     }
-  }, [videoJSPlayerRef, isInitialized, isIconOnly]);
+  }, [videoJSPlayerRef, isInitialized]);
 
   // Handle play/pause state changes
   useEffect(() => {
-    // Skip audio-driven rendering if isIconOnly is true
-    if (isIconOnly) {
-      // For icon-only mode, just render static
-      if (sceneRef.current && sphereRef.current) {
-        renderStatic();
-      }
-      return;
-    }
-
     if (isVideoPlaying && isInitialized && analyserRef.current) {
       if (audioContextRef.current?.state === 'suspended') {
         audioContextRef.current.resume();
@@ -426,11 +410,11 @@ const AudioVisualizer3D = ({
       }
       renderStatic();
     }
-  }, [isVideoPlaying, isInitialized, isIconOnly]);
+  }, [isVideoPlaying, isInitialized]);
 
   // Handle audio context reset when entering/exiting PiP
   useEffect(() => {
-    if (resetAudioContext && !isIconOnly) {
+    if (resetAudioContext) {
       if (analyserRef.current) {
         try {
           analyserRef.current.disconnect();
@@ -450,13 +434,25 @@ const AudioVisualizer3D = ({
       }, 100);
       return () => clearTimeout(timer);
     }
-  }, [resetAudioContext, isIconOnly]);
+  }, [resetAudioContext]);
+
+  // Handle play/pause state changes
+  useEffect(() => {
+    if (isVideoPlaying && isInitialized && analyserRef.current) {
+      if (audioContextRef.current?.state === 'suspended') {
+        audioContextRef.current.resume();
+      }
+      render3D();
+    } else if (!isVideoPlaying && isInitialized && sceneRef.current) {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+      renderStatic();
+    }
+  }, [isVideoPlaying, isInitialized]);
 
   // Handle tab visibility changes to restart animation
   useEffect(() => {
-    // Skip if isIconOnly mode
-    if (isIconOnly) return;
-
     const handleVisibilityChange = () => {
       if (
         !document.hidden &&
@@ -480,7 +476,7 @@ const AudioVisualizer3D = ({
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [isVideoPlaying, isInitialized, isIconOnly]);
+  }, [isVideoPlaying, isInitialized]);
 
   // Cleanup on unmount
   useEffect(() => {
