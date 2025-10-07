@@ -478,10 +478,8 @@ const WorkNoteActions = ({
   };
 
   // Handle selecting an edit to preview in the editor
-  const handleSelectEdit = (editContent: string, editId: number) => {
+  const handleSelectEdit = (editContent: string) => {
     if (!worknoteId) return;
-    // eslint-disable-next-line no-console
-    console.log(editId);
     // This will update the editor content to show the selected edit
     onLoadVersion(editContent);
   };

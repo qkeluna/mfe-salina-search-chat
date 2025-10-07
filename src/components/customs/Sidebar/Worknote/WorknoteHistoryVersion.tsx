@@ -27,7 +27,7 @@ interface WorknoteHistoryVersionProps {
     versionNumber: number,
     editId: number,
   ) => void;
-  onSelectEdit: (content: string, editId: number) => void; // New prop to preview edit
+  onSelectEdit: (content: string) => void; // New prop to preview edit
 }
 
 const WorknoteHistoryVersion = ({
@@ -77,7 +77,7 @@ const WorknoteHistoryVersion = ({
     setSelectedEditId(entry.edit_id);
     // Preview the content from this edit
     if (entry.new_content) {
-      onSelectEdit(entry.new_content, entry.edit_id);
+      onSelectEdit(entry.new_content);
     }
   };
 
