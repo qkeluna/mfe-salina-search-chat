@@ -887,7 +887,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   ...current,
                   content: newContent,
                   hasChanges: true,
-                  editHistory: [...current.editHistory, restorationEntry],
+                  editHistory: [...current.editHistory],
                 },
               },
             };
