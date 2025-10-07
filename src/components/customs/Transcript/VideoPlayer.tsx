@@ -11,7 +11,7 @@ import 'video.js/dist/video-js.css';
 
 import { useTheme } from '@/providers/ThemeProvider';
 import '@/styles/videojs.css';
-import AudioVisualizer from '../PIP/AudioVisualizer';
+import AudioVisualizer3D from '../PIP/AudioVisualizer3D';
 
 // Define the options type based on the Video.js documentation
 
@@ -186,6 +186,26 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
     'setIsFullscreen',
   ]);
 
+  // update theme attribute on every theme chage
+  useEffect(() => {
+    const player = playerRef.current;
+
+    if (player && (isInPiP || isFullscreen)) {
+      const playerEl = player.el();
+
+      const overlay = isInPiP
+        ? audioVisualizerRef.current
+        : fullscreenAudioVisualizerRef.current;
+
+      if (overlay) {
+        playerEl.setAttribute('data-theme', theme);
+
+        const backgroundColor = theme === 'dark' ? '#3A3A3A' : '#f5f5f5';
+        overlay.style.background = backgroundColor;
+      }
+    }
+  }, [theme, isInPiP, isFullscreen]);
+
   useEffect(() => {
     // Make sure Video.js player is only initialized once
     const mediaType =
@@ -230,7 +250,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
           const pipOverlay = document.createElement('div');
           pipOverlay.className = 'pip-audio-visualizer-overlay';
 
-          const backgroundColor = theme === 'dark' ? '#1a1a1a' : 'transparent';
+          const backgroundColor = theme === 'dark' ? '#3A3A3A' : 'transparent';
           pipOverlay.style.cssText = `
             position: absolute;
             top: 0;
@@ -333,7 +353,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
           const fullscreenOverlay = document.createElement('div');
           fullscreenOverlay.className = 'fullscreen-audio-visualizer-overlay';
 
-          const backgroundColor = theme === 'dark' ? '#1a1a1a' : '#f5f5f5';
+          const backgroundColor = theme === 'dark' ? '#3A3A3A' : '#f5f5f5';
           fullscreenOverlay.style.cssText = `
             position: absolute;
             top: 0;
@@ -679,7 +699,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio' &&
         isInPiP &&
         createPortal(
-          <AudioVisualizer className="pointer-events-none" />,
+          <AudioVisualizer3D className="pointer-events-none absolute inset-0" />,
           pipOverlayContainer,
         )}
 
@@ -688,7 +708,7 @@ const VideoPlayer = ({ options, onReady }: VideoPlayerProps) => {
         uploadFileTypeChecker(videoDetails?.transcription_name!) === 'audio' &&
         isFullscreen &&
         createPortal(
-          <AudioVisualizer className="pointer-events-none" />,
+          <AudioVisualizer3D className="pointer-events-none absolute inset-0" />,
           fullscreenOverlayContainer,
         )}
     </div>

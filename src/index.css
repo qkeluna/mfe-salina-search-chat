@@ -115,6 +115,7 @@
     --color-header-button: var(--color-background-neutral);
     --color-header-search: var(--color-neutral-white);
     --color-single-file: var(--color-neutral-card);
+    --color-audio-visualizer: var(--color-neutral-white);
 
     /* icon */
     --color-icon-main: 1 1 11;
@@ -214,6 +215,7 @@
     --color-worknote-file-card-hover: 64, 32, 36;
     --color-button-worknote-save: 72, 72, 72, 1;
     --color-single-file: 47 47 47;
+    --color-audio-visualizer: 58 58 58;
 
     /* icon */
     --color-icon-main: var(--color-neutral-white);

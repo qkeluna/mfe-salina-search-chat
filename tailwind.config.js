@@ -137,6 +137,8 @@ module.exports = {
         'header-button': 'rgb(var(--color-header-button) / <alpha-value>)',
         'header-search': 'rgb(var(--color-header-search) / <alpha-value>)',
         'single-file': 'rgb(var(--color-single-file) / <alpha-value>)',
+        'audio-visualizer':
+          'rgb(var(--color-audio-visualizer) / <alpha-value>)',
 
         // icon
         'icon-main': 'rgb(var(--color-icon-main) / <alpha-value>)',
