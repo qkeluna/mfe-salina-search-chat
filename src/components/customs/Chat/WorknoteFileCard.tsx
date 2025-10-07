@@ -14,7 +14,7 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
-import { useUpdateWorknote, useWorknote } from '@/hooks/useWorknote';
+import { useWorknote } from '@/hooks/useWorknote';
 import { useQueryClient } from 'react-query';
 import { DummyFile } from './DummyFile';
 
@@ -36,7 +36,6 @@ const WorknoteDummyFileCard = ({
 
   const { selectWorknote, isWorknoteSelected } = useWorknoteUI();
   const queryClient = useQueryClient();
-  const updateWorknote = useUpdateWorknote();
 
   // ✅ Get title from Zustand store
   const worknoteTitle = useWorknoteEditStore((state) =>
@@ -55,6 +54,7 @@ const WorknoteDummyFileCard = ({
         return mutation.options.variables?.id === worknoteId;
       },
     }) > 0;
+
   // ✅ Fetch worknote by ID passed via props (only for real IDs)
   const {
     data: worknoteData,
@@ -63,52 +63,25 @@ const WorknoteDummyFileCard = ({
   } = useWorknote(worknoteId || '', !!worknoteId && !isTemporaryId);
 
   const [showSkeleton, setShowSkeleton] = useState(true);
-  const [, forceUpdate] = useState({});
-
-  // ✅ Force re-render when Zustand title changes
-  useEffect(() => {
-    if (worknoteTitle) {
-      // Force a re-render to ensure component updates
-      forceUpdate({});
-    }
-  }, [worknoteTitle, worknoteId]);
 
   // ✅ Compute title with proper priority logic
   const source = worknoteData?.data;
 
-  // ✅ Emulate WorknoteDownloadFile pattern: Use Zustand title as primary source
+  // ✅ Compute fileName: Priority is Zustand title > API title > fallback
+  // This ensures real-time display of title changes from WorkNoteSidebar
+  // WorkNoteSidebar handles all API updates, this component only displays
   const fileName = React.useMemo(() => {
-    // Same pattern as WorkNoteSidebar: worknoteTitle || worknoteData?.title || fallback
-    return source?.title || worknoteTitle || 'Untitled Work Note';
-  }, [worknoteTitle, source?.title]);
-
-  // ✅ Auto-sync title changes to API
-  useEffect(() => {
-    // Only update if we have a valid worknote ID, it's not temporary, and title changed
-    if (
-      worknoteId &&
-      !isTemporaryId &&
-      worknoteTitle &&
-      worknoteTitle !== 'Untitled Work Note' &&
-      source?.title &&
-      worknoteTitle !== source.title.replace(/ - \d{1,2}\/\d{1,2}\/\d{4}$/, '')
-    ) {
-      // Debounce the API call to avoid too many requests
-      const timeoutId = setTimeout(async () => {
-        try {
-          await updateWorknote.mutateAsync({
-            id: worknoteId,
-            title: worknoteTitle,
-          });
-        } catch (updateError) {
-          console.error('Failed to update title:', updateError);
-        }
-      }, 1000); // 1 second debounce
-
-      return () => clearTimeout(timeoutId);
+    // Priority 1: Zustand title (updated immediately by WorkNoteSidebar)
+    if (worknoteTitle && worknoteTitle !== 'Untitled Work Note') {
+      return worknoteTitle;
     }
-    return undefined;
-  }, [worknoteId, worknoteTitle, source?.title, isTemporaryId, updateWorknote]);
+    // Priority 2: API title (after successful save)
+    if (source?.title) {
+      return source.title;
+    }
+    // Priority 3: Fallback
+    return 'Untitled Work Note';
+  }, [worknoteTitle, source?.title]);
 
   // ✅ Display title with streaming priority (emulating WorknoteDownloadFile pattern)
   const displayTitle = React.useMemo(() => {

@@ -69,7 +69,10 @@ export const useWorknoteVersions = (id: string, enabled: boolean = true) => {
       return response || [];
     },
     enabled: enabled && !!id,
-    staleTime: 5 * 60 * 1000,
+    staleTime: Infinity, // ✅ Keep data fresh indefinitely - only refetch on explicit invalidation
+    cacheTime: 30 * 60 * 1000, // Keep cached for 30 minutes
+    refetchOnMount: false, // ✅ Don't refetch on component mount if data exists
+    refetchOnWindowFocus: false, // ✅ Don't refetch when window regains focus
   });
 };
 
@@ -161,11 +164,17 @@ export const useUpdateNewVersion = () => {
       return updated;
     },
     {
-      onSuccess: (variables) => {
-        // ✅ FIX: Invalidate both worknote and versions queries
+      onSuccess: async (_data, variables) => {
+        // ✅ Invalidate queries to mark them as stale
         queryClient.invalidateQueries(['worknote', variables.id]);
-        queryClient.invalidateQueries(['worknote_versions', variables.id]);
         queryClient.invalidateQueries(['infinite_worknotes']);
+
+        // ✅ Force a single refetch of versions after save
+        // This is the ONLY time versions are fetched (besides initial load)
+        await queryClient.refetchQueries({
+          queryKey: ['worknote_versions', variables.id],
+          exact: true,
+        });
       },
       onError: (error) => {
         console.error('Failed to update new version:', error);

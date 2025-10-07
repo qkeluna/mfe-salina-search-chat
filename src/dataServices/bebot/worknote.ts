@@ -16,12 +16,27 @@ export interface CreateWorknotePayload {
 
 export interface EditHistoryEntry {
   edit_id: number;
+  version_number: number;
   timestamp: string;
-  type: 'create' | 'content_update' | 'title_update' | 'formatting';
+  type:
+    | 'create'
+    | 'content_update'
+    | 'title_update'
+    | 'formatting'
+    | 'major_change'
+    | 'minor_edit'
+    | 'restore_edit';
   edited_by: string;
   summary: string;
   previous_content?: string;
   new_content?: string;
+  content?: string;
+  created_new_version?: boolean;
+  restored_from?: {
+    version_number: number;
+    edit_id: number;
+    timestamp: string;
+  };
 }
 
 export interface UpdateWorknotePayload {

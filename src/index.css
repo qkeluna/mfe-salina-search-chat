@@ -169,6 +169,7 @@
     /* scrollbar */
     --scrollbar-color: rgba(228, 228, 231, 1);
     --scrollbar-bg-color: rgba(241, 241, 241, 0.5);
+    --color-neutral-text: 75 85 99;
   }
 
   /* Dark Mode Colors */
@@ -264,6 +265,7 @@
     /* scrollbar */
     --scrollbar-color: rgba(121, 121, 123, 1);
     --scrollbar-bg-color: rgba(43, 42, 39, 1);
+    --color-neutral-text: 156 163 175;
   }
 }
 

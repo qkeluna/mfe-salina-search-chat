@@ -431,8 +431,6 @@ const useChatHooks = () => {
           });
         },
         onError: () => {
-          // eslint-disable-next-line no-console
-
           setChat({
             ...chat,
             buboyBotIsTyping: false,
@@ -454,7 +452,6 @@ const useChatHooks = () => {
       if (chat.refetchBuboy) chat.refetchBuboy();
       if (onSuccess) onSuccess(response);
     } catch (error) {
-      // eslint-disable-next-line no-console
       console.error(error);
     }
   };
@@ -471,7 +468,6 @@ const useChatHooks = () => {
       if (onSuccess) onSuccess(response);
       if (refetch) refetch();
     } catch (error) {
-      // eslint-disable-next-line no-console
       console.error(error);
       throw error;
     }

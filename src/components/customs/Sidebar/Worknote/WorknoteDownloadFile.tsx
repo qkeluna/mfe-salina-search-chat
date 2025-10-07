@@ -5,6 +5,7 @@ import { worknoteService } from '@/dataServices/bebot/worknote';
 import jsPDF from 'jspdf';
 // eslint-disable-next-line import/extensions
 import 'jspdf/dist/polyfills.es.js'; // ensure html function works
+import { PDFDocument } from 'pdf-lib';
 
 interface WorknoteDownloadFileProps {
   content?: string;
@@ -28,7 +29,33 @@ const WorknoteDownloadFile = ({
     return idx > 0 ? name.substring(0, idx) : name;
   };
 
+  // Helper function to add metadata to PDF blob
+  const addMetadataToPDF = async (pdfBlob: Blob, title: string) => {
+    try {
+      const arrayBuffer = await pdfBlob.arrayBuffer();
+      const pdfDoc = await PDFDocument.load(arrayBuffer);
+
+      // Set PDF metadata
+      pdfDoc.setTitle(title);
+      pdfDoc.setSubject('Exported Worknote');
+      pdfDoc.setAuthor('Salina');
+      pdfDoc.setKeywords(['worknote', 'export', 'pdf']);
+      pdfDoc.setProducer('Salina Worknote');
+      pdfDoc.setCreator('Salina');
+      pdfDoc.setCreationDate(new Date());
+      pdfDoc.setModificationDate(new Date());
+
+      const pdfBytes = await pdfDoc.save();
+      return new Blob([pdfBytes], { type: 'application/pdf' });
+    } catch (error) {
+      console.error('Failed to add metadata to PDF:', error);
+      return pdfBlob; // Return original if metadata addition fails
+    }
+  };
+
   const handleDownload = async () => {
+    const baseFileName = getBaseFileName(fileName);
+
     // 1️⃣ Try backend API first
     if (worknoteId) {
       try {
@@ -37,10 +64,13 @@ const WorknoteDownloadFile = ({
           const text = await blob.text();
           console.error('Export API error:', text);
         } else {
-          const url = URL.createObjectURL(blob);
+          // Add metadata to the PDF blob from backend
+          const pdfWithMetadata = await addMetadataToPDF(blob, baseFileName);
+
+          const url = URL.createObjectURL(pdfWithMetadata);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `${getBaseFileName(fileName)}.${format}`;
+          a.download = `${baseFileName}.${format}`;
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -69,18 +99,24 @@ const WorknoteDownloadFile = ({
       // eslint-disable-next-line new-cap
       const pdf = new jsPDF('p', 'pt', 'a4');
 
-      // set metadata (important for web viewers)
-      pdf.setProperties({
-        title: getBaseFileName(fileName),
-        subject: 'Exported Worknote',
-        author: 'Your App Name',
-        keywords: 'worknote, export, pdf',
-        creator: 'Your App Name',
-      });
-
       await pdf.html(container, {
-        callback: () => {
-          pdf.save(`${getBaseFileName(fileName)}.pdf`);
+        callback: async (doc) => {
+          // Get the PDF as blob
+          const pdfBlob = doc.output('blob');
+
+          // Add metadata using pdf-lib
+          const pdfWithMetadata = await addMetadataToPDF(pdfBlob, baseFileName);
+
+          // Download the PDF with metadata
+          const url = URL.createObjectURL(pdfWithMetadata);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${baseFileName}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+
           onDownload?.();
         },
         x: 10,

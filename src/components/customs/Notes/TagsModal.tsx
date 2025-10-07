@@ -77,8 +77,7 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
               handleFetchCurrentNote();
             },
             onError: (err) => {
-              // eslint-disable-next-line no-console
-              console.log(err);
+              console.error(err);
             },
           },
         );
@@ -104,8 +103,7 @@ const TagsModal = ({ handleDeleteTag, close }: any) => {
               handleFetchCurrentNote();
             },
             onError: (err) => {
-              // eslint-disable-next-line no-console
-              console.log(err);
+              console.error(err);
             },
           },
         );
