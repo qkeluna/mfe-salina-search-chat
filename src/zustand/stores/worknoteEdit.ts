@@ -870,15 +870,15 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
             const newContent = targetEntry.previous_content;
 
             // Add restoration entry to history
-            const restorationEntry: EditHistoryEntry = {
-              edit_id: Date.now(),
-              timestamp: new Date().toISOString(),
-              type: 'content_update',
-              edited_by: 'current-user',
-              summary: `Restored to edit from ${new Date(targetEntry.timestamp).toLocaleString()}`,
-              previous_content: current.content,
-              new_content: newContent,
-            };
+            // const restorationEntry: EditHistoryEntry = {
+            //   edit_id: Date.now(),
+            //   timestamp: new Date().toISOString(),
+            //   type: 'content_update',
+            //   edited_by: 'current-user',
+            //   summary: `Restored to edit from ${new Date(targetEntry.timestamp).toLocaleString()}`,
+            //   previous_content: current.content,
+            //   new_content: newContent,
+            // };
 
             return {
               worknotes: {

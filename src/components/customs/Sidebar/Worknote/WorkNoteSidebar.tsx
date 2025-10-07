@@ -536,7 +536,7 @@ const WorkNoteSidebar = ({
                         }}
                         onLoadVersion={handleLoadVersion}
                         worknoteId={worknoteId}
-                        totalVersions={worknoteData?.total_versions || 1}
+                        // totalVersions={worknoteData?.total_versions || 1}
                       />
                     )}
 
