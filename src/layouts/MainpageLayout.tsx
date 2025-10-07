@@ -26,6 +26,7 @@ import { mainLang } from '@/lib/lang/mainLang';
 import { ILayout } from '@/lib/typings/ILayout';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
+import { motion } from 'framer-motion';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
@@ -34,7 +35,6 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { useRef, useState, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 import { useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
 
 const MainpageLayout = ({ className, children }: ILayout) => {
   const parentRef = useRef<HTMLDivElement | null>(null);
@@ -47,6 +47,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const isLearn = pathname.includes('/learn');
   const isInVideoChat = pathname.includes('/transcriptions/chat');
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
 
   const { removeUser, removeSalinaToken } = useAuthStore();
   const {
@@ -73,6 +74,14 @@ const MainpageLayout = ({ className, children }: ILayout) => {
       setIsHeaderVisible(true);
     }
   }, [isSidebarOpen]);
+
+  // Handle initial load to prevent animation on mount
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsInitialLoad(false);
+    }, 100); // Small delay to ensure store is hydrated
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleOnLogout = () => {
     removeUser();
@@ -131,7 +140,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                 width: isSidebarOpen ? 200 : 48,
               }}
               transition={{
-                duration: 0.3,
+                duration: isInitialLoad ? 0 : 0.3,
                 ease: [0.4, 0, 0.2, 1],
               }}
             >
