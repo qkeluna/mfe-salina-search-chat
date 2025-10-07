@@ -7,9 +7,10 @@ import {
   getVideoBase64IDB,
 } from '@/lib/helpers/localforagehelper';
 import { uploadFileTypeChecker } from '@/lib/helpers/stringHelpers';
+import { cn } from '@/lib/utils';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { memo, useEffect, useMemo, useRef } from 'react';
-import AudioVisualizer from '../PIP/AudioVisualizer';
+import AudioVisualizer3D from '../PIP/AudioVisualizer3D';
 import VideoJSContainer from './VideoJSContainer';
 
 /**
@@ -110,11 +111,12 @@ const VideoUploadPlayer = memo(() => {
   return (
     <div
       ref={videoContainerRef}
-      className="relative isolate h-full w-full rounded-lg bg-nav-main"
-    >
-      {isAudioFile && (
-        <AudioVisualizer className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+      className={cn(
+        'relative isolate h-full w-full overflow-hidden rounded-lg bg-nav-main',
+        isAudioFile && 'rounded-none',
       )}
+    >
+      {isAudioFile && <AudioVisualizer3D className="absolute inset-0" />}
 
       {memoizedVideoLink}
     </div>

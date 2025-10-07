@@ -37,7 +37,7 @@ import { useMutation } from 'react-query';
 import { useParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import DropdownSort from '../DropdownSort/DropdownSort';
-import AudioVisualizer from '../PIP/AudioVisualizer';
+import AudioVisualizer3D from '../PIP/AudioVisualizer3D';
 import FileMenus from './FileMenus';
 import FileProgress from './FileProgress';
 import MoveToFolderModal from './MoveToFolderModal';
@@ -305,7 +305,7 @@ const SingleFile = (props: Props) => {
     if (file_type?.toLowerCase() === 'audio') {
       return (
         <div className="flex h-[10rem] items-center justify-center bg-background-main">
-          <AudioVisualizer isIconOnly />
+          <AudioVisualizer3D isIconOnly />
         </div>
       );
     }
