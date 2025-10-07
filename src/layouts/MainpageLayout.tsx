@@ -82,7 +82,6 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     }, 100); // Small delay to ensure store is hydrated
     return () => clearTimeout(timer);
   }, []);
-
   const handleOnLogout = () => {
     removeUser();
     removeSalinaToken();

@@ -297,6 +297,7 @@ const ShareChat = () => {
     >
       <div className="ml-[15px]">
         <ChatMinimap
+          chatHistory={chatHistory}
           messagesCount={chatHistory.length}
           currentlyVisibleIndex={currentlyVisibleMessageIndex}
           setCurrentlyVisibleMessageIndex={setCurrentlyVisibleMessageIndex}

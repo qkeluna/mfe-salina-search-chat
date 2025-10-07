@@ -15,7 +15,7 @@ const PopularAgentCardSkeleton = ({ duration = 1 }: { duration?: number }) => {
 
   return (
     <SkeletonThemeProvider>
-      <div className="flex w-full flex-col gap-1 rounded-md border border-stroke-card/20 bg-card-main px-5 py-4">
+      <div className="flex w-full flex-col gap-1 rounded-md bg-card-main px-5 py-4">
         <div className="flex w-full items-center justify-between">
           <div className="flex items-center gap-4">
             <Skeleton

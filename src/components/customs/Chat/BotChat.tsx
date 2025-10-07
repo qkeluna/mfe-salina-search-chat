@@ -406,13 +406,18 @@ const BotChat = ({
 
   // ✅ Simple worknote sidebar handling - backend handles detection
   useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const worknoteIdFromUrl = urlParams.get('worknoteId');
+
     if (worknoteId) {
       // Open worknote sidebar when worknoteId is provided by backend
       setShowFilesSidebar(false);
       setShowAgentSidebar(false);
       setShowPdfViewer(false);
       setActiveIcon(['worknote']);
-      selectWorknote(worknoteId);
+      if (!worknoteIdFromUrl) {
+        selectWorknote(worknoteId);
+      }
     }
   }, [
     worknoteId,

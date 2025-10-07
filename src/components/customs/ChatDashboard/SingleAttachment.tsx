@@ -46,7 +46,7 @@ const SingleAttachment = (props: IFiles) => {
               />
             }
             sortChildren={<FileMenus {...props} />}
-            buttonClassName="border-none h-fit shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-transparent ml-auto p-0"
+            buttonClassName="border-none h-fit shadow-none focus-visible:ring-[#71717A]/0 bg-transparent hover:bg-transparent ml-auto p-0"
           />
         </div>
       </div>

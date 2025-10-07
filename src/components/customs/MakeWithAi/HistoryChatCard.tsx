@@ -60,13 +60,14 @@ const HistoryChatCard = ({ chat, refetch }: Props) => {
   };
 
   return (
-    <Flex className="min-h-fit w-full flex-col rounded-md border border-stroke-card p-2 px-4">
+    <Flex className="min-h-fit w-full flex-col rounded-md bg-card-main p-2 px-4 hover:bg-hover-collection-card">
       <HistoryChatCardHeader
         chat={chat}
         onClickEditButton={handleOnClickEditButton}
         refetch={refetch}
         parentRef={parentRef}
         cardContent={cardContent}
+        isEdit={isEdit}
       />
       <div
         ref={parentRef}

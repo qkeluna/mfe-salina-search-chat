@@ -18,6 +18,7 @@ import ActiveNoteCard from '../Notes/ActiveNoteCard';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 import Heading from '../Typography/Heading';
+import WorknoteViewer from './WorknoteViewer';
 
 // Union type for selected item - can be either a file or note
 type SelectedItem =
@@ -156,6 +157,32 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
     );
   };
 
+  const renderWorknoteViewer = () => {
+    if (!isFile(selectedItem) || selectedItem.file_type !== 'worknote') {
+      return <ErrorMessage file_type="worknote" />;
+    }
+
+    // // Check if worknote_data exists
+    // if (!worknoteFile.worknote_data) {
+    //   return (
+    //     <ErrorMessage
+    //       file_type="worknote"
+    //       message="Worknote data not available"
+    //     />
+    //   );
+    // }
+    const wkid = '68d5edf3f14fcd11624b3ae3';
+    if (!selectedItem._id) {
+      return <ErrorMessage file_type="worknote" />;
+    }
+
+    return (
+      <div className="h-[calc(100vh-180px)] w-full overflow-hidden rounded-md bg-background-main">
+        <WorknoteViewer worknoteId={wkid} />
+      </div>
+    );
+  };
+
   // Display content based on item type and file type
   const displayContent = () => {
     // Handle notes
@@ -169,6 +196,10 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
 
       if (!file_type) {
         return <ErrorMessage file_type="file" />;
+      }
+
+      if (file_type === 'worknote') {
+        return renderWorknoteViewer();
       }
 
       if (FILE_TYPES.includes(file_type)) {
@@ -304,7 +335,7 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
   const displayInfo = getDisplayInfo();
 
   return (
-    <div className="flex w-full flex-col gap-4 bg-input-and-foreground-main p-4">
+    <div className="flex w-full flex-col gap-4 p-4">
       {!displayInfo.isNote && (
         <>
           <Heading level={4} className="max-w-[90%] text-xl font-semibold">

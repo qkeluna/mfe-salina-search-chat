@@ -7,6 +7,7 @@ import { markDownElements } from '@/hooks/useMarkDown';
 import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
 import { videoType } from '@/lib/static/videoType';
 import {
+  IChat,
   MinimapMessage,
   MinimapMessagePair,
 } from '@/lib/typings/IBebotChatHistory';
@@ -15,9 +16,11 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
+import { useLocation } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 
 type ChatMinimapProps = {
+  chatHistory: IChat[];
   messagesCount: number;
   currentlyVisibleIndex: number | null;
   setCurrentlyVisibleMessageIndex: (index: number) => void;
@@ -30,6 +33,7 @@ type ChatMinimapProps = {
 };
 
 const ChatMinimap = ({
+  chatHistory,
   messagesCount,
   currentlyVisibleIndex,
   setCurrentlyVisibleMessageIndex,
@@ -40,6 +44,8 @@ const ChatMinimap = ({
   chatRoomId,
   shareId,
 }: ChatMinimapProps) => {
+  const { pathname } = useLocation();
+  const isInChatWithDocs = pathname.includes('document/chat');
   const {
     setTotalMessagePairs,
     setHighlightedMessagePairIndex,
@@ -65,7 +71,12 @@ const ChatMinimap = ({
   >([]);
   const [minimapLoading, setMinimapLoading] = useState(true);
 
+  const scrollSessionId = useRef(0);
+
   const scrollToMessagePair = async (index: number) => {
+    scrollSessionId.current += 1;
+    const sessionId = scrollSessionId.current;
+
     if (messageRefs.current[index]) {
       messagePairObserver.current?.disconnect();
       setCurrentlyVisibleMessageIndex(index);
@@ -78,12 +89,19 @@ const ChatMinimap = ({
     }
 
     const interval = setInterval(() => {
+      if (sessionId !== scrollSessionId.current) {
+        clearInterval(interval);
+        return;
+      }
+
       if (messageRefs.current[index]) {
         clearInterval(interval);
 
         if (!isFetchingChatHistory) {
+          if (sessionId !== scrollSessionId.current) return;
           setTimeout(() => {
             requestAnimationFrame(() => {
+              if (sessionId !== scrollSessionId.current) return;
               messageRefs.current[index]?.scrollIntoView({
                 behavior: 'smooth',
                 block: 'start',
@@ -186,7 +204,7 @@ const ChatMinimap = ({
       }
     };
     loadMinimapData();
-  }, [chatRoomId, messagesCount]);
+  }, [chatRoomId, chatHistory]);
 
   useEffect(() => {
     if (messagesCount > 3) {
@@ -246,7 +264,7 @@ const ChatMinimap = ({
 
   const withoutScrollbar = () => {
     const segmentHeight = 15;
-    const divPadding = 25; // due to div padding + 5 to center
+    const divPadding = isInChatWithDocs ? 75 : 40; // due to div padding + 5 to center
     const positions = [];
     for (let i = 0; i < totalMessages; i += 1) {
       positions.push({

@@ -63,13 +63,13 @@ const MakeWithAIContent = ({
         transform: `translateX(${parentX}px)`,
       }}
     >
-      <div className="flex h-full items-center justify-between bg-background-main">
+      <div className="flex h-full bg-background-main">
         <Tabs
           defaultValue="results"
           value={activeTab || 'results'}
           className="w-full"
         >
-          <div className="flex items-center justify-between border-b border-hover-main">
+          <div className="flex items-center justify-between bg-popup-menu">
             <TabsList className="m-0 h-fit bg-transparent px-4">
               <TabsTrigger
                 id="results-tab-makewithai"

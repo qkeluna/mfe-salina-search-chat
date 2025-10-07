@@ -1,25 +1,26 @@
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { useSearchParams, Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 
 const RootRedirect = () => {
   const [searchParams] = useSearchParams();
   const rid = searchParams.get('rid');
   const fileId = searchParams.get('fileId');
+  const worknoteId = searchParams.get('worknoteId');
 
   if (rid && fileId) {
-    return (
-      <Navigate
-        to={`${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?rid=${rid}&fileId=${fileId}`}
-      />
-    );
+    const baseUrl = `${MAIN_ROUTES.DOCUMENT.CHAT}?rid=${rid}&fileId=${fileId}`;
+    const urlWithWorknote = worknoteId
+      ? `${baseUrl}&worknoteId=${worknoteId}`
+      : baseUrl;
+    return <Navigate to={urlWithWorknote} />;
   }
 
   if (fileId && !rid) {
-    return (
-      <Navigate
-        to={`${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${fileId}`}
-      />
-    );
+    const baseUrl = `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${fileId}`;
+    const urlWithWorknote = worknoteId
+      ? `${baseUrl}&worknoteId=${worknoteId}`
+      : baseUrl;
+    return <Navigate to={urlWithWorknote} />;
   }
 
   if (rid) {

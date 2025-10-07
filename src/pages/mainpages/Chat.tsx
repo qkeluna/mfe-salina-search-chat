@@ -83,6 +83,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
+import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -211,6 +212,8 @@ const Chat = () => {
     setActivityHeader,
     setActivityProgress,
     setUpdatingChatId,
+    hasUserClosedWorknoteSidebar,
+    setHasUserClosedWorknoteSidebar,
   } = useChatStore([
     'setChat',
     'chat',
@@ -231,6 +234,8 @@ const Chat = () => {
     'setActivityHeader',
     'setActivityProgress',
     'setUpdatingChatId',
+    'hasUserClosedWorknoteSidebar',
+    'setHasUserClosedWorknoteSidebar',
   ]);
 
   const { setShowPip, setResetPlayerState } = videoPlayerStore([
@@ -336,8 +341,10 @@ const Chat = () => {
   const [currentlyVisibleMessageIndex, setCurrentlyVisibleMessageIndex] =
     useState<number | null>(null);
   // Track if user has explicitly closed the WorknoteSidebar
-  const [hasUserClosedSidebar, setHasUserClosedSidebar] = useState(false);
+  // Removed local state - now using chatStore
 
+  const worknoteIdFromParams = searchParams.get('worknoteId');
+  const { selectWorknote } = useWorknoteUI();
   // Fetch chat room data
   const {
     data: chatRoomData,
@@ -1214,6 +1221,12 @@ const Chat = () => {
   // Intersection observer for tracking visible message pairs
   const messagePairObserver = useRef<IntersectionObserver | null>(null);
 
+  useEffect(() => {
+    if (worknoteIdFromParams && isInChat) {
+      selectWorknote(worknoteIdFromParams);
+    }
+  }, [worknoteIdFromParams, isInChat, selectWorknote]);
+
   // Initialize intersection observer for message pairs. For manual scrolling
   useEffect(() => {
     messagePairObserver.current = new IntersectionObserver(
@@ -1874,6 +1887,11 @@ const Chat = () => {
       // 🚀 NEW: Detect document blocks and extract worknote ID
       const { worknoteId, documentFound } = detectDocumentBlocks(botResponse);
 
+      // Reset hasUserClosedWorknoteSidebar when new document blocks are detected
+      if (documentFound) {
+        setHasUserClosedWorknoteSidebar(false);
+      }
+
       setMessages((prev) =>
         prev.map((item, index) =>
           index === prev.length - 1
@@ -2083,14 +2101,22 @@ const Chat = () => {
     );
 
     if (isBotTyping && hasDocumentBlocks) {
-      setHasUserClosedSidebar(false); // Reset closure state when new streaming starts
+      setHasUserClosedWorknoteSidebar(false); // Reset closure state when new streaming starts
     }
   }, [isBotTyping, botResponse, messages]);
 
   // Reset closure state when user explicitly opens the sidebar
   useEffect(() => {
     if (activeIcon.includes('worknote')) {
-      setHasUserClosedSidebar(false); // Reset closure state when user opens sidebar
+      setHasUserClosedWorknoteSidebar(false); // Reset closure state when user opens sidebar
+    }
+  }, [activeIcon]);
+
+  // Close WorknoteSidebar when other icons are clicked (worknote icon removed)
+  useEffect(() => {
+    if (!activeIcon.includes('worknote') && activeIcon.length > 0) {
+      // User clicked another icon, so close the WorknoteSidebar
+      setHasUserClosedWorknoteSidebar(true);
     }
   }, [activeIcon]);
 
@@ -2404,6 +2430,7 @@ const Chat = () => {
                   >
                     {!chatroomIsLoading ? (
                       <ChatMinimap
+                        chatHistory={getChatHistoryData}
                         messagesCount={messagePairs.length}
                         currentlyVisibleIndex={currentlyVisibleMessageIndex}
                         setCurrentlyVisibleMessageIndex={
@@ -2581,8 +2608,14 @@ const Chat = () => {
                       <div ref={bottomRef} />
                     </div>
 
-                    <div className="absolute bottom-0 left-[50%] z-[5] translate-x-[-50%] pb-0">
-                      <div className="rounded-2xl bg-background-main p-1">
+                    <div
+                      className={cn(
+                        'absolute bottom-0 z-[5] px-4 pb-0',
+                        // leave room for sidebars
+                        'left-[var(--sidebar-left-width,0px)] right-[var(--sidebar-right-width,0px)]',
+                      )}
+                    >
+                      <div className="mx-auto w-full max-w-[706px] rounded-2xl bg-background-main p-1">
                         <NewChatBar
                           id={
                             getChatHistoryData && getChatHistoryData.length > 0
@@ -2664,11 +2697,8 @@ const Chat = () => {
 
           {/* ✅ NEW: WorknoteSidebar with ResizablePanel - opens when document blocks detected */}
           {(() => {
-            // Check if current content has document blocks
-            const currentContent =
-              isBotTyping && botResponse
-                ? botResponse
-                : messages[messages.length - 1]?.message || '';
+            // Check if current content has document blocks (only check final message, not during typing)
+            const currentContent = messages[messages.length - 1]?.message || '';
             const hasDocumentBlocks = /```document\s*([\s\S]*?)(?:```|$)/g.test(
               currentContent,
             );
@@ -2676,11 +2706,21 @@ const Chat = () => {
             // Show sidebar if:
             // 1. We're in the chat page, AND
             // 2. Either:
-            //    a) There are document blocks AND (bot is typing OR user hasn't closed it), OR
+            //    a) There are document blocks AND bot finished typing AND user hasn't closed it, OR
             //    b) User explicitly opened it (worknote icon is active)
+            // 3. BUT NOT if another sidebar icon is active (notes, files, pdf, pip)
+            const otherSidebarActive =
+              activeIcon.includes('notes') ||
+              activeIcon.includes('files') ||
+              activeIcon.includes('pdf') ||
+              activeIcon.includes('pip');
+
             return (
               isInChat &&
-              ((hasDocumentBlocks && (isBotTyping || !hasUserClosedSidebar)) ||
+              !otherSidebarActive &&
+              ((hasDocumentBlocks &&
+                !isBotTyping &&
+                !hasUserClosedWorknoteSidebar) ||
                 activeIcon.includes('worknote'))
             );
           })() && (
@@ -2697,7 +2737,7 @@ const Chat = () => {
                   botResponse={botResponse}
                   isBotTyping={isBotTyping}
                   chatId={currentRoomId} // Pass chat_id instead of relying on worknote_id
-                  onClose={() => setHasUserClosedSidebar(true)} // Handle user closing sidebar
+                  onClose={() => setHasUserClosedWorknoteSidebar(true)} // Handle user closing sidebar
                 />
               </ResizablePanel>
             </>

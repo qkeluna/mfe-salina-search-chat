@@ -2,6 +2,7 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable consistent-return */
 import Icon from '@/assets/icons/Icon';
+import { useToast } from '@/components/ui/use-toast';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
@@ -9,6 +10,7 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
+import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
 import { useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { TooltipWrapper } from '../Wrappers';
@@ -42,15 +44,23 @@ const ChatIconSection = () => {
     'showNotes',
     'setShowNotes',
   ]);
-  const { isBotTyping, isUploadingFile, isError } = useChatStore([
+  const {
+    isBotTyping,
+    isUploadingFile,
+    isError,
+    setHasUserClosedWorknoteSidebar,
+  } = useChatStore([
     'isBotTyping',
     'isUploadingFile',
     'isError',
+    'setHasUserClosedWorknoteSidebar',
   ]);
 
   const { uploadToApp } = useUploadStore();
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
+  const { isAnyWorknoteEditing } = useWorknoteUI();
+  const { toast } = useToast();
   const isInChatRoute =
     pathname === MAIN_ROUTES.CHAT || pathname === MAIN_ROUTES.CHATROOM;
   const isInTranslateAI =
@@ -261,10 +271,33 @@ const ChatIconSection = () => {
                 )}
                 key={item.isFor}
                 onClick={() => {
+                  // Prevent icon switching when WorkNote is in editing mode
+                  if (isAnyWorknoteEditing) {
+                    toast({
+                      title: 'Exit Edit Mode',
+                      description:
+                        'Save your changes or cancel to exit edit mode before switching views.',
+                      variant: 'destructive',
+                      duration: 3000,
+                    });
+                    return;
+                  }
+
                   // Handle notes separately since it uses transcribeStore
                   if (item.type === 'notes') {
                     const isNotesActive = activeIcon.includes('notes');
                     setShowNotes(!isNotesActive);
+                  }
+
+                  // Handle worknote icon specifically
+                  if (item.type === 'worknote') {
+                    if (activeIcon.includes('worknote')) {
+                      // Closing worknote - set hasUserClosedWorknoteSidebar to true
+                      setHasUserClosedWorknoteSidebar(true);
+                    } else {
+                      // Opening worknote - reset hasUserClosedWorknoteSidebar to false
+                      setHasUserClosedWorknoteSidebar(false);
+                    }
                   }
 
                   toggleActiveIcon({

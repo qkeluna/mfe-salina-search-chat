@@ -169,79 +169,84 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
   if (inMasonry) {
     return combinedItems.length > 0 ? (
       <AnimatePresence>
-        {combinedItems.map((item, idx) => (
-          <motion.div
-            layout
-            key={`project-item-${item._id}-${item.itemType}`}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              transition: {
-                delay: computeDelay(idx),
-                duration: 0.42,
-                ease: 'easeOut',
-              },
-            }}
-            exit={{ opacity: 0, y: -12 }}
-          >
-            <CardHoverWrapper
-              className={cn(
-                'flex cursor-pointer flex-col gap-4 rounded-lg bg-input-and-foreground-main p-4 hover:bg-background-main',
-                selectedItemId === item._id && 'bg-background-main shadow-lg',
-              )}
+        {combinedItems.map((item, idx) => {
+          const itemLabel =
+            item.itemType === 'file'
+              ? (item as IFolderFile).file_type?.toUpperCase()
+              : 'NOTE';
+
+          return (
+            <motion.div
+              layout
+              key={`project-item-${item._id}-${item.itemType}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                transition: {
+                  delay: computeDelay(idx),
+                  duration: 0.42,
+                  ease: 'easeOut',
+                },
+              }}
+              exit={{ opacity: 0, y: -12 }}
             >
-              <div className="flex flex-col gap-1">
-                <p
-                  className="truncate text-xs font-medium text-text-paragraph"
-                  title={
-                    item.itemType === 'file'
-                      ? (item as IFolderFile).file_name
-                      : (item as INoteObject).title
-                  }
-                >
-                  {item.itemType === 'file'
-                    ? (item as IFolderFile).file_name
-                    : (item as INoteObject).title}
-                </p>
-                <span className="text-xxs text-placeholder-dark">
-                  {item.itemType === 'file'
-                    ? `${bytesToMB(Number((item as IFolderFile).file_size))}MB`
-                    : `${(item as INoteObject).tags.length} tags`}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xxs text-text-paragraph">
-                  {item.itemType === 'file'
-                    ? (item as IFolderFile).file_type?.toUpperCase()
-                    : 'NOTE'}
-                </span>
-
-                <TooltipWrapper side="bottom" content="Delete">
-                  <Button
-                    id={`trash-project-button-${item._id}`}
-                    variant="ghost"
-                    className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (item.itemType === 'file') {
-                        handleRemoveFile(item._id);
-                      } else {
-                        handleRemoveNote(item._id);
-                      }
-                    }}
-                    disabled={isLoading && selectedItemId === item._id}
-                    loading={isLoading && selectedItemId === item._id}
-                    loaderColor="text-icon-main" // ✅ added for consistency
+              <CardHoverWrapper
+                className={cn(
+                  'flex cursor-pointer flex-col gap-4 rounded-lg bg-input-and-foreground-main p-4 hover:bg-background-main',
+                  selectedItemId === item._id && 'bg-background-main shadow-lg',
+                )}
+              >
+                <div className="flex flex-col gap-1">
+                  <p
+                    className="truncate text-xs font-medium text-text-paragraph"
+                    title={
+                      item.itemType === 'file'
+                        ? (item as IFolderFile).file_name
+                        : (item as INoteObject).title
+                    }
                   >
-                    <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
-                  </Button>
-                </TooltipWrapper>
-              </div>
-            </CardHoverWrapper>
-          </motion.div>
-        ))}
+                    {item.itemType === 'file'
+                      ? (item as IFolderFile).file_name
+                      : (item as INoteObject).title}
+                  </p>
+                  <span className="text-xxs text-placeholder-dark">
+                    {item.itemType === 'file'
+                      ? `${bytesToMB(Number((item as IFolderFile).file_size))}MB`
+                      : `${(item as INoteObject).tags.length} tags`}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xxs text-text-paragraph">
+                    {itemLabel}
+                  </span>
+
+                  <TooltipWrapper side="bottom" content="Delete">
+                    <Button
+                      id={`trash-project-button-${item._id}`}
+                      variant="ghost"
+                      className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (item.itemType === 'file') {
+                          handleRemoveFile(item._id);
+                        } else {
+                          handleRemoveNote(item._id);
+                        }
+                      }}
+                      disabled={isLoading && selectedItemId === item._id}
+                      loading={isLoading && selectedItemId === item._id}
+                      loaderColor="text-icon-main" // ✅ added for consistency
+                    >
+                      <Icon.Trash className="size-full text-base text-placeholder-dark hover:text-icon-main" />
+                    </Button>
+                  </TooltipWrapper>
+                </div>
+              </CardHoverWrapper>
+            </motion.div>
+          );
+        })}
       </AnimatePresence>
     ) : null;
   }

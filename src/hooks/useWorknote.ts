@@ -1,5 +1,10 @@
 import {
   CreateWorknotePayload,
+  RestoreEditHistoryApiResponse,
+  RestoreEditHistoryPayload,
+  SmartSuggestionsApiResponse,
+  UpdateNewVersionPayload,
+  UpdateSameVersionPayload,
   UpdateWorknotePayload,
   WorknoteApiResponse,
   WorknoteVersion,
@@ -68,6 +73,20 @@ export const useWorknoteVersions = (id: string, enabled: boolean = true) => {
   });
 };
 
+// Fetch smart suggestions for worknote content
+export const useSmartSuggestions = (
+  payload: { worknote_id: string },
+  enabled: boolean = false,
+) => {
+  return useQuery<SmartSuggestionsApiResponse>({
+    queryKey: ['smart_suggestions', payload.worknote_id],
+    queryFn: () => worknoteService.getSmartSuggestions(payload),
+    enabled: enabled && !!payload.worknote_id,
+    staleTime: 0, // Don't cache suggestions, always fetch fresh
+    retry: 1, // Only retry once on failure
+  });
+};
+
 /* ---------------------------- Mutations ---------------------------- */
 
 // Create worknote
@@ -76,14 +95,11 @@ export const useCreateWorknote = () => {
   return useMutation(
     (payload: CreateWorknotePayload) => worknoteService.createWorknote(payload),
     {
-      onSuccess: (data: WorknoteApiResponse) => {
-        // eslint-disable-next-line no-console
-        console.log('✅ Hook SUCCESS - useCreateWorknote:', data);
+      onSuccess: () => {
         queryClient.invalidateQueries(['infinite_worknotes']);
       },
       onError: (error) => {
-        // eslint-disable-next-line no-console
-        console.log('❌ API POST not working - useCreateWorknote hook:', error);
+        console.error('Failed to create worknote:', error);
       },
     },
   );
@@ -93,21 +109,66 @@ export const useCreateWorknote = () => {
 export const useUpdateWorknote = () => {
   const queryClient = useQueryClient();
   return useMutation(
+    ['updateWorknote'],
     async (payload: UpdateWorknotePayload) => {
       const updated = await worknoteService.updateWorknote(payload);
       return updated;
     },
     {
-      onSuccess: (data, variables) => {
-        // eslint-disable-next-line no-console
-        console.log('✅ Hook SUCCESS - useUpdateWorknote:', data);
-        queryClient.setQueryData(['worknote', variables.id], data);
+      onSuccess: (variables) => {
+        // Invalidate the specific worknote query to force refetch with updated data
+        queryClient.invalidateQueries(['worknote', variables.id]);
         queryClient.invalidateQueries(['worknote_versions', variables.id]);
         queryClient.invalidateQueries(['infinite_worknotes']);
       },
       onError: (error) => {
-        // eslint-disable-next-line no-console
-        console.log('❌ API PUT not working - useUpdateWorknote hook:', error);
+        console.error('Failed to update worknote:', error);
+      },
+    },
+  );
+};
+
+// NEW: Update same version (preserves edit history, no version increment)
+export const useUpdateSameVersion = () => {
+  const queryClient = useQueryClient();
+  return useMutation(
+    ['updateSameVersion'],
+    async (payload: UpdateSameVersionPayload) => {
+      const updated = await worknoteService.updateSameVersion(payload);
+      return updated;
+    },
+    {
+      onSuccess: (variables) => {
+        // ✅ FIX: Invalidate worknote query to get updated edit_history from API
+        queryClient.invalidateQueries(['worknote', variables.id]);
+        queryClient.invalidateQueries(['infinite_worknotes']);
+        // DON'T invalidate versions query since version didn't change
+      },
+      onError: (error) => {
+        console.error('Failed to update same version:', error);
+      },
+    },
+  );
+};
+
+// NEW: Update as new version (increments version)
+export const useUpdateNewVersion = () => {
+  const queryClient = useQueryClient();
+  return useMutation(
+    ['updateNewVersion'],
+    async (payload: UpdateNewVersionPayload) => {
+      const updated = await worknoteService.updateNewVersion(payload);
+      return updated;
+    },
+    {
+      onSuccess: (variables) => {
+        // ✅ FIX: Invalidate both worknote and versions queries
+        queryClient.invalidateQueries(['worknote', variables.id]);
+        queryClient.invalidateQueries(['worknote_versions', variables.id]);
+        queryClient.invalidateQueries(['infinite_worknotes']);
+      },
+      onError: (error) => {
+        console.error('Failed to update new version:', error);
       },
     },
   );
@@ -121,8 +182,7 @@ export const useDeleteWorknote = () => {
       queryClient.invalidateQueries(['infinite_worknotes']);
     },
     onError: (error) => {
-      // eslint-disable-next-line no-console
-      console.log('API DELETE not working - useDeleteWorknote hook:', error);
+      console.error('Failed to delete worknote:', error);
     },
   });
 };
@@ -138,8 +198,6 @@ export const useRestoreWorknoteVersion = () => {
       }),
     {
       onSuccess: (data: WorknoteApiResponse) => {
-        // eslint-disable-next-line no-console
-        console.log('✅ Hook SUCCESS - useRestoreWorknoteVersion:', data);
         // eslint-disable-next-line no-underscore-dangle
         queryClient.invalidateQueries(['worknote', data.data._id]);
         // eslint-disable-next-line no-underscore-dangle
@@ -147,11 +205,30 @@ export const useRestoreWorknoteVersion = () => {
         queryClient.invalidateQueries(['infinite_worknotes']);
       },
       onError: (error) => {
-        // eslint-disable-next-line no-console
-        console.log(
-          '❌ API POST not working - useRestoreWorknoteVersion hook:',
-          error,
-        );
+        console.error('Failed to restore worknote version:', error);
+      },
+    },
+  );
+};
+
+// Restore worknote to specific edit history
+export const useRestoreWorknoteEditHistory = () => {
+  const queryClient = useQueryClient();
+  return useMutation(
+    (payload: RestoreEditHistoryPayload) =>
+      worknoteService.restoreWorknoteEditHistory(payload),
+    {
+      onSuccess: (data: RestoreEditHistoryApiResponse) => {
+        // Invalidate queries to refetch updated worknote data
+        queryClient.invalidateQueries(['worknote', data.data.worknote_id]);
+        queryClient.invalidateQueries([
+          'worknote_versions',
+          data.data.worknote_id,
+        ]);
+        queryClient.invalidateQueries(['infinite_worknotes']);
+      },
+      onError: (error) => {
+        console.error('Failed to restore worknote edit history:', error);
       },
     },
   );
@@ -164,15 +241,43 @@ export const useCompareWorknoteVersion = () => {
       worknoteService.compareWorknoteVersion(payload),
     {
       onSuccess: (data) => {
-        // eslint-disable-next-line no-console
-        console.log('✅ Hook SUCCESS - useCompareWorknoteVersion:', data);
+        console.warn('useCompareWorknoteVersion hook:', data);
       },
       onError: (error) => {
-        // eslint-disable-next-line no-console
-        console.log(
-          '❌ API POST not working - useCompareWorknoteVersion hook:',
-          error,
-        );
+        console.error('Failed to compare worknote version:', error);
+      },
+    },
+  );
+};
+
+export const useAddWorknoteToFiles = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    (payload: {
+      worknote_id: string;
+      format: 'pdf' | 'docx' | 'txt' | 'worknote';
+      version_number: number;
+      project_id?: string;
+      chat_room_id: string;
+    }) =>
+      worknoteService.addWorknoteToFiles({
+        worknote_id: payload.worknote_id,
+        format: payload.format,
+        version_number: payload.version_number,
+        project_id: payload.project_id,
+        chat_room_id: payload.chat_room_id,
+      }),
+    {
+      onSuccess: (data: WorknoteApiResponse) => {
+        // 🔄 invalidate queries that might be affected
+        // eslint-disable-next-line no-underscore-dangle
+        queryClient.invalidateQueries(['worknote', data.data._id]);
+        queryClient.invalidateQueries(['files']); // optional if you have files list
+        queryClient.invalidateQueries(['infinite_worknotes']);
+      },
+      onError: (error) => {
+        console.error('API ADD TO FILES not working:', error);
       },
     },
   );
