@@ -671,7 +671,7 @@ const WorkNoteActions = ({
                 onDownload={onDownload}
                 disabled={disabled}
                 worknoteId={worknoteId}
-                format="pdf"
+                // format="pdf"
               />
             </TooltipWrapper>
 
