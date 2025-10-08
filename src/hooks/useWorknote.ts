@@ -141,10 +141,16 @@ export const useUpdateSameVersion = () => {
       return updated;
     },
     {
-      onSuccess: (variables) => {
-        // ✅ FIX: Invalidate worknote query to get updated edit_history from API
+      onSuccess: async (_data, variables) => {
+        // ✅ Invalidate and refetch worknote to get updated edit_history from API
         queryClient.invalidateQueries(['worknote', variables.id]);
         queryClient.invalidateQueries(['infinite_worknotes']);
+
+        // ✅ Force refetch of worknote data to get updated edit history
+        await queryClient.refetchQueries({
+          queryKey: ['worknote', variables.id],
+          exact: true,
+        });
         // DON'T invalidate versions query since version didn't change
       },
       onError: (error) => {
@@ -169,12 +175,19 @@ export const useUpdateNewVersion = () => {
         queryClient.invalidateQueries(['worknote', variables.id]);
         queryClient.invalidateQueries(['infinite_worknotes']);
 
-        // ✅ Force a single refetch of versions after save
-        // This is the ONLY time versions are fetched (besides initial load)
-        await queryClient.refetchQueries({
-          queryKey: ['worknote_versions', variables.id],
-          exact: true,
-        });
+        // ✅ Force refetch of both versions and worknote data after save
+        await Promise.all([
+          // Refetch versions to show new version in dropdown
+          queryClient.refetchQueries({
+            queryKey: ['worknote_versions', variables.id],
+            exact: true,
+          }),
+          // Refetch worknote to get updated edit_history for the new version
+          queryClient.refetchQueries({
+            queryKey: ['worknote', variables.id],
+            exact: true,
+          }),
+        ]);
       },
       onError: (error) => {
         console.error('Failed to update new version:', error);

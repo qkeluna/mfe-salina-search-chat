@@ -581,6 +581,24 @@ const Chat = () => {
     return { worknoteId: primaryWorknoteId, documentFound };
   };
 
+  // ✅ Extract all unique worknote IDs from chat history
+  const extractWorknoteIds = (): string[] => {
+    if (!getChatHistoryData || getChatHistoryData.length === 0) {
+      return [];
+    }
+
+    // Extract all unique worknote_ids from chat history
+    const worknoteIds = getChatHistoryData
+      .map((item: IChat) => item.worknote_id)
+      .filter((id: string | undefined): id is string => !!id) // Remove undefined values
+      .filter(
+        (id: string, index: number, array: string[]) =>
+          array.indexOf(id) === index,
+      ); // Remove duplicates
+
+    return worknoteIds;
+  };
+
   /**
    * Handles the query for the chatroom by sending a request to the LLM service.
    * Initializes the necessary states and prepares the data to be sent.
@@ -603,6 +621,7 @@ const Chat = () => {
     endpoint,
     access_token,
     keepSidebarOpen = false,
+    worknote_id,
   }: HandleQueryType) => {
     if (isRequestPending) {
       return;
@@ -742,6 +761,11 @@ const Chat = () => {
 
     if (platform || selectedPlatform) {
       formData.append('platform', platform || selectedPlatform);
+    }
+
+    // ✅ Include specific worknote_id for editing existing worknote
+    if (worknote_id) {
+      formData.append('worknote_id', worknote_id);
     }
 
     xhr.open('POST', currentEndpoint);
@@ -2627,6 +2651,7 @@ const Chat = () => {
                           refetch={chatHistoryRefresh}
                           refetchChatroom={chatRoomRefetch}
                           messages={messages}
+                          extractWorknoteIds={extractWorknoteIds}
                           disableMessageBar={
                             (chatRoomData &&
                               chatRoomData.data.length !== 0 &&

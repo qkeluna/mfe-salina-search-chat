@@ -215,7 +215,7 @@ const StreamingMarkdownViewer: React.FC<StreamingMarkdownViewerProps> = ({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [displayedContent]);
 
-  // Responsive padding (copied from WorknoteEditor)
+  // Responsive padding with zoom detection (handles Ctrl+/Ctrl-)
   useEffect(() => {
     if (!containerRef.current) return;
     const MIN_PADDING = 16;
@@ -224,8 +224,8 @@ const StreamingMarkdownViewer: React.FC<StreamingMarkdownViewerProps> = ({
     const MAX_WIDTH = 1600;
 
     const updatePadding = () => {
-      if (!containerRef.current) return; // Add null check
-      const width = containerRef.current.clientWidth; // Also changed to clientWidth like we did for WorknoteEditor
+      if (!containerRef.current) return;
+      const width = containerRef.current.clientWidth;
       let calculatedPadding =
         ((width - MIN_WIDTH) / (MAX_WIDTH - MIN_WIDTH)) *
           (MAX_PADDING - MIN_PADDING) +
@@ -237,14 +237,29 @@ const StreamingMarkdownViewer: React.FC<StreamingMarkdownViewerProps> = ({
       setPadding(calculatedPadding);
     };
 
-    if (containerRef.current) {
-      // Add null check before calling updatePadding
-      updatePadding();
-    }
+    // Initial update
+    updatePadding();
+
+    // ResizeObserver for container size changes
     const observer = new ResizeObserver(updatePadding);
     observer.observe(containerRef.current);
+
+    // Listen to window resize for zoom detection (Ctrl+/Ctrl-)
+    window.addEventListener('resize', updatePadding);
+
+    // Listen to visualViewport resize for better zoom detection
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', updatePadding);
+    }
+
     // eslint-disable-next-line consistent-return
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updatePadding);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', updatePadding);
+      }
+    };
   }, []);
 
   return (
@@ -253,7 +268,7 @@ const StreamingMarkdownViewer: React.FC<StreamingMarkdownViewerProps> = ({
       className="streaming-markdown-viewer relative flex h-full w-full justify-center overflow-auto bg-transparent py-[50px] transition-colors duration-500 ease-in-out"
     >
       <div
-        className="relative w-full max-w-4xl"
+        className="relative w-full"
         style={{ paddingLeft: padding, paddingRight: padding }}
       >
         {/* Markdown content with cursor - matching BlockNote editor styling */}

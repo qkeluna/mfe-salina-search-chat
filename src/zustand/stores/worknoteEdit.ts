@@ -33,6 +33,7 @@ export interface WorknoteEditState {
   // NEW: Add smart suggestions state
   smartSuggestions: SmartSuggestion[];
   isShowingSuggestions: boolean;
+  isLoadingSmartSuggestions: boolean;
 }
 
 export interface WorknoteUIState {
@@ -146,6 +147,7 @@ export interface WorknoteEditStore {
   acceptSuggestion: (id: string, suggestionId: number) => void;
   rejectSuggestion: (id: string, suggestionId: number) => void;
   clearSuggestions: (id: string) => void;
+  setLoadingSmartSuggestions: (id: string, loading: boolean) => void;
 }
 
 // ======================
@@ -202,6 +204,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   editHistory, // Initialize with edit history from API
                   smartSuggestions: [], // Initialize empty smart suggestions
                   isShowingSuggestions: false, // Initialize not showing suggestions
+                  isLoadingSmartSuggestions: false, // Initialize not loading
                 },
               },
             };
@@ -236,6 +239,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     editHistory: [], // Initialize empty edit history for new content
                     smartSuggestions: [], // Initialize empty smart suggestions
                     isShowingSuggestions: false, // Initialize not showing suggestions
+                    isLoadingSmartSuggestions: false, // Initialize not loading
                   },
                 },
               };
@@ -384,6 +388,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     editHistory: [], // Initialize empty edit history
                     smartSuggestions: [], // Initialize empty smart suggestions
                     isShowingSuggestions: false, // Initialize not showing suggestions
+                    isLoadingSmartSuggestions: false, // Initialize not loading
                   },
                 },
               };
@@ -488,6 +493,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     editHistory: [], // Initialize empty edit history
                     smartSuggestions: [], // Initialize empty smart suggestions
                     isShowingSuggestions: false, // Initialize not showing suggestions
+                    isLoadingSmartSuggestions: false, // Initialize not loading
                   },
                 },
               };
@@ -1076,12 +1082,34 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   ...current,
                   smartSuggestions: [],
                   isShowingSuggestions: false,
+                  isLoadingSmartSuggestions: false,
                 },
               },
             };
           },
           false,
           'clearSuggestions',
+        );
+      },
+
+      setLoadingSmartSuggestions: (id: string, loading: boolean) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  isLoadingSmartSuggestions: loading,
+                },
+              },
+            };
+          },
+          false,
+          'setLoadingSmartSuggestions',
         );
       },
     }),
@@ -1129,6 +1157,7 @@ export const useWorknoteEditState = (id: string) => {
     acceptSuggestion: state.acceptSuggestion,
     rejectSuggestion: state.rejectSuggestion,
     clearSuggestions: state.clearSuggestions,
+    setLoadingSmartSuggestions: state.setLoadingSmartSuggestions,
   }));
 
   return {

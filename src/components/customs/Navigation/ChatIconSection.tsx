@@ -3,6 +3,7 @@
 /* eslint-disable consistent-return */
 import Icon from '@/assets/icons/Icon';
 import { useToast } from '@/components/ui/use-toast';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
@@ -11,7 +12,7 @@ import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { TooltipWrapper } from '../Wrappers';
 
@@ -72,6 +73,31 @@ const ChatIconSection = () => {
 
   const { theme } = useTheme();
 
+  // ✅ Get chat history to check for worknotes
+  const { getChatHistory } = chatHistoryService();
+  const currentRoomId = chatroomIdFromParams;
+
+  const { data: chatHistory } = getChatHistory({
+    payload: {
+      chat_room_id: currentRoomId!,
+      page: 1,
+      limit: 10,
+    },
+    enabled: !!currentRoomId,
+    retry: 1,
+  });
+
+  // ✅ Check if there are any worknotes in the chat history
+  const hasWorknotes = useMemo(() => {
+    if (!chatHistory) return false;
+
+    const chatHistoryData = chatHistory.pages.flatMap(
+      (queryPage) => queryPage.data,
+    );
+
+    return chatHistoryData.some((item) => item.worknote_id);
+  }, [chatHistory]);
+
   const VIDEOCONTAINERS: IContainer[] = [
     {
       icon: (
@@ -121,7 +147,7 @@ const ChatIconSection = () => {
       ),
       type: 'worknote',
       isFor: 'Work Notes',
-      disabled: false,
+      disabled: !hasWorknotes, // ✅ Disable when no worknotes exist
     },
     {
       icon: (
@@ -134,7 +160,7 @@ const ChatIconSection = () => {
       ),
       type: 'viewworknote',
       isFor: 'View Work Notes',
-      disabled: false,
+      disabled: !hasWorknotes, // ✅ Disable when no worknotes exist
     },
     // Temporarily hidden - uncomment to restore agents module
     // {

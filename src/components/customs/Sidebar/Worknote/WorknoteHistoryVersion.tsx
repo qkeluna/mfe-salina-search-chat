@@ -22,6 +22,7 @@ interface WorknoteHistoryVersionProps {
   currentVersionNumber: number;
   currentContent: string; // Current content in the editor
   disabled?: boolean;
+  isGenerating?: boolean;
   onRestore: (
     worknoteId: string,
     versionNumber: number,
@@ -33,6 +34,7 @@ interface WorknoteHistoryVersionProps {
 const WorknoteHistoryVersion = ({
   worknoteId,
   editHistory,
+  isGenerating = false,
   currentVersionNumber,
   currentContent,
   disabled = false,
@@ -50,8 +52,8 @@ const WorknoteHistoryVersion = ({
     (entry) => entry.version_number === currentVersionNumber,
   );
 
-  // ✅ Only show edit history when there are 2 or more edits in current version
-  if (currentVersionEdits.length < 2) {
+  // ✅ Hide edit history when generating/streaming or when there are less than 2 edits
+  if (isGenerating || currentVersionEdits.length < 2) {
     return null;
   }
 
@@ -187,9 +189,9 @@ const WorknoteHistoryVersion = ({
             // Determine background color class
             let bgClass = '';
             if (isSelected && isLatest) {
-              bgClass = 'bg-gray-600';
+              bgClass = 'bg-card-hover';
             } else if (isSelected) {
-              bgClass = 'bg-gray-600';
+              bgClass = 'bg-card-hover';
             }
 
             return (
@@ -203,7 +205,7 @@ const WorknoteHistoryVersion = ({
                     handleSelectEdit(entry);
                   }
                 }}
-                className={`cursor-pointer rounded-md px-3 py-2 transition-colors last:border-b-0 hover:bg-card-button ${bgClass}`}
+                className={`mb-1 cursor-pointer rounded-md px-3 py-2 transition-colors last:border-b-0 hover:bg-card-hover ${bgClass}`}
               >
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <div className="flex flex-1 flex-col gap-1">

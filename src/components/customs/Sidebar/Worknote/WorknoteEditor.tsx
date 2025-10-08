@@ -9,9 +9,10 @@ import { useWorknote } from '@/hooks/useWorknote';
 import '@/styles/BlockNoteEditorStyles.css';
 
 import { toast } from '@/components/ui/use-toast';
-import { useWorknoteEditStore } from '@/zustand/stores/worknoteEdit';
+import { useTextSelection } from '@/hooks/useTextSelection';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
+import { useWorknoteEditStore } from '@/zustand/stores/worknoteEdit';
 import '@blocknote/core/style.css';
 import { BlockNoteView } from '@blocknote/mantine';
 import '@blocknote/mantine/style.css';
@@ -26,8 +27,8 @@ import React, {
   useState,
 } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useTextSelection } from '@/hooks/useTextSelection';
 import ExplainPopover from '../../TextSelection/ExplainPopover';
+import SmartSuggestionLoader from './SmartSuggestionLoader';
 
 // Worknote-specific wrapper for ExplainPopover that handles scroll coordinate updates
 interface WorknoteExplainPopoverProps {
@@ -138,12 +139,15 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
     const {
       smartSuggestions,
       isShowingSuggestions,
+      isLoadingSmartSuggestions,
       acceptSuggestion,
       rejectSuggestion,
     } = useWorknoteEditStore((state) => ({
       smartSuggestions: state.worknotes[worknoteId]?.smartSuggestions || [],
       isShowingSuggestions:
         state.worknotes[worknoteId]?.isShowingSuggestions || false,
+      isLoadingSmartSuggestions:
+        state.worknotes[worknoteId]?.isLoadingSmartSuggestions || false,
       acceptSuggestion: state.acceptSuggestion,
       rejectSuggestion: state.rejectSuggestion,
     }));
@@ -466,7 +470,7 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
       };
     }, []);
 
-    // Responsive padding
+    // Responsive padding with zoom detection (handles Ctrl+/Ctrl-)
     useEffect(() => {
       if (!containerRef.current) return;
       const MIN_PADDING = 16;
@@ -475,7 +479,8 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
       const MAX_WIDTH = 1600;
 
       const updatePadding = () => {
-        const width = containerRef.current!.clientWidth; // Changed from offsetWidth to clientWidth
+        if (!containerRef.current) return;
+        const width = containerRef.current.clientWidth;
         let calculatedPadding =
           ((width - MIN_WIDTH) / (MAX_WIDTH - MIN_WIDTH)) *
             (MAX_PADDING - MIN_PADDING) +
@@ -487,11 +492,29 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
         setPadding(calculatedPadding);
       };
 
+      // Initial update
       updatePadding();
+
+      // ResizeObserver for container size changes
       const observer = new ResizeObserver(updatePadding);
       observer.observe(containerRef.current);
+
+      // Listen to window resize for zoom detection (Ctrl+/Ctrl-)
+      window.addEventListener('resize', updatePadding);
+
+      // Listen to visualViewport resize for better zoom detection
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updatePadding);
+      }
+
       // eslint-disable-next-line consistent-return
-      return () => observer.disconnect();
+      return () => {
+        observer.disconnect();
+        window.removeEventListener('resize', updatePadding);
+        if (window.visualViewport) {
+          window.visualViewport.removeEventListener('resize', updatePadding);
+        }
+      };
     }, []);
 
     const [theme, setTheme] = useState<'light' | 'dark'>('light');
@@ -515,7 +538,7 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
           className="relative flex h-full w-full justify-center overflow-auto bg-transparent py-[50px] transition-colors duration-500 ease-in-out"
         >
           <div
-            className="relative w-full max-w-4xl"
+            className="relative w-full"
             style={{ paddingLeft: padding, paddingRight: padding }}
           >
             <div className="animate-pulse space-y-4">
@@ -531,45 +554,59 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
 
     // Determine what to show
     const shouldShowBlockNote = hasInitialized.current;
+    const shouldShowLoader =
+      isLoadingSmartSuggestions ||
+      (isShowingSuggestions && !shouldShowBlockNote);
 
     return (
       <>
-        <div
-          key={worknoteId} // ✅ force remount on worknoteId change
-          ref={containerRef}
-          className="worknote-editor-container relative flex h-full w-full justify-center overflow-auto bg-transparent py-[50px] transition-colors duration-500 ease-in-out"
-        >
-          <div
-            className="pointer-events-none absolute inset-0 transition-opacity duration-500 ease-in-out"
-            style={{
-              backgroundColor: editable
-                ? `rgba(var(--color-background-worknote-edit-mode), 1)`
-                : 'transparent',
-              opacity: editable ? 1 : 0,
-            }}
-          />
-
-          <div
-            className="relative w-full max-w-4xl"
-            style={{ paddingLeft: padding, paddingRight: padding }}
-            ref={blockNoteContainerRef}
-            data-selection-container
-          >
-            {/* BlockNote editor */}
-            {shouldShowBlockNote && (
-              <BlockNoteView
-                editor={editor}
-                onChange={handleChange}
-                theme={theme}
-                editable={editable}
-                className="h-full w-full !bg-transparent"
-              />
-            )}
+        {/* Show loader when loading smart suggestions */}
+        {shouldShowLoader ? (
+          <div className="relative flex h-full w-full justify-center overflow-auto bg-transparent py-[50px] pt-64 transition-colors duration-500 ease-in-out">
+            <SmartSuggestionLoader
+              isLoading={isLoadingSmartSuggestions}
+              isShowingSuggestions={isShowingSuggestions}
+              padding={padding}
+            />
           </div>
-        </div>
+        ) : (
+          <div
+            key={worknoteId} // ✅ force remount on worknoteId change
+            ref={containerRef}
+            className="worknote-editor-container relative flex h-full w-full justify-center overflow-auto bg-transparent py-[50px] transition-colors duration-500 ease-in-out"
+          >
+            <div
+              className="pointer-events-none absolute inset-0 transition-opacity duration-500 ease-in-out"
+              style={{
+                backgroundColor: editable
+                  ? `rgba(var(--color-background-worknote-edit-mode), 1)`
+                  : 'transparent',
+                opacity: editable ? 1 : 0,
+              }}
+            />
+
+            <div
+              className="relative w-full"
+              style={{ paddingLeft: padding, paddingRight: padding }}
+              ref={blockNoteContainerRef}
+              data-selection-container
+            >
+              {/* BlockNote editor */}
+              {shouldShowBlockNote && (
+                <BlockNoteView
+                  editor={editor}
+                  onChange={handleChange}
+                  theme={theme}
+                  editable={editable}
+                  className="h-full w-full !bg-transparent"
+                />
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Text Selection Explain Popover - With scroll-aware positioning */}
-        {!editable && selection && !isSelecting && (
+        {!shouldShowLoader && !editable && selection && !isSelecting && (
           <WorknoteExplainPopover
             selection={selection}
             containerRef={containerRef}

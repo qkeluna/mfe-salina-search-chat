@@ -16,6 +16,7 @@ import {
   useRestoreWorknoteEditHistory,
   useUpdateNewVersion,
   useUpdateSameVersion,
+  useWorknote,
   useWorknoteVersions,
 } from '@/hooks/useWorknote';
 import { toastLang } from '@/lib/lang/toastLang';
@@ -52,7 +53,7 @@ interface WorkNoteActionsProps {
   onCancel: () => void;
   onLoadVersion: (versionContent: string) => void;
   worknoteId: string;
-
+  isGenerating?: boolean;
   onEditComplete?: () => void;
 }
 
@@ -68,7 +69,7 @@ const WorkNoteActions = ({
   onCancel,
   onLoadVersion,
   worknoteId,
-
+  isGenerating = false,
   onEditComplete, // ✅ receive callback
 }: WorkNoteActionsProps) => {
   const { toast } = useToast();
@@ -92,6 +93,11 @@ const WorkNoteActions = ({
   const restoreEditHistory = useRestoreWorknoteEditHistory();
   const { setWorknoteEditing } = useWorknoteUI();
 
+  // ✅ Fetch worknote data to get edit history from API
+  const { data: worknoteResponse } = useWorknote(worknoteId, !!worknoteId);
+  const worknoteData = worknoteResponse?.data;
+
+  // ✅ Get edit history from Zustand (will be synced from API)
   const editHistory = getEditHistory(worknoteId);
 
   // ✅ Track the last known versions count to detect when new version is saved
@@ -117,6 +123,27 @@ const WorkNoteActions = ({
     created_at: v.created_at,
     edit_history: v.edit_history || [], // Include edit history from API
   }));
+
+  // ✅ Sync edit history from API to Zustand after refetch
+  useEffect(() => {
+    if (worknoteData && worknoteId && worknoteState) {
+      const apiEditHistory = worknoteData.edit_history || [];
+      const currentEditHistory = editHistory;
+
+      // Only update if API has different edit history
+      if (
+        JSON.stringify(apiEditHistory) !== JSON.stringify(currentEditHistory)
+      ) {
+        initializeWorknote(
+          worknoteId,
+          worknoteState.content,
+          worknoteState.currentVersionNumber,
+          worknoteState.title,
+          apiEditHistory, // ✅ Sync edit history from API
+        );
+      }
+    }
+  }, [worknoteData?.edit_history, worknoteId]);
 
   // ✅ Auto-select latest version ONLY when a new version is created (versions count increases)
   useEffect(() => {
@@ -607,9 +634,10 @@ const WorkNoteActions = ({
               editHistory={editHistory}
               currentVersionNumber={currentVersionNumber}
               currentContent={content}
-              disabled={disabled}
+              disabled={disabled || isGenerating}
               onRestore={handleRestoreEditHistory}
               onSelectEdit={handleSelectEdit}
+              isGenerating={isGenerating}
             />
 
             <TooltipWrapper content="Copy" side="top">

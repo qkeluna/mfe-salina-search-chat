@@ -27,12 +27,14 @@ const WorknoteSmartSuggestion = ({
     showSuggestions,
     hideSuggestions,
     isShowingSuggestions,
+    setLoadingSmartSuggestions,
   } = useWorknoteEditStore((state) => ({
     setSmartSuggestions: state.setSmartSuggestions,
     showSuggestions: state.showSuggestions,
     hideSuggestions: state.hideSuggestions,
     isShowingSuggestions:
       state.worknotes[worknoteId]?.isShowingSuggestions || false,
+    setLoadingSmartSuggestions: state.setLoadingSmartSuggestions,
   }));
 
   // Fetch smart suggestions when triggered
@@ -42,6 +44,11 @@ const WorknoteSmartSuggestion = ({
     error,
   } = useSmartSuggestions({ worknote_id: worknoteId }, fetchEnabled);
 
+  // Update loading state when isLoading changes
+  useEffect(() => {
+    setLoadingSmartSuggestions(worknoteId, isLoading);
+  }, [isLoading, worknoteId, setLoadingSmartSuggestions]);
+
   // Process suggestions when data arrives (only once per fetch)
   useEffect(() => {
     if (suggestionsData?.data?.smart_suggestions && !hasProcessedData.current) {
@@ -49,8 +56,15 @@ const WorknoteSmartSuggestion = ({
       showSuggestions(worknoteId);
       hasProcessedData.current = true;
       setFetchEnabled(false); // Disable fetching after processing
+      setLoadingSmartSuggestions(worknoteId, false); // Stop loading
     }
-  }, [suggestionsData, worknoteId, setSmartSuggestions, showSuggestions]);
+  }, [
+    suggestionsData,
+    worknoteId,
+    setSmartSuggestions,
+    showSuggestions,
+    setLoadingSmartSuggestions,
+  ]);
 
   // Handle error
   useEffect(() => {
@@ -62,8 +76,9 @@ const WorknoteSmartSuggestion = ({
       });
       setFetchEnabled(false);
       hasProcessedData.current = false;
+      setLoadingSmartSuggestions(worknoteId, false); // Stop loading on error
     }
-  }, [error, toast]);
+  }, [error, toast, worknoteId, setLoadingSmartSuggestions]);
 
   // Reset hasProcessedData when worknoteId changes
   useEffect(() => {

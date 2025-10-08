@@ -500,7 +500,9 @@ const WorkNoteSidebar = ({
                         }}
                         onLoadVersion={handleLoadVersion}
                         worknoteId={worknoteId}
-                        // totalVersions={worknoteData?.total_versions || 1}
+                        isGenerating={
+                          isGeneratingWorknote || isShowingStreaming
+                        }
                       />
                     )}
 

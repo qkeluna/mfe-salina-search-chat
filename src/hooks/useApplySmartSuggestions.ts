@@ -42,7 +42,7 @@ export const useApplySmartSuggestions = ({
     [editor],
   );
 
-  // Function to remove suggestion styling from DOM and restore original content
+  // Function to remove suggestion styling from DOM and restore original content (REJECT)
   const removeSuggestionFromDOM = useCallback(
     (suggestionId: number) => {
       const editorElement = containerRef.current?.querySelector('.bn-editor');
@@ -85,12 +85,10 @@ export const useApplySmartSuggestions = ({
         }
         // Handle REPLACE suggestions - strikethrough span
         else if (spanElement.classList.contains('suggestion-replace')) {
-          // This is the strikethrough span - restore original text
-          const originalText =
-            spanElement.getAttribute('data-original-text') ||
-            spanElement.textContent ||
-            '';
-          const textNode = document.createTextNode(originalText);
+          // ✅ FIX: Only restore the actual text in THIS span, not the full original
+          // This prevents duplication when multiple spans exist for one suggestion
+          const textContent = spanElement.textContent || '';
+          const textNode = document.createTextNode(textContent);
           spanElement.parentNode?.replaceChild(textNode, spanElement);
         }
         // Handle REPLACE suggestions - colored suggestion text
@@ -104,6 +102,87 @@ export const useApplySmartSuggestions = ({
           spanElement.remove();
         }
       });
+    },
+    [containerRef],
+  );
+
+  // Function to accept suggestion in DOM (ACCEPT)
+  const acceptSuggestionInDOM = useCallback(
+    (suggestionId: number, suggestion: SmartSuggestion) => {
+      const editorElement = containerRef.current?.querySelector('.bn-editor');
+      if (!editorElement) return;
+
+      // Find all spans with this suggestion ID
+      const suggestionSpans = editorElement.querySelectorAll(
+        `[data-suggestion-id="${suggestionId}"]`,
+      );
+
+      if (suggestion.change_type === 'delete') {
+        // DELETE: Remove all strikethrough spans entirely
+        suggestionSpans.forEach((span) => {
+          span.remove();
+        });
+      } else if (suggestion.change_type === 'replace') {
+        // REPLACE: Replace strikethrough text with suggestion text IN PLACE
+        // Strategy: Keep first strikethrough span, replace its text with suggestion,
+        // remove all other spans
+        let firstReplaceSpan: HTMLElement | null = null;
+        const otherSpans: Element[] = [];
+        let suggestionTextSpan: HTMLElement | null = null;
+
+        // Collect all spans
+        suggestionSpans.forEach((span) => {
+          const spanElement = span as HTMLElement;
+          if (spanElement.classList.contains('suggestion-replace')) {
+            if (!firstReplaceSpan) {
+              firstReplaceSpan = spanElement;
+            } else {
+              otherSpans.push(spanElement);
+            }
+          } else if (spanElement.classList.contains('suggestion-text')) {
+            suggestionTextSpan = spanElement;
+            otherSpans.push(spanElement);
+          }
+        });
+
+        // Replace the first strikethrough span's content with suggestion text
+        if (firstReplaceSpan && suggestionTextSpan) {
+          const firstSpan = firstReplaceSpan as HTMLElement;
+          const suggestionSpan = suggestionTextSpan as HTMLElement;
+
+          // Remove strikethrough styling and update text content
+          firstSpan.style.textDecoration = 'none';
+          firstSpan.style.color = '';
+          firstSpan.style.fontWeight = '';
+          firstSpan.style.cursor = '';
+          firstSpan.textContent = suggestionSpan.textContent?.trim() || '';
+          firstSpan.removeAttribute('data-suggestion-id');
+          firstSpan.removeAttribute('data-suggestion-type');
+          firstSpan.removeAttribute('data-original-text');
+          firstSpan.removeAttribute('data-suggested-text');
+          firstSpan.className = '';
+
+          // Remove all other spans (additional strikethrough parts + suggestion text span)
+          otherSpans.forEach((span) => span.remove());
+        }
+      } else if (suggestion.change_type === 'insert') {
+        // INSERT: Just remove the styling, keep the text in place
+        suggestionSpans.forEach((span) => {
+          const spanElement = span as HTMLElement;
+          if (spanElement.classList.contains('suggestion-insert')) {
+            // Remove styling but keep text in place
+            spanElement.style.color = '';
+            spanElement.style.fontWeight = '';
+            spanElement.style.cursor = '';
+            spanElement.removeAttribute('data-suggestion-id');
+            spanElement.removeAttribute('data-suggestion-type');
+            spanElement.removeAttribute('data-inserted-text');
+            spanElement.removeAttribute('data-original-text');
+            spanElement.removeAttribute('data-suggested-text');
+            spanElement.className = '';
+          }
+        });
+      }
     },
     [containerRef],
   );
@@ -158,6 +237,9 @@ export const useApplySmartSuggestions = ({
         React.createElement(WorknoteSuggestionOption, {
           suggestion,
           onAccept: (s) => {
+            // ✅ First apply the change in DOM (keep suggested text, remove styling)
+            acceptSuggestionInDOM(s.id, s);
+            // Then update the store
             onAcceptSuggestion(s.id);
             popover.remove();
           },
@@ -190,22 +272,29 @@ export const useApplySmartSuggestions = ({
       containerRef,
       onAcceptSuggestion,
       onRejectSuggestion,
-      reloadEditorContent,
+      acceptSuggestionInDOM,
       removeSuggestionFromDOM,
     ],
   );
 
   // Reload editor content when currentContent changes (after accept)
+  // ✅ FIX: Only reload when suggestions are completely done to prevent conflicts
   // Note: Reject is handled directly in DOM via removeSuggestionFromDOM
   useEffect(() => {
-    if (!isShowingSuggestions) return;
+    // Don't reload while suggestions are active - prevents text mixing
+    if (isShowingSuggestions || smartSuggestions.length > 0) return;
 
     const timer = setTimeout(async () => {
       await reloadEditorContent(currentContent);
     }, 150);
 
     return () => clearTimeout(timer);
-  }, [currentContent, isShowingSuggestions, reloadEditorContent]);
+  }, [
+    currentContent,
+    isShowingSuggestions,
+    smartSuggestions.length,
+    reloadEditorContent,
+  ]);
 
   // Apply suggestions via DOM manipulation
   useEffect(() => {
@@ -273,100 +362,100 @@ export const useApplySmartSuggestions = ({
 
         if (startPos === undefined || endPos === undefined) return;
 
-        // Handle INSERT type differently
+        // Handle INSERT type - find exact position by comparing original and suggested text
         if (suggestion.change_type === 'insert') {
           const insertedText = (suggestion as any).inserted_text || '';
-          // const insertionPos = (suggestion as any).insertion_position;
+          const originalText = suggestion.original_text || '';
+          const suggestedText = suggestion.suggested_text || '';
 
-          if (suggestion.original_text && insertedText) {
-            const textInEditor = suggestion.original_text
-              .replace(
-                new RegExp(
-                  `\\s*${insertedText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`,
-                ),
-                '',
-              )
+          if (!insertedText || !originalText || !suggestedText) {
+            console.warn('Missing required fields for insert suggestion');
+            return;
+          }
+
+          // Find where the inserted text appears in the suggested text
+          const insertedTextIndex = suggestedText.indexOf(insertedText);
+
+          if (insertedTextIndex === -1) {
+            console.warn('Could not find inserted text in suggested text');
+            return;
+          }
+
+          // Get the text before the insertion point in the suggested text
+          const textBeforeInsertion = suggestedText
+            .substring(0, insertedTextIndex)
+            .trim();
+
+          // Find the original text in the DOM
+          let originalTextIndex = domFullText.indexOf(originalText);
+
+          if (originalTextIndex === -1) {
+            // Try with normalized whitespace
+            const normalizedOriginal = originalText.replace(/\s+/g, ' ').trim();
+            const normalizedDomText = domFullText.replace(/\s+/g, ' ');
+            originalTextIndex = normalizedDomText.indexOf(normalizedOriginal);
+          }
+
+          if (originalTextIndex === -1) {
+            console.warn('Could not find original text in DOM:', originalText);
+            return;
+          }
+
+          // Calculate the insertion position within the original text
+          // By finding where textBeforeInsertion ends in the original text
+          let insertionOffset = 0;
+
+          // Find the common prefix between suggested and original to locate insertion point
+          if (textBeforeInsertion) {
+            // The insertion happens after textBeforeInsertion
+            const textBeforeInOriginal = textBeforeInsertion
+              .replace(insertedText, '')
               .trim();
+            const indexInOriginal = originalText.indexOf(textBeforeInOriginal);
 
-            const punctuationMatch = textInEditor.match(/[.!?,;:]$/);
-            const endPunctuation = punctuationMatch ? punctuationMatch[0] : '';
-            const textWithoutEndPunctuation = endPunctuation
-              ? textInEditor.slice(0, -1)
-              : textInEditor;
+            if (indexInOriginal !== -1) {
+              insertionOffset = indexInOriginal + textBeforeInOriginal.length;
 
-            let domIndex = domFullText.indexOf(textInEditor);
-
-            if (domIndex === -1) {
-              const normalizedTextInEditor = textInEditor
-                .replace(/\s+/g, ' ')
-                .trim();
-              const normalizedDomText = domFullText.replace(/\s+/g, ' ');
-              domIndex = normalizedDomText.indexOf(normalizedTextInEditor);
-            }
-
-            if (domIndex === -1) {
-              return;
-            }
-
-            const domInsertPos = endPunctuation
-              ? domIndex + textWithoutEndPunctuation.length
-              : domIndex + textInEditor.length;
-
-            for (const { start, end, node } of nodeMap) {
-              if (domInsertPos >= start && domInsertPos <= end) {
-                const localPos = domInsertPos - start;
-
-                if (endPunctuation) {
-                  const punctuationRange = document.createRange();
-                  punctuationRange.setStart(node, localPos);
-                  punctuationRange.setEnd(node, localPos + 1);
-
-                  const deleteSpan = document.createElement('span');
-                  deleteSpan.className = 'suggestion-delete';
-                  deleteSpan.setAttribute(
-                    'data-suggestion-id',
-                    suggestion.id.toString(),
-                  );
-                  deleteSpan.setAttribute(
-                    'data-original-punctuation',
-                    endPunctuation,
-                  );
-                  deleteSpan.style.textDecoration = 'line-through';
-                  deleteSpan.style.color = 'inherit';
-                  deleteSpan.style.cursor = 'pointer';
-                  deleteSpan.textContent = endPunctuation;
-
-                  punctuationRange.deleteContents();
-                  punctuationRange.insertNode(deleteSpan);
-                }
-
-                const insertRange = document.createRange();
-                insertRange.setStart(node, localPos);
-                insertRange.setEnd(node, localPos);
-
-                const insertSpan = document.createElement('span');
-                insertSpan.className = 'suggestion-insert';
-                insertSpan.setAttribute(
-                  'data-suggestion-id',
-                  suggestion.id.toString(),
-                );
-                insertSpan.setAttribute('data-suggestion-type', 'insert');
-                insertSpan.setAttribute('data-inserted-text', insertedText);
-                if (endPunctuation) {
-                  insertSpan.setAttribute(
-                    'data-replaced-punctuation',
-                    endPunctuation,
-                  );
-                }
-                insertSpan.style.color = '#E05044';
-                insertSpan.style.fontWeight = '500';
-                insertSpan.style.cursor = 'pointer';
-                insertSpan.textContent = ` ${insertedText}`;
-
-                insertRange.insertNode(insertSpan);
-
-                break;
+              // Skip any whitespace after the text before insertion
+              while (
+                insertionOffset < originalText.length &&
+                /\s/.test(originalText[insertionOffset])
+              ) {
+                insertionOffset += 1;
               }
+            }
+          }
+
+          // Calculate the absolute DOM position for insertion
+          const domInsertPos = originalTextIndex + insertionOffset;
+
+          // Find the node that contains this position
+          for (const { start, end, node } of nodeMap) {
+            if (domInsertPos >= start && domInsertPos <= end) {
+              const localPos = domInsertPos - start;
+
+              const insertRange = document.createRange();
+              insertRange.setStart(node, localPos);
+              insertRange.setEnd(node, localPos);
+
+              const insertSpan = document.createElement('span');
+              insertSpan.className = 'suggestion-insert';
+              insertSpan.setAttribute(
+                'data-suggestion-id',
+                suggestion.id.toString(),
+              );
+              insertSpan.setAttribute('data-suggestion-type', 'insert');
+              insertSpan.setAttribute('data-inserted-text', insertedText);
+              insertSpan.setAttribute('data-original-text', originalText);
+              insertSpan.setAttribute('data-suggested-text', suggestedText);
+              insertSpan.style.color = '#E05044';
+              insertSpan.style.fontWeight = '500';
+              insertSpan.style.cursor = 'pointer';
+              insertSpan.textContent = ` ${insertedText} `;
+
+              insertRange.insertNode(insertSpan);
+
+              break;
             }
           }
           return;
@@ -461,24 +550,105 @@ export const useApplySmartSuggestions = ({
 
               range.deleteContents();
               range.insertNode(span);
-            } else if (suggestion.change_type === 'replace') {
-              const deleteSpan = document.createElement('span');
-              deleteSpan.className = 'suggestion-replace';
-              deleteSpan.setAttribute(
-                'data-suggestion-id',
-                suggestion.id.toString(),
-              );
-              deleteSpan.setAttribute('data-suggestion-type', 'replace');
-              deleteSpan.setAttribute('data-original-text', selectedText);
-              deleteSpan.setAttribute(
-                'data-suggested-text',
-                suggestion.suggested_text,
-              );
-              deleteSpan.style.textDecoration = 'line-through';
-              deleteSpan.style.color = 'inherit';
-              deleteSpan.style.cursor = 'pointer';
-              deleteSpan.textContent = selectedText;
+              break;
+            }
 
+            // Skip to next iteration for replace - will be handled separately below
+            break;
+          }
+        }
+
+        // Handle REPLACE suggestions - process entire original_text
+        if (suggestion.change_type === 'replace') {
+          const fullOriginalText = suggestion.original_text || textToHighlight;
+
+          // Find the full original text in the DOM
+          let fullDomIndex = domFullText.indexOf(fullOriginalText);
+
+          if (fullDomIndex === -1) {
+            // Try with normalized whitespace
+            const normalizedOriginal = fullOriginalText
+              .replace(/\s+/g, ' ')
+              .trim();
+            const normalizedDomText = domFullText.replace(/\s+/g, ' ');
+            fullDomIndex = normalizedDomText.indexOf(normalizedOriginal);
+          }
+
+          if (fullDomIndex === -1) {
+            console.warn(
+              'Could not find full original text in DOM:',
+              fullOriginalText,
+            );
+            return; // Skip this suggestion
+          }
+
+          const fullDomStartPos = fullDomIndex;
+          const fullDomEndPos = fullDomStartPos + fullOriginalText.length;
+
+          // Find all nodes that contain parts of the original text
+          const affectedNodes: {
+            start: number;
+            end: number;
+            node: Text;
+            localStart: number;
+            localEnd: number;
+          }[] = [];
+
+          for (const { start, end, node } of nodeMap) {
+            // Check if this node overlaps with our text range
+            if (end > fullDomStartPos && start < fullDomEndPos) {
+              const localStart = Math.max(0, fullDomStartPos - start);
+              const localEnd = Math.min(
+                node.textContent?.length || 0,
+                fullDomEndPos - start,
+              );
+
+              if (localEnd > localStart) {
+                affectedNodes.push({ start, end, node, localStart, localEnd });
+              }
+            }
+          }
+
+          if (affectedNodes.length === 0) {
+            console.warn('No nodes found for replacement');
+            return;
+          }
+
+          // Process nodes from last to first to maintain positions
+          let suggestionSpanInserted = false;
+
+          for (let i = affectedNodes.length - 1; i >= 0; i -= 1) {
+            const { node, localStart, localEnd } = affectedNodes[i];
+
+            const range = document.createRange();
+            range.setStart(node, localStart);
+            range.setEnd(node, localEnd);
+
+            const textContent = range.toString();
+
+            // Create strikethrough span
+            const deleteSpan = document.createElement('span');
+            deleteSpan.className = 'suggestion-replace';
+            deleteSpan.setAttribute(
+              'data-suggestion-id',
+              suggestion.id.toString(),
+            );
+            deleteSpan.setAttribute('data-suggestion-type', 'replace');
+            deleteSpan.setAttribute('data-original-text', fullOriginalText);
+            deleteSpan.setAttribute(
+              'data-suggested-text',
+              suggestion.suggested_text,
+            );
+            deleteSpan.style.textDecoration = 'line-through';
+            deleteSpan.style.color = 'inherit';
+            deleteSpan.style.cursor = 'pointer';
+            deleteSpan.textContent = textContent;
+
+            range.deleteContents();
+            range.insertNode(deleteSpan);
+
+            // Only insert suggestion span after the LAST (rightmost) strikethrough
+            if (i === affectedNodes.length - 1 && !suggestionSpanInserted) {
               const suggestSpan = document.createElement('span');
               suggestSpan.className = 'suggestion-text';
               suggestSpan.setAttribute(
@@ -494,12 +664,13 @@ export const useApplySmartSuggestions = ({
               suggestSpan.style.cursor = 'pointer';
               suggestSpan.textContent = ` ${suggestion.suggested_text}`;
 
-              range.deleteContents();
-              range.insertNode(suggestSpan);
-              range.insertNode(deleteSpan);
+              // Insert after the deleteSpan
+              deleteSpan.parentNode?.insertBefore(
+                suggestSpan,
+                deleteSpan.nextSibling,
+              );
+              suggestionSpanInserted = true;
             }
-
-            break;
           }
         }
       });

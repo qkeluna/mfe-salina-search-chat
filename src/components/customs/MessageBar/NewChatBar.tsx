@@ -5,8 +5,8 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable no-underscore-dangle */
-import { useToast } from '@/components/ui/use-toast';
 import Icon from '@/assets/icons/Icon';
+import { useToast } from '@/components/ui/use-toast';
 import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { homeLang } from '@/lib/lang/homeLang';
 import { MessageType } from '@/lib/typings/IBebotChatHistory';
@@ -41,6 +41,8 @@ interface ChatBarProps {
   messages?: MessageType[];
   disableMessageBar?: boolean;
   chatroomData?: any;
+  // ✅ Worknote context function (backend handles edit detection)
+  extractWorknoteIds?: () => string[];
 }
 
 const NewChatBar = ({
@@ -52,6 +54,7 @@ const NewChatBar = ({
   disableMessageBar,
   refetchChatroom,
   chatroomData,
+  extractWorknoteIds,
 }: ChatBarProps) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -204,6 +207,19 @@ const NewChatBar = ({
         ]);
       }
 
+      // ✅ Check if there are worknotes in the chat - backend will handle edit detection
+      let targetWorknoteId: string | null = null;
+      if (extractWorknoteIds) {
+        const worknoteIds = extractWorknoteIds();
+
+        // ✅ If worknotes exist, always send the most recent one as context
+        // Backend will decide if it's an edit or just context
+        if (worknoteIds.length > 0) {
+          targetWorknoteId = worknoteIds[worknoteIds.length - 1]; // Most recent worknote
+        }
+      }
+
+      // Regular chat request (always include worknote_id if available)
       handleQuery({
         file_id: (multipleFileId as string) || fileIdFromParams!,
         chat_room_id: (currentRoomId as string) || activeChatroomId!,
@@ -212,6 +228,7 @@ const NewChatBar = ({
         message: finalMessage,
         is_suggest_reply: isSuggestReply,
         keepSidebarOpen: hasSelectedText, // Keep WorknoteEditor open when using Ask Salina
+        ...(targetWorknoteId && { worknote_id: targetWorknoteId }), // Include worknote_id for backend context
       });
     }
 
