@@ -887,9 +887,61 @@ const Chat = () => {
         xhr.responseText.includes('"data": ["file_id":') ||
         xhr.responseText.includes('"data": [{') ||
         xhr.responseText.includes('"data": [') ||
-        xhr.responseText.includes('image_url') ||
-        xhr.responseText.includes('worknote_id')
+        xhr.responseText.includes('image_url')
       ) {
+        // ✅ Check if this is a streaming response (contains multiple JSON chunks)
+        const isStreamingResponse = xhr.responseText.includes('{"content":');
+
+        if (!isStreamingResponse) {
+          // ✅ Parse JSON response to check for errors (only for non-streaming responses)
+          try {
+            const responseData = JSON.parse(xhr.responseText);
+
+            // ✅ Check if response indicates an error
+            if (responseData.success === false || responseData.error) {
+              setErrorMsg(
+                responseData.message ||
+                  responseData.error ||
+                  'Failed to process request',
+              );
+              setIsBotTyping(false);
+              setChatStoreBotTyping(false);
+              setFileList([]);
+              setTimelineData([]);
+
+              toast({
+                variant: 'destructive',
+                title: toastLang.error,
+                description:
+                  responseData.message ||
+                  responseData.error ||
+                  'Failed to process request',
+              });
+
+              const removeFile = messages.splice(-2);
+              setMessages(removeFile);
+              return;
+            }
+          } catch (parseError) {
+            setErrorMsg('Invalid response format');
+            setIsBotTyping(false);
+            setChatStoreBotTyping(false);
+            setFileList([]);
+            setTimelineData([]);
+
+            toast({
+              variant: 'destructive',
+              title: toastLang.error,
+              description: 'Invalid response format from server',
+            });
+
+            const removeFile = messages.splice(-2);
+            setMessages(removeFile);
+            return;
+          }
+        }
+
+        // Continue with existing success logic
         queryClient.invalidateQueries(['chat_history']);
         queryClient.invalidateQueries(['infinite_projects']);
         setIsDoneGeneratingActivity(true);
@@ -1916,6 +1968,22 @@ const Chat = () => {
         setHasUserClosedWorknoteSidebar(false);
       }
 
+      // ✅ Invalidate worknote queries when worknote is edited via chat
+      if (worknoteId) {
+        // Always invalidate to mark cache as stale
+        queryClient.invalidateQueries(['worknote', worknoteId]);
+        queryClient.invalidateQueries(['infinite_worknotes']);
+
+        // Don't refetch during typing - let the streaming effect handle it
+        // Refetch only after bot finishes to update the final content
+        if (!isBotTyping) {
+          queryClient.refetchQueries({
+            queryKey: ['worknote', worknoteId],
+            exact: true,
+          });
+        }
+      }
+
       setMessages((prev) =>
         prev.map((item, index) =>
           index === prev.length - 1
@@ -1931,7 +1999,23 @@ const Chat = () => {
         ),
       );
     }
-  }, [botResponse, isVideoAttaching]);
+  }, [botResponse, isVideoAttaching, isBotTyping, queryClient]);
+
+  // ✅ NEW: Refetch worknote when bot finishes typing to ensure real-time updates
+  useEffect(() => {
+    if (!isBotTyping && messages.length > 0) {
+      const lastMessage = messages[messages.length - 1];
+
+      // Check if last message has a worknote_id (edited via chat)
+      if (lastMessage?.worknote_id && lastMessage.type === 'assistant') {
+        // Force refetch to get the latest saved worknote from backend
+        queryClient.refetchQueries({
+          queryKey: ['worknote', lastMessage.worknote_id],
+          exact: true,
+        });
+      }
+    }
+  }, [isBotTyping, messages, queryClient]);
 
   // Handles file upload completion and reset state
   useEffect(() => {

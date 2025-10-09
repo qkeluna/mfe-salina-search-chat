@@ -97,19 +97,9 @@ const WorkNoteSidebar = ({
   // ✅ Use Zustand title as the source of truth
   const fileName = worknoteTitle || worknoteData?.title || fileNameState;
 
-  // ✅ Get document blocks and streaming state at component level (after worknoteId is defined)
+  // ✅ Get document blocks at component level (after worknoteId is defined)
   const documentBlocks = useWorknoteEditStore((state) =>
     worknoteId ? state.worknotes[worknoteId]?.documentBlocks || [] : [],
-  );
-
-  // ✅ Get persisted streaming state from store
-  const hasBeenStreamed = useWorknoteEditStore((state) =>
-    worknoteId ? state.worknotes[worknoteId]?.hasBeenStreamed || false : false,
-  );
-
-  // ✅ Check if worknote has content in Zustand store
-  const worknoteContent = useWorknoteEditStore((state) =>
-    worknoteId ? state.worknotes[worknoteId]?.content : null,
   );
 
   const hasValidWorknoteId = hasSelectedWorknote && worknoteId !== 'generating';
@@ -119,38 +109,48 @@ const WorkNoteSidebar = ({
   const shouldShowLoading =
     isLoading || (worknoteLoading && hasValidWorknoteId);
 
-  // ✅ Streaming orchestration logic - Stream ONLY ONCE per CHAT MESSAGE (not per worknote)
+  // ✅ Streaming orchestration logic - Stream for new content and updates
   useEffect(() => {
     // Skip if no chatId or worknoteId
     if (!chatId || !worknoteId) {
       return;
     }
 
-    // ✅ Check if this specific chat message has already been streamed
-    const hasStreamedThisChat = streamedChatIdsRef.current.has(chatId);
-
-    // ✅ If worknote already has content (from API or previous session), skip streaming
-    if (
-      hasBeenStreamed ||
-      hasStreamedThisChat ||
-      (worknoteContent && worknoteContent.trim().length > 0)
-    ) {
-      return;
-    }
-
-    // Check if we have document blocks in the message (after bot finished typing)
-    const currentContent = message || '';
+    // Check if we have document blocks in the current message or botResponse
+    const currentContent = (isBotTyping ? botResponse : message) || '';
     const hasDocumentBlocksInContent =
       /```document\s*([\s\S]*?)(?:```|$)/g.test(currentContent);
 
-    // ✅ Only trigger streaming if:
-    // 1. We have document blocks in the message
-    // 2. Bot has finished typing
-    // 3. This chat message has NEVER been streamed before
-    // 4. We're not already showing streaming
-    // 5. Worknote doesn't have content yet
-    if (hasDocumentBlocksInContent && !isBotTyping && !isShowingStreaming) {
-      // Start streaming animation
+    // Skip if no document blocks
+    if (!hasDocumentBlocksInContent) {
+      return;
+    }
+
+    // ✅ Check if this specific chat message has already been streamed
+    const hasStreamedThisChat = streamedChatIdsRef.current.has(chatId);
+
+    // For editing existing worknotes: Allow streaming if bot is typing (live updates)
+    if (isBotTyping && hasDocumentBlocksInContent) {
+      // Start/continue streaming animation while bot is typing
+      if (!isShowingStreaming) {
+        setStreamingContent(currentContent);
+        setIsShowingStreaming(true);
+        setHasStreamingCompleted(false);
+      } else {
+        // Update streaming content as bot types
+        setStreamingContent(currentContent);
+      }
+      return;
+    }
+
+    // For new worknotes: Only stream if not already streamed and bot finished typing
+    if (
+      !isBotTyping &&
+      !hasStreamedThisChat &&
+      hasDocumentBlocksInContent &&
+      !isShowingStreaming
+    ) {
+      // Start streaming animation after bot finishes
       setStreamingContent(currentContent);
       setIsShowingStreaming(true);
       setHasStreamingCompleted(false);
@@ -161,9 +161,8 @@ const WorkNoteSidebar = ({
   }, [
     chatId,
     worknoteId,
-    hasBeenStreamed,
-    worknoteContent,
     message,
+    botResponse,
     isBotTyping,
     isShowingStreaming,
   ]);
