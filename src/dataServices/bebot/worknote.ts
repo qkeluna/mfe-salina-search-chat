@@ -343,5 +343,120 @@ export const worknoteService = {
       data: payload,
     });
     return response.data;
+    // const mockData = {
+    //   data: {
+    //     smart_suggestions: [
+    //       {
+    //         id: 1,
+    //         suggested_text:
+    //           'The anticipated earthquake is projected to have a magnitude of 7.2 or greater',
+    //         explanation:
+    //           "The phrase 'is projected to have' provides clarity and precision, emphasizing that this is an estimate based on scientific assessment.",
+    //         original_text:
+    //           'The anticipated earthquake could have a magnitude of 7.2 or higher',
+    //         change_type: 'replace',
+    //         start_position: 387,
+    //         end_position: 453,
+    //       },
+    //       {
+    //         id: 2,
+    //         suggested_text: 'consequences that could be devastating.',
+    //         explanation:
+    //           "Adding 'that could be devastating' reinforces the potential severity of the consequences, making the statement more impactful.",
+    //         original_text: 'consequences.',
+    //         change_type: 'replace',
+    //         start_position: 479,
+    //         end_position: 492,
+    //       },
+    //       {
+    //         id: 4,
+    //         suggested_text:
+    //           'rendering the potential occurrence of the Big One a critical concern.',
+    //         explanation:
+    //           "Changing 'making' to 'rendering' adds sophistication to the writing and emphasizes the urgency of the situation.",
+    //         original_text:
+    //           'making the occurrence of the Big One a pressing concern.',
+    //         change_type: 'replace',
+    //         start_position: 971,
+    //         end_position: 1027,
+    //       },
+    //       {
+    //         id: 5,
+    //         suggested_text:
+    //           'Critical infrastructure, including roads, bridges, hospitals, and utilities, could suffer severe damage',
+    //         explanation:
+    //           'The use of dashes streamlines the sentence and presents the information more concisely, reducing wordiness.',
+    //         original_text:
+    //           'Critical infrastructure, including roads, bridges, hospitals, and utilities, could suffer severe damage',
+    //         change_type: 'replace',
+    //         start_position: 1305,
+    //         end_position: 1408,
+    //       },
+    //       {
+    //         id: 6,
+    //         suggested_text:
+    //           'along with the costs associated with rebuilding efforts.',
+    //         explanation:
+    //           'This phrasing is more specific and emphasizes that rebuilding efforts incur costs, enhancing clarity.',
+    //         original_text: 'and the cost of rebuilding.',
+    //         change_type: 'replace',
+    //         start_position: 1644,
+    //         end_position: 1671,
+    //       },
+    //       {
+    //         id: 7,
+    //         suggested_text:
+    //           'necessitating immediate emergency shelters and durable housing solutions.',
+    //         explanation:
+    //           "Replacing 'requiring' with 'necessitating' adds urgency, and 'durable' strengthens the impact of the housing solutions described.",
+    //         original_text:
+    //           'requiring emergency shelter and long-term housing solutions.',
+    //         change_type: 'replace',
+    //         start_position: 1788,
+    //         end_position: 1848,
+    //       },
+    //       {
+    //         id: 8,
+    //         suggested_text:
+    //           'to ensure that new constructions are resilient against significant seismic activity.',
+    //         explanation:
+    //           "'Resilient against' is a more active phrasing that conveys strength and emphasizes the goal of the building codes.",
+    //         original_text:
+    //           'to ensure that new constructions can withstand significant seismic activity.',
+    //         change_type: 'replace',
+    //         start_position: 2170,
+    //         end_position: 2246,
+    //       },
+    //       {
+    //         id: 9,
+    //         suggested_text: 'to practice effective evacuation procedures',
+    //         inserted_text: 'effective',
+    //         explanation:
+    //           "Inserting the word 'effective' enhances the clarity of the drills being conducted, emphasizing their purpose.",
+    //         original_text: 'to practice evacuation procedures',
+    //         change_type: 'insert',
+    //         start_position: 2752,
+    //         end_position: 2785,
+    //         insertion_position: 2764,
+    //       },
+    //       {
+    //         id: 10,
+    //         suggested_text:
+    //           'highlights the critical need for comprehensive disaster preparedness and risk reduction strategies.',
+    //         explanation:
+    //           "Replacing 'underscores' with 'highlights' makes the text more straightforward, and 'critical need for' emphasizes the urgency for preparedness.",
+    //         original_text:
+    //           'underscores the importance of comprehensive disaster preparedness and risk reduction strategies.',
+    //         change_type: 'replace',
+    //         start_position: 2888,
+    //         end_position: 2984,
+    //       },
+    //     ],
+    //   },
+    //   message: 'Smart suggestion content successfully processed.',
+    //   success: true,
+    // };
+
+    // return mockData;
   },
 };

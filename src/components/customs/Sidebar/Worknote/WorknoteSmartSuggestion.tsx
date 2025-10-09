@@ -11,12 +11,14 @@ interface WorknoteSmartSuggestionProps {
   worknoteId: string;
   disabled?: boolean;
   onEnhance?: () => void;
+  onEditStart?: () => void;
 }
 
 const WorknoteSmartSuggestion = ({
   worknoteId,
   disabled = false,
   onEnhance,
+  onEditStart,
 }: WorknoteSmartSuggestionProps) => {
   const { toast } = useToast();
   const [fetchEnabled, setFetchEnabled] = useState(false);
@@ -100,6 +102,7 @@ const WorknoteSmartSuggestion = ({
       return;
     }
 
+    onEditStart?.();
     // First trigger editing mode, then fetch suggestions
     onEnhance?.(); // This should trigger editing mode
     hasProcessedData.current = false; // Reset before fetching

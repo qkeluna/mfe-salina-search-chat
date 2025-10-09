@@ -1000,23 +1000,114 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
             if (!suggestion) return state;
 
             let newContent = current.content;
-            const startPos = suggestion.start_position;
-            const endPos = suggestion.end_position;
+            let wasReplaced = false;
 
-            if (startPos !== undefined && endPos !== undefined) {
-              const before = newContent.substring(0, startPos);
-              const after = newContent.substring(endPos);
+            if (suggestion.change_type === 'delete') {
+              // remove the original_text from content
+              if (suggestion.original_text) {
+                const beforeLength = newContent.length;
+                newContent = newContent.replace(suggestion.original_text, '');
+                wasReplaced = newContent.length !== beforeLength;
 
-              if (suggestion.change_type === 'delete') {
-                newContent = `${before}${after}`;
-              } else if (suggestion.change_type === 'replace') {
-                newContent = `${before}${suggestion.suggested_text}${after}`;
-              } else if (
-                suggestion.change_type === 'insert' &&
-                suggestion.inserted_text
-              ) {
-                const originalText = newContent.substring(startPos, endPos);
-                newContent = `${before}${originalText}${suggestion.inserted_text}${after}`;
+                // fallback: try with normalized whitespace
+                if (!wasReplaced) {
+                  const normalizedOriginal = suggestion.original_text
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                  const normalizedContent = newContent.replace(/\s+/g, ' ');
+                  if (normalizedContent.includes(normalizedOriginal)) {
+                    newContent = normalizedContent.replace(
+                      normalizedOriginal,
+                      '',
+                    );
+                    newContent = newContent.replace(/\s+/g, ' ').trim();
+                    wasReplaced = true;
+                  }
+                }
+              }
+            } else if (suggestion.change_type === 'replace') {
+              // replace original_text with suggested_text
+              if (suggestion.original_text) {
+                const beforeLength = newContent.length;
+                newContent = newContent.replace(
+                  suggestion.original_text,
+                  suggestion.suggested_text,
+                );
+                wasReplaced =
+                  newContent.length !== beforeLength ||
+                  newContent !== current.content;
+
+                // fallback: try with normalized whitespace
+                if (!wasReplaced) {
+                  const normalizedOriginal = suggestion.original_text
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                  const normalizedSuggested = suggestion.suggested_text
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                  if (newContent.includes(normalizedOriginal)) {
+                    newContent = newContent.replace(
+                      normalizedOriginal,
+                      normalizedSuggested,
+                    );
+                    wasReplaced = true;
+                  } else {
+                    // try to find similar text using positions as guide
+                    const startPos = suggestion.start_position;
+                    const endPos = suggestion.end_position;
+
+                    if (
+                      startPos !== undefined &&
+                      endPos !== undefined &&
+                      startPos >= 0 &&
+                      endPos <= newContent.length
+                    ) {
+                      const textAtPosition = newContent.substring(
+                        startPos,
+                        endPos,
+                      );
+
+                      // check if the text at position is similar to original_text
+                      const normalizedPositionText = textAtPosition
+                        .replace(/\s+/g, ' ')
+                        .trim();
+
+                      if (normalizedPositionText === normalizedOriginal) {
+                        const before = newContent.substring(0, startPos);
+                        const after = newContent.substring(endPos);
+                        newContent = `${before}${suggestion.suggested_text}${after}`;
+                        wasReplaced = true;
+                      }
+                    }
+                  }
+                }
+              }
+            } else if (
+              suggestion.change_type === 'insert' &&
+              suggestion.inserted_text &&
+              suggestion.original_text
+            ) {
+              // replace original_text with suggested_text
+              const beforeLength = newContent.length;
+              newContent = newContent.replace(
+                suggestion.original_text,
+                suggestion.suggested_text,
+              );
+              wasReplaced = newContent.length !== beforeLength;
+
+              // fallback
+              if (!wasReplaced) {
+                const normalizedOriginal = suggestion.original_text
+                  .replace(/\s+/g, ' ')
+                  .trim();
+                if (newContent.includes(normalizedOriginal)) {
+                  newContent = newContent.replace(
+                    normalizedOriginal,
+                    suggestion.suggested_text,
+                  );
+                  wasReplaced = true;
+                }
               }
             }
 

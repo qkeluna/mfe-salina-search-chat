@@ -85,10 +85,19 @@ export const useApplySmartSuggestions = ({
         }
         // Handle REPLACE suggestions - strikethrough span
         else if (spanElement.classList.contains('suggestion-replace')) {
-          // ✅ FIX: Only restore the actual text in THIS span, not the full original
-          // This prevents duplication when multiple spans exist for one suggestion
-          const textContent = spanElement.textContent || '';
-          const textNode = document.createTextNode(textContent);
+          const currentSuggestionId =
+            spanElement.getAttribute('data-suggestion-id');
+          const suggestionData = smartSuggestions?.find(
+            (s) => s.id.toString() === currentSuggestionId,
+          );
+
+          const originalText =
+            suggestionData?.original_text ||
+            spanElement.getAttribute('data-original-text') ||
+            spanElement.textContent ||
+            '';
+
+          const textNode = document.createTextNode(originalText);
           spanElement.parentNode?.replaceChild(textNode, spanElement);
         }
         // Handle REPLACE suggestions - colored suggestion text
@@ -468,6 +477,8 @@ export const useApplySmartSuggestions = ({
           (suggestion as any).deleted_text
         ) {
           textToHighlight = (suggestion as any).deleted_text;
+        } else if (suggestion.original_text) {
+          textToHighlight = suggestion.original_text;
         } else {
           while (
             startPos > 0 &&
@@ -490,188 +501,199 @@ export const useApplySmartSuggestions = ({
           textToHighlight = markdownContent.substring(startPos, endPos);
         }
 
-        let domIndex = domFullText.indexOf(textToHighlight);
+        let domIndex = -1;
 
+        domIndex = domFullText.indexOf(textToHighlight);
+
+        // try with normalized whitespace
         if (domIndex === -1) {
           const normalizedTextToHighlight = textToHighlight
             .replace(/\s+/g, ' ')
             .trim();
           const normalizedDomText = domFullText.replace(/\s+/g, ' ');
-          domIndex = normalizedDomText.indexOf(normalizedTextToHighlight);
 
-          if (domIndex === -1) {
-            if (suggestion.original_text) {
-              domIndex = domFullText.indexOf(suggestion.original_text);
+          const normalizedIndex = normalizedDomText.indexOf(
+            normalizedTextToHighlight,
+          );
+          if (normalizedIndex !== -1) {
+            let charCount = 0;
+            let originalIndex = 0;
 
-              if (domIndex === -1) {
-                const normalizedOriginal = suggestion.original_text
-                  .replace(/\s+/g, ' ')
-                  .trim();
-                domIndex = normalizedDomText.indexOf(normalizedOriginal);
+            for (
+              let i = 0;
+              i < domFullText.length && charCount < normalizedIndex;
+              i += 1
+            ) {
+              if (
+                !/\s/.test(domFullText[i]) ||
+                (i > 0 && !/\s/.test(domFullText[i - 1]))
+              ) {
+                charCount += 1;
               }
+              originalIndex = i + 1;
             }
+            domIndex = originalIndex;
           }
         }
 
-        if (domIndex === -1) {
-          console.warn('Could not find text in DOM:', textToHighlight);
-          return;
+        if (domIndex === -1 && suggestion.original_text) {
+          // fallback original text
+          domIndex = domFullText.indexOf(suggestion.original_text);
+
+          if (domIndex === -1) {
+            const normalizedOriginal = suggestion.original_text
+              .replace(/\s+/g, ' ')
+              .trim();
+            const normalizedDomText = domFullText.replace(/\s+/g, ' ');
+
+            const normalizedIndex =
+              normalizedDomText.indexOf(normalizedOriginal);
+            if (normalizedIndex !== -1) {
+              let charCount = 0;
+              let originalIndex = 0;
+
+              for (
+                let i = 0;
+                i < domFullText.length && charCount < normalizedIndex;
+                i += 1
+              ) {
+                if (
+                  !/\s/.test(domFullText[i]) ||
+                  (i > 0 && !/\s/.test(domFullText[i - 1]))
+                ) {
+                  charCount += 1;
+                }
+                originalIndex = i + 1;
+              }
+              domIndex = originalIndex;
+
+              textToHighlight = suggestion.original_text;
+            }
+          } else {
+            textToHighlight = suggestion.original_text;
+          }
         }
+
+        if (domIndex === -1) return;
 
         const domStartPos = domIndex;
         const domEndPos = domIndex + textToHighlight.length;
 
+        // Find the text nodes that contain the target text with improved precision
+        const targetNodes = [];
+
         for (const { start, end, node } of nodeMap) {
-          if (domStartPos >= start && domStartPos < end) {
-            const localStart = domStartPos - start;
+          if (domStartPos < end && domEndPos > start) {
+            const nodeStartInTarget = Math.max(0, start - domStartPos);
+            const nodeEndInTarget = Math.min(
+              textToHighlight.length,
+              end - domStartPos,
+            );
+            const localStart = Math.max(0, domStartPos - start);
             const localEnd = Math.min(
-              domEndPos - start,
               node.textContent?.length || 0,
+              domEndPos - start,
             );
 
-            if (localEnd <= localStart) continue;
-
-            const range = document.createRange();
-            range.setStart(node, localStart);
-            range.setEnd(node, localEnd);
-
-            const selectedText = range.toString();
-
-            if (suggestion.change_type === 'delete') {
-              const span = document.createElement('span');
-              span.className = 'suggestion-delete';
-              span.setAttribute('data-suggestion-id', suggestion.id.toString());
-              span.setAttribute('data-suggestion-type', 'delete');
-              span.setAttribute('data-original-text', selectedText);
-              span.style.textDecoration = 'line-through';
-              span.style.color = 'inherit';
-              span.style.cursor = 'pointer';
-              span.textContent = selectedText;
-
-              range.deleteContents();
-              range.insertNode(span);
-              break;
+            if (localEnd > localStart) {
+              targetNodes.push({
+                node,
+                localStart,
+                localEnd,
+                nodeStartInTarget,
+                nodeEndInTarget,
+              });
             }
-
-            // Skip to next iteration for replace - will be handled separately below
-            break;
           }
         }
 
-        // Handle REPLACE suggestions - process entire original_text
-        if (suggestion.change_type === 'replace') {
-          const fullOriginalText = suggestion.original_text || textToHighlight;
+        if (targetNodes.length === 0) return;
 
-          // Find the full original text in the DOM
-          let fullDomIndex = domFullText.indexOf(fullOriginalText);
+        const targetNode = targetNodes[0];
+        const { node, localStart, localEnd } = targetNode;
 
-          if (fullDomIndex === -1) {
-            // Try with normalized whitespace
-            const normalizedOriginal = fullOriginalText
-              .replace(/\s+/g, ' ')
-              .trim();
-            const normalizedDomText = domFullText.replace(/\s+/g, ' ');
-            fullDomIndex = normalizedDomText.indexOf(normalizedOriginal);
-          }
+        if (localEnd <= localStart) return;
 
-          if (fullDomIndex === -1) {
-            console.warn(
-              'Could not find full original text in DOM:',
-              fullOriginalText,
-            );
-            return; // Skip this suggestion
-          }
+        const range = document.createRange();
+        try {
+          range.setStart(node, localStart);
+          range.setEnd(node, localEnd);
+        } catch (error) {
+          return;
+        }
 
-          const fullDomStartPos = fullDomIndex;
-          const fullDomEndPos = fullDomStartPos + fullOriginalText.length;
+        const selectedText = range.toString();
 
-          // Find all nodes that contain parts of the original text
-          const affectedNodes: {
-            start: number;
-            end: number;
-            node: Text;
-            localStart: number;
-            localEnd: number;
-          }[] = [];
+        // Apply the suggestion styling based on change type
+        if (suggestion.change_type === 'delete') {
+          const span = document.createElement('span');
+          span.className = 'suggestion-delete';
+          span.setAttribute('data-suggestion-id', suggestion.id.toString());
+          span.setAttribute('data-suggestion-type', 'delete');
+          span.setAttribute('data-original-text', selectedText);
+          span.style.textDecoration = 'line-through';
+          span.style.color = 'inherit';
+          span.style.cursor = 'pointer';
+          span.textContent = selectedText;
 
-          for (const { start, end, node } of nodeMap) {
-            // Check if this node overlaps with our text range
-            if (end > fullDomStartPos && start < fullDomEndPos) {
-              const localStart = Math.max(0, fullDomStartPos - start);
-              const localEnd = Math.min(
-                node.textContent?.length || 0,
-                fullDomEndPos - start,
-              );
+          range.deleteContents();
+          range.insertNode(span);
+        } else if (suggestion.change_type === 'replace') {
+          let processedOriginalText = selectedText;
+          const processedSuggestedText = suggestion.suggested_text;
 
-              if (localEnd > localStart) {
-                affectedNodes.push({ start, end, node, localStart, localEnd });
-              }
+          // check if both original and suggested end with the same punctuation
+          const originalEndsWithPunctuation = /[.!?;:]$/.test(selectedText);
+          const suggestedEndsWithPunctuation = /[.!?;:]$/.test(
+            suggestion.suggested_text,
+          );
+
+          if (originalEndsWithPunctuation && suggestedEndsWithPunctuation) {
+            const originalPunctuation = selectedText.match(/[.!?;:]$/)?.[0];
+            const suggestedPunctuation =
+              suggestion.suggested_text.match(/[.!?;:]$/)?.[0];
+
+            // get the suggested punctuation
+            if (originalPunctuation === suggestedPunctuation) {
+              processedOriginalText = selectedText.slice(0, -1);
             }
           }
 
-          if (affectedNodes.length === 0) {
-            console.warn('No nodes found for replacement');
-            return;
-          }
+          const deleteSpan = document.createElement('span');
+          deleteSpan.className = 'suggestion-replace';
+          deleteSpan.setAttribute(
+            'data-suggestion-id',
+            suggestion.id.toString(),
+          );
+          deleteSpan.setAttribute('data-suggestion-type', 'replace');
+          deleteSpan.setAttribute('data-original-text', processedOriginalText);
+          deleteSpan.setAttribute(
+            'data-suggested-text',
+            processedSuggestedText,
+          );
+          deleteSpan.style.textDecoration = 'line-through';
+          deleteSpan.style.color = 'inherit';
+          deleteSpan.style.cursor = 'pointer';
+          deleteSpan.textContent = processedOriginalText;
 
-          // Process nodes from last to first to maintain positions
-          let suggestionSpanInserted = false;
+          const suggestSpan = document.createElement('span');
+          suggestSpan.className = 'suggestion-text';
+          suggestSpan.setAttribute(
+            'data-suggestion-id',
+            suggestion.id.toString(),
+          );
+          suggestSpan.setAttribute(
+            'data-suggested-text',
+            processedSuggestedText,
+          );
+          suggestSpan.style.color = '#E05044';
+          suggestSpan.style.fontWeight = '500';
+          suggestSpan.style.cursor = 'pointer';
+          suggestSpan.textContent = ` ${processedSuggestedText}`;
 
-          for (let i = affectedNodes.length - 1; i >= 0; i -= 1) {
-            const { node, localStart, localEnd } = affectedNodes[i];
-
-            const range = document.createRange();
-            range.setStart(node, localStart);
-            range.setEnd(node, localEnd);
-
-            const textContent = range.toString();
-
-            // Create strikethrough span
-            const deleteSpan = document.createElement('span');
-            deleteSpan.className = 'suggestion-replace';
-            deleteSpan.setAttribute(
-              'data-suggestion-id',
-              suggestion.id.toString(),
-            );
-            deleteSpan.setAttribute('data-suggestion-type', 'replace');
-            deleteSpan.setAttribute('data-original-text', fullOriginalText);
-            deleteSpan.setAttribute(
-              'data-suggested-text',
-              suggestion.suggested_text,
-            );
-            deleteSpan.style.textDecoration = 'line-through';
-            deleteSpan.style.color = 'inherit';
-            deleteSpan.style.cursor = 'pointer';
-            deleteSpan.textContent = textContent;
-
-            range.deleteContents();
-            range.insertNode(deleteSpan);
-
-            // Only insert suggestion span after the LAST (rightmost) strikethrough
-            if (i === affectedNodes.length - 1 && !suggestionSpanInserted) {
-              const suggestSpan = document.createElement('span');
-              suggestSpan.className = 'suggestion-text';
-              suggestSpan.setAttribute(
-                'data-suggestion-id',
-                suggestion.id.toString(),
-              );
-              suggestSpan.setAttribute(
-                'data-suggested-text',
-                suggestion.suggested_text,
-              );
-              suggestSpan.style.color = '#E05044';
-              suggestSpan.style.fontWeight = '500';
-              suggestSpan.style.cursor = 'pointer';
-              suggestSpan.textContent = ` ${suggestion.suggested_text}`;
-
-              // Insert after the deleteSpan
-              deleteSpan.parentNode?.insertBefore(
-                suggestSpan,
-                deleteSpan.nextSibling,
-              );
-              suggestionSpanInserted = true;
-            }
-          }
+          range.deleteContents();
+          range.insertNode(suggestSpan);
+          range.insertNode(deleteSpan);
         }
       });
     }, 150);
@@ -710,10 +732,7 @@ export const useApplySmartSuggestions = ({
           const suggestion = smartSuggestions.find(
             (s) => s.id.toString() === suggestionId,
           );
-          if (!suggestion) {
-            console.warn('Suggestion not found for ID:', suggestionId);
-            return;
-          }
+          if (!suggestion) return;
 
           showSuggestionPopover(target, suggestion);
         }
