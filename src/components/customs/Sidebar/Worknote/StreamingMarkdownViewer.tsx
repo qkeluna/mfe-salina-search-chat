@@ -28,6 +28,7 @@ const StreamingMarkdownViewer: React.FC<StreamingMarkdownViewerProps> = ({
   const [displayedContent, setDisplayedContent] = useState('');
 
   const [padding, setPadding] = useState(200); // Add responsive padding state
+  const [hasUserScrolled, setHasUserScrolled] = useState(false); // Track if user has manually scrolled
 
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const hasCompletedRef = useRef(false);
@@ -148,6 +149,7 @@ const StreamingMarkdownViewer: React.FC<StreamingMarkdownViewerProps> = ({
   useEffect(() => {
     setDisplayedContent('');
     hasCompletedRef.current = false;
+    setHasUserScrolled(false); // Reset scroll flag for new content
   }, [effectiveContent]);
 
   const startStreaming = useCallback(() => {
@@ -211,9 +213,54 @@ const StreamingMarkdownViewer: React.FC<StreamingMarkdownViewerProps> = ({
   }, [isStreaming, startStreaming, effectiveContent, onStreamingComplete]);
 
   // Auto-scroll to bottom whenever displayed content updates (follows streaming text)
+  // Only auto-scroll if user hasn't manually scrolled
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [displayedContent]);
+    if (!hasUserScrolled) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [displayedContent, hasUserScrolled]);
+
+  // Detect user manual scrolling to disable auto-scroll permanently
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const handleWheel = () => {
+      // User is actively scrolling with wheel
+      setHasUserScrolled(true);
+    };
+
+    const handleTouchStart = () => {
+      // User is actively scrolling with touch
+      setHasUserScrolled(true);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // User is scrolling with keyboard (arrow keys, page up/down, etc.)
+      if (
+        ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(
+          e.key,
+        )
+      ) {
+        setHasUserScrolled(true);
+      }
+    };
+
+    container.addEventListener('wheel', handleWheel, {
+      passive: true,
+    });
+    container.addEventListener('touchstart', handleTouchStart, {
+      passive: true,
+    });
+    container.addEventListener('keydown', handleKeyDown);
+
+    // eslint-disable-next-line consistent-return
+    return () => {
+      container.removeEventListener('wheel', handleWheel);
+      container.removeEventListener('touchstart', handleTouchStart);
+      container.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [hasUserScrolled]);
 
   // Responsive padding with zoom detection (handles Ctrl+/Ctrl-)
   useEffect(() => {
