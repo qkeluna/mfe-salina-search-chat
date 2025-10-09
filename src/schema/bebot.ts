@@ -358,6 +358,7 @@ export const fileSchema = z.object({
   file_name: z.string(),
   file_type: z.string().nullable(),
   file_size: z.any().optional(),
+  worknote_id: z.string().nullable().optional(),
   transcription_id: z.string().nullable().optional(),
   path: z.string().optional(),
   page_number: z.number().optional(),

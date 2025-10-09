@@ -63,9 +63,11 @@ const ViewWorknoteListSidebar = ({
   };
 
   const perRoomWorknotes = useMemo(() => {
-    return chatHistory
+    const ids = chatHistory
       .filter((item) => item.worknote_id)
       .map((item) => item.worknote_id);
+
+    return [...new Set(ids)];
   }, [chatHistory]);
 
   const [chatWorknotes, setChatWorknotes] = useState([]);

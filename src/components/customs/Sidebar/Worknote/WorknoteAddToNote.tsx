@@ -8,12 +8,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/use-toast';
+import { useFileServices } from '@/dataServices/bebot/getFiles';
 import {
   useAddWorknoteToFiles,
   useSelectedWorknote,
 } from '@/hooks/useWorknote';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface WorkNoteAddToNoteProps {
   onAdd?: () => void;
@@ -37,6 +38,53 @@ const WorkNoteAddToNote = ({
   const { mutateAsync: addWorknoteToFiles, isLoading } =
     useAddWorknoteToFiles();
   const { worknoteData } = useSelectedWorknote();
+
+  const { getFiles } = useFileServices();
+  const [isWorknoteInFiles, setIsWorknoteInFiles] = useState(false);
+
+  const [isLoadingFiles, setIsLoadingFiles] = useState(false);
+
+  const fetchFiles = async () => {
+    try {
+      const filesData = await getFiles({
+        page: 1,
+        limit: 10,
+      });
+      return filesData;
+    } catch (error) {
+      console.error('Error fetching files:', error);
+      return [];
+    }
+  };
+
+  useEffect(() => {
+    const loadFiles = async () => {
+      try {
+        setIsLoadingFiles(true);
+        const filesData = await fetchFiles();
+        if (
+          !filesData ||
+          !('data' in filesData) ||
+          !Array.isArray(filesData.data)
+        )
+          return;
+
+        const worknoteInFiles = filesData.data.filter(
+          (file: { worknote_id?: string | null }) =>
+            file.worknote_id === worknoteId,
+        );
+        const newValue = worknoteInFiles.length > 0;
+
+        setIsWorknoteInFiles(newValue);
+      } catch (error) {
+        console.error('Error fetching files:', error);
+      } finally {
+        setIsLoadingFiles(false);
+      }
+    };
+
+    loadFiles();
+  }, [worknoteId]);
 
   const handleButtonClick = () => {
     setIsModalOpen(true);
@@ -104,7 +152,7 @@ const WorkNoteAddToNote = ({
           size="sm"
           onClick={handleButtonClick}
           className="flex h-8 w-[36px] items-center justify-center bg-[rgb(var(--color-button-secondary))] p-0 hover:bg-[rgb(var(--color-button-secondary-hover))]"
-          disabled={disabled}
+          disabled={disabled || isWorknoteInFiles || isLoadingFiles}
         >
           <Icon.Plus className="h-4 w-4 text-white" />
         </Button>
