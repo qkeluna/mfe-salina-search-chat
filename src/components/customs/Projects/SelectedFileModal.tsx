@@ -18,11 +18,10 @@ import ActiveNoteCard from '../Notes/ActiveNoteCard';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 import Heading from '../Typography/Heading';
-import WorknoteViewer from './WorknoteViewer';
 
 // Union type for selected item - can be either a file or note
 type SelectedItem =
-  | (IFolderFile & { itemType: 'file' })
+  | (IFolderFile & { itemType: 'file' | 'worknote' })
   | (INoteObject & { itemType: 'note' });
 
 interface Props {
@@ -80,8 +79,8 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
   // Type guards
   const isFile = (
     item: SelectedItem,
-  ): item is IFolderFile & { itemType: 'file' } => {
-    return item.itemType === 'file';
+  ): item is IFolderFile & { itemType: 'file' | 'worknote' } => {
+    return item.itemType === 'file' || item.itemType === 'worknote';
   };
 
   const isNote = (
@@ -157,32 +156,6 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
     );
   };
 
-  const renderWorknoteViewer = () => {
-    if (!isFile(selectedItem) || selectedItem.file_type !== 'worknote') {
-      return <ErrorMessage file_type="worknote" />;
-    }
-
-    // // Check if worknote_data exists
-    // if (!worknoteFile.worknote_data) {
-    //   return (
-    //     <ErrorMessage
-    //       file_type="worknote"
-    //       message="Worknote data not available"
-    //     />
-    //   );
-    // }
-    const wkid = '68d5edf3f14fcd11624b3ae3';
-    if (!selectedItem._id) {
-      return <ErrorMessage file_type="worknote" />;
-    }
-
-    return (
-      <div className="h-[calc(100vh-180px)] w-full overflow-hidden rounded-md bg-background-main">
-        <WorknoteViewer worknoteId={wkid} />
-      </div>
-    );
-  };
-
   // Display content based on item type and file type
   const displayContent = () => {
     // Handle notes
@@ -198,10 +171,6 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
         return <ErrorMessage file_type="file" />;
       }
 
-      if (file_type === 'worknote') {
-        return renderWorknoteViewer();
-      }
-
       if (FILE_TYPES.includes(file_type)) {
         return renderPdfViewer();
       }
@@ -214,7 +183,6 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
         <ErrorMessage file_type={file_type} message="Unsupported file type" />
       );
     }
-
     return <ErrorMessage file_type="unknown" message="Unknown item type" />;
   };
 

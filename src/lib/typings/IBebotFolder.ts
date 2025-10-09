@@ -15,6 +15,7 @@ export interface IFolderFile {
   path: string;
   file_size?: string;
   process_id?: string;
+  worknote_id?: string;
 }
 
 export interface INoteFile {

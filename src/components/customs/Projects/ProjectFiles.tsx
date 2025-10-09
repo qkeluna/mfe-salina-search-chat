@@ -30,7 +30,7 @@ interface Props {
 
 // Unified item type for both files and notes
 type ProjectItem =
-  | (IFolderFile & { itemType: 'file' })
+  | (IFolderFile & { itemType: 'file' | 'worknote' })
   | (INoteObject & { itemType: 'note' });
 
 const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
@@ -137,7 +137,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
   const combinedItems: ProjectItem[] = [
     ...(selectedProject?.file_objects?.map((file) => ({
       ...file,
-      itemType: 'file' as const,
+      itemType: file.worknote_id ? ('worknote' as const) : ('file' as const),
     })) || []),
     ...(selectedProject?.note_objects?.map((note) => ({
       ...note,
@@ -171,7 +171,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
       <AnimatePresence>
         {combinedItems.map((item, idx) => {
           const itemLabel =
-            item.itemType === 'file'
+            item.itemType === 'file' || item.itemType === 'worknote'
               ? (item as IFolderFile).file_type?.toUpperCase()
               : 'NOTE';
 
@@ -201,17 +201,17 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
                   <p
                     className="truncate text-xs font-medium text-text-paragraph"
                     title={
-                      item.itemType === 'file'
+                      item.itemType === 'file' || item.itemType === 'worknote'
                         ? (item as IFolderFile).file_name
                         : (item as INoteObject).title
                     }
                   >
-                    {item.itemType === 'file'
+                    {item.itemType === 'file' || item.itemType === 'worknote'
                       ? (item as IFolderFile).file_name
                       : (item as INoteObject).title}
                   </p>
                   <span className="text-xxs text-placeholder-dark">
-                    {item.itemType === 'file'
+                    {item.itemType === 'file' || item.itemType === 'worknote'
                       ? `${bytesToMB(Number((item as IFolderFile).file_size))}MB`
                       : `${(item as INoteObject).tags.length} tags`}
                   </span>
@@ -229,7 +229,10 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
                       className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (item.itemType === 'file') {
+                        if (
+                          item.itemType === 'file' ||
+                          item.itemType === 'worknote'
+                        ) {
                           handleRemoveFile(item._id);
                         } else {
                           handleRemoveNote(item._id);
@@ -287,26 +290,27 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
                 <p
                   className="truncate text-xs font-medium text-text-paragraph"
                   title={
-                    item.itemType === 'file'
+                    item.itemType === 'file' || item.itemType === 'worknote'
                       ? (item as IFolderFile).file_name
                       : (item as INoteObject).title
                   }
                 >
-                  {item.itemType === 'file'
+                  {item.itemType === 'file' || item.itemType === 'worknote'
                     ? (item as IFolderFile).file_name
                     : (item as INoteObject).title || 'Untitled Note'}
                 </p>
                 <span className="min-h-[15px] text-xxs text-placeholder-dark">
-                  {item.itemType === 'file' &&
+                  {(item.itemType === 'file' || item.itemType === 'worknote') &&
                     `${bytesToMB(Number((item as IFolderFile).file_size))}MB`}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xxs text-text-paragraph">
-                  {item.itemType === 'file'
-                    ? (item as IFolderFile).file_type?.toUpperCase()
-                    : 'NOTE'}
+                  {item.itemType === 'file' &&
+                    (item as IFolderFile).file_type?.toUpperCase()}
+                  {item.itemType === 'worknote' && 'WORKNOTE'}
+                  {item.itemType === 'note' && 'NOTE'}
                 </span>
 
                 <TooltipWrapper side="bottom" content="Delete">
@@ -316,7 +320,10 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
                     className="flex size-4 items-center justify-center p-0 hover:bg-stroke-main"
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (item.itemType === 'file') {
+                      if (
+                        item.itemType === 'file' ||
+                        item.itemType === 'worknote'
+                      ) {
                         handleRemoveFile(item._id);
                       } else {
                         handleRemoveNote(item._id);

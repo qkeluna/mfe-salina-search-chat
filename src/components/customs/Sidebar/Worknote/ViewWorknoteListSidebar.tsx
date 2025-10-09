@@ -3,19 +3,20 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import { Button } from '@/components/ui';
-import { useInfiniteWorknotes } from '@/hooks/useWorknote';
-import { cn, computeDelay } from '@/lib/utils';
+import { worknoteService } from '@/dataServices/bebot/worknote';
 import {
   emptyState,
   iconSpin,
-  textFadeUp,
   slideUpDelay,
-  fadeDelay,
+  textFadeUp,
 } from '@/lib/animations';
+import { IChat } from '@/lib/typings/IBebotChatHistory';
+import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FileText } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useSearchParams } from 'react-router-dom';
 import Searchbar from '../../Searchbar/Searchbar';
@@ -24,10 +25,12 @@ import CardHoverWrapper from '../../Wrappers/CardHoverWrapper';
 
 interface ViewWorknoteListSidebarProps {
   parentClassname?: string;
+  chatHistory: IChat[];
 }
 
 const ViewWorknoteListSidebar = ({
   parentClassname,
+  chatHistory,
 }: ViewWorknoteListSidebarProps) => {
   const { activeIcon, setActiveIcon } = useMainStore([
     'activeIcon',
@@ -35,17 +38,6 @@ const ViewWorknoteListSidebar = ({
   ]);
 
   const { selectWorknote } = useWorknoteUI();
-
-  const {
-    data: worknotePages,
-    isLoading,
-    hasNextPage,
-    fetchNextPage,
-    isFetchingNextPage,
-  } = useInfiniteWorknotes({
-    keyName: 'worknote_list_sidebar',
-    isEnabled: activeIcon.includes('viewworknote'),
-  });
 
   const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = searchParams.get('query') || '';
@@ -70,14 +62,49 @@ const ViewWorknoteListSidebar = ({
     );
   };
 
-  const allWorknotes = worknotePages?.pages.flatMap((page) => page.data) || [];
+  const perRoomWorknotes = useMemo(() => {
+    return chatHistory
+      .filter((item) => item.worknote_id)
+      .map((item) => item.worknote_id);
+  }, [chatHistory]);
 
-  // Filter worknotes based on search query
-  const filteredWorknotes = allWorknotes.filter(
-    (worknote) =>
-      worknote.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      worknote.content?.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+  const [chatWorknotes, setChatWorknotes] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const getWorknotesByChat = async (worknoteIds: string[]) => {
+    const worknotePromise = worknoteIds.map((id) =>
+      worknoteService.getWorknoteById(id),
+    );
+    try {
+      const worknotes = await Promise.all(worknotePromise);
+      return worknotes.map((response) => response.data);
+    } catch (error) {
+      console.error('Error fetching worknotes:', error);
+      throw error;
+    }
+  };
+
+  useEffect(() => {
+    const fetchChatWorknotes = async () => {
+      if (perRoomWorknotes.length === 0) return;
+
+      setIsLoading(true);
+
+      try {
+        const worknotes = await getWorknotesByChat(
+          perRoomWorknotes.filter((id): id is string => id !== undefined),
+        );
+        setChatWorknotes(worknotes as any);
+      } catch (error) {
+        console.error('Error fetching worknotes:', error);
+        throw error;
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchChatWorknotes();
+  }, [perRoomWorknotes]);
 
   return (
     <AnimatePresence mode="popLayout">
@@ -141,7 +168,7 @@ const ViewWorknoteListSidebar = ({
               )}
 
               <AnimatePresence mode="popLayout">
-                {!isLoading && filteredWorknotes.length === 0 && (
+                {!isLoading && chatWorknotes.length === 0 && (
                   <motion.div
                     className="flex flex-col items-center justify-center py-8 text-center"
                     {...emptyState}
@@ -160,9 +187,9 @@ const ViewWorknoteListSidebar = ({
               </AnimatePresence>
 
               <AnimatePresence mode="popLayout">
-                {!isLoading && filteredWorknotes.length > 0 && (
+                {!isLoading && chatWorknotes.length > 0 && (
                   <motion.div className="grid max-w-lg grid-cols-2 gap-3">
-                    {filteredWorknotes.map((worknote, idx) => (
+                    {chatWorknotes.map((worknote: any, idx: number) => (
                       <motion.div
                         key={worknote._id}
                         layout
@@ -202,13 +229,11 @@ const ViewWorknoteListSidebar = ({
                     ))}
 
                     {/* Load More Button */}
-                    {hasNextPage && (
+                    {/* {hasNextPage && (
                       <motion.div
                         className="col-span-2 mt-4"
                         layout
-                        {...fadeDelay(
-                          computeDelay(filteredWorknotes.length) + 0.1,
-                        )}
+                        {...fadeDelay(computeDelay(chatWorknotes.length) + 0.1)}
                       >
                         <Button
                           variant="outline"
@@ -220,7 +245,7 @@ const ViewWorknoteListSidebar = ({
                           {isFetchingNextPage ? 'Loading...' : 'Load More'}
                         </Button>
                       </motion.div>
-                    )}
+                    )} */}
                   </motion.div>
                 )}
               </AnimatePresence>
