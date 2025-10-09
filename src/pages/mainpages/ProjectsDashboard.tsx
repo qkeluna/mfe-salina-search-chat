@@ -11,15 +11,15 @@ import ChatDashboardSkeleton from '@/components/customs/Skeletons/ChatDashboardS
 import CardHoverWrapper from '@/components/customs/Wrappers/CardHoverWrapper';
 import Button from '@/components/ui/button';
 import { projectHistoryService } from '@/dataServices/bebot/project';
+import { slideUpDelay } from '@/lib/animations';
 import { SortProjects } from '@/lib/constants';
 import { ProjectSort } from '@/lib/typings/IProject';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
+import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { slideUpDelay } from '@/lib/animations';
 
 const ProjectsDashboard = () => {
   const { setIsCreateProjectModalOpen } = useProjectStore([
@@ -141,6 +141,7 @@ const ProjectsDashboard = () => {
                 title="No projects found"
                 description={`We couldn't find any projects matching your search.
 Try searching by project name, or clear your search to see all projects.`}
+                icon="project"
               />
             ) : (
               <EmptyDashboard />

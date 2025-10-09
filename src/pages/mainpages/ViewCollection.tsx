@@ -39,6 +39,7 @@ import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useFolderStore } from '@/zustand/stores/folderStore';
 import { SlashIcon } from '@radix-ui/react-icons';
+import { motion } from 'framer-motion';
 import { PlusIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -50,7 +51,6 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom';
-import { motion } from 'framer-motion';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -369,6 +369,7 @@ const ViewCollection = () => {
                   title="No chats found"
                   description={`We couldn't find any chats matching your search.
 Try different keywords or clear your search to see all chats.`}
+                  icon="chat"
                 />
               ) : (
                 <EmptyDashboard />

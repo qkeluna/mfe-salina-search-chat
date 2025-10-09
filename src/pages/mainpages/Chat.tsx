@@ -2786,7 +2786,7 @@ const Chat = () => {
               }}
             >
               <div className="h-full">
-                <ViewWorknoteListSidebar />
+                <ViewWorknoteListSidebar chatHistory={getChatHistoryData} />
               </div>
             </motion.div>
           )}

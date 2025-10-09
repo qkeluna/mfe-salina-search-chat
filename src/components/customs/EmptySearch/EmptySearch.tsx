@@ -36,7 +36,21 @@ interface EmptySearchProps {
   title: string;
   /** Description text to display */
   description: string;
+  /** Icon to display */
+  icon?: string;
 }
+
+const iconMap = {
+  chat: 'ChatBubbleIcon',
+  file: 'File',
+  project: 'FolderLibrary',
+  note: 'Note',
+  search: 'SearchThinIcon',
+} as const;
+
+type IconType = keyof typeof iconMap;
+
+const onIconClick = () => {};
 
 /**
  * EmptySearch Component Implementation
@@ -53,7 +67,15 @@ interface EmptySearchProps {
  *
  * For those cases, use EmptyDashboard instead.
  */
-const EmptySearch = ({ className, title, description }: EmptySearchProps) => {
+const EmptySearch = ({
+  className,
+  title,
+  description,
+  icon = 'search',
+}: EmptySearchProps & { icon?: IconType }) => {
+  const iconName = iconMap[icon];
+  const IconComponent = Icon[iconName as keyof typeof Icon];
+
   return (
     <div
       className={cn(
@@ -63,12 +85,15 @@ const EmptySearch = ({ className, title, description }: EmptySearchProps) => {
     >
       {/* Search icon in a circular background */}
       <div className="rounded-full bg-[#ECECEC] p-6">
-        <Icon.SearchThinIcon className="size-8 stroke-[#050505] text-[#050505]" />
+        <IconComponent
+          className="size-8 stroke-[#050505] text-[#050505]"
+          onClick={onIconClick}
+        />
       </div>
 
       {/* Empty search message */}
       <div className="flex flex-col items-center gap-2">
-        <p className="font-semibold">{title}</p>
+        <p className="font-semibold text-accent-main">{title}</p>
         <div className="text-center">
           {description.split('\n').map((line) => (
             <p key={line.slice(0, 20)}>{line}</p>

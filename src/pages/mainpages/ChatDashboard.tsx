@@ -15,16 +15,16 @@ import { TooltipWrapper } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { SortChatroom } from '@/lib/constants';
+import { computeDelay } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import '@/styles/scrollbar.css';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { computeDelay } from '@/lib/utils';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -330,6 +330,7 @@ const ChatDashboard = () => {
               title="No chats found"
               description={`We couldn't find any chats matching your search.
 Try different keywords or clear your search to see all chats.`}
+              icon="chat"
             />
           ) : (
             <EmptyDashboard />
