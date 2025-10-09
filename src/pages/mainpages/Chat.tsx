@@ -766,8 +766,6 @@ const Chat = () => {
     // ✅ Include specific worknote_id for editing existing worknote
     if (worknote_id) {
       formData.append('worknote_id', worknote_id);
-      // eslint-disable-next-line no-console
-      console.log('📤 Sending worknote_id:', worknote_id);
     }
 
     xhr.open('POST', currentEndpoint);
@@ -817,17 +815,6 @@ const Chat = () => {
     };
 
     xhr.onprogress = async () => {
-      // ✅ Debug logging for response status
-      if (xhr.status === 200 && xhr.responseText) {
-        // eslint-disable-next-line no-console
-        console.log('📡 XHR Response Status:', xhr.status);
-        // eslint-disable-next-line no-console
-        console.log(
-          '📡 XHR Response Preview:',
-          xhr.responseText.substring(0, 200),
-        );
-      }
-
       if (xhr.status === 401) {
         setTimelineData([]);
 
@@ -912,9 +899,6 @@ const Chat = () => {
 
             // ✅ Check if response indicates an error
             if (responseData.success === false || responseData.error) {
-              // eslint-disable-next-line no-console
-              console.error('❌ API Error:', responseData);
-
               setErrorMsg(
                 responseData.message ||
                   responseData.error ||
@@ -938,18 +922,7 @@ const Chat = () => {
               setMessages(removeFile);
               return;
             }
-
-            // ✅ Log successful response for debugging
-            if (responseData.worknote_id) {
-              // eslint-disable-next-line no-console
-              console.log('✅ Worknote edited successfully:', responseData);
-            }
           } catch (parseError) {
-            // eslint-disable-next-line no-console
-            console.error('❌ Failed to parse response JSON:', parseError);
-            // eslint-disable-next-line no-console
-            console.log('Response text:', xhr.responseText);
-
             setErrorMsg('Invalid response format');
             setIsBotTyping(false);
             setChatStoreBotTyping(false);
@@ -1995,6 +1968,22 @@ const Chat = () => {
         setHasUserClosedWorknoteSidebar(false);
       }
 
+      // ✅ Invalidate worknote queries when worknote is edited via chat
+      if (worknoteId) {
+        // Always invalidate to mark cache as stale
+        queryClient.invalidateQueries(['worknote', worknoteId]);
+        queryClient.invalidateQueries(['infinite_worknotes']);
+
+        // Don't refetch during typing - let the streaming effect handle it
+        // Refetch only after bot finishes to update the final content
+        if (!isBotTyping) {
+          queryClient.refetchQueries({
+            queryKey: ['worknote', worknoteId],
+            exact: true,
+          });
+        }
+      }
+
       setMessages((prev) =>
         prev.map((item, index) =>
           index === prev.length - 1
@@ -2010,7 +1999,23 @@ const Chat = () => {
         ),
       );
     }
-  }, [botResponse, isVideoAttaching]);
+  }, [botResponse, isVideoAttaching, isBotTyping, queryClient]);
+
+  // ✅ NEW: Refetch worknote when bot finishes typing to ensure real-time updates
+  useEffect(() => {
+    if (!isBotTyping && messages.length > 0) {
+      const lastMessage = messages[messages.length - 1];
+
+      // Check if last message has a worknote_id (edited via chat)
+      if (lastMessage?.worknote_id && lastMessage.type === 'assistant') {
+        // Force refetch to get the latest saved worknote from backend
+        queryClient.refetchQueries({
+          queryKey: ['worknote', lastMessage.worknote_id],
+          exact: true,
+        });
+      }
+    }
+  }, [isBotTyping, messages, queryClient]);
 
   // Handles file upload completion and reset state
   useEffect(() => {
