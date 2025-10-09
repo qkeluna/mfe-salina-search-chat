@@ -766,6 +766,8 @@ const Chat = () => {
     // ✅ Include specific worknote_id for editing existing worknote
     if (worknote_id) {
       formData.append('worknote_id', worknote_id);
+      // eslint-disable-next-line no-console
+      console.log('📤 Sending worknote_id:', worknote_id);
     }
 
     xhr.open('POST', currentEndpoint);
@@ -815,6 +817,17 @@ const Chat = () => {
     };
 
     xhr.onprogress = async () => {
+      // ✅ Debug logging for response status
+      if (xhr.status === 200 && xhr.responseText) {
+        // eslint-disable-next-line no-console
+        console.log('📡 XHR Response Status:', xhr.status);
+        // eslint-disable-next-line no-console
+        console.log(
+          '📡 XHR Response Preview:',
+          xhr.responseText.substring(0, 200),
+        );
+      }
+
       if (xhr.status === 401) {
         setTimelineData([]);
 
@@ -887,9 +900,75 @@ const Chat = () => {
         xhr.responseText.includes('"data": ["file_id":') ||
         xhr.responseText.includes('"data": [{') ||
         xhr.responseText.includes('"data": [') ||
-        xhr.responseText.includes('image_url') ||
-        xhr.responseText.includes('worknote_id')
+        xhr.responseText.includes('image_url')
       ) {
+        // ✅ Check if this is a streaming response (contains multiple JSON chunks)
+        const isStreamingResponse = xhr.responseText.includes('{"content":');
+
+        if (!isStreamingResponse) {
+          // ✅ Parse JSON response to check for errors (only for non-streaming responses)
+          try {
+            const responseData = JSON.parse(xhr.responseText);
+
+            // ✅ Check if response indicates an error
+            if (responseData.success === false || responseData.error) {
+              // eslint-disable-next-line no-console
+              console.error('❌ API Error:', responseData);
+
+              setErrorMsg(
+                responseData.message ||
+                  responseData.error ||
+                  'Failed to process request',
+              );
+              setIsBotTyping(false);
+              setChatStoreBotTyping(false);
+              setFileList([]);
+              setTimelineData([]);
+
+              toast({
+                variant: 'destructive',
+                title: toastLang.error,
+                description:
+                  responseData.message ||
+                  responseData.error ||
+                  'Failed to process request',
+              });
+
+              const removeFile = messages.splice(-2);
+              setMessages(removeFile);
+              return;
+            }
+
+            // ✅ Log successful response for debugging
+            if (responseData.worknote_id) {
+              // eslint-disable-next-line no-console
+              console.log('✅ Worknote edited successfully:', responseData);
+            }
+          } catch (parseError) {
+            // eslint-disable-next-line no-console
+            console.error('❌ Failed to parse response JSON:', parseError);
+            // eslint-disable-next-line no-console
+            console.log('Response text:', xhr.responseText);
+
+            setErrorMsg('Invalid response format');
+            setIsBotTyping(false);
+            setChatStoreBotTyping(false);
+            setFileList([]);
+            setTimelineData([]);
+
+            toast({
+              variant: 'destructive',
+              title: toastLang.error,
+              description: 'Invalid response format from server',
+            });
+
+            const removeFile = messages.splice(-2);
+            setMessages(removeFile);
+            return;
+          }
+        }
+
+        // Continue with existing success logic
         queryClient.invalidateQueries(['chat_history']);
         queryClient.invalidateQueries(['infinite_projects']);
         setIsDoneGeneratingActivity(true);
