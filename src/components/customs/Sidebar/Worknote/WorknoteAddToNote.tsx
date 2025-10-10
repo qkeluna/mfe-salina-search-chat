@@ -169,7 +169,7 @@ const WorkNoteAddToNote = ({
           <div className="space-y-4">
             <p className="text-sm text-text-paragraph">
               Title: {worknoteData?.title ?? 'Untitled'} [Version{' '}
-              {worknoteData?.current_version ?? '1'}] <br />
+              {currentVersionNumber ?? '1'}] <br />
               This will be stored as a reusable file and accessible across all
               modules.
             </p>

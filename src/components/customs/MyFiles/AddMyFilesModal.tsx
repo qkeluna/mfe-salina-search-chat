@@ -131,7 +131,8 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
     updateProjectMutation(
       {
         id: selectedProject.id!,
-        add_files: selectedFiles,
+        action: 'add',
+        file_ids: selectedFiles,
       },
       {
         onSuccess: async () => {

@@ -305,9 +305,9 @@ const WorkNoteSidebar = ({
     }
   }, [worknoteId, activeIcon, setActiveIcon]);
 
-  const handleLoadVersion = (versionContent: string) => {
+  const handleLoadVersion = (versionContent: string, versionNumber: number) => {
     if (!worknoteId) return;
-    initializeWorknote(worknoteId, versionContent);
+    initializeWorknote(worknoteId, versionContent, versionNumber);
   };
 
   const handleSaveFileName = async () => {

@@ -190,7 +190,8 @@ const UploadCard = ({
     try {
       await updateProjectMutation({
         id: selectedProject.id!,
-        add_files: [fileId],
+        action: 'add',
+        file_ids: [fileId],
       });
 
       setRefetchSingleProject(true);

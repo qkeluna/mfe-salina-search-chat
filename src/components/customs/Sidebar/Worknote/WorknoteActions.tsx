@@ -51,7 +51,7 @@ interface WorkNoteActionsProps {
   isEditing: boolean;
   onEditStart: () => void;
   onCancel: () => void;
-  onLoadVersion: (versionContent: string) => void;
+  onLoadVersion: (versionContent: string, versionNumber: number) => void;
   worknoteId: string;
   isGenerating?: boolean;
   onEditComplete?: () => void;
@@ -77,6 +77,7 @@ const WorkNoteActions = ({
   const worknoteState = useWorknoteEditStore((state) =>
     worknoteId ? state.worknotes[worknoteId] : undefined,
   );
+
   const {
     markSaved,
     setLoading,
@@ -173,7 +174,7 @@ const WorkNoteActions = ({
             worknoteState.title, // Preserve existing title
             latest.edit_history || [], // Pass edit history from version
           );
-          onLoadVersion(latest.content);
+          onLoadVersion(latest.content, latest.version_number);
           selectVersion(worknoteId, latest.version_number, latest.content);
         }
       }
@@ -384,7 +385,7 @@ const WorkNoteActions = ({
           newVersionNumber,
           worknoteState.title, // Preserve title
         );
-        onLoadVersion(trimmedContent);
+        onLoadVersion(trimmedContent, newVersionNumber);
 
         toast({
           variant: 'success',
@@ -427,7 +428,7 @@ const WorkNoteActions = ({
           worknoteState.title, // ✅ Also preserve title
           updatedEditHistory, // ✅ Pass the updated edit history
         );
-        onLoadVersion(trimmedContent);
+        onLoadVersion(trimmedContent, worknoteState.currentVersionNumber);
 
         toast({
           variant: 'success',
@@ -451,7 +452,7 @@ const WorkNoteActions = ({
   const handleSelectVersion = (version: Version) => {
     if (!worknoteState || !worknoteId) return;
 
-    selectVersion(worknoteId, version.version_number, version.content);
+    // selectVersion(worknoteId, version.version_number, version.content);
     // ✅ FIX: Pass edit history when switching versions
     initializeWorknote(
       worknoteId,
@@ -460,7 +461,7 @@ const WorkNoteActions = ({
       worknoteState.title, // Preserve title
       version.edit_history || [], // ✅ Pass edit history for this version
     );
-    onLoadVersion(version.content);
+    onLoadVersion(version.content, version.version_number);
 
     toast({
       variant: 'success',
@@ -506,9 +507,9 @@ const WorkNoteActions = ({
 
   // Handle selecting an edit to preview in the editor
   const handleSelectEdit = (editContent: string) => {
-    if (!worknoteId) return;
+    if (!worknoteId || !worknoteState) return;
     // This will update the editor content to show the selected edit
-    onLoadVersion(editContent);
+    onLoadVersion(editContent, worknoteState.currentVersionNumber);
   };
 
   const handleCancel = () => {

@@ -64,7 +64,8 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
     updateProjectFilesMutation(
       {
         id: selectedProject.id!,
-        remove_files: [fileId],
+        action: 'remove',
+        file_ids: [fileId],
       },
       {
         onSuccess: async () => {
