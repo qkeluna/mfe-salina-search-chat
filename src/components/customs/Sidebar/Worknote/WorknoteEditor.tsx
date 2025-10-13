@@ -597,7 +597,7 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
                   editor={editor}
                   onChange={handleChange}
                   theme={theme}
-                  editable={editable}
+                  editable={editable && !isShowingSuggestions} // ✅ Block editing during suggestions
                   className="h-full w-full !bg-transparent"
                 />
               )}

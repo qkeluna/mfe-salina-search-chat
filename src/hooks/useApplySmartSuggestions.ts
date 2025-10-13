@@ -460,6 +460,7 @@ export const useApplySmartSuggestions = ({
               insertSpan.style.color = '#E05044';
               insertSpan.style.fontWeight = '500';
               insertSpan.style.cursor = 'pointer';
+              insertSpan.style.pointerEvents = 'auto'; // ✅ Ensure clickable in edit mode
               insertSpan.textContent = ` ${insertedText} `;
 
               insertRange.insertNode(insertSpan);
@@ -634,6 +635,7 @@ export const useApplySmartSuggestions = ({
           span.style.textDecoration = 'line-through';
           span.style.color = 'inherit';
           span.style.cursor = 'pointer';
+          span.style.pointerEvents = 'auto'; // ✅ Ensure clickable in edit mode
           span.textContent = selectedText;
 
           range.deleteContents();
@@ -674,6 +676,7 @@ export const useApplySmartSuggestions = ({
           deleteSpan.style.textDecoration = 'line-through';
           deleteSpan.style.color = 'inherit';
           deleteSpan.style.cursor = 'pointer';
+          deleteSpan.style.pointerEvents = 'auto'; // ✅ Ensure clickable in edit mode
           deleteSpan.textContent = processedOriginalText;
 
           const suggestSpan = document.createElement('span');
@@ -689,6 +692,7 @@ export const useApplySmartSuggestions = ({
           suggestSpan.style.color = '#E05044';
           suggestSpan.style.fontWeight = '500';
           suggestSpan.style.cursor = 'pointer';
+          suggestSpan.style.pointerEvents = 'auto'; // ✅ Ensure clickable in edit mode
           suggestSpan.textContent = ` ${processedSuggestedText}`;
 
           range.deleteContents();
@@ -706,6 +710,48 @@ export const useApplySmartSuggestions = ({
     editor,
     worknoteId,
   ]);
+
+  // Clean up DOM when suggestions are hidden OR cleared (Cancel/Save)
+  useEffect(() => {
+    // ✅ CRITICAL FIX: Clean up when isShowingSuggestions becomes false
+    // This handles both hide button AND cancel/save scenarios
+    if (!isShowingSuggestions) {
+      const editorElement = containerRef.current?.querySelector('.bn-editor');
+      if (!editorElement) return;
+
+      // Remove all suggestion highlighting and revert to original text
+      const allSuggestionSpans = editorElement.querySelectorAll(
+        '[data-suggestion-id]',
+      );
+
+      // Only proceed if there are actual suggestion spans to clean up
+      if (allSuggestionSpans.length === 0) return;
+
+      allSuggestionSpans.forEach((span) => {
+        const spanElement = span as HTMLElement;
+        const textContent = spanElement.textContent || '';
+
+        // For delete/replace - restore original text
+        if (
+          spanElement.classList.contains('suggestion-delete') ||
+          spanElement.classList.contains('suggestion-replace')
+        ) {
+          const originalText =
+            spanElement.getAttribute('data-original-text') || textContent;
+          const textNode = document.createTextNode(originalText);
+          spanElement.parentNode?.replaceChild(textNode, spanElement);
+        }
+        // For suggestion-text spans (colored suggestions) - remove them
+        else if (spanElement.classList.contains('suggestion-text')) {
+          spanElement.remove();
+        }
+        // For insert - remove the inserted text
+        else if (spanElement.classList.contains('suggestion-insert')) {
+          spanElement.remove();
+        }
+      });
+    }
+  }, [isShowingSuggestions, containerRef]);
 
   // Handle suggestion clicks
   useEffect(() => {

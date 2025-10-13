@@ -5,7 +5,11 @@ import { TooltipWrapper } from '@/components/customs/Wrappers';
 import { Button, Input } from '@/components/ui';
 import { useToast } from '@/components/ui/use-toast';
 import useMediaQuery from '@/hooks/useMediaQuery';
-import { useSelectedWorknote, useUpdateWorknote } from '@/hooks/useWorknote';
+import {
+  useSelectedWorknote,
+  // useUpdateNewVersion, // TODO: Uncomment when version creation is re-enabled
+  useUpdateWorknote,
+} from '@/hooks/useWorknote';
 import { cn } from '@/lib/utils';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import {
@@ -56,6 +60,7 @@ const WorkNoteSidebar = ({
   const isDesktopView = useMediaQuery('(min-width: 1024px)');
   const [isExpanded] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [isSuggestionMode, setIsSuggestionMode] = useState(false); // ✅ New state for suggestion mode
   const [fileNameState, setFileNameState] = useState(propFileName);
   const [isRenaming, setIsRenaming] = useState(false);
   const [closeAttempts, setCloseAttempts] = useState(0);
@@ -67,6 +72,12 @@ const WorkNoteSidebar = ({
 
   // ✅ Track which chatIds have been streamed (not worknoteIds)
   const streamedChatIdsRef = useRef<Set<string>>(new Set());
+
+  // ✅ Track the previous worknoteId to detect switches
+  const prevWorknoteIdRef = useRef<string | null>(null);
+
+  // ✅ Track if streaming has been initiated for current session (prevents re-trigger during streaming)
+  const streamingInitiatedRef = useRef(false);
 
   const { toast } = useToast();
 
@@ -86,6 +97,7 @@ const WorkNoteSidebar = ({
   } = useSelectedWorknote();
 
   const updateWorknote = useUpdateWorknote();
+  // const updateNewVersion = useUpdateNewVersion(); // TODO: Uncomment when version creation is re-enabled
 
   const worknoteId = selectedWorknoteId;
 
@@ -102,12 +114,32 @@ const WorkNoteSidebar = ({
     worknoteId ? state.worknotes[worknoteId]?.documentBlocks || [] : [],
   );
 
+  // ✅ Get hasBeenStreamed flag from Zustand store (persisted across refreshes)
+  const hasBeenStreamed = useWorknoteEditStore((state) =>
+    worknoteId ? state.worknotes[worknoteId]?.hasBeenStreamed || false : false,
+  );
+
   const hasValidWorknoteId = hasSelectedWorknote && worknoteId !== 'generating';
   const isGeneratingWorknote = worknoteId === 'generating';
 
   // ✅ Show skeleton only when truly loading data, not during generation or streaming
   const shouldShowLoading =
     isLoading || (worknoteLoading && hasValidWorknoteId);
+
+  // ✅ Reset streaming state when switching between worknotes
+  useEffect(() => {
+    // Detect worknote switch
+    if (prevWorknoteIdRef.current !== worknoteId) {
+      // Reset streaming state when switching to a different worknote
+      setIsShowingStreaming(false);
+      setStreamingContent('');
+      setHasStreamingCompleted(false);
+      streamingInitiatedRef.current = false; // Reset initiated flag
+
+      // Update the previous worknote ID
+      prevWorknoteIdRef.current = worknoteId;
+    }
+  }, [worknoteId]);
 
   // ✅ Streaming orchestration logic - Stream for new content and updates
   useEffect(() => {
@@ -116,28 +148,55 @@ const WorkNoteSidebar = ({
       return;
     }
 
+    // ✅ CRITICAL FIX: Check persisted hasBeenStreamed flag from store
+    // This prevents re-streaming on page refresh or sidebar reopening
+    if (hasBeenStreamed) {
+      return; // Already streamed, don't stream again
+    }
+
+    // ✅ CRITICAL: If streaming has already been initiated, skip to prevent re-trigger
+    if (streamingInitiatedRef.current && isShowingStreaming) {
+      return; // Streaming already in progress
+    }
+
     // Check if we have document blocks in the current message or botResponse
     const currentContent = (isBotTyping ? botResponse : message) || '';
     const hasDocumentBlocksInContent =
       /```document\s*([\s\S]*?)(?:```|$)/g.test(currentContent);
 
-    // Skip if no document blocks
+    // ✅ CRITICAL FIX: If worknote has existing content from API but no streaming content available
+    // This prevents re-streaming when switching between existing worknotes
+    if (
+      documentBlocks &&
+      documentBlocks.length > 0 &&
+      !hasDocumentBlocksInContent &&
+      !isBotTyping
+    ) {
+      // This is an existing worknote loaded from API, mark as streamed
+      if (worknoteId) {
+        markAsStreamed(worknoteId);
+      }
+      return;
+    }
+
+    // Skip if no document blocks in the current chat message
     if (!hasDocumentBlocksInContent) {
       return;
     }
 
-    // ✅ Check if this specific chat message has already been streamed
+    // ✅ Check if this specific chat message has already been streamed (component-level)
     const hasStreamedThisChat = streamedChatIdsRef.current.has(chatId);
 
-    // For editing existing worknotes: Allow streaming if bot is typing (live updates)
+    // For new worknotes or live updates: Allow streaming if bot is typing
     if (isBotTyping && hasDocumentBlocksInContent) {
       // Start/continue streaming animation while bot is typing
-      if (!isShowingStreaming) {
+      if (!isShowingStreaming && !streamingInitiatedRef.current) {
         setStreamingContent(currentContent);
         setIsShowingStreaming(true);
         setHasStreamingCompleted(false);
-      } else {
-        // Update streaming content as bot types
+        streamingInitiatedRef.current = true; // Mark as initiated
+      } else if (isShowingStreaming) {
+        // Update streaming content as bot types (don't re-trigger)
         setStreamingContent(currentContent);
       }
       return;
@@ -148,12 +207,14 @@ const WorkNoteSidebar = ({
       !isBotTyping &&
       !hasStreamedThisChat &&
       hasDocumentBlocksInContent &&
-      !isShowingStreaming
+      !isShowingStreaming &&
+      !streamingInitiatedRef.current
     ) {
       // Start streaming animation after bot finishes
       setStreamingContent(currentContent);
       setIsShowingStreaming(true);
       setHasStreamingCompleted(false);
+      streamingInitiatedRef.current = true; // Mark as initiated
 
       // ✅ Track this chatId as streamed (prevents re-streaming when switching worknotes)
       streamedChatIdsRef.current.add(chatId);
@@ -165,19 +226,71 @@ const WorkNoteSidebar = ({
     botResponse,
     isBotTyping,
     isShowingStreaming,
+    hasBeenStreamed, // ✅ Add this dependency to check persisted flag
+    documentBlocks, // ✅ Add this to check for existing content
+    markAsStreamed, // ✅ Add this to the dependency array
   ]);
+
+  // ✅ Use ref to store worknoteData to prevent callback recreation
+  const worknoteDataRef = useRef(worknoteData);
+  useEffect(() => {
+    worknoteDataRef.current = worknoteData;
+  }, [worknoteData]);
 
   // ✅ Handle streaming completion - Store in worknote using worknoteId
   const handleStreamingComplete = useCallback(
-    (processedContent?: string) => {
+    async (processedContent?: string) => {
       setIsShowingStreaming(false);
       setHasStreamingCompleted(true);
 
       // Store the processed document content in the worknote store using worknoteId
       if (worknoteId && processedContent) {
-        initializeWorknote(worknoteId, processedContent, 1);
-        // ✅ Mark this worknote as streamed in the store (persisted)
+        // ✅ CRITICAL: Mark as streamed IMMEDIATELY to prevent re-triggering
+        // This must happen BEFORE the API call to prevent race conditions
         markAsStreamed(worknoteId);
+
+        // Initialize worknote locally with the streamed content
+        initializeWorknote(worknoteId, processedContent, 1);
+
+        // TODO: Uncomment when streaming loop is fully resolved
+        // Check if this worknote already exists (has been saved before)
+        // ✅ Use ref to access latest worknoteData without re-creating callback
+        // const currentWorknoteData = worknoteDataRef.current;
+        // const isExistingWorknote =
+        //   currentWorknoteData &&
+        //   currentWorknoteData.content &&
+        //   currentWorknoteData.content.trim().length > 0;
+
+        // if (isExistingWorknote) {
+        //   // ✅ CRITICAL FIX: For existing worknotes edited via chat, create NEW VERSION
+        //   try {
+        //     // Get current version number from API data
+        //     const currentVersion = currentWorknoteData.current_version || 1;
+        //     const newVersionNumber = currentVersion + 1;
+
+        //     // Save as new version via API using dedicated hook
+        //     await updateNewVersion.mutateAsync({
+        //       id: worknoteId,
+        //       content: processedContent,
+        //     });
+
+        //     // Initialize worknote with new version number
+        //     initializeWorknote(worknoteId, processedContent, newVersionNumber);
+
+        //     toast({
+        //       variant: 'success',
+        //       title: 'Worknote Updated',
+        //       description: `Saved as Version ${newVersionNumber}`,
+        //     });
+        //   } catch (error) {
+        //     console.error('Failed to save worknote as new version:', error);
+        //     toast({
+        //       variant: 'destructive',
+        //       title: 'Save Failed',
+        //       description: 'Could not save worknote changes. Please try again.',
+        //     });
+        //   }
+        // }
       }
     },
     [worknoteId, chatId, initializeWorknote, markAsStreamed],
@@ -224,6 +337,11 @@ const WorkNoteSidebar = ({
           !!target.closest('[data-sonner-toast]') ||
           !!target.closest('[data-radix-toast-viewport]');
 
+        // Allow clicks on suggestion popover (for smart suggestions)
+        const isSuggestionPopoverClick = !!target.closest(
+          '.suggestion-popover',
+        );
+
         // Allow any of these interactions
         if (
           isEditingToolbarClick ||
@@ -231,7 +349,8 @@ const WorkNoteSidebar = ({
           isWorknoteEditorContainer ||
           isWorknoteSidebarContent ||
           isDropdownMenuClick ||
-          isToastClick
+          isToastClick ||
+          isSuggestionPopoverClick
         ) {
           return true;
         }
@@ -346,13 +465,24 @@ const WorkNoteSidebar = ({
 
   const handleEditStart = () => {
     setIsEditing(true);
+    setIsSuggestionMode(false); // Clear suggestion mode when entering full edit mode
     if (worknoteId) {
       setWorknoteEditing(worknoteId, true);
     }
   };
 
+  const handleSuggestionModeStart = () => {
+    // ✅ Suggestion mode: Show save/cancel buttons but keep BlockNote read-only
+    setIsSuggestionMode(true);
+    setIsEditing(false); // Not in full edit mode
+    if (worknoteId) {
+      setWorknoteEditing(worknoteId, true); // For global state tracking
+    }
+  };
+
   const handleEditCancel = () => {
     setIsEditing(false);
+    setIsSuggestionMode(false); // ✅ Also clear suggestion mode
     setCloseAttempts(0); // Reset close attempts when editing is cancelled
     if (worknoteId) {
       setWorknoteEditing(worknoteId, false);
@@ -360,14 +490,15 @@ const WorkNoteSidebar = ({
   };
 
   const handleClose = () => {
-    // Prevent closing when in editing mode, but allow force close after 2 attempts
-    if (isEditing) {
+    // Prevent closing when in editing mode or suggestion mode, but allow force close after 2 attempts
+    if (isEditing || isSuggestionMode) {
       const newAttempts = closeAttempts + 1;
       setCloseAttempts(newAttempts);
 
       if (newAttempts >= 2) {
         // Force close after 2 attempts
         setIsEditing(false);
+        setIsSuggestionMode(false); // ✅ Also clear suggestion mode
         if (worknoteId) {
           setWorknoteEditing(worknoteId, false);
         }
@@ -406,7 +537,10 @@ const WorkNoteSidebar = ({
   const shouldShowStreamingViewer = isShowingStreaming && streamingContent;
   const shouldShowEditor =
     !isShowingStreaming &&
-    (hasStreamingCompleted || (!hasDocumentBlocks && !isGeneratingWorknote));
+    (hasStreamingCompleted ||
+      hasDocumentBlocks || // ✅ Show editor when we have existing content
+      hasBeenStreamed || // ✅ Show editor for already streamed worknotes
+      (!hasDocumentBlocks && !isGeneratingWorknote));
 
   // ✅ Check if we have worknote data even without a selected ID (for refresh scenarios)
   const hasWorknoteData = worknoteData && worknoteData.content;
@@ -490,11 +624,14 @@ const WorkNoteSidebar = ({
                         onEnhance={onEnhance}
                         onAdd={onAdd}
                         disabled={shouldShowLoading || isShowingStreaming}
-                        isEditing={isEditing}
+                        isEditing={isEditing || isSuggestionMode} // ✅ Show edit toolbar for both modes
+                        isSuggestionMode={isSuggestionMode} // ✅ Pass suggestion mode state
                         onEditStart={handleEditStart}
+                        onSuggestionModeStart={handleSuggestionModeStart} // ✅ Pass suggestion mode handler
                         onCancel={handleEditCancel}
                         onEditComplete={() => {
                           setIsEditing(false);
+                          setIsSuggestionMode(false); // ✅ Clear suggestion mode on save
                           setCloseAttempts(0); // Reset close attempts when editing is completed
                         }}
                         onLoadVersion={handleLoadVersion}
@@ -522,9 +659,10 @@ const WorkNoteSidebar = ({
             <div
               className="scrollbar worknote-sidebar-content h-screen flex-1 overflow-y-auto rounded-b-lg transition-colors duration-500 ease-in-out"
               style={{
-                backgroundColor: isEditing
-                  ? `rgba(var(--color-background-worknote-edit-mode), 1)`
-                  : 'rgb(var(--color-background-translated))',
+                backgroundColor:
+                  isEditing || isSuggestionMode // ✅ Also apply edit mode bg for suggestions
+                    ? `rgba(var(--color-background-worknote-edit-mode), 1)`
+                    : 'rgb(var(--color-background-translated))',
               }}
             >
               <div className="p-0">
@@ -553,7 +691,7 @@ const WorkNoteSidebar = ({
                           ) : shouldShowEditorWithData ? (
                             <WorkNoteEditor
                               worknoteId={worknoteId || 'temp_restored'}
-                              editable={isEditing}
+                              editable={isEditing} // ✅ Only editable in full edit mode, not suggestion mode
                               isGenerating={false}
                             />
                           ) : (

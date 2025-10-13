@@ -49,7 +49,9 @@ interface WorkNoteActionsProps {
   onAdd?: () => void;
   disabled?: boolean;
   isEditing: boolean;
+  isSuggestionMode?: boolean; // ✅ New prop to distinguish suggestion mode
   onEditStart: () => void;
+  onSuggestionModeStart?: () => void; // ✅ Handler for suggestion mode
   onCancel: () => void;
   onLoadVersion: (versionContent: string, versionNumber: number) => void;
   worknoteId: string;
@@ -65,7 +67,9 @@ const WorkNoteActions = ({
   onAdd,
   disabled = false,
   isEditing,
+  isSuggestionMode = false, // ✅ receive suggestion mode state
   onEditStart,
+  onSuggestionModeStart, // ✅ receive suggestion mode handler
   onCancel,
   onLoadVersion,
   worknoteId,
@@ -87,7 +91,25 @@ const WorkNoteActions = ({
     addEditHistoryEntry,
     getEditHistory,
     clearEditHistory,
-  } = useWorknoteEditStore();
+    clearSuggestions,
+    hideSuggestions,
+    smartSuggestions,
+    isShowingSuggestions,
+  } = useWorknoteEditStore((state) => ({
+    markSaved: state.markSaved,
+    setLoading: state.setLoading,
+    resetChanges: state.resetChanges,
+    initializeWorknote: state.initializeWorknote,
+    selectVersion: state.selectVersion,
+    addEditHistoryEntry: state.addEditHistoryEntry,
+    getEditHistory: state.getEditHistory,
+    clearEditHistory: state.clearEditHistory,
+    clearSuggestions: state.clearSuggestions,
+    hideSuggestions: state.hideSuggestions,
+    smartSuggestions: state.worknotes[worknoteId]?.smartSuggestions || [],
+    isShowingSuggestions:
+      state.worknotes[worknoteId]?.isShowingSuggestions || false,
+  }));
 
   const updateSameVersion = useUpdateSameVersion();
   const updateNewVersion = useUpdateNewVersion();
@@ -187,6 +209,55 @@ const WorkNoteActions = ({
   const hasContentChanged = worknoteState?.hasChanges || false;
   const content = worknoteState?.content || '';
   const isLoading = worknoteState?.isLoading || false;
+
+  // ✅ Check if there are pending smart suggestions (accepted/rejected suggestions count as changes)
+  const hasPendingSuggestions =
+    isShowingSuggestions && smartSuggestions.length > 0;
+
+  // ✅ Enable buttons if content changed OR there are pending suggestions
+  const hasAnyChanges = hasContentChanged || hasPendingSuggestions;
+
+  // ✅ Helper function to reject all remaining suggestions in DOM
+  const rejectAllRemainingSuggestions = () => {
+    const editorElement = document.querySelector('.bn-editor');
+    if (!editorElement) return;
+
+    // Find all suggestion spans that are still active
+    const allSuggestionSpans = editorElement.querySelectorAll(
+      '[data-suggestion-id]',
+    );
+
+    allSuggestionSpans.forEach((span) => {
+      const spanElement = span as HTMLElement;
+
+      // Handle DELETE suggestions - restore original text
+      if (spanElement.classList.contains('suggestion-delete')) {
+        const originalText =
+          spanElement.getAttribute('data-original-text') ||
+          spanElement.textContent ||
+          '';
+        const textNode = document.createTextNode(originalText);
+        spanElement.parentNode?.replaceChild(textNode, spanElement);
+      }
+      // Handle REPLACE suggestions - restore original text
+      else if (spanElement.classList.contains('suggestion-replace')) {
+        const originalText =
+          spanElement.getAttribute('data-original-text') ||
+          spanElement.textContent ||
+          '';
+        const textNode = document.createTextNode(originalText);
+        spanElement.parentNode?.replaceChild(textNode, spanElement);
+      }
+      // Handle suggested text spans - remove them
+      else if (spanElement.classList.contains('suggestion-text')) {
+        spanElement.remove();
+      }
+      // Handle INSERT suggestions - remove them
+      else if (spanElement.classList.contains('suggestion-insert')) {
+        spanElement.remove();
+      }
+    });
+  };
 
   const handleCopy = () => {
     if (!worknoteState) return;
@@ -338,7 +409,7 @@ const WorkNoteActions = ({
   };
 
   const handleSave = async (createNewVersion: boolean = false) => {
-    if (!hasContentChanged || !worknoteState || !worknoteId) {
+    if (!hasAnyChanges || !worknoteState || !worknoteId) {
       toast({
         variant: 'destructive',
         title: 'Nothing to Save',
@@ -356,6 +427,27 @@ const WorkNoteActions = ({
       });
       return;
     }
+
+    // ✅ Reject all remaining suggestions in DOM before save
+    // This ensures only accepted changes are saved, unresolved suggestions revert to original
+    rejectAllRemainingSuggestions();
+
+    // Small delay to let BlockNote capture the DOM changes
+    await new Promise<void>((resolve) => {
+      setTimeout(() => resolve(), 100);
+    });
+
+    // Get the final content after rejecting remaining suggestions
+    const editorElement = document.querySelector('.bn-editor');
+    if (editorElement) {
+      // Force BlockNote to update its content
+      const updateEvent = new Event('input', { bubbles: true });
+      editorElement.dispatchEvent(updateEvent);
+    }
+
+    // Clear suggestions UI state
+    clearSuggestions(worknoteId);
+    hideSuggestions(worknoteId);
 
     setLoading(worknoteId, true);
 
@@ -514,7 +606,17 @@ const WorkNoteActions = ({
 
   const handleCancel = () => {
     if (!worknoteState) return;
+
+    // ✅ Clear all smart suggestions and hide them
+    clearSuggestions(worknoteId);
+    hideSuggestions(worknoteId);
+
+    // Reset content to last saved state
     resetChanges(worknoteId);
+
+    // Reload the original content to remove DOM suggestions
+    onLoadVersion(worknoteState.lastSavedContent);
+
     onCancel();
     // ✅ Update global editing state
     setWorknoteEditing(worknoteId, false);
@@ -524,39 +626,44 @@ const WorkNoteActions = ({
     <div className="flex w-full items-end gap-3">
       {isEditing ? (
         <div className="flex gap-2" data-editing-toolbar="worknote">
-          {/* Undo button */}
-          <TooltipWrapper content="Undo (Ctrl+Z)" side="top">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => document.execCommand('undo')}
-              className={`flex h-8 w-8 items-center justify-center p-0 transition-opacity ${
-                hasContentChanged && !isLoading
-                  ? 'opacity-100'
-                  : 'cursor-not-allowed opacity-50'
-              }`}
-              disabled={!hasContentChanged || isLoading}
-            >
-              <Undo2 className="h-4 w-4" />
-            </Button>
-          </TooltipWrapper>
+          {/* ✅ Show undo/redo only in full edit mode, not suggestion mode */}
+          {!isSuggestionMode && (
+            <>
+              {/* Undo button */}
+              <TooltipWrapper content="Undo (Ctrl+Z)" side="top">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => document.execCommand('undo')}
+                  className={`flex h-8 w-8 items-center justify-center p-0 transition-opacity ${
+                    hasAnyChanges && !isLoading
+                      ? 'opacity-100'
+                      : 'cursor-not-allowed opacity-50'
+                  }`}
+                  disabled={!hasAnyChanges || isLoading}
+                >
+                  <Undo2 className="h-4 w-4" />
+                </Button>
+              </TooltipWrapper>
 
-          {/* Redo button */}
-          <TooltipWrapper content="Redo (Ctrl+Y)" side="top">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => document.execCommand('redo')}
-              className={`flex h-8 w-8 items-center justify-center p-0 transition-opacity ${
-                hasContentChanged && !isLoading
-                  ? 'opacity-100'
-                  : 'cursor-not-allowed opacity-50'
-              }`}
-              disabled={!hasContentChanged || isLoading}
-            >
-              <Redo2 className="h-4 w-4" />
-            </Button>
-          </TooltipWrapper>
+              {/* Redo button */}
+              <TooltipWrapper content="Redo (Ctrl+Y)" side="top">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => document.execCommand('redo')}
+                  className={`flex h-8 w-8 items-center justify-center p-0 transition-opacity ${
+                    hasAnyChanges && !isLoading
+                      ? 'opacity-100'
+                      : 'cursor-not-allowed opacity-50'
+                  }`}
+                  disabled={!hasAnyChanges || isLoading}
+                >
+                  <Redo2 className="h-4 w-4" />
+                </Button>
+              </TooltipWrapper>
+            </>
+          )}
           {/* Cancel button */}
           <Button
             size="sm"
@@ -576,11 +683,11 @@ const WorkNoteActions = ({
             <Button
               size="sm"
               className={`rounded-r-none border-r ${
-                hasContentChanged && !isLoading
+                hasAnyChanges && !isLoading
                   ? 'border-gray-600 bg-gray-900 text-white hover:border-gray-800 hover:bg-gray-800 hover:shadow-md'
                   : 'cursor-not-allowed border-gray-500 bg-gray-700 text-gray-200'
               }`}
-              disabled={!hasContentChanged || isLoading}
+              disabled={!hasAnyChanges || isLoading}
               onClick={() => handleSave(false)} // Same version
             >
               {isLoading ? 'Saving...' : 'Save'}
@@ -593,11 +700,11 @@ const WorkNoteActions = ({
                   size="sm"
                   variant="outline"
                   className={`flex w-6 items-center justify-center rounded-l-none border-l ${
-                    hasContentChanged && !isLoading
+                    hasAnyChanges && !isLoading
                       ? 'border-gray-900 bg-gray-900 text-white hover:border-gray-800 hover:bg-gray-800 hover:shadow-md'
                       : 'cursor-not-allowed border-gray-700 bg-gray-700 text-gray-200'
                   }`}
-                  disabled={!hasContentChanged || isLoading}
+                  disabled={!hasAnyChanges || isLoading}
                 >
                   <ChevronDownIcon className="h-4 w-4 text-white" />
                 </Button>
@@ -680,6 +787,7 @@ const WorkNoteActions = ({
               worknoteId={worknoteId}
               disabled={disabled}
               onEnhance={onEnhance}
+              onSuggestionModeStart={onSuggestionModeStart} // ✅ Pass from parent
             />
           </div>
 
