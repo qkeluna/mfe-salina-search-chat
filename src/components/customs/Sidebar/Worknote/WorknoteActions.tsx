@@ -615,7 +615,10 @@ const WorkNoteActions = ({
     resetChanges(worknoteId);
 
     // Reload the original content to remove DOM suggestions
-    onLoadVersion(worknoteState.lastSavedContent);
+    onLoadVersion(
+      worknoteState.lastSavedContent,
+      worknoteState.currentVersionNumber,
+    );
 
     onCancel();
     // ✅ Update global editing state
