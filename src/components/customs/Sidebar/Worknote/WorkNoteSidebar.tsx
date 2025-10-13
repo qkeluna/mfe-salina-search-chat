@@ -520,7 +520,7 @@ const WorkNoteSidebar = ({
 
             {/* Content */}
             <div
-              className="scrollbar worknote-sidebar-content h-screen flex-1 overflow-y-auto transition-colors duration-500 ease-in-out"
+              className="scrollbar worknote-sidebar-content h-screen flex-1 overflow-y-auto rounded-b-lg transition-colors duration-500 ease-in-out"
               style={{
                 backgroundColor: isEditing
                   ? `rgba(var(--color-background-worknote-edit-mode), 1)`

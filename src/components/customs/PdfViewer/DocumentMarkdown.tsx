@@ -865,7 +865,7 @@ const DocumentMarkdown = () => {
           <div
             id="markdown-block-container"
             className={cn(
-              'scrollbar h-[calc(100vh-50px)] w-full overflow-y-auto bg-[#161616] pt-2',
+              'scrollbar h-[calc(100vh-50px)] w-full overflow-y-auto bg-[#161616] px-2 pt-2',
               theme === 'light' && 'bg-note-card',
             )}
             ref={blockRefs}

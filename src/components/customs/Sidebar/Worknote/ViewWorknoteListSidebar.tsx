@@ -151,7 +151,7 @@ const ViewWorknoteListSidebar = ({
 
           {/* Worknotes List */}
           <motion.div
-            className="scrollbar flex-1 overflow-y-auto bg-background-main"
+            className="scrollbar flex-1 overflow-y-auto rounded-b-lg bg-background-main"
             layout
           >
             <div className="p-4">

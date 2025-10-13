@@ -521,7 +521,7 @@ const ActivitySidebar = ({
 
       {sources && sources.length > 0 && (
         <div className="flex flex-col gap-2">
-          <div className="flex gap-2 overflow-x-auto">
+          <div className="grid grid-cols-3 gap-2">
             {sources.slice(0, 3).map((source, index) => (
               <ReferenceHoverCard
                 key={`source-${index}`}
@@ -532,7 +532,7 @@ const ActivitySidebar = ({
                   href: source.links,
                 }}
               >
-                <div className="min-w-0 flex-1">
+                <div className="w-full">
                   <ActivityTrackerItem source={source} isSourceCard />
                 </div>
               </ReferenceHoverCard>

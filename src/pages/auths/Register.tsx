@@ -22,7 +22,7 @@ import { IUser } from '@/lib/typings/IUser';
 import { Validate } from '@/lib/typings/IValidate';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
-import { AUTH_ROUTES, PUBLIC_ROUTES } from '@/routings/publicRoutes';
+import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import { COMMON } from '@/shared/common/common';
 import '@/styles/ReCaptcha.css';
 import { IDBFactory } from '@/zustand/IndexedDBSetter';
@@ -413,14 +413,18 @@ const Register = ({ type }: Props) => {
         {authLang.register.agreement}{' '}
         <span
           className="cursor-pointer font-bold text-primary-500"
-          onClick={() => navigate(`${PUBLIC_ROUTES.TERMS_OF_SERVICE}`)}
+          onClick={() => {
+            window.location.href = `${window.location.origin}/terms-of-service`;
+          }}
         >
           {authLang.register.termsService}
         </span>{' '}
         and{' '}
         <span
           className="cursor-pointer font-bold text-primary-500"
-          onClick={() => navigate(`${PUBLIC_ROUTES.PRIVACY_POLICY}`)}
+          onClick={() => {
+            window.location.href = `${window.location.origin}/privacy-policy`;
+          }}
         >
           {authLang.register.privacy}
         </span>

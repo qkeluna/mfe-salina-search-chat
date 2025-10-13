@@ -9,9 +9,11 @@ import { FaMinus, FaPlus } from 'react-icons/fa6';
 
 interface Props {
   pdfRef: React.RefObject<HTMLIFrameElement>;
+  className?: string;
+  isInModal?: boolean;
 }
 
-const CustomPDFToolbar = ({ pdfRef }: Props) => {
+const CustomPDFToolbar = ({ pdfRef, className, isInModal }: Props) => {
   const { activePdfID, setActivePdfID, currentPage } = useMainStore([
     'activePdfID',
     'setActivePdfID',
@@ -132,7 +134,9 @@ const CustomPDFToolbar = ({ pdfRef }: Props) => {
     <div
       className={cn(
         'absolute left-0 top-0 grid h-[37px] w-full grid-cols-3 items-center gap-2 bg-hover-source-option px-4',
-        theme !== 'light' && 'bg-background-main',
+        theme !== 'light' && !isInModal && 'bg-background-main', // default PDFViewer, DocumentMarkdownViewer
+        theme !== 'light' && isInModal && 'bg-hover-collection-card', // project's SelectedFileModal
+        className,
       )}
     >
       {/* Left Side Buttons */}

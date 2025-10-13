@@ -5,6 +5,7 @@ import { toast } from '@/components/ui/use-toast';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
+import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import '@/styles/CustomBlockNoteStyle.css';
 import {
@@ -338,6 +339,10 @@ const MarkdownBlock = ({
             sideMenu={false}
             onFocus={handleEditorFocus}
             onBlur={handleEditorBlur}
+            className={cn(
+              'h-full w-full selection:bg-[#B4D7FE]',
+              theme !== 'light' && 'selection:text-[#333333]',
+            )}
           />
           {isRefetching && isLoading ? (
             <div className="flex w-full items-center justify-start">
