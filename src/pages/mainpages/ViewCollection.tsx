@@ -5,6 +5,7 @@ import AddToChatroomContent from '@/components/customs/ChatDashboard/AddToChatro
 import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
 import SortData from '@/components/customs/DropdownSort/SortData';
 import EmptyDashboard from '@/components/customs/EmptyDashboard/EmptyDashboard';
+import EmptySearch from '@/components/customs/EmptySearch/EmptySearch';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
 import MyChatsSkeleton from '@/components/customs/Skeletons/MyChatsSkeleton';
 import { Modal } from '@/components/customs/Wrappers';
@@ -33,11 +34,12 @@ import { ellipseText } from '@/lib/helpers/ellipseText';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
 import { IUpdateFolderRequestPayload } from '@/lib/typings/IBebotFolder';
-import { cn } from '@/lib/utils';
+import { cn, computeDelay } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useFolderStore } from '@/zustand/stores/folderStore';
 import { SlashIcon } from '@radix-ui/react-icons';
+import { motion } from 'framer-motion';
 import { PlusIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -362,7 +364,16 @@ const ViewCollection = () => {
           {' '}
           {chatRoomItems.length === 0 && !isChatroomsLoading ? (
             <div className="flex w-full items-center justify-center p-2">
-              <EmptyDashboard />
+              {searchTitle ? (
+                <EmptySearch
+                  title="No chats found"
+                  description={`We couldn't find any chats matching your search.
+Try different keywords or clear your search to see all chats.`}
+                  icon="chat"
+                />
+              ) : (
+                <EmptyDashboard />
+              )}
             </div>
           ) : (
             <ResponsiveMasonry
@@ -375,8 +386,18 @@ const ViewCollection = () => {
             >
               <Masonry gutter="1rem" className="mt-2">
                 {chatRoomItems.length > 0 &&
-                  chatRoomItems.map((item) => (
-                    <div
+                  chatRoomItems.map((item, idx) => (
+                    <motion.div
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{
+                        opacity: 1,
+                        y: 0,
+                        transition: {
+                          delay: computeDelay(idx),
+                          duration: 0.42,
+                          ease: 'easeOut',
+                        },
+                      }}
                       className="w-full"
                       key={item.key}
                       style={{ verticalAlign: 'bottom' }}
@@ -390,7 +411,7 @@ const ViewCollection = () => {
                         isInsideFolder
                         refetchChatRooms={refetchChatrooms}
                       />
-                    </div>
+                    </motion.div>
                   ))}
 
                 {isFetchingNextPage &&

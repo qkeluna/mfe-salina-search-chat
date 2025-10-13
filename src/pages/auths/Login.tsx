@@ -28,7 +28,7 @@ import { Validate } from '@/lib/typings/IValidate';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { AUTH_ROUTES, PUBLIC_ROUTES } from '@/routings/publicRoutes';
+import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import { COMMON } from '@/shared/common/common';
 import { IDBFactory } from '@/zustand/IndexedDBSetter';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -403,14 +403,18 @@ const Login = ({ type }: Props) => {
         {authLang.login.agreement}{' '}
         <span
           className="cursor-pointer font-bold text-primary-500"
-          onClick={() => navigate(`${PUBLIC_ROUTES.TERMS_OF_SERVICE}`)}
+          onClick={() => {
+            window.location.href = `${window.location.origin}/terms-of-service`;
+          }}
         >
           {authLang.register.termsService}
         </span>{' '}
         and{' '}
         <span
           className="cursor-pointer font-bold text-primary-500"
-          onClick={() => navigate(`${PUBLIC_ROUTES.PRIVACY_POLICY}`)}
+          onClick={() => {
+            window.location.href = `${window.location.origin}/privacy-policy`;
+          }}
         >
           {authLang.register.privacy}
         </span>

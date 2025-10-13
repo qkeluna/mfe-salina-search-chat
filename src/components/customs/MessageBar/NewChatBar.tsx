@@ -5,6 +5,8 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/control-has-associated-label */
 /* eslint-disable no-underscore-dangle */
+import Icon from '@/assets/icons/Icon';
+import { useToast } from '@/components/ui/use-toast';
 import { CONTENT_ITEMS } from '@/lib/lang/focusContentLang';
 import { homeLang } from '@/lib/lang/homeLang';
 import { MessageType } from '@/lib/typings/IBebotChatHistory';
@@ -15,8 +17,10 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import { PiArrowBendDownRightDuotone } from 'react-icons/pi';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import SendButtonGroup from './SendButtonGroup';
 import SourceButtonGroup from './SourceButtonGroup';
@@ -37,6 +41,8 @@ interface ChatBarProps {
   messages?: MessageType[];
   disableMessageBar?: boolean;
   chatroomData?: any;
+  // ✅ Worknote context function (backend handles edit detection)
+  extractWorknoteIds?: () => string[];
 }
 
 const NewChatBar = ({
@@ -48,6 +54,7 @@ const NewChatBar = ({
   disableMessageBar,
   refetchChatroom,
   chatroomData,
+  extractWorknoteIds,
 }: ChatBarProps) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -71,11 +78,15 @@ const NewChatBar = ({
     isDoneGeneratingActivity,
     isMessageBarFocused,
     setIsMessageBarFocused,
+    selectedText,
+    setSelectedText,
   } = useChatStore([
     'defaultQuery',
     'isDoneGeneratingActivity',
     'isMessageBarFocused',
     'setIsMessageBarFocused',
+    'selectedText',
+    'setSelectedText',
   ]);
 
   const {
@@ -91,8 +102,20 @@ const NewChatBar = ({
     'generateImage',
   ]);
 
+  const { isAnyWorknoteEditing } = useWorknoteUI();
+  const { toast } = useToast();
+
   const [userQuery, setUserQuery] = useState('');
   const [activeChatroomId, setActiveChatroomId] = useState<string | null>(null);
+  const [isMicActive, setIsMicActive] = useState(false);
+  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(
+    null,
+  );
+
+  // Check if we have selected text to show
+  const hasSelectedText = Boolean(
+    selectedText && selectedText.trim().length > 0,
+  );
 
   const autoResizeTextarea = () => {
     if (textareaRef.current) {
@@ -110,16 +133,44 @@ const NewChatBar = ({
 
   // Main handler for sending messages
   const handleSend = async () => {
-    if (isDoneGeneratingActivity || disableMessageBar) return;
+    if (
+      (isDoneGeneratingActivity && !isInDocumentTranslateAI) ||
+      disableMessageBar
+    )
+      return;
+
+    // Prevent sending messages when WorkNote is in editing mode
+    if (isAnyWorknoteEditing) {
+      toast({
+        title: 'Exit Edit Mode',
+        description:
+          'Save your changes or cancel to exit edit mode before sending messages.',
+        variant: 'destructive',
+        duration: 3000,
+      });
+      return;
+    }
 
     if (userQuery.trim()) {
+      // Create the final message with selected text context if available
+      let finalMessage = userQuery;
+      if (hasSelectedText) {
+        // Clean the selected text by removing excessive whitespace
+        const cleanedSelectedText = selectedText
+          .replace(/\s+/g, ' ') // Replace multiple whitespace characters with single space
+          .trim(); // Remove leading/trailing whitespace
+
+        // Format with blockquote (vertical line) similar to Explain functionality
+        finalMessage = `${userQuery}\n\n> ${cleanedSelectedText}`;
+      }
+
       setUserQuery(userQuery);
 
       if (messages && messages.length === 1 && messages[0].id === '0') {
         setMessages([
           {
             id: '0',
-            message: userQuery,
+            message: finalMessage,
             type: 'user',
             feedback: null,
             file:
@@ -139,7 +190,7 @@ const NewChatBar = ({
           ...prev,
           {
             id: prev.length.toString(),
-            message: userQuery,
+            message: finalMessage,
             type: 'user',
             feedback: null,
             file:
@@ -156,17 +207,33 @@ const NewChatBar = ({
         ]);
       }
 
+      // ✅ Check if there are worknotes in the chat - backend will handle edit detection
+      let targetWorknoteId: string | null = null;
+      if (extractWorknoteIds) {
+        const worknoteIds = extractWorknoteIds();
+
+        // ✅ If worknotes exist, always send the most recent one as context
+        // Backend will decide if it's an edit or just context
+        if (worknoteIds.length > 0) {
+          targetWorknoteId = worknoteIds[worknoteIds.length - 1]; // Most recent worknote
+        }
+      }
+
+      // Regular chat request (always include worknote_id if available)
       handleQuery({
         file_id: (multipleFileId as string) || fileIdFromParams!,
         chat_room_id: (currentRoomId as string) || activeChatroomId!,
         isGenerateImage:
           (useImageGenerator as boolean) || (generateImage as boolean),
-        message: userQuery,
+        message: finalMessage,
         is_suggest_reply: isSuggestReply,
+        keepSidebarOpen: hasSelectedText, // Keep WorknoteEditor open when using Ask Salina
+        ...(targetWorknoteId && { worknote_id: targetWorknoteId }), // Include worknote_id for backend context
       });
     }
 
     setUserQuery('');
+    setSelectedText(''); // Clear selected text after sending
     setIsMessageBarFocused(false);
 
     if (textareaRef.current) {
@@ -179,6 +246,19 @@ const NewChatBar = ({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
+
+      // Prevent sending messages when WorkNote is in editing mode
+      if (isAnyWorknoteEditing) {
+        toast({
+          title: 'Exit Edit Mode',
+          description:
+            'Save your changes or cancel to exit edit mode before sending messages.',
+          variant: 'destructive',
+          duration: 3000,
+        });
+        return;
+      }
+
       handleSend();
     }
   };
@@ -188,12 +268,16 @@ const NewChatBar = ({
   };
 
   const setUserMessageFromMicFn = (message: string) => {
-    setUserQuery((prevQuery) => `${prevQuery} ${message}`);
+    setUserQuery((prevQuery) =>
+      prevQuery ? `${prevQuery} ${message}` : message,
+    );
   };
 
   const handleFocus = () => {
-    setIsMessageBarFocused(true);
-    // textareaRef.current?.focus();
+    // Don't expand when selected text is present
+    if (!hasSelectedText) {
+      setIsMessageBarFocused(true);
+    }
   };
 
   const handleBlur = () => {
@@ -203,6 +287,10 @@ const NewChatBar = ({
         setIsMessageBarFocused(false);
       }
     }, 150);
+  };
+
+  const handleClearSelectedText = () => {
+    setSelectedText('');
   };
 
   // Handle outside clicks to close the chatbar
@@ -277,7 +365,7 @@ const NewChatBar = ({
 
   return (
     <motion.div
-      onClick={handleFocus}
+      onClick={hasSelectedText ? undefined : handleFocus}
       ref={containerRef}
       initial={{ opacity: 0, y: 10 }}
       animate={{
@@ -289,25 +377,50 @@ const NewChatBar = ({
         ease: [0.4, 0, 0.2, 1],
       }}
       className={cn(
-        'relative w-full min-w-[706px] overflow-hidden rounded-2xl border border-stroke-main bg-message-bar-main shadow-messageBar transition-all duration-300 ease-in-out',
+        'relative w-full overflow-hidden rounded-2xl bg-message-bar-main shadow-messageBar transition-all duration-300 ease-in-out',
         isMessageBarFocused && 'max-h-[10rem] shadow-messageBarFocused',
-        // isInDocumentChatView && activeIcon.length === 2 && 'min-w-[680px]',
         isInDocumentTranslateAI && 'min-w-full shadow-none',
+        isMicActive && 'shadow-messageBarFocused',
       )}
     >
       <div
         className={cn(
           'h-full p-4 transition-all duration-300 ease-in-out',
-          isMessageBarFocused && 'mb-[2rem] space-y-4',
+          isMessageBarFocused && !hasSelectedText && 'mb-[2rem] space-y-4',
+          hasSelectedText && 'space-y-3',
         )}
       >
+        {/* Selected Text Display */}
+        <AnimatePresence>
+          {hasSelectedText && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+              className="mb-6 rounded-xl bg-stroke-main p-3"
+            >
+              <div className="grid grid-cols-[auto_1fr_auto] items-start gap-3">
+                <PiArrowBendDownRightDuotone className="mt-0.5 h-4 w-4 text-text-paragraph" />
+                <p className="line-clamp-3 text-sm leading-relaxed text-text-paragraph">
+                  {selectedText}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleClearSelectedText}
+                  className="hover:text-text-secondary text-text-paragraph transition-colors"
+                >
+                  <Icon.Close className="h-4 w-4" />
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <div
           className="relative flex h-full w-full flex-1 flex-col justify-between"
-          onClick={handleFocus}
+          onClick={hasSelectedText ? undefined : handleFocus}
         >
-          {/* Model Selection, Mic, and Send Button */}
-          {/* Voice Input and Send Button */}
-
           <div className="flex items-center justify-between">
             <textarea
               id="query-bar-textarea-chat"
@@ -318,16 +431,17 @@ const NewChatBar = ({
               onKeyDown={handleKeyDown}
               onFocus={handleFocus}
               onBlur={handleBlur}
-              placeholder={homeLang.placeholders.searchBar}
+              placeholder={
+                hasSelectedText
+                  ? 'Ask a question about the selected text...'
+                  : homeLang.placeholders.searchBar
+              }
               rows={1}
               className={cn(
-                'scrollbar flex min-h-0 w-full resize-none items-center justify-between overflow-x-hidden rounded-md border-0 bg-transparent text-sm text-text-paragraph placeholder-placeholder-dark focus:outline-none focus:ring-0 focus:ring-offset-0',
-                isMessageBarFocused && 'min-h-[3rem]',
+                'scrollbar flex min-h-0 w-full resize-none items-center justify-between overflow-x-hidden rounded-md border-0 bg-transparent text-sm leading-[1.5] text-text-paragraph placeholder-placeholder-dark focus:outline-none focus:ring-0 focus:ring-offset-0',
+                isMessageBarFocused && !hasSelectedText && 'min-h-[3rem]',
+                isMicActive && 'pointer-events-none opacity-50',
               )}
-              style={{
-                fontFamily: 'Inter, sans-serif',
-                lineHeight: '1.5',
-              }}
             />
           </div>
         </div>
@@ -336,22 +450,30 @@ const NewChatBar = ({
       <div
         className={cn(
           'absolute bottom-0 right-0 flex h-[2.1rem] w-fit translate-y-[-30%] items-center justify-between px-4',
-          isMessageBarFocused && 'w-full',
+          isMessageBarFocused && !hasSelectedText && 'w-full',
         )}
       >
         <AnimatePresence>
-          {isMessageBarFocused && (
+          {isMessageBarFocused && !hasSelectedText && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{
-                opacity: 1,
+                opacity: isMicActive ? 0.6 : 1,
                 y: 0,
-                transition: { delay: 0.1 },
+                scale: isMicActive ? 0.95 : 1,
               }}
-              exit={{ opacity: 0, y: 20, transition: { duration: 0.1 } }}
+              exit={{
+                opacity: 0,
+                y: 20,
+                transition: { duration: 0.1 },
+              }}
               transition={{
-                duration: 0.1,
-                ease: 'easeInOut',
+                duration: isMicActive ? 0.25 : 0.1,
+                ease: isMicActive ? [0.4, 0, 0.2, 1] : 'easeInOut',
+                delay: isMicActive ? 0 : 0.1,
+              }}
+              style={{
+                pointerEvents: isMicActive ? 'none' : 'auto',
               }}
             >
               <SourceButtonGroup
@@ -365,20 +487,25 @@ const NewChatBar = ({
           )}
         </AnimatePresence>
 
-        <div className="flex items-center justify-end">
+        <div className="flex flex-shrink-0 items-center justify-center">
           <SendButtonGroup
             isCreatingChatroom={false}
             handleSend={handleSend}
             query={userQuery}
             fileList={fileList}
-            isExpanded={isMessageBarFocused}
+            isExpanded={isMessageBarFocused && !hasSelectedText}
             disableMessageBar={disableMessageBar ?? false}
             id={id}
             refetch={refetch}
+            isMicActive={isMicActive}
+            mediaRecorder={mediaRecorder}
+            setIsMicActive={setIsMicActive}
+            setMediaRecorder={setMediaRecorder}
             chatroomData={chatroomData}
             handleSetUserMessageFromMic={(message) => {
               setUserMessageFromMicFn(message);
             }}
+            hideIcons={hasSelectedText}
           />
         </div>
       </div>

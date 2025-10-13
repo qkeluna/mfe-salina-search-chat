@@ -26,12 +26,13 @@ import { mainLang } from '@/lib/lang/mainLang';
 import { ILayout } from '@/lib/typings/ILayout';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
+import { motion } from 'framer-motion';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 import { useLocation } from 'react-router-dom';
 
@@ -45,6 +46,8 @@ const MainpageLayout = ({ className, children }: ILayout) => {
     pathname === '/chats/chat' || pathname === '/chats/document/chat';
   const isLearn = pathname.includes('/learn');
   const isInVideoChat = pathname.includes('/transcriptions/chat');
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
 
   const { removeUser, removeSalinaToken } = useAuthStore();
   const {
@@ -65,6 +68,20 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const minutes = 30;
   const milliseconds = minutes * 60 * 1000;
 
+  // Handle header visibility when sidebar state changes
+  useEffect(() => {
+    if (isSidebarOpen) {
+      setIsHeaderVisible(true);
+    }
+  }, [isSidebarOpen]);
+
+  // Handle initial load to prevent animation on mount
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsInitialLoad(false);
+    }, 100); // Small delay to ensure store is hydrated
+    return () => clearTimeout(timer);
+  }, []);
   const handleOnLogout = () => {
     removeUser();
     removeSalinaToken();
@@ -113,16 +130,23 @@ const MainpageLayout = ({ className, children }: ILayout) => {
           )} */}
 
           <div className={cn('flex h-screen items-start justify-start')}>
-            <div
+            <motion.div
               className={cn(
-                'hidden h-full cursor-pointer select-none flex-col items-center bg-nav-main pb-6 min-[850px]:flex',
+                'hidden h-full cursor-pointer select-none flex-col bg-nav-main pb-6 min-[850px]:flex',
                 theme !== 'light' && 'border-stroke-card/50',
               )}
+              animate={{
+                width: isSidebarOpen ? 200 : 48,
+              }}
+              transition={{
+                duration: isInitialLoad ? 0 : 0.3,
+                ease: [0.4, 0, 0.2, 1],
+              }}
             >
               <div
                 className={cn(
-                  'mb-1 mt-3 flex items-center gap-3',
-                  isSidebarOpen && 'w-[200px] pl-[.9rem]',
+                  'mb-1 mt-3 flex items-center justify-start gap-3 pl-[.9rem]',
+                  isSidebarOpen && 'w-[200px]',
                 )}
               >
                 <Button
@@ -134,21 +158,43 @@ const MainpageLayout = ({ className, children }: ILayout) => {
                   }
                 />
 
-                {isSidebarOpen && (
-                  <div className="flex flex-shrink-0 items-center gap-2">
-                    <a href={MAIN_ROUTES.HOME} className="flex-shrink-0">
-                      <Icon.SalinaLogoWithName className="h-[1.5rem] flex-shrink-0" />
-                    </a>
-
-                    <p className="text-xxs text-text-paragraph opacity-50">
-                      {CONFIG.APP_VERSION.replace('-alpha', '')}
-                    </p>
-                  </div>
-                )}
+                <motion.div
+                  className={cn(
+                    'flex flex-shrink-0 items-center gap-2',
+                    !isHeaderVisible && 'hidden',
+                  )}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={
+                    isSidebarOpen
+                      ? { opacity: 1, x: 0 }
+                      : { opacity: 0, x: -20 }
+                  }
+                  transition={{
+                    delay: 0,
+                    duration: isSidebarOpen ? 0.3 : 0.2,
+                    ease: isSidebarOpen ? 'easeOut' : 'easeInOut',
+                  }}
+                  onAnimationComplete={() => {
+                    if (!isSidebarOpen) {
+                      setIsHeaderVisible(false);
+                    }
+                  }}
+                >
+                  <a
+                    href={MAIN_ROUTES.HOME}
+                    className="flex-shrink-0"
+                    aria-label="Salina Logo"
+                  >
+                    <Icon.SalinaLogoWithName className="h-[1.5rem] flex-shrink-0" />
+                  </a>
+                  <p className="text-xxs text-text-paragraph opacity-50">
+                    {CONFIG.APP_VERSION.replace('-alpha', '')}
+                  </p>
+                </motion.div>
               </div>
 
               <Sidebar isSidebarOpen={isSidebarOpen} />
-            </div>
+            </motion.div>
 
             <div className="flex w-full flex-col">
               {/* Contents */}
@@ -159,7 +205,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
             </div>
           </div>
           <AlertDialog open={isInactiveModalOpen}>
-            <AlertDialogContent>
+            <AlertDialogContent className="border-none shadow-inputFocused">
               <AlertDialogHeader>
                 <AlertDialogDescription
                   className={cn(
@@ -174,7 +220,7 @@ const MainpageLayout = ({ className, children }: ILayout) => {
               <AlertDialogFooter>
                 <Button
                   id="logout-button-main"
-                  className="text-text-paragraph"
+                  className="border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
                   variant="outline"
                   onClick={handleOnLogout}
                 >

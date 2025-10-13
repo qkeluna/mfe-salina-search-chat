@@ -81,7 +81,10 @@ const CreateProjectModal = () => {
         toast({
           variant: 'destructive',
           title: toastLang.error,
-          description: error.response?.data.message || errorLang.tryAgain,
+          description:
+            error.response?.data.message ||
+            error.response?.data.server_response ||
+            errorLang.tryAgain,
           duration: 3000,
         });
       },
@@ -143,7 +146,7 @@ const CreateProjectModal = () => {
         resetState();
       }}
     >
-      <DialogContent className="w-[60rem] max-w-[40rem] border-stroke-card p-6">
+      <DialogContent className="w-[60rem] max-w-[40rem] border-none p-6">
         <DialogHeader>
           <DialogTitle className="text-2xl font-semibold text-text-paragraph">
             {handleDisplayText().title}
@@ -165,7 +168,7 @@ const CreateProjectModal = () => {
               value={projectName}
               onChange={handleNameChange}
               disabled={isCreatingProject}
-              className="bg-input-and-foreground-main text-text-paragraph focus:border-stroke-card focus-visible:border focus-visible:ring-0"
+              className="bg-message-bar-main text-text-paragraph focus:shadow-inputFieldFocused focus-visible:ring-0"
               aria-required="true"
             />
           </div>
@@ -183,7 +186,7 @@ const CreateProjectModal = () => {
               value={projectDescription}
               onChange={handleDescriptionChange}
               disabled={isCreatingProject}
-              className="scrollbar min-h-[100px] resize-none bg-input-and-foreground-main text-text-paragraph focus:border-stroke-card focus-visible:border focus-visible:ring-0"
+              className="scrollbar min-h-[100px] resize-none border-none bg-message-bar-main text-text-paragraph focus:shadow-inputFieldFocused focus-visible:ring-0"
             />
           </div>
         </div>
@@ -195,11 +198,12 @@ const CreateProjectModal = () => {
             onClick={() => {
               resetState();
             }}
-            className="border-stroke-main bg-input-and-foreground-main hover:bg-hover-main"
+            className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
           >
             Cancel
           </Button>
           <Button
+            variant="default"
             type="submit"
             onClick={() => {
               if (selectedProject) {
@@ -216,7 +220,7 @@ const CreateProjectModal = () => {
               (projectName.trim() === selectedProject?.name.trim() &&
                 projectDescription.trim() === selectedProject?.description)
             }
-            className="bg-[#E53535] text-white hover:bg-[#E53535]/90 disabled:bg-[#E53535]/50"
+            className="text-white hover:text-white"
           >
             {handleDisplayText().buttonText}
           </Button>

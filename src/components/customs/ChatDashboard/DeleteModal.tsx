@@ -220,7 +220,10 @@ const DeleteModal = () => {
             {renderText().title}
           </AlertDialogTitle>
           <AlertDialogDescription
-            className={cn('', theme !== 'light' && 'text-text-paragraph')}
+            className={cn(
+              'text-text-paragraph',
+              theme !== 'light' && 'text-text-paragraph',
+            )}
           >
             {renderText().description}
           </AlertDialogDescription>
@@ -234,6 +237,7 @@ const DeleteModal = () => {
               isUpdateFolderLoading ||
               isDeleteProjectLoading
             }
+            className="border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
             onClick={() => {
               if (folder?.isOpenModal) {
                 setFolder({
@@ -294,6 +298,7 @@ const DeleteModal = () => {
                 handleDeleteProject();
               }
             }}
+            className="border-none"
           >
             Continue
           </Button>

@@ -25,6 +25,8 @@ export const videoFiles = [
   ...twitchFile,
 ];
 
+export const worknoteFiles = ['worknote'];
+
 export const getFileTypeIcon = (type: string) => {
   if (!videoFiles.includes(type)) return <Icon.File2 className="w-full" />;
 

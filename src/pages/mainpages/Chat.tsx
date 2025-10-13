@@ -20,8 +20,11 @@ import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import ScrollToElement from '@/components/customs/ScrollToBottom/ScrollToElement';
 import ActivitySidebar from '@/components/customs/Sidebar/ActivitySidebar/ActivitySidebar';
 import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/ActivityTrackerItem';
+import SourcesSidebar from '@/components/customs/Sidebar/ActivitySidebar/SourcesSidebar';
 import FileSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
 import NotesSidebar from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
+import ViewWorknoteListSidebar from '@/components/customs/Sidebar/Worknote/ViewWorknoteListSidebar';
+import WorkNoteSidebar from '@/components/customs/Sidebar/Worknote/WorkNoteSidebar';
 import { Button } from '@/components/ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -80,6 +83,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
+import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -156,6 +160,7 @@ const Chat = () => {
     setSelectedPlatform,
     setActivePdfID,
     setShowAgentSidebar,
+    setShowWorkNoteSidebar,
     setHasFiles,
     setShowActivitySidebar,
     setShowFilesSidebar,
@@ -175,6 +180,7 @@ const Chat = () => {
     'setSelectedPlatform',
     'setActivePdfID',
     'setShowAgentSidebar',
+    'setShowWorkNoteSidebar',
     'setHasFiles',
     'setShowActivitySidebar',
     'setShowFilesSidebar',
@@ -206,6 +212,8 @@ const Chat = () => {
     setActivityHeader,
     setActivityProgress,
     setUpdatingChatId,
+    hasUserClosedWorknoteSidebar,
+    setHasUserClosedWorknoteSidebar,
   } = useChatStore([
     'setChat',
     'chat',
@@ -226,6 +234,8 @@ const Chat = () => {
     'setActivityHeader',
     'setActivityProgress',
     'setUpdatingChatId',
+    'hasUserClosedWorknoteSidebar',
+    'setHasUserClosedWorknoteSidebar',
   ]);
 
   const { setShowPip, setResetPlayerState } = videoPlayerStore([
@@ -302,6 +312,9 @@ const Chat = () => {
     // ...activitySidebarSampleData,
   ]);
 
+  // track timeline auto scroll state
+  // const [isUserAtBottom, setIsUserAtBottom] = useState(true);
+
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
@@ -327,7 +340,11 @@ const Chat = () => {
   // Track currently visible message pair for minimap highlighting
   const [currentlyVisibleMessageIndex, setCurrentlyVisibleMessageIndex] =
     useState<number | null>(null);
+  // Track if user has explicitly closed the WorknoteSidebar
+  // Removed local state - now using chatStore
 
+  const worknoteIdFromParams = searchParams.get('worknoteId');
+  const { selectWorknote } = useWorknoteUI();
   // Fetch chat room data
   const {
     data: chatRoomData,
@@ -380,6 +397,7 @@ const Chat = () => {
           return {
             id: item._id,
             message: item.content,
+            worknote_id: item.worknote_id,
             type: item.role,
             sources:
               item.sources && item.sources.length > 0 ? item.sources : [],
@@ -452,8 +470,8 @@ const Chat = () => {
         });
         queryClient.invalidateQueries(['chatrooms']);
         chatRoomRefetch();
-      } catch (error) {
-        console.error(error);
+      } catch {
+        // Handle error silently
       }
       return;
     }
@@ -477,8 +495,8 @@ const Chat = () => {
       });
       queryClient.invalidateQueries(['chatrooms']);
       chatRoomRefetch();
-    } catch (error) {
-      console.error(error);
+    } catch {
+      // Handle error silently
     }
   };
 
@@ -491,6 +509,10 @@ const Chat = () => {
           setActivePdfID({ file: res.data[0], page: 1 });
           setShowPdfViewer(true);
 
+          if (isInChat) {
+            setShowWorkNoteSidebar(true);
+          }
+
           if (!isInDocumentView) {
             setActiveIcon(['pdf']);
             setShowActivitySidebar(false);
@@ -501,8 +523,8 @@ const Chat = () => {
 
           setShowAgentSidebar(false);
         },
-        onError: (error) => {
-          console.error(error);
+        onError: () => {
+          // Handle error silently
         },
       },
     );
@@ -533,6 +555,50 @@ const Chat = () => {
     return BEBOT.LLM.NORMAL_CHAT;
   };
 
+  // 🚀 NEW: Simple document block detection for worknote_id extraction
+  const detectDocumentBlocks = (message: string) => {
+    const documentBlockRegex = /```document\s*([\s\S]*?)(?:```|$)/g;
+    const worknoteIdRegex = /worknote_id[=:]"?([^"\s}]+)"?/;
+
+    let documentFound = false;
+    let primaryWorknoteId: string | null = null;
+
+    let match;
+    // eslint-disable-next-line no-cond-assign
+    while ((match = documentBlockRegex.exec(message)) !== null) {
+      documentFound = true;
+      const documentContent = match[1];
+
+      // Check if this document block has a worknote_id
+      const worknoteIdMatch = documentContent.match(worknoteIdRegex);
+      const worknoteId = worknoteIdMatch?.[1];
+
+      if (worknoteId && !primaryWorknoteId) {
+        primaryWorknoteId = worknoteId;
+      }
+    }
+
+    return { worknoteId: primaryWorknoteId, documentFound };
+  };
+
+  // ✅ Extract all unique worknote IDs from chat history
+  const extractWorknoteIds = (): string[] => {
+    if (!getChatHistoryData || getChatHistoryData.length === 0) {
+      return [];
+    }
+
+    // Extract all unique worknote_ids from chat history
+    const worknoteIds = getChatHistoryData
+      .map((item: IChat) => item.worknote_id)
+      .filter((id: string | undefined): id is string => !!id) // Remove undefined values
+      .filter(
+        (id: string, index: number, array: string[]) =>
+          array.indexOf(id) === index,
+      ); // Remove duplicates
+
+    return worknoteIds;
+  };
+
   /**
    * Handles the query for the chatroom by sending a request to the LLM service.
    * Initializes the necessary states and prepares the data to be sent.
@@ -554,6 +620,8 @@ const Chat = () => {
     is_suggest_reply = false,
     endpoint,
     access_token,
+    keepSidebarOpen = false,
+    worknote_id,
   }: HandleQueryType) => {
     if (isRequestPending) {
       return;
@@ -568,11 +636,16 @@ const Chat = () => {
     setRefetch(false);
     setTimelineData([]);
     setIsDoneFetching(false);
-    setShowFilesSidebar(false);
-    setShowAgentSidebar(false);
-    setShowPdfViewer(false);
-    setShowNotes(false);
-    setActiveIcon(['chat']);
+
+    // Only close sidebars if keepSidebarOpen is false
+    if (!keepSidebarOpen) {
+      setShowFilesSidebar(false);
+      setShowAgentSidebar(false);
+      setShowWorkNoteSidebar(false);
+      setShowPdfViewer(false);
+      setShowNotes(false);
+      setActiveIcon(['chat']);
+    }
 
     const xhr = new XMLHttpRequest();
 
@@ -688,6 +761,11 @@ const Chat = () => {
 
     if (platform || selectedPlatform) {
       formData.append('platform', platform || selectedPlatform);
+    }
+
+    // ✅ Include specific worknote_id for editing existing worknote
+    if (worknote_id) {
+      formData.append('worknote_id', worknote_id);
     }
 
     xhr.open('POST', currentEndpoint);
@@ -811,6 +889,59 @@ const Chat = () => {
         xhr.responseText.includes('"data": [') ||
         xhr.responseText.includes('image_url')
       ) {
+        // ✅ Check if this is a streaming response (contains multiple JSON chunks)
+        const isStreamingResponse = xhr.responseText.includes('{"content":');
+
+        if (!isStreamingResponse) {
+          // ✅ Parse JSON response to check for errors (only for non-streaming responses)
+          try {
+            const responseData = JSON.parse(xhr.responseText);
+
+            // ✅ Check if response indicates an error
+            if (responseData.success === false || responseData.error) {
+              setErrorMsg(
+                responseData.message ||
+                  responseData.error ||
+                  'Failed to process request',
+              );
+              setIsBotTyping(false);
+              setChatStoreBotTyping(false);
+              setFileList([]);
+              setTimelineData([]);
+
+              toast({
+                variant: 'destructive',
+                title: toastLang.error,
+                description:
+                  responseData.message ||
+                  responseData.error ||
+                  'Failed to process request',
+              });
+
+              const removeFile = messages.splice(-2);
+              setMessages(removeFile);
+              return;
+            }
+          } catch (parseError) {
+            setErrorMsg('Invalid response format');
+            setIsBotTyping(false);
+            setChatStoreBotTyping(false);
+            setFileList([]);
+            setTimelineData([]);
+
+            toast({
+              variant: 'destructive',
+              title: toastLang.error,
+              description: 'Invalid response format from server',
+            });
+
+            const removeFile = messages.splice(-2);
+            setMessages(removeFile);
+            return;
+          }
+        }
+
+        // Continue with existing success logic
         queryClient.invalidateQueries(['chat_history']);
         queryClient.invalidateQueries(['infinite_projects']);
         setIsDoneGeneratingActivity(true);
@@ -1145,7 +1276,7 @@ const Chat = () => {
             handleQuery={handleQuery}
             setMessages={setMessages}
             isLoadingFeedback={isLoadingFeedback}
-            botResponse={botResponse}
+            botResponse={index === messagePairs.length - 1 ? botResponse : ''}
             initialFootnotes={initialFootnotes}
             chatRef={chatRef}
             messagePair={messagePairs}
@@ -1165,6 +1296,12 @@ const Chat = () => {
 
   // Intersection observer for tracking visible message pairs
   const messagePairObserver = useRef<IntersectionObserver | null>(null);
+
+  useEffect(() => {
+    if (worknoteIdFromParams && isInChat) {
+      selectWorknote(worknoteIdFromParams);
+    }
+  }, [worknoteIdFromParams, isInChat, selectWorknote]);
 
   // Initialize intersection observer for message pairs. For manual scrolling
   useEffect(() => {
@@ -1192,6 +1329,126 @@ const Chat = () => {
       }
     };
   }, []);
+
+  // Handle auto-send functionality for explain text feature
+  useEffect(() => {
+    const autoSend = searchParams.get('autoSend');
+    if (autoSend === 'true' && query && query.trim() !== '') {
+      // Auto-trigger the send functionality
+      const timeoutId = setTimeout(() => {
+        // First, add the user message to the messages array (like NewChatBar does)
+        if (messages && messages.length === 1 && messages[0].id === '0') {
+          setMessages([
+            {
+              id: '0',
+              message: query,
+              type: 'user',
+              feedback: null,
+            },
+          ]);
+        } else {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: prev.length.toString(),
+              message: query,
+              type: 'user',
+              feedback: null,
+            },
+          ]);
+        }
+
+        // Then call handleQuery (like NewChatBar does)
+        handleQuery({
+          file_id: fileID || '',
+          chat_room_id: rid || currentRoomId || '',
+          isGenerateImage: false,
+          is_suggest_reply: false,
+          message: query,
+          platform: 'bebot',
+        });
+
+        // Remove the autoSend parameter to prevent re-sending
+        setSearchParams(
+          (prev) => {
+            prev.delete('autoSend');
+            return prev;
+          },
+          { replace: true },
+        );
+      }, 500); // Small delay to ensure everything is loaded
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [
+    searchParams,
+    query,
+    handleQuery,
+    fileID,
+    rid,
+    currentRoomId,
+    setSearchParams,
+    messages,
+    setMessages,
+  ]);
+
+  // Handle custom event for auto-send without navigation
+  useEffect(() => {
+    const handleAutoSendEvent = (event: CustomEvent) => {
+      const {
+        query: eventQuery,
+        fileId,
+        rid: eventRid,
+        keepSidebarOpen,
+      } = event.detail;
+
+      if (eventQuery && eventQuery.trim() !== '') {
+        // First, add the user message to the messages array
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: prev.length.toString(),
+            message: eventQuery,
+            type: 'user',
+            feedback: null,
+          },
+        ]);
+
+        // Then call handleQuery directly with keepSidebarOpen flag
+        handleQuery({
+          file_id: fileId || '',
+          chat_room_id: eventRid || currentRoomId || '',
+          isGenerateImage: false,
+          is_suggest_reply: false,
+          message: eventQuery,
+          platform: 'bebot',
+          keepSidebarOpen: keepSidebarOpen || false,
+        });
+
+        // Clean up the URL parameter
+        setSearchParams(
+          (prev) => {
+            prev.delete('autoSend');
+            return prev;
+          },
+          { replace: true },
+        );
+      }
+    };
+
+    // Add event listener for custom autoSend event
+    window.addEventListener(
+      'triggerAutoSend',
+      handleAutoSendEvent as EventListener,
+    );
+
+    return () => {
+      window.removeEventListener(
+        'triggerAutoSend',
+        handleAutoSendEvent as EventListener,
+      );
+    };
+  }, [handleQuery, currentRoomId, setSearchParams, setMessages]);
 
   useEffect(() => {
     setFromShareChat(false);
@@ -1526,6 +1783,22 @@ const Chat = () => {
           return prev;
         }
 
+        // if (!isDuplicate(prev[prev.length - 1], newEntry)) {
+        //   const newTimelineData = [...prev, newEntry];
+
+        //   // trigger immediate scroll after timeline update only if user is at bottom
+        //   setTimeout(() => {
+        //     if (isUserAtBottom && chatRef.current) {
+        //       chatRef.current.scrollTo({
+        //         top: chatRef.current.scrollHeight,
+        //         behavior: 'smooth',
+        //       });
+        //     }
+        //   }, 100);
+
+        //   return newTimelineData;
+        // }
+
         if (!isDuplicate(prev[prev.length - 1], newEntry)) {
           return [...prev, newEntry];
         }
@@ -1547,6 +1820,48 @@ const Chat = () => {
       socket.off('footnotes');
     };
   }, []);
+
+  // auto-scroll to bottom when timeline data updates
+  // only if user is at bottom
+  // useEffect(() => {
+  //   if (timelineData.length > 0 && isUserAtBottom && chatRef.current) {
+  //     setTimeout(() => {
+  //       if (chatRef.current && isUserAtBottom) {
+  //         chatRef.current.scrollTo({
+  //           top: chatRef.current.scrollHeight,
+  //           behavior: 'smooth',
+  //         });
+  //       }
+  //     }, 150);
+  //   }
+  // }, [timelineData.length, isUserAtBottom]);
+
+  // // Reset user position tracking when timeline data is cleared (new query starts)
+  // useEffect(() => {
+  //   if (timelineData.length === 0) {
+  //     setIsUserAtBottom(true);
+  //   }
+  // }, [timelineData.length]);
+
+  // // additional effect to handle timeline content updates
+  // // not just length changes
+  // useEffect(() => {
+  //   if (
+  //     timelineData.length > 0 &&
+  //     isUserAtBottom &&
+  //     chatRef.current &&
+  //     activeIcon.includes('activity-tracker')
+  //   ) {
+  //     setTimeout(() => {
+  //       if (chatRef.current && isUserAtBottom) {
+  //         chatRef.current.scrollTo({
+  //           top: chatRef.current.scrollHeight,
+  //           behavior: 'smooth',
+  //         });
+  //       }
+  //     }, 200);
+  //   }
+  // }, [timelineData, isUserAtBottom, activeIcon]);
 
   // Fetches video data and updates the application state when audioVideoLinks are available.
   useEffect(() => {
@@ -1645,18 +1960,62 @@ const Chat = () => {
       (botResponse !== '' && !isVideoAttaching) ||
       (botResponse !== '' && isVideoAttaching)
     ) {
+      // 🚀 NEW: Detect document blocks and extract worknote ID
+      const { worknoteId, documentFound } = detectDocumentBlocks(botResponse);
+
+      // Reset hasUserClosedWorknoteSidebar when new document blocks are detected
+      if (documentFound) {
+        setHasUserClosedWorknoteSidebar(false);
+      }
+
+      // ✅ Invalidate worknote queries when worknote is edited via chat
+      if (worknoteId) {
+        // Always invalidate to mark cache as stale
+        queryClient.invalidateQueries(['worknote', worknoteId]);
+        queryClient.invalidateQueries(['infinite_worknotes']);
+
+        // Don't refetch during typing - let the streaming effect handle it
+        // Refetch only after bot finishes to update the final content
+        if (!isBotTyping) {
+          queryClient.refetchQueries({
+            queryKey: ['worknote', worknoteId],
+            exact: true,
+          });
+        }
+      }
+
       setMessages((prev) =>
         prev.map((item, index) =>
           index === prev.length - 1
             ? {
                 ...item,
-                message: botResponse,
+                message: botResponse, // Keep original message for BotChat to process
+                // Set worknote_id if document was found
+                worknote_id: documentFound
+                  ? worknoteId || undefined
+                  : item.worknote_id,
               }
             : item,
         ),
       );
     }
-  }, [botResponse, isVideoAttaching]);
+  }, [botResponse, isVideoAttaching, isBotTyping, queryClient]);
+
+  // ✅ NEW: Refetch worknote when bot finishes typing to ensure real-time updates
+  useEffect(() => {
+    if (!isBotTyping && messages.length > 0) {
+      const lastMessage = messages[messages.length - 1];
+
+      // Check if last message has a worknote_id (edited via chat)
+      if (lastMessage?.worknote_id && lastMessage.type === 'assistant') {
+        // Force refetch to get the latest saved worknote from backend
+        queryClient.refetchQueries({
+          queryKey: ['worknote', lastMessage.worknote_id],
+          exact: true,
+        });
+      }
+    }
+  }, [isBotTyping, messages, queryClient]);
 
   // Handles file upload completion and reset state
   useEffect(() => {
@@ -1839,6 +2198,36 @@ const Chat = () => {
     }
   }, [getChatHistoryData.length]);
 
+  // Reset sidebar closure state when new streaming starts or user opens sidebar
+  useEffect(() => {
+    const currentContent =
+      isBotTyping && botResponse
+        ? botResponse
+        : messages[messages.length - 1]?.message || '';
+    const hasDocumentBlocks = /```document\s*([\s\S]*?)(?:```|$)/g.test(
+      currentContent,
+    );
+
+    if (isBotTyping && hasDocumentBlocks) {
+      setHasUserClosedWorknoteSidebar(false); // Reset closure state when new streaming starts
+    }
+  }, [isBotTyping, botResponse, messages]);
+
+  // Reset closure state when user explicitly opens the sidebar
+  useEffect(() => {
+    if (activeIcon.includes('worknote')) {
+      setHasUserClosedWorknoteSidebar(false); // Reset closure state when user opens sidebar
+    }
+  }, [activeIcon]);
+
+  // Close WorknoteSidebar when other icons are clicked (worknote icon removed)
+  useEffect(() => {
+    if (!activeIcon.includes('worknote') && activeIcon.length > 0) {
+      // User clicked another icon, so close the WorknoteSidebar
+      setHasUserClosedWorknoteSidebar(true);
+    }
+  }, [activeIcon]);
+
   // Track user scroll
   useEffect(() => {
     const chatContainer = chatRef.current;
@@ -1848,6 +2237,10 @@ const Chat = () => {
       const { scrollTop, scrollHeight, clientHeight } = chatContainer;
 
       setHasUserScrolled(true);
+
+      // check if user is at the bottom (within 50px tolerance)
+      // const isNearBottom = scrollTop + clientHeight >= scrollHeight - 50;
+      // setIsUserAtBottom(isNearBottom);
 
       // Show scroll to top if scrolled more than 100px from top
       setShowScrollToTop(scrollTop > 100);
@@ -2145,6 +2538,7 @@ const Chat = () => {
                   >
                     {!chatroomIsLoading ? (
                       <ChatMinimap
+                        chatHistory={getChatHistoryData}
                         messagesCount={messagePairs.length}
                         currentlyVisibleIndex={currentlyVisibleMessageIndex}
                         setCurrentlyVisibleMessageIndex={
@@ -2322,8 +2716,14 @@ const Chat = () => {
                       <div ref={bottomRef} />
                     </div>
 
-                    <div className="absolute bottom-0 left-[50%] z-[5] translate-x-[-50%] pb-0">
-                      <div className="rounded-2xl bg-background-main p-1">
+                    <div
+                      className={cn(
+                        'absolute bottom-0 z-[5] px-4 pb-0',
+                        // leave room for sidebars
+                        'left-[var(--sidebar-left-width,0px)] right-[var(--sidebar-right-width,0px)]',
+                      )}
+                    >
+                      <div className="mx-auto w-full max-w-[706px] rounded-2xl bg-background-main p-1">
                         <NewChatBar
                           id={
                             getChatHistoryData && getChatHistoryData.length > 0
@@ -2335,6 +2735,7 @@ const Chat = () => {
                           refetch={chatHistoryRefresh}
                           refetchChatroom={chatRoomRefetch}
                           messages={messages}
+                          extractWorknoteIds={extractWorknoteIds}
                           disableMessageBar={
                             (chatRoomData &&
                               chatRoomData.data.length !== 0 &&
@@ -2397,7 +2798,82 @@ const Chat = () => {
             </ResizablePanel>
           )}
 
+          {activeIcon.includes('sources') && !isInDocumentView && (
+            <SourcesSidebar />
+          )}
+
           {/* {isInChat && <AgentSidebar width="392px" />} */}
+
+          {/* ✅ NEW: WorknoteSidebar with ResizablePanel - opens when document blocks detected */}
+          {(() => {
+            // Check if current content has document blocks (only check final message, not during typing)
+            const currentContent = messages[messages.length - 1]?.message || '';
+            const hasDocumentBlocks = /```document\s*([\s\S]*?)(?:```|$)/g.test(
+              currentContent,
+            );
+
+            // Show sidebar if:
+            // 1. We're in the chat page, AND
+            // 2. Either:
+            //    a) There are document blocks AND bot finished typing AND user hasn't closed it, OR
+            //    b) User explicitly opened it (worknote icon is active)
+            // 3. BUT NOT if another sidebar icon is active (notes, files, pdf, pip)
+            const otherSidebarActive =
+              activeIcon.includes('notes') ||
+              activeIcon.includes('files') ||
+              activeIcon.includes('pdf') ||
+              activeIcon.includes('pip');
+
+            return (
+              isInChat &&
+              !otherSidebarActive &&
+              ((hasDocumentBlocks &&
+                !isBotTyping &&
+                !hasUserClosedWorknoteSidebar) ||
+                activeIcon.includes('worknote'))
+            );
+          })() && (
+            <>
+              <ResizableHandle id="resizable-handle-worknote" withHandle />
+              <ResizablePanel
+                defaultSize={60}
+                minSize={30}
+                maxSize={60}
+                order={3}
+              >
+                <WorkNoteSidebar
+                  message={messages[messages.length - 1]?.message || ''}
+                  botResponse={botResponse}
+                  isBotTyping={isBotTyping}
+                  chatId={currentRoomId} // Pass chat_id instead of relying on worknote_id
+                  onClose={() => setHasUserClosedWorknoteSidebar(true)} // Handle user closing sidebar
+                />
+              </ResizablePanel>
+            </>
+          )}
+
+          {activeIcon.includes('viewworknote') && (
+            <motion.div
+              className={cn(
+                'relative right-auto h-full w-[500px]',
+                (isPortrait || !isDesktopView) && 'absolute right-0 z-10',
+                isPortrait && 'w-[80%]',
+              )}
+              initial={{ opacity: 0, x: '100%' }}
+              animate={{ opacity: 1, x: '0%' }}
+              exit={{ opacity: 0, x: '100%' }}
+              transition={{
+                duration: 0.5,
+                type: 'spring',
+                ease: 'easeOut',
+                delay: 0,
+              }}
+            >
+              <div className="h-full">
+                <ViewWorknoteListSidebar chatHistory={getChatHistoryData} />
+              </div>
+            </motion.div>
+          )}
 
           {activeIcon.includes('notes') && !isInDocumentView && (
             <AnimatePresence mode="popLayout">

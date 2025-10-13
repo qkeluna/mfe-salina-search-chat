@@ -1,0 +1,210 @@
+/* WorknoteSharedStyles.css - Shared styling for worknote components (.worknote-shared) */
+
+/* General worknote shared styles */
+.worknote-shared,
+.worknote-shared * {
+  background: transparent !important;
+  padding: 0 !important;
+  line-height: 26px !important;
+  font-size: 16px !important; /* Default for all text */
+}
+
+.worknote-shared {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: inherit;
+}
+
+/* Header font sizes for worknote shared - EXACTLY matching BlockNote */
+.worknote-shared h1 {
+  font-size: 32px !important;
+  margin-top: 8px !important;
+  line-height: 40px !important;
+  font-weight: 700;
+  margin-bottom: 16px !important;
+  color: inherit;
+}
+
+.worknote-shared h2 {
+  font-size: 20px !important;
+  margin-top: 18px !important;
+  font-weight: 650; /* Match BlockNote exactly */
+  margin-bottom: 10px !important;
+  line-height: 1.3 !important;
+  color: inherit;
+}
+
+.worknote-shared h3 {
+  font-size: 18px !important;
+  margin-top: 12px !important;
+  font-weight: 600; /* Match BlockNote exactly */
+  margin-bottom: 10px !important;
+  line-height: 1.3 !important;
+  color: inherit;
+}
+
+.worknote-shared h4 {
+  margin-top: 10px !important;
+  font-size: 16px !important;
+  font-weight: 600; /* Match BlockNote exactly */
+  margin-bottom: 8px !important;
+  line-height: 1.3 !important;
+  color: inherit;
+}
+
+.worknote-shared h5,
+.worknote-shared h6 {
+  margin-top: 10px !important;
+  font-size: 14px !important;
+  font-weight: 600; /* Match BlockNote exactly */
+  margin-bottom: 8px !important;
+  line-height: 1.3 !important;
+  color: inherit;
+}
+
+.worknote-shared p {
+  font-size: 16px !important;
+  line-height: 26px !important;
+  margin-bottom: 13px !important;
+  /* Remove explicit font-weight to match BlockNote behavior */
+  color: inherit;
+}
+
+/* List styling for worknote shared */
+.worknote-shared ul,
+.worknote-shared ol {
+  margin-bottom: 12px !important;
+  padding-left: 24px !important;
+  list-style: inherit !important;
+}
+
+.worknote-shared ul {
+  list-style-type: disc !important;
+}
+
+.worknote-shared ol {
+  list-style-type: decimal !important;
+}
+
+.worknote-shared li {
+  font-size: 16px !important;
+  line-height: 26px !important;
+  margin-bottom: 6px !important;
+  color: inherit !important;
+  display: list-item !important;
+  list-style: inherit !important;
+  /* Fix bullet size and positioning */
+  list-style-position: outside !important;
+  text-indent: 0 !important;
+  padding-left: 0 !important;
+}
+
+/* Make bullets smaller and fix positioning */
+.worknote-shared ul li::marker {
+  font-size: 12px !important;
+  color: inherit !important;
+}
+
+.worknote-shared ol li::marker {
+  font-size: 12px !important;
+  color: inherit !important;
+}
+
+/* Blockquote styling for worknote shared */
+.worknote-shared blockquote {
+  border-left: 4px solid #e5e7eb;
+  padding-left: 16px !important;
+  margin: 16px 0 !important;
+  font-style: italic;
+  color: inherit;
+}
+
+/* Code styling for worknote shared */
+.worknote-shared code {
+  background-color: rgba(0, 0, 0, 0.05);
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 14px !important;
+}
+
+.dark .worknote-shared code {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Pre code block styling for worknote shared */
+.worknote-shared pre {
+  background-color: rgba(0, 0, 0, 0.05);
+  padding: 12px !important;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 12px 0 !important;
+}
+
+.dark .worknote-shared pre {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.worknote-shared pre code {
+  background: none;
+  padding: 0;
+  font-size: 14px !important;
+}
+
+/* Table styling for worknote shared */
+.worknote-shared table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 !important;
+}
+
+.worknote-shared th,
+.worknote-shared td {
+  border: 1px solid #e5e7eb;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 16px !important;
+}
+
+.dark .worknote-shared th,
+.dark .worknote-shared td {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.worknote-shared th {
+  background-color: rgba(0, 0, 0, 0.02);
+  font-weight: 600;
+}
+
+.dark .worknote-shared th {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Horizontal rule styling for worknote shared */
+.worknote-shared hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 24px 0 !important;
+}
+
+.dark .worknote-shared hr {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Text formatting for worknote shared */
+.worknote-shared strong {
+  font-weight: 600;
+}
+
+.worknote-shared em {
+  font-style: italic;
+}
+
+/* Link styling for worknote shared */
+.worknote-shared a {
+  color: #3b82f6;
+  text-decoration: underline;
+}
+
+.dark .worknote-shared a {
+  color: #60a5fa;
+}

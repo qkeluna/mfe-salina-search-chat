@@ -79,7 +79,7 @@ const ProjectInstructionsModal = () => {
         Set project instructions
       </Heading>
 
-      <p className="text-xs text-text-paragraph">
+      <p className="text-sm text-text-paragraph">
         {projectLang.INSTRUCTION.DESCRIPTION}
       </p>
 
@@ -97,6 +97,7 @@ const ProjectInstructionsModal = () => {
           id="cancel-edit-button"
           variant="outline"
           size="sm"
+          className="border-none bg-card-button text-sm font-medium hover:bg-hover-collection-card hover:text-text-paragraph"
           disabled={isUpdateProjectLoading}
           onClick={() => closeModal()}
         >
@@ -106,6 +107,7 @@ const ProjectInstructionsModal = () => {
           id="save-edit-button"
           variant="default"
           size="sm"
+          className="text-sm font-medium"
           onClick={handleUpdateInstructions}
           disabled={isUpdateProjectLoading}
           loading={isUpdateProjectLoading}

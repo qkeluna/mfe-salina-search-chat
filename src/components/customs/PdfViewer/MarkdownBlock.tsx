@@ -5,6 +5,7 @@ import { toast } from '@/components/ui/use-toast';
 import { extractServerErrorMessage } from '@/lib/helpers/stringHelpers';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
+import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import '@/styles/CustomBlockNoteStyle.css';
 import {
@@ -51,6 +52,8 @@ const MarkdownBlock = ({
 
   const [isEditing, setIsEditing] = useState(false);
   const [, setEditInfo] = useState(paragraph);
+  const [originalEditorMarkdown, setOriginalEditorMarkdown] =
+    useState<string>('');
 
   const clickedAddButton = useRef(false);
   const clickedDragHandleButton = useRef(false);
@@ -76,12 +79,14 @@ const MarkdownBlock = ({
   const handleSubmit = async (markdown: string) => {
     setIsEditing(false);
 
-    const [row, col] = getIndices(paragraphID);
-    const markdownSegment = paragraphArray.current.get(row)![col];
-
-    if (markdownSegment.trim() === markdown.trim()) {
+    if (originalEditorMarkdown.trim() === markdown.trim()) {
       return;
     }
+
+    const [row, col] = getIndices(paragraphID);
+    const markdownSegment = paragraphArray.current.get(row)![col];
+    // console.log('markdownSegment', markdownSegment);
+    // console.log('markdown', markdown);
 
     if (markdownSegment) {
       const chunkEditText = markdown
@@ -187,6 +192,8 @@ const MarkdownBlock = ({
 
     async function loadInitialHTML() {
       setIsLoading(true);
+      setOriginalEditorMarkdown('');
+
       try {
         const raw = paragraph.replace('-----', '').trim();
 
@@ -268,6 +275,21 @@ const MarkdownBlock = ({
     activePdfTab,
   ]);
 
+  // store the original markdown of the editor
+  useEffect(() => {
+    if (isEditorReady && !originalEditorMarkdown) {
+      const parseEditor = async () => {
+        try {
+          const markdown = await editor.blocksToMarkdownLossy(editor.document);
+          setOriginalEditorMarkdown(markdown);
+        } catch (error) {
+          console.warn('Failed to parse editor:', error);
+        }
+      };
+      parseEditor();
+    }
+  }, [isEditorReady, originalEditorMarkdown, editor]);
+
   // handle saving of markdown block when clicking outside of the editor
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -317,6 +339,10 @@ const MarkdownBlock = ({
             sideMenu={false}
             onFocus={handleEditorFocus}
             onBlur={handleEditorBlur}
+            className={cn(
+              'h-full w-full selection:bg-[#B4D7FE]',
+              theme !== 'light' && 'selection:text-[#333333]',
+            )}
           />
           {isRefetching && isLoading ? (
             <div className="flex w-full items-center justify-start">

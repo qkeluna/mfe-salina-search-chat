@@ -1,33 +1,33 @@
 import {
+  ChapterGetResponseSchema,
+  ChapterPostResponseSchema,
+  CommonServerResponseSchema,
+  CreateProcessIdRequestPayload,
+  DocumentGetResponseSchema,
+  GenerateSummaryRequestSchema,
   StreamUrlRequest,
   StreamUrlResponseSchema,
+  SyncTranscriptionRequestSchema,
   TranscribeExportRequestSchema,
   TranscribeGetRequestSchema,
   TranscribeGetResponseSchema,
   TranscribeSchema,
-  TranscriptTimestamps,
-  sharePayload,
-  transcribeWords,
   TranscribeSchemaResponseSchema,
-  UpdateTimestampSchema,
-  TranslatedTranscriptResponseSchema,
-  UrlMedaDataSchemaResponse,
-  UrlMetadataSchema,
-  CreateProcessIdRequestPayload,
+  TranscribeTimestampIdiom,
   TranscribeTimestampIdiomResponseSchema,
   TranscribeTimestampSentence,
-  TranscribeTimestampIdiom,
-  CommonServerResponseSchema,
+  TranscribeWordTimestamp,
+  TranscriptTimestamps,
+  TranslatedTranscriptResponseSchema,
   UpdateSegmentSchema,
-  ChapterGetResponseSchema,
-  ChapterPostResponseSchema,
-  GenerateSummaryRequestSchema,
-  SyncTranscriptionRequestSchema,
-  DocumentGetResponseSchema,
   UpdateSentenceRequestSchema,
   UpdateSentenceResponseSchema,
-  TranscribeWordTimestamp,
+  UpdateTimestampSchema,
+  UrlMedaDataSchemaResponse,
+  UrlMetadataSchema,
   abortUploadRequestPayload,
+  sharePayload,
+  transcribeWords,
 } from '@/schema/salina';
 // import { IWordSegments } from '@/zustand/stores/videoStore';
 import { z } from 'zod';
@@ -87,6 +87,8 @@ export type HandleQueryType = {
   endpoint?: string;
   access_token?: string;
   project_id?: string;
+  keepSidebarOpen?: boolean;
+  worknote_id?: string; // ✅ Specific worknote ID to edit
 };
 
 export type ICreateProcessIdRequestPayload = z.infer<

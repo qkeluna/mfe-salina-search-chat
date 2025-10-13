@@ -6,38 +6,38 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable @typescript-eslint/naming-convention */
 import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/use-toast';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
+import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
 import { markDownElements } from '@/hooks/useMarkDown';
+import { getImageUrl } from '@/lib/helpers/getFqdn';
+import { errorLang } from '@/lib/lang/errorLang';
+import { toastLang } from '@/lib/lang/toastLang';
 import { getFileTypeIcon, videoFiles } from '@/lib/static/myFiles/fileType';
 import { IFiles } from '@/lib/typings/IFile';
 import { cn, getDateDistanceV1 } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
+import useMyFilesStore from '@/zustand/stores/myFilesStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
+import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { motion } from 'framer-motion';
 import { Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Img } from 'react-image';
 import ReactMarkdown from 'react-markdown';
 import { useMutation } from 'react-query';
-import remarkGfm from 'remark-gfm';
-import { Button } from '@/components/ui';
-import { toast } from '@/components/ui/use-toast';
-import { useUploadVideo } from '@/dataServices/salina/new-workflow/uploadVideo';
-import { getImageUrl } from '@/lib/helpers/getFqdn';
-import { errorLang } from '@/lib/lang/errorLang';
-import { toastLang } from '@/lib/lang/toastLang';
-import { useTheme } from '@/providers/ThemeProvider';
-import { useWebSocket } from '@/providers/WebsocketProvider';
-import { useAuthStore } from '@/zustand/stores/authStore';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import useMyFilesStore from '@/zustand/stores/myFilesStore';
-import { transcribeStore } from '@/zustand/stores/transcribeStore';
-import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { useParams } from 'react-router-dom';
+import remarkGfm from 'remark-gfm';
 import DropdownSort from '../DropdownSort/DropdownSort';
-import AudioVisualizer from '../PIP/AudioVisualizer';
+import AudioVisualizer3DIcon from '../PIP/AudioVisualizer3DIcon';
 import FileMenus from './FileMenus';
 import FileProgress from './FileProgress';
 import MoveToFolderModal from './MoveToFolderModal';
@@ -104,6 +104,7 @@ const SingleFile = (props: Props) => {
     foldered_by_user,
     is_default,
     status,
+    worknote_id,
   } = props;
 
   // const { pathname } = useLocation();
@@ -278,6 +279,12 @@ const SingleFile = (props: Props) => {
     return '';
   };
 
+  const getDisplayFileType = () => {
+    if (worknote_id) return 'WORKNOTE';
+    if (videoFiles.includes(file_type!)) return file_type;
+    return 'PDF';
+  };
+
   const isFileInChatroom = multipleFileId?.includes(_id);
 
   const fileState = () => {
@@ -289,7 +296,7 @@ const SingleFile = (props: Props) => {
       }
 
       return (
-        <div className="flex h-[10rem] items-center justify-center bg-card-main px-5">
+        <div className="flex h-[10rem] items-center justify-center bg-card-main px-5 text-text-paragraph">
           <FileProgress
             fileType={file_type!}
             displayCurrentStatus={displayCurrentStatus}
@@ -305,7 +312,7 @@ const SingleFile = (props: Props) => {
     if (file_type?.toLowerCase() === 'audio') {
       return (
         <div className="flex h-[10rem] items-center justify-center bg-background-main">
-          <AudioVisualizer isIconOnly />
+          <AudioVisualizer3DIcon className="size-44" />
         </div>
       );
     }
@@ -416,7 +423,7 @@ const SingleFile = (props: Props) => {
                 />
               }
               sortChildren={<FileMenus {...props} />}
-              buttonClassName="border-none shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-transparent p-0"
+              buttonClassName="border-none shadow-none focus-visible:ring-[#71717A]/0 bg-transparent hover:bg-transparent p-0"
             />
           </div>
         </div>
@@ -425,8 +432,10 @@ const SingleFile = (props: Props) => {
       {!isListLayout && (
         <motion.div
           className={cn(
-            'stom-shadow isolate cursor-pointer overflow-hidden rounded-md border border-stroke-card bg-card-main shadow-sm transition duration-500 hover:shadow-xl',
-            isSelectedToAddFiles && addMyFilesModalOpen && 'border-primary-500',
+            'stom-shadow isolate cursor-pointer overflow-hidden rounded-md bg-card-main shadow-sm transition duration-500 hover:shadow-xl',
+            isSelectedToAddFiles &&
+              addMyFilesModalOpen &&
+              'border border-primary-500',
             addMyFilesModalOpen &&
               isFileInChatroom &&
               'cursor-not-allowed opacity-30 hover:shadow-none',
@@ -464,10 +473,10 @@ const SingleFile = (props: Props) => {
 
           <div
             className={cn(
-              'relative z-10 border-t-2 border-stroke-card bg-background-main p-3 pt-1 text-text-paragraph hover:bg-hover-card',
+              'relative z-10 border-t-2 border-stroke-card bg-card-main p-3 pt-1 text-text-paragraph hover:bg-hover-collection-card',
               isSelectedToAddFiles &&
                 addMyFilesModalOpen &&
-                `${theme === 'light' ? 'bg-[#FFF6F5]' : 'bg-hover-main'}`,
+                `${theme === 'light' ? 'bg-hover-collection-card' : 'bg-hover-collection-card'}`,
             )}
           >
             <div className="my-1 flex w-full items-center gap-[.5rem] bg-red-500/0">
@@ -491,7 +500,7 @@ const SingleFile = (props: Props) => {
                     'flex-1 truncate bg-red-500/0 text-[.9rem] font-medium capitalize',
                   )}
                 >
-                  {!videoFiles.includes(file_type!) ? 'PDF' : file_type}
+                  {getDisplayFileType()}
                 </p>
               </div>
 
@@ -617,7 +626,7 @@ const SingleFile = (props: Props) => {
                         }
                         sortChildren={<FileMenus {...props} />}
                         variant="ghost"
-                        buttonClassName="border-none shadow-none focus-visible:ring-slate-950/0 bg-transparent p-1 rounded-full h-fit hover:bg-hover-main hover:text-text-paragraph"
+                        buttonClassName="border-none shadow-none focus-visible:ring-[#71717A]/0 bg-transparent p-1 rounded-full h-fit hover:bg-hover-main hover:text-text-paragraph"
                       />
                     )}
                   </div>

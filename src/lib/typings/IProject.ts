@@ -87,8 +87,10 @@ export interface IUpdateProjectRequestPayload {
 
 export interface IUpdateProjectFilesRequestPayload {
   id: string;
-  add_files?: string[];
-  remove_files?: string[];
+  file_ids?: string[];
+  action: 'add' | 'remove';
+  // add_files?: string[];
+  // remove_files?: string[];
 }
 
 export interface IUpdateProjectNotesRequestPayload {

@@ -223,9 +223,8 @@ const MessagePair = ({
                   <BotChat
                     userChat={userMessages[userMessages.length - 1].message}
                     id={assistantMessage.id}
-                    assistantIndex={assistantIndex}
+                    worknoteId={assistantMessage.worknote_id}
                     message={(assistantMessage.message || '').replace(/~/g, '')}
-                    suggestedReplies={assistantMessage.suggestion}
                     handleQuery={handleQuery}
                     setMessages={setMessages}
                     handleDeleteChat={handleDeleteChat}
@@ -247,9 +246,7 @@ const MessagePair = ({
                     files={assistantMessage.file || []}
                     isSummary={assistantMessage.isSummary}
                     sourceContent={assistantMessage.sources}
-                    isLoadingFeedback={
-                      isLoadingFeedback || isFetchingChatHistory
-                    }
+                    isLoadingFeedback={isLoadingFeedback}
                     isLastMessage={
                       isLastMessage &&
                       assistantIndex === assistantMessages.length - 1

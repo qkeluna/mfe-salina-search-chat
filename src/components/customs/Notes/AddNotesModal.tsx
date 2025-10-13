@@ -13,9 +13,8 @@ import { toastLang } from '@/lib/lang/toastLang';
 import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
-import { motion } from 'framer-motion';
 import { ArrowUpWideNarrow } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+// import { useRef } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useParams, useSearchParams } from 'react-router-dom';
 import DropdownSort from '../DropdownSort/DropdownSort';
@@ -25,12 +24,12 @@ import AllNotes from './AllNotes';
 import NoteSortComponent from './NoteSortComponent';
 
 const AddNotesModal = () => {
-  const tabs = [
-    { id: 'notes', label: 'My Notes' },
-    // { id: 'upload', label: 'Upload' },
-  ];
+  // const tabs = [
+  //   { id: 'notes', label: 'My Notes' },
+  //   // { id: 'upload', label: 'Upload' },
+  // ];
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const activeSort = searchParams.get('sort');
   const folderId = searchParams.get('fid');
   const searchQuery = searchParams.get('query');
@@ -40,10 +39,10 @@ const AddNotesModal = () => {
 
   const queryClient = useQueryClient();
 
-  const [activeTab, setActiveTab] = useState('notes');
-  const [tabWidths, setTabWidths] = useState<number[]>([]);
+  // const [activeTab, setActiveTab] = useState('notes');
+  // const [tabWidths, setTabWidths] = useState<number[]>([]);
 
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const { selectedProject, setRefetchSingleProject, setOpenNotesModal } =
     useProjectStore([
@@ -120,82 +119,83 @@ const AddNotesModal = () => {
     );
   };
 
-  const getTabIndex = () => tabs.findIndex((tab) => tab.id === activeTab);
-
-  useEffect(() => {
-    // get the width of each tab
-    const widths = tabRefs.current.map((tab) => tab?.offsetWidth || 0);
-    setTabWidths(widths);
-  }, [tabs]);
-
   return (
-    <div className="max-h-[85vh] w-full pt-4">
-      <div className="sticky top-0 z-50 space-y-6 bg-background-main text-text-paragraph">
+    <div className="max-h-[85vh] w-full">
+      <div className="sticky top-0 z-50 mt-[-24px] space-y-6 rounded bg-header-card pb-3 pt-3 text-text-paragraph">
         {/* Heading */}
         <div className="flex gap-6 px-8">
           <h1 className="text-start text-[24px] font-semibold">
             Select a note
           </h1>
-          <Searchbar />
-          <br />
-        </div>
-
-        {/* Tabs */}
-        <div className="relative border-b border-stroke-card px-8">
-          <div className="flex gap-8 pt-2">
-            {tabs.map((tab, index) => (
-              <button
-                key={tab.id}
-                ref={(el) => {
-                  tabRefs.current[index] = el;
-                }}
-                className={`cursor-pointer px-2 pb-2 text-sm ${
-                  activeTab === tab.id ? 'text-primary-500' : ''
-                }`}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {tabWidths.length > 0 && (
-            <motion.div
-              className="absolute bottom-0 left-4 mx-4 h-0.5 bg-primary-500"
-              initial={{ width: tabWidths[getTabIndex()], x: 0 }}
-              animate={{
-                width: tabWidths[getTabIndex()],
-                x: tabWidths
-                  .slice(0, getTabIndex())
-                  .reduce((a, b) => a + b + 32, 0), // Add gap-8 (32px) to the calculation
-              }}
-              transition={{ duration: 0.3 }}
+          <Searchbar className="bg-header-search" />
+          <div className="flex">
+            <DropdownSort
+              buttonClassName="w-fit border-stroke-card shadow-none focus-visible:ring-[#71717A]/0 bg-header-button hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
+              buttonChildClass="justify-start"
+              iconClassName="w-6 h-6"
+              icon={<ArrowUpWideNarrow className="size-5 text-icon-main" />}
+              sortChildren={<NoteSortComponent />}
+              name={
+                getActiveSortName({
+                  menuItems: notesLang.sort,
+                  paramsValue: activeSort!,
+                }).label || 'Sort'
+              }
+              disabled={!hasNotes || isLoading}
             />
-          )}
-        </div>
-
-        <div className="flex gap-4 px-8">
-          <DropdownSort
-            buttonClassName="w-fit border-stroke-card shadow-none focus-visible:ring-slate-950/0 bg-transparent hover:bg-hover-main text-text-paragraph hover:text-text-paragraph"
-            buttonChildClass="justify-start"
-            iconClassName="w-6 h-6"
-            icon={<ArrowUpWideNarrow className="size-5 text-icon-main" />}
-            sortChildren={<NoteSortComponent />}
-            name={
-              getActiveSortName({
-                menuItems: notesLang.sort,
-                paramsValue: activeSort!,
-              }).label || 'Sort'
-            }
-            disabled={!hasNotes || isLoading}
-          />
+          </div>
+          {/* Close Button */}
+          <div className="ml-auto mr-[-20px]">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="flex h-8 w-8 items-center justify-center p-0 hover:bg-transparent hover:text-text-paragraph"
+              onClick={() => {
+                setOpenNotesModal(false);
+                setSearchParams(
+                  (prevParams) => {
+                    prevParams.delete('fid');
+                    return prevParams;
+                  },
+                  { replace: true },
+                );
+              }}
+            >
+              <Icon.Close className="h-4 w-4" />
+            </Button>
+          </div>
+          <br />
         </div>
       </div>
 
       {/* Folders */}
       <div className="scrollbar mt-4 h-[55vh] overflow-scroll overflow-x-hidden px-8">
-        {folder && folder.hasFolders && (
+        {folder && folder.hasFolders && !folderId && (
           <p className="mb-4 font-medium text-text-paragraph">Folders</p>
+        )}
+
+        {folderId && (
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              icon={<Icon.Back className="size-4" />}
+              id="notes-modal-back-button"
+              className="-ml-[14px] text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+              size="sm"
+              onClick={() => {
+                setSearchParams(
+                  (prevParams) => {
+                    prevParams.delete('fid');
+                    return prevParams;
+                  },
+                  { replace: true },
+                );
+              }}
+            />
+            <p className="max-w-[20rem] cursor-default truncate text-lg font-semibold text-text-paragraph">
+              {folder.folderName}
+            </p>
+          </div>
         )}
 
         {!folderId && <AllFolders folderType="notes" isModal />}
@@ -207,7 +207,7 @@ const AddNotesModal = () => {
       </div>
 
       {selectedNotesForProject.length > 0 && (
-        <div className="fixed bottom-0 flex w-full justify-between border-t border-stroke-card bg-background-main px-8 py-4 text-text-paragraph">
+        <div className="fixed bottom-[-1px] z-[999] flex w-full justify-between bg-header-card px-8 py-4 text-text-paragraph">
           <div className="flex items-center gap-2 font-semibold">
             <button onClick={() => setSelectedNotesForProject([])}>
               <Icon.Close className="size-4" />
@@ -221,7 +221,7 @@ const AddNotesModal = () => {
             <Button
               size="sm"
               variant="outline"
-              className="border-stroke-card bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+              className="border-none bg-card-button text-sm text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
               onClick={() => setSelectedNotesForProject([])}
             >
               Cancel
@@ -229,6 +229,7 @@ const AddNotesModal = () => {
             <Button
               size="sm"
               disabled={isUpdateProjectLoading}
+              className="text-sm"
               onClick={() => {
                 handleInsertFilesInProject();
               }}

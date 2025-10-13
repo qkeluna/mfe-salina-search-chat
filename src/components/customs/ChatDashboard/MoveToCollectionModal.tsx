@@ -12,7 +12,7 @@ import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import _ from 'lodash';
-import { CheckCircle2Icon, Clock } from 'lucide-react';
+import { CheckCircle2Icon, Clock, SearchIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -124,8 +124,15 @@ const MoveToCollectionModal = ({
       <div className="scrollbar flex h-full flex-col gap-3 overflow-y-auto px-1 pb-2 pr-3 pt-1">
         <Input
           id="search-input-movecollection"
+          icon={
+            <SearchIcon
+              size={18}
+              className="aspect-square text-placeholder-main"
+            />
+          }
+          searchTextOffset="pl-[2.3rem]"
           onChange={debounceHandler}
-          className="w-full px-4 py-[6px] text-sm"
+          className="w-full bg-message-bar-main px-4 py-[6px] text-sm focus:shadow-inputFieldFocused"
           placeholder="Search"
         />
 
@@ -142,7 +149,7 @@ const MoveToCollectionModal = ({
                 <CardHoverWrapper
                   key={`chatroom-inside-collection-modal-key-${item._id}`}
                   className={cn(
-                    'flex cursor-pointer items-center justify-between gap-2 rounded-md border border-solid border-stroke-card p-4 hover:bg-hover-main',
+                    'flex cursor-pointer items-center justify-between gap-2 rounded-md bg-card-main p-4 hover:bg-hover-collection-card' /* HOVER COLOR HERE */,
                     currentFolderId === item._id &&
                       'pointer-events-none bg-hover-dropdown',
                     selectedFolderId === item._id &&
@@ -196,6 +203,7 @@ const MoveToCollectionModal = ({
           id="cancel-move-button"
           variant="outline"
           size="sm"
+          className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
           onClick={() => {
             setSelectedFolderId('');
             closeModal();
@@ -233,7 +241,7 @@ const MoveToCollectionModal = ({
           loading={updateFolderLoading}
           disabled={!selectedFolderId || updateFolderLoading}
         >
-          Save
+          Create Project
         </Button>
       </div>
     </div>

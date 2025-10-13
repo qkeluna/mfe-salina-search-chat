@@ -78,7 +78,7 @@ const TranscriptChat = () => {
   const [refetch, setRefetch] = useState(false);
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [createChatroomLoading, setCreateChatroomLoading] = useState(false);
-
+  const [isDeletingChat, setIsDeletingChat] = useState(false);
   const [botResponse, setBotResponse] = useState('');
   const [initialFootnotes, setInitialFootnotes] = useState<any[]>([]);
 
@@ -128,7 +128,6 @@ const TranscriptChat = () => {
     isVideoAttaching,
     setIsVideoAttaching,
     setIsBotTyping: setChatStoreBotTyping,
-    setIsLoading,
     defaultQuery,
     setDefaultQuery,
     setIsUploadingFile,
@@ -139,7 +138,6 @@ const TranscriptChat = () => {
     'setIsUploadingFile',
     'isVideoAttaching',
     'setIsBotTyping',
-    'setIsLoading',
     'defaultQuery',
     'setDefaultQuery',
     'setIsDoneFetching',
@@ -241,34 +239,54 @@ const TranscriptChat = () => {
   }, [chatHistory]);
 
   const chatData = useMemo(() => {
-    return (
-      getChatHistoryData &&
-      getChatHistoryData.length > 0 &&
+    if (!getChatHistoryData || getChatHistoryData.length === 0) {
+      return [];
+    }
+
+    // collect all user message ids
+    const userMessageIds = new Set(
       getChatHistoryData
-        .map((item: IChat) => {
-          return {
-            id: item._id,
-            message: item.content,
-            type: item.role,
-            sources:
-              item.sources && item.sources.length > 0 ? item.sources : [],
-            suggestion: item.suggested_replies,
-            file: item.files && item.files.length > 0 ? item.files : undefined,
-            file_id: item.file_id,
-            isContextCleared: item.is_context_cleared,
-            feedback: item.feedback,
-            isAgentSelected: item.is_agent_selected,
-            agentName: item.agent_name,
-            imageUrl: item.image_url,
-            imageErrorMsg: item.error_message,
-            scrapedLinks: item.scraped_links,
-            createdDate: item.date_created,
-            platform: item.platform,
-            isSummary: item.is_summary,
-          };
-        })
-        .reverse()
+        .filter((item: IChat) => item.role === 'user')
+        .map((item: IChat) => item._id),
     );
+
+    // filter and map messages excluding assistant messages with invalid query_id
+    return getChatHistoryData
+      .filter((item: IChat) => {
+        if (item.role === 'user') {
+          return true;
+        }
+
+        // only include if query_id matches an existing user message id
+        if (item.role === 'assistant') {
+          return item.query_id && userMessageIds.has(item.query_id);
+        }
+
+        return false;
+      })
+      .map((item: IChat) => {
+        return {
+          id: item._id,
+          message: item.content,
+          type: item.role,
+          sources: item.sources && item.sources.length > 0 ? item.sources : [],
+          suggestion: item.suggested_replies,
+          file: item.files && item.files.length > 0 ? item.files : undefined,
+          file_id: item.file_id,
+          isContextCleared: item.is_context_cleared,
+          feedback: item.feedback,
+          isAgentSelected: item.is_agent_selected,
+          agentName: item.agent_name,
+          imageUrl: item.image_url,
+          imageErrorMsg: item.error_message,
+          scrapedLinks: item.scraped_links,
+          createdDate: item.date_created,
+          platform: item.platform,
+          isSummary: item.is_summary,
+          query_id: item.role === 'assistant' ? item.query_id : '',
+        };
+      })
+      .reverse();
   }, [getChatHistoryData]);
 
   const [messages, setMessages] = useState<MessageType[]>(
@@ -626,12 +644,12 @@ const TranscriptChat = () => {
   };
 
   const handleDeleteChat = (payload: IDeleteChatRequestPayload) => {
-    setIsLoading(true);
+    setIsDeletingChat(true);
     deleteChatMutation(payload, {
       onSuccess: () => {
         queryClient.invalidateQueries(['chat_history']);
         chatHistoryRefresh().then(() => {
-          setIsLoading(false);
+          setIsDeletingChat(false);
         });
       },
       onError: (error: any) => {
@@ -640,6 +658,7 @@ const TranscriptChat = () => {
           title: toastLang.error,
           description: error.response?.data.message || errorLang.tryAgain,
         });
+        setIsDeletingChat(false);
       },
     });
   };
@@ -1219,6 +1238,7 @@ const TranscriptChat = () => {
                                 isLoadingFeedback={
                                   isLoadingFeedback || isFetchingChatHistory
                                 }
+                                isDeleting={isDeletingChat}
                               />
                             )}
                           </>
@@ -1234,7 +1254,7 @@ const TranscriptChat = () => {
                               id={message.id}
                               message={message.message.replace(/~/g, '')}
                               key={message.id}
-                              suggestedReplies={message.suggestion}
+                              // suggestedReplies={message.suggestion}
                               handleQuery={handleQuery}
                               setMessages={setMessages}
                               handleDeleteChat={handleDeleteChat}
@@ -1264,13 +1284,16 @@ const TranscriptChat = () => {
                               sourceContent={message.sources}
                               isHideAction
                               isLastMessage={index === messages.length - 1}
-                              botResponse={botResponse}
+                              botResponse={
+                                index === messages.length - 1 ? botResponse : ''
+                              }
                               initialFootnotes={initialFootnotes}
                               isChatHistoryLoading={isLoading}
                               isFetchingChatHistory={isFetchingChatHistory}
                               isLoadingFeedback={
                                 isLoadingFeedback || isFetchingChatHistory
                               }
+                              isDeleting={isDeletingChat}
                             />
                           </div>
                         )}

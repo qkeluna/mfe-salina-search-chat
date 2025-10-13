@@ -3,6 +3,7 @@ import Icon from '@/assets/icons/Icon';
 import { Progress } from '@/components/ui/progress';
 import { truncatedFileName } from '@/lib/helpers/stringHelpers';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useEffect, useRef, useState } from 'react';
 
@@ -13,6 +14,8 @@ type Props = {
 };
 
 const ActivityCardProgress = ({ status, progress, duration }: Props) => {
+  const { theme } = useTheme();
+
   const { activityHeaderTitle, activityProgress, activityDuration } =
     useChatStore([
       'activityHeaderTitle',
@@ -45,8 +48,13 @@ const ActivityCardProgress = ({ status, progress, duration }: Props) => {
     : `${Number(duration ?? activityDuration ?? 0).toFixed(2)}s`;
 
   return (
-    <div className="flex w-full flex-col gap-2 pl-4 pr-2">
-      <p className="truncate text-sm font-semibold text-text-paragraph">
+    <div className="flex w-full flex-col gap-2 pr-2">
+      <p
+        className={cn(
+          'truncate text-sm font-normal text-[#484848]',
+          theme !== 'light' && 'text-[#71717A]',
+        )}
+      >
         {truncatedFileName({
           value:
             status ||
@@ -57,6 +65,7 @@ const ActivityCardProgress = ({ status, progress, duration }: Props) => {
       </p>
 
       <Progress
+        className="bg-[#E9E6E6]"
         value={progress || activityProgress}
         indicatorColor="bg-icon-main"
       />

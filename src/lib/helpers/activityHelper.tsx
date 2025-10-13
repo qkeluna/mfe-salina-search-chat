@@ -41,10 +41,10 @@ export const getActivityIcon = (
   if (containsKeywords(activity, processDoneKeywords)) {
     return (
       <CheckCircledIcon
-        className="-ml-[5px]"
+        className="-ml-[3px]"
         color="#32D291"
-        height={26}
-        width={26}
+        height={18}
+        width={18}
       />
     );
   }

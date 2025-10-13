@@ -9,7 +9,7 @@ type Props = {
 
 const FileTypeSort = ({ location, itemNumber }: Props) => {
   return (
-    <DropdownMenuContent className="w-auto">
+    <DropdownMenuContent className="w-auto border-none bg-popup-menu p-2 shadow-inputFieldFocused">
       {location === 'files-sidebar' && (
         <SidebarFIlesSortItem itemNumber={itemNumber!} />
       )}

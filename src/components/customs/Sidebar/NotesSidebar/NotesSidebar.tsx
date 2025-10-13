@@ -158,15 +158,19 @@ const TranscriptNotes = () => {
       ) : (
         <div className="h-full">
           <div className="mb-4 w-full space-y-3">
-            <Flex className="items-center justify-between px-3">
+            <Flex className="items-center justify-between px-6">
               <h3 className="text-xl font-semibold">Notes</h3>
-              <p
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<FiX size={24} />}
                 onClick={() => {
                   setShowNotes(false);
                   setActiveIcon([]);
                   setSearchParams(
                     (prevParams) => {
                       prevParams.delete('sort');
+                      prevParams.delete('query');
                       return prevParams;
                     },
                     { replace: true },
@@ -177,13 +181,11 @@ const TranscriptNotes = () => {
                     setShowPdfViewer(false);
                   }
                 }}
-                className="m-0 mr-2 cursor-pointer p-0"
-              >
-                <FiX size={24} />
-              </p>
+                className="flex size-8 items-center justify-center p-0 hover:bg-hover-main hover:text-text-paragraph"
+              />
             </Flex>
 
-            <div className="flex w-full items-center justify-between gap-2 px-3">
+            <div className="flex w-full items-center justify-between gap-2 px-6">
               <div className="w-full">
                 <Searchbar className="w-full" />
               </div>
@@ -216,7 +218,7 @@ const TranscriptNotes = () => {
               </div>
             </div>
           </div>
-          <div className="scrollbar h-[calc(100vh-130px)] border-t border-stroke-card px-6 pb-2 pt-6">
+          <div className="scrollbar h-[calc(100vh-130px)] border-t border-stroke-card px-6 pb-2 pl-4 pt-6">
             <AllNotes />
           </div>
         </div>

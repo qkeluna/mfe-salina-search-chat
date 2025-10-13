@@ -15,10 +15,13 @@ import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
 import { useMemo } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
+import AudioWaveform from '../AudioWaveform/AudioWaveform';
 import ModelSelection from '../Chat/ModelSelection';
 import MicButton from '../Mic/MicButton';
 import { TooltipWrapper } from '../Wrappers';
@@ -32,8 +35,13 @@ interface Props {
   isExpanded: boolean;
   disableMessageBar: boolean;
   refetch: () => void;
+  isMicActive: boolean;
+  mediaRecorder: MediaRecorder | null;
+  setIsMicActive: (isMicActive: boolean) => void;
+  setMediaRecorder: (mediaRecorder: MediaRecorder | null) => void;
   chatroomData?: any;
   handleSetUserMessageFromMic?: (message: string) => void;
+  hideIcons?: boolean;
 }
 
 const SendButtonGroup = ({
@@ -45,8 +53,13 @@ const SendButtonGroup = ({
   isExpanded,
   disableMessageBar,
   refetch,
+  isMicActive,
+  mediaRecorder,
+  setIsMicActive,
+  setMediaRecorder,
   chatroomData,
   handleSetUserMessageFromMic,
+  hideIcons = false,
 }: Props) => {
   // Stores
   const { selectedAgent, setSelectedAgent } = useChatroomStore();
@@ -60,6 +73,7 @@ const SendButtonGroup = ({
 
   const { pathname } = useLocation();
   const isInProjectRoute = pathname.includes(MAIN_ROUTES.PROJECTS.DASHBOARD);
+  const { isAnyWorknoteEditing } = useWorknoteUI();
 
   // Services and Mutations
   const { selectAgent } = chatHistoryService();
@@ -149,16 +163,27 @@ const SendButtonGroup = ({
 
   return (
     <div id="send-button-group-chat" className="flex items-center">
-      {currentProject && isExpanded && (
-        <div className="mr-2 flex items-center gap-2 rounded-lg border-2 border-icon-library bg-icon-project px-3 py-1">
-          <Icon.FolderLibrary className="h-4 w-4 text-icon-library" />
-          <span className="text-sm text-icon-library">
-            {currentProject?.name}
-          </span>
-        </div>
-      )}
+      <AnimatePresence mode="wait">
+        {currentProject && isExpanded && !isMicActive && !hideIcons && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, x: 10 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            exit={{ opacity: 0, scale: 0.95, x: 10 }}
+            transition={{
+              duration: 0.2,
+              ease: [0.4, 0, 0.2, 1],
+            }}
+            className="mr-2 flex items-center gap-2 rounded-lg border-2 border-icon-library bg-icon-project px-3 py-1"
+          >
+            <Icon.FolderLibrary className="h-4 w-4 text-icon-library" />
+            <span className="text-sm text-icon-library">
+              {currentProject?.name}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {selectedAgent && isExpanded && (
+      {selectedAgent && isExpanded && !isMicActive && !hideIcons && (
         <Button
           id="clear-agents-button-chatroom"
           variant="outline"
@@ -172,9 +197,24 @@ const SendButtonGroup = ({
       )}
 
       {/* Chat Model Selection */}
-      {(isExpanded || isInProjectRoute) && <ModelSelection />}
+      <AnimatePresence mode="wait">
+        {(isExpanded || isInProjectRoute) && !isMicActive && !hideIcons && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{
+              duration: 0.25,
+              ease: [0.4, 0, 0.2, 1],
+              delay: isMicActive ? 0 : 0.05,
+            }}
+          >
+            <ModelSelection />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {!isInProjectRoute && (
+      {!isInProjectRoute && !isMicActive && !hideIcons && (
         <TooltipWrapper content="Clear Context" side="top">
           <Button
             data-testid="context-clear-button-chatroom"
@@ -208,43 +248,105 @@ const SendButtonGroup = ({
         </TooltipWrapper>
       )}
 
+      <AnimatePresence mode="wait">
+        {isMicActive && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, width: 0 }}
+            animate={{
+              opacity: 1,
+              scale: 1,
+              width: 'auto',
+            }}
+            exit={{
+              opacity: 0,
+              scale: 0.9,
+              width: 0,
+            }}
+            transition={{
+              duration: 0.3,
+              ease: [0.4, 0, 0.2, 1],
+              width: { duration: 0.25 },
+            }}
+            className="flex justify-center overflow-hidden"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.1, duration: 0.2 }}
+            >
+              <AudioWaveform
+                mediaRecorder={mediaRecorder}
+                isRecording={isMicActive}
+                className="max-w-md flex-1 px-1"
+                width={200}
+                height={36}
+                barWidth={2}
+                gap={2}
+                barColor="#32D291"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Voice Input Button */}
-      <MicButton
-        id="mic-button-chat"
-        height={18}
-        width={18}
-        isDisabled={isCreatingChatroom || disableMessageBar}
-        handleMessageComplete={(message) => {
-          handleSetUserMessageFromMic?.(message);
-        }}
-      />
+      <div className="flex flex-shrink-0 items-center justify-center">
+        <MicButton
+          id="mic-button-chat"
+          height={18}
+          width={18}
+          isDisabled={isCreatingChatroom || disableMessageBar}
+          isMessageBarFocused={isExpanded}
+          voiceTextResponse={(message) => {
+            handleSetUserMessageFromMic?.(message);
+          }}
+          setIsMicActive={setIsMicActive}
+          onMediaRecorderChange={setMediaRecorder}
+        />
+      </div>
 
       {/* Send Button */}
-      <button
-        id="send-button-chat"
-        type="button"
-        className={cn(
-          'ml-2 flex h-8 w-8 items-center justify-center rounded-full bg-accent-main transition-all duration-300 hover:bg-accent-main/80 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
-        )}
-        onClick={handleSend}
-        disabled={
-          (query.trim() === '' && fileList.length === 0) ||
-          fileList.length > 3 ||
-          disableMessageBar ||
-          isCreatingChatroom
-        }
-      >
-        {isCreatingChatroom ? (
-          <AnimatedLoader
-            className="text-white max-md:h-[24px] max-md:w-[24px]"
-            width="16"
-            height="16"
-          />
-        ) : (
-          <Icon.Navigation className="size-4 text-white" />
-        )}
-        <p className="sr-only text-xxs">Send</p>
-      </button>
+      <AnimatePresence mode="wait">
+        <motion.div
+          animate={{
+            opacity: isMicActive ? 0.6 : 1,
+            scale: isMicActive ? 0.95 : 1,
+          }}
+          transition={{
+            duration: 0.25,
+            ease: [0.4, 0, 0.2, 1],
+          }}
+          className={cn(
+            'flex flex-shrink-0 items-center justify-center',
+            isMicActive && 'pointer-events-none',
+          )}
+        >
+          <button
+            id="send-button-chat"
+            type="button"
+            className="ml-2 flex h-8 w-8 items-center justify-center rounded-full bg-accent-main transition-all duration-300 hover:bg-accent-main/80 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-disabled-main disabled:opacity-50"
+            onClick={handleSend}
+            disabled={
+              (query.trim() === '' && fileList.length === 0) ||
+              fileList.length > 3 ||
+              disableMessageBar ||
+              isCreatingChatroom ||
+              isAnyWorknoteEditing
+            }
+          >
+            {isCreatingChatroom ? (
+              <AnimatedLoader
+                className="text-white max-md:h-[24px] max-md:w-[24px]"
+                width="16"
+                height="16"
+              />
+            ) : (
+              <Icon.Navigation className="size-4 text-white" />
+            )}
+            <p className="sr-only text-xxs">Send</p>
+          </button>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 };

@@ -8,7 +8,6 @@ import {
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { videoFiles } from '@/lib/static/myFiles/fileType';
 import { IFiles } from '@/lib/typings/IFile';
-import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
@@ -97,7 +96,7 @@ const FileMenus = (props: IFiles) => {
 
   return (
     <DropdownMenuContent
-      className={cn('w-auto')}
+      className="w-auto p-2"
       onCloseAutoFocus={(e) => e.preventDefault()}
     >
       {!isInMyFiles && (
@@ -240,7 +239,7 @@ const FileMenus = (props: IFiles) => {
               setModalConfig({
                 modalOpen: true,
                 modalChildren: <UpdateFileModal folderIdPath={folderIdPath} />,
-                modalClass: 'w-[40rem] pt-4 px-6 pb-8',
+                modalClass: 'w-[35dvw] !p-0',
               });
             }}
           >

@@ -13,7 +13,6 @@ import {
   IDeleteChatRequestPayload,
 } from '@/lib/typings/IBebotChatHistory';
 import { formatTimeAgoCompact } from '@/lib/utils';
-import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useState } from 'react';
 import { FaCheck } from 'react-icons/fa6';
 import { LuClock } from 'react-icons/lu';
@@ -26,6 +25,7 @@ interface Props {
   refetch?: () => void;
   parentRef: React.RefObject<HTMLDivElement>;
   cardContent: string;
+  isEdit: boolean;
 }
 
 const HistoryChatCardHeader = ({
@@ -34,9 +34,9 @@ const HistoryChatCardHeader = ({
   refetch,
   parentRef,
   cardContent,
+  isEdit,
 }: Props) => {
   const { deleteChat } = chatHistoryService();
-  const { isEditClicked, setIsEditClicked } = useMakeWithAiStore();
 
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
 
@@ -44,7 +44,6 @@ const HistoryChatCardHeader = ({
 
   const onClickEdit = () => {
     onClickEditButton();
-    setIsEditClicked(!isEditClicked);
   };
 
   const handleDeleteChat = (payload: IDeleteChatRequestPayload) => {
@@ -80,21 +79,21 @@ const HistoryChatCardHeader = ({
         </p>
       </Flex>
       <Flex variant="endCentered" className="w-fit">
-        <TooltipWrapper content={isEditClicked ? 'Save' : 'Edit'} side="bottom">
+        <TooltipWrapper content={isEdit ? 'Save' : 'Edit'} side="bottom">
           <Button
             id="edit-button-historychat"
             variant="ghost"
             className="rounded-full px-2.5 py-0"
             onClick={onClickEdit}
             icon={
-              isEditClicked ? (
+              isEdit ? (
                 <FaCheck className="w-4" />
               ) : (
                 <Icon.PencilOutlined className="w-4" />
               )
             }
             disabled={
-              (cardContent === '' && isEditClicked) || cardContent.trim() === ''
+              (cardContent === '' && isEdit) || cardContent.trim() === ''
             }
           />
         </TooltipWrapper>

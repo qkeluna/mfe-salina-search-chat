@@ -258,7 +258,7 @@ export const SortFolder = [
   ...sortByDate,
 ];
 
-export const FILE_TYPES = ['docx', 'pptx', 'pdf', 'xlsx', 'txt'];
+export const FILE_TYPES = ['docx', 'pptx', 'pdf', 'xlsx', 'txt', 'worknote'];
 
 export const supportedFormats = [
   'mp4',
@@ -320,4 +320,4 @@ export const processGeneratingKeywords = [
   'crafting',
 ];
 
-export const SIDEBAR_ICONS = ['activity-tracker', 'files', 'agents', 'notes'];
+export const SIDEBAR_ICONS = ['activity-tracker', 'agents'];

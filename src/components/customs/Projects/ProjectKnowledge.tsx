@@ -115,7 +115,10 @@ const ProjectKnowledge = () => {
                 Add Files
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent
+              align="end"
+              className="border-none bg-popup-menu p-2 shadow-inputFieldFocused"
+            >
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   data-testid="my-files-button-projects"
@@ -187,7 +190,7 @@ const ProjectKnowledge = () => {
             <Button
               id="set-instructions-button-projects"
               variant="outline"
-              className="rounded-lg bg-input-and-foreground-main px-2 py-1 text-sm font-medium text-text-paragraph hover:bg-input-and-foreground-main/60 hover:text-text-paragraph"
+              className="rounded-lg border-none bg-input-and-foreground-main px-2 py-1 text-sm font-medium text-text-paragraph hover:bg-input-and-foreground-main/60 hover:text-text-paragraph"
               onClick={() =>
                 setModalConfig({
                   modalOpen: true,

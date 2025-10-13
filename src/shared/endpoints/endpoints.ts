@@ -358,3 +358,33 @@ export const NEW_WORKFLOW = {
   PUSH_REPROCESS: `${CONFIG.SALINA_API_URL_V1}/transcribe/v2/reprocess_transcription`,
   ABORT_UPLOAD: `${CONFIG.API_URL}/sieve/job/abort`,
 };
+
+export const WORKNOTE = {
+  // GET endpoints
+  GET_USER_WORKNOTES: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes`,
+  GET_USER_WORKNOTE_BY_ID: (id: string) =>
+    `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/${id}`,
+  GET_WORKNOTE_VERSIONS: (id: string) =>
+    `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/${id}/versions`,
+  GET_DOWNLOAD_EXPORTED_WORKNOTE: (id: string, format: string) =>
+    `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/export/${id}/${format}`,
+  GET_DOWNLOAD_EXPORTED_WORKNOTE_GENERIC: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/export`,
+
+  // POST endpoints
+  CREATE_WORKNOTE: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/create`,
+  RESTORE_WORKNOTE_VERSION: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/restore`,
+  RESTORE_WORKNOTE_EDIT_HISTORY: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/restore-edit`,
+  COMPARE_WORKNOTE_VERSION: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/compare`,
+  EXPORT_WORKNOTE: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/export`,
+  ADD_WORKNOTE_TO_FILES: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/tofile`,
+
+  // PUT endpoints
+  UPDATE_WORKNOTE: `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/update`,
+
+  // DELETE endpoints
+  DELETE_WORKNOTE: (id: string) =>
+    `${CONFIG.BEBOT_API_URL_V2}/worknote/worknotes/delete/${id}`,
+
+  // Smart suggestions
+  SMART_SUGGESTIONS: `${CONFIG.BEBOT_LLM_API_URL_V1}/helpers/smart-suggestion`,
+};

@@ -28,8 +28,8 @@ const SearchContent = () => {
         <PopoverClose asChild id={`${item.key}-search-content`}>
           <div
             className={cn(
-              'flex max-w-[145px] cursor-pointer flex-col items-start justify-start gap-2 rounded-md px-4 py-2 hover:bg-hover-source-option',
-              item.disabled && 'cursor-not-allowed bg-home-card/40',
+              'flex max-w-[150px] cursor-pointer flex-col items-start justify-start gap-1 rounded-md px-4 py-2 hover:bg-hover-source-option',
+              item.disabled && 'cursor-not-allowed bg-card-hover/40',
               selectedSearchSource &&
                 selectedSearchSource.key === item.key &&
                 'bg-hover-source-option',
@@ -58,10 +58,13 @@ const SearchContent = () => {
               }
             }}
           >
-            {item.icon}
-            <SubHeading level={5} className="font-semibold">
-              {item.title}
-            </SubHeading>
+            <div className="mb-2 flex flex-col gap-2">
+              {item.icon}
+              <SubHeading level={5} className="font-semibold">
+                {item.title}
+              </SubHeading>
+            </div>
+
             <SubHeading level={6} className="font-normal text-placeholder-dark">
               {item.description}
             </SubHeading>

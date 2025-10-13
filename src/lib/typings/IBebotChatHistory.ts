@@ -70,6 +70,7 @@ export interface MessageType {
   };
   query_id?: string;
   file_id?: string[];
+  worknote_id?: string;
 }
 
 export type IUnifiedQuery = z.infer<typeof unifiedQueryRequestSchema>;
@@ -176,4 +177,11 @@ export interface MinimapMessagePair {
   user: MinimapMessage;
   assistant: MinimapMessage;
   total_count: number;
+}
+
+export interface HoverContentProps {
+  title: string;
+  content: React.ReactNode;
+  websiteName?: string;
+  href?: string;
 }

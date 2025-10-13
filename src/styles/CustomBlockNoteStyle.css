@@ -15,7 +15,7 @@
 }
 
 .bn-container[data-color-scheme='dark'] {
-  --bn-colors-editor-background: #2b2a27 !important;
+  --bn-colors-editor-background: #262626 !important;
   --bn-colors-side-menu: #fbfaf9 !important;
   --bn-colors-hovered-background: #202020 !important;
 }

@@ -64,7 +64,10 @@ const ModelSelection = () => {
         </SelectTrigger>
       </TooltipWrapper>
 
-      <SelectContent id="select-model-content-chat" className="max-h-[250px]">
+      <SelectContent
+        id="select-model-content-chat"
+        className="max-h-[250px] border-none bg-home-field p-2 shadow-inputFieldFocused"
+      >
         <SelectGroup className="group">
           <SelectLabel>
             {selectedModelObject?.name || 'Select Model'}
@@ -89,7 +92,7 @@ export const ModelItem = ({ item }: { item: ChatModel }) => {
 
   return (
     <SelectItem
-      className="cursor-pointer"
+      className="cursor-pointer focus:bg-hover-source-option"
       id={`homeroute-model-${item.name}`}
       value={item.model}
       key={item.model}

@@ -150,6 +150,7 @@ const CreateUpdateFolder = ({ folderType }: Props) => {
       <div className="mt-5 flex justify-end gap-1">
         <Button
           id="cancel-create-button-folder"
+          className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
           variant="outline"
           onClick={() => {
             closeModal();

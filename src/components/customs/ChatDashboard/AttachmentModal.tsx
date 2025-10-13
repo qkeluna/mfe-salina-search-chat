@@ -2,6 +2,7 @@
 import { Input } from '@/components/ui';
 import { IFiles } from '@/lib/typings/IFile';
 import _ from 'lodash';
+import { SearchIcon } from 'lucide-react';
 import { useState } from 'react';
 import SingleAttachment from './SingleAttachment';
 
@@ -36,8 +37,16 @@ const AttachmentModal = ({ attachments }: Props) => {
       <div className="mr-3">
         <Input
           id="attachments-input-attachmentmodal"
+          icon={
+            <SearchIcon
+              size={18}
+              className="aspect-square text-placeholder-main"
+            />
+          }
+          searchTextOffset="pl-[2.3rem]"
           onChange={debounceHandler}
-          placeholder="Search Atttachments"
+          placeholder="Search atttachment"
+          className="bg-message-bar-main focus:shadow-inputFieldFocused"
         />
       </div>
 

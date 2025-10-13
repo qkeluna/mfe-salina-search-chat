@@ -38,7 +38,7 @@ const ProjectCard = ({ project }: { project: IProject }) => {
     <div
       key={project.id}
       className={cn(
-        'group relative cursor-pointer overflow-hidden rounded-md border border-stroke-main bg-card-main p-4 text-text-paragraph shadow-sm transition-all duration-500 hover:bg-single-folder',
+        'group relative cursor-pointer overflow-hidden rounded-md bg-card-main p-4 text-text-paragraph shadow-sm transition-all duration-500 hover:bg-single-folder',
       )}
       onClick={() =>
         navigate(`${MAIN_ROUTES.PROJECTS.DASHBOARD}/${project.id}`)
@@ -65,7 +65,7 @@ const ProjectCard = ({ project }: { project: IProject }) => {
                   </TooltipWrapper>
 
                   <DropdownMenuContent
-                    className="w-auto rounded-md bg-background-main p-1 shadow-sm"
+                    className="w-auto rounded-md bg-popup-menu p-2 shadow-sm"
                     align="start"
                   >
                     <DropdownMenuGroup>

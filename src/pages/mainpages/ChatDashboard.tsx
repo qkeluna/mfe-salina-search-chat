@@ -7,6 +7,7 @@ import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
 import MoveToCollectionModal from '@/components/customs/ChatDashboard/MoveToCollectionModal';
 import SortData from '@/components/customs/DropdownSort/SortData';
 import EmptyDashboard from '@/components/customs/EmptyDashboard/EmptyDashboard';
+import EmptySearch from '@/components/customs/EmptySearch/EmptySearch';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
 import ChatDashboardSkeleton from '@/components/customs/Skeletons/ChatDashboardSkeleton';
 import Heading from '@/components/customs/Typography/Heading';
@@ -14,10 +15,12 @@ import { TooltipWrapper } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
 import { bebotChatroomService } from '@/dataServices/bebot/chatroom';
 import { SortChatroom } from '@/lib/constants';
+import { computeDelay } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import '@/styles/scrollbar.css';
 import { useChatDashboardStore } from '@/zustand/stores/chatDashboardStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
+import { motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
@@ -124,9 +127,13 @@ const ChatDashboard = () => {
       </div>
       <div className="flex w-full items-start justify-between gap-2">
         {isBulkDelete ? (
-          <div className="flex w-full items-center justify-between gap-2 rounded-md bg-hover-dropdown text-text-paragraph">
+          <div className="flex w-full items-center justify-between gap-2 rounded-md bg-collection-card text-text-paragraph">
             <div className="flex w-full items-center gap-2">
-              <TooltipWrapper side="bottom" content="Close">
+              <TooltipWrapper
+                side="bottom"
+                content="Close"
+                parentContentClassname="bg-collection-card"
+              >
                 <Button
                   id="bulk-delete-button-chatdashboard"
                   variant="ghost"
@@ -154,6 +161,7 @@ const ChatDashboard = () => {
                     ? 'Deselect all'
                     : 'Select all'
                 }
+                parentContentClassname="bg-collection-card"
               >
                 <Button
                   variant="ghost"
@@ -181,7 +189,11 @@ const ChatDashboard = () => {
                 </Button>
               </TooltipWrapper>
 
-              <TooltipWrapper side="bottom" content="Move to collection">
+              <TooltipWrapper
+                side="bottom"
+                content="Move to collection"
+                parentContentClassname="bg-collection-card"
+              >
                 <Button
                   id="move-button-chatdashboard"
                   variant="ghost"
@@ -208,7 +220,11 @@ const ChatDashboard = () => {
                 </Button>
               </TooltipWrapper>
 
-              <TooltipWrapper side="bottom" content="Delete">
+              <TooltipWrapper
+                side="bottom"
+                content="Delete"
+                parentContentClassname="bg-collection-card"
+              >
                 <Button
                   id="delete-button-chatdashboard"
                   variant="ghost"
@@ -226,7 +242,7 @@ const ChatDashboard = () => {
             <div className="flex w-full gap-2">
               <Searchbar className="max-[600px]:w-full" />
               <SortData
-                selectTriggerClassName="font-normal min-w-0 bg-input-field text-text-paragraph border-stroke-main"
+                selectTriggerClassName="font-medium min-w-0 bg-card-button text-text-paragraph border-none hover:bg-hover-collection-card"
                 setSort={setSort}
                 sortItems={SortChatroom}
                 currentSort={sort}
@@ -236,7 +252,7 @@ const ChatDashboard = () => {
               <Button
                 id="select-button-chatdashboard"
                 variant="outline"
-                className="border-stroke-main bg-input-field px-3 py-2 text-sm text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+                className="border-none bg-card-button px-3 py-2 text-sm text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
                 childClass="gap-1"
                 icon={<Icon.CheckboxUnchecked className="size-4" />}
                 onClick={() => setIsBulkDelete(true)}
@@ -264,8 +280,19 @@ const ChatDashboard = () => {
           >
             <Masonry gutter="1rem" className="mt-6">
               {chatRoomItems.length > 0 &&
-                chatRoomItems.map((item) => (
-                  <div
+                chatRoomItems.map((item, idx) => (
+                  <motion.div
+                    layout
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{
+                      opacity: 1,
+                      y: 0,
+                      transition: {
+                        delay: computeDelay(idx),
+                        duration: 0.42,
+                        ease: 'easeOut',
+                      },
+                    }}
                     className="w-full"
                     key={item.key}
                     style={{ verticalAlign: 'bottom' }}
@@ -278,13 +305,11 @@ const ChatDashboard = () => {
                       attachments={item?.files}
                       refetchChatRooms={refetch}
                     />
-                  </div>
+                  </motion.div>
                 ))}
 
               {isFetchingNextPage &&
-                Array.from({
-                  length: 5,
-                }).map((_, idx) => {
+                Array.from({ length: 5 }).map((_, idx) => {
                   return (
                     <ChatDashboardSkeleton
                       key={`chats-skeleton-key-${Math.random() + idx} `}
@@ -300,9 +325,19 @@ const ChatDashboard = () => {
 
       {!isLoading && chatRoomItems.length === 0 && (
         <div className="flex w-full items-center justify-center p-2">
-          <EmptyDashboard />
+          {titleQuery ? (
+            <EmptySearch
+              title="No chats found"
+              description={`We couldn't find any chats matching your search.
+Try different keywords or clear your search to see all chats.`}
+              icon="chat"
+            />
+          ) : (
+            <EmptyDashboard />
+          )}
         </div>
       )}
+
       {!isRefetching && (
         <div ref={bottomRef} className="invisible">
           refetch at bottom my chats

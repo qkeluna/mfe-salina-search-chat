@@ -62,7 +62,7 @@ const CollectionCard = ({
   return (
     <CardHoverWrapper
       className={cn(
-        'flex w-full cursor-pointer flex-col rounded-md bg-background-home-agents p-4 text-text-paragraph hover:bg-placeholder-main',
+        'flex w-full cursor-pointer flex-col rounded-md bg-collection-card p-4 text-text-paragraph hover:bg-placeholder-main',
         theme !== 'light' && 'hover:bg-background-home-agents',
       )}
       onClick={() => handleViewFolder()}
@@ -108,8 +108,8 @@ const CollectionCard = ({
           </TooltipWrapper>
           <DropdownMenuContent
             onClick={(e) => e.stopPropagation()}
-            className="w-auto rounded-md bg-background-main p-1 shadow-sm"
-            align="start"
+            className="w-auto rounded-md bg-popup-menu p-2 shadow-sm"
+            align="center"
           >
             <DropdownMenuGroup>
               <DropdownMenuItem

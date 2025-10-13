@@ -64,29 +64,11 @@ const AccordionContent = React.forwardRef<
   <AccordionPrimitive.Content
     ref={ref}
     className={cn(
-      'overflow-hidden text-sm',
-      // !isInChatHistory &&
-      'data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down',
+      'overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down',
     )}
     {...props}
   >
-    {/* {isInChatHistory ? (
-      <AnimatePresence>
-        <motion.div
-          key="accordion-motion"
-          initial={{ scaleY: 0, opacity: 0 }}
-          animate={{ scaleY: 1, opacity: 1 }}
-          exit={{ scaleY: 0, opacity: 0 }}
-          transition={{ duration: 0.25, ease: 'easeInOut' }}
-          style={{ originY: 0 }}
-          className={cn('pb-4 pt-0', className)}
-        >
-          {children}
-        </motion.div>
-      </AnimatePresence>
-    ) : ( */}
-    <div className={cn('pb-4 pt-0', className)}>{children}</div>
-    {/* )} */}
+    <div className={cn('pt-0', className)}>{children}</div>
   </AccordionPrimitive.Content>
 ));
 AccordionContent.displayName = AccordionPrimitive.Content.displayName;

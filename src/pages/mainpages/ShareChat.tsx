@@ -297,6 +297,7 @@ const ShareChat = () => {
     >
       <div className="ml-[15px]">
         <ChatMinimap
+          chatHistory={chatHistory}
           messagesCount={chatHistory.length}
           currentlyVisibleIndex={currentlyVisibleMessageIndex}
           setCurrentlyVisibleMessageIndex={setCurrentlyVisibleMessageIndex}
@@ -403,7 +404,7 @@ const ShareChat = () => {
                                 id={message._id}
                                 message={message.content.replace(/~/g, '')}
                                 key={message._id}
-                                suggestedReplies={message.suggested_replies}
+                                // suggestedReplies={message.suggested_replies}
                                 imageUrl={message.image_url || ''}
                                 imageErrorMsg={message.error_message || ''}
                                 scrapedLinks={

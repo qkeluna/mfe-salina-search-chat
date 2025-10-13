@@ -21,6 +21,7 @@
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { cn } from '@/lib/utils';
+import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
@@ -283,7 +284,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
           {/* Note title and tags */}
           <div
             className={cn(
-              'flex flex-col items-center gap-4 pl-[10px] pr-[10px] text-[32px] font-semibold',
+              'flex flex-col items-center gap-4 pr-[10px] text-[32px] font-semibold',
               makewithairoute && 'p-0',
             )}
           >
@@ -292,7 +293,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               ref={textareaRef}
               className={`break-words ${
                 !isEdit && ''
-              } scrollbar h-full min-h-24 w-full max-w-[600px] cursor-text resize-none bg-transparent outline-none`}
+              } scrollbar ml-[-10px] h-full min-h-24 w-full max-w-[600px] cursor-text resize-none bg-transparent outline-none`}
               placeholder="Untitled Note"
               value={NewTitle}
               onClick={() => setIsEdit(true)}
@@ -353,7 +354,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
             {/* All text functionality for content is handled by BlockNoteContent */}
           </div>
           <div className="flex w-full justify-center">
-            <div className="w-full max-w-[700px] font-medium">
+            <div className="w-full max-w-[600px] font-medium">
               {contentArray !== null && (
                 <BlockNoteContent
                   key={selectedNote?.content}

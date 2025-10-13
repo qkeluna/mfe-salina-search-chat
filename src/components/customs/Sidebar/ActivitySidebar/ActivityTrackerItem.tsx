@@ -258,12 +258,14 @@ const ActivityTrackerItem = ({
               target="_blank"
               rel="noreferrer"
             >
-              <span className="text-sm font-medium">{source.title}</span>
+              <span className="line-clamp-1 text-sm font-medium">
+                {source.title}
+              </span>
               <span className="flex items-center gap-1 text-xs font-normal">
                 {renderAvatar(url, source.website_name || '')}
                 {source.website_name}
               </span>
-              <p className="line-clamp-4 w-full text-xs font-normal leading-[1.6]">
+              <p className="line-clamp-2 w-full text-xs font-normal leading-[1.6]">
                 {source.content}
               </p>
             </a>

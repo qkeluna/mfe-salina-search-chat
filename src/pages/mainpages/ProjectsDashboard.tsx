@@ -3,6 +3,7 @@ import ShuffleLoadAnimation from '@/components/customs/AnimatedLoader/ShuffleLoa
 import DeleteModal from '@/components/customs/ChatDashboard/DeleteModal';
 import SortData from '@/components/customs/DropdownSort/SortData';
 import EmptyDashboard from '@/components/customs/EmptyDashboard/EmptyDashboard';
+import EmptySearch from '@/components/customs/EmptySearch/EmptySearch';
 import CreateProjectModal from '@/components/customs/Projects/CreateProjectModal';
 import ProjectCard from '@/components/customs/Projects/ProjectCard';
 import Searchbar from '@/components/customs/Searchbar/Searchbar';
@@ -10,9 +11,11 @@ import ChatDashboardSkeleton from '@/components/customs/Skeletons/ChatDashboardS
 import CardHoverWrapper from '@/components/customs/Wrappers/CardHoverWrapper';
 import Button from '@/components/ui/button';
 import { projectHistoryService } from '@/dataServices/bebot/project';
+import { slideUpDelay } from '@/lib/animations';
 import { SortProjects } from '@/lib/constants';
 import { ProjectSort } from '@/lib/typings/IProject';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
+import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
@@ -59,7 +62,7 @@ const ProjectsDashboard = () => {
           <div className="mt-4 flex w-full gap-2">
             <Searchbar className="max-[600px]:w-full" />
             <SortData
-              selectTriggerClassName="font-normal min-w-0 bg-input-field text-text-paragraph border-stroke-main"
+              selectTriggerClassName="font-normal min-w-0 bg-card-button text-text-paragraph border-none hover:bg-hover-collection-card"
               setSort={setSort}
               sortItems={SortProjects}
               currentSort={sort}
@@ -96,13 +99,15 @@ const ProjectsDashboard = () => {
         >
           <Masonry gutter="1rem" className="mt-6">
             {projects.length > 0 &&
-              projects.map((item) => (
+              projects.map((item, idx) => (
                 <CardHoverWrapper
                   className="w-full"
                   key={`project-card-key-${item.id}`}
                   style={{ verticalAlign: 'bottom' }}
                 >
-                  <ProjectCard project={item} />
+                  <motion.div {...slideUpDelay(idx)}>
+                    <ProjectCard project={item} />
+                  </motion.div>
                 </CardHoverWrapper>
               ))}
 
@@ -131,7 +136,16 @@ const ProjectsDashboard = () => {
         !isFetchingNextPage &&
         projects.length === 0 && (
           <div className="flex w-full items-center justify-center p-2">
-            <EmptyDashboard />
+            {projectName ? (
+              <EmptySearch
+                title="No projects found"
+                description={`We couldn't find any projects matching your search.
+Try searching by project name, or clear your search to see all projects.`}
+                icon="project"
+              />
+            ) : (
+              <EmptyDashboard />
+            )}
           </div>
         )}
 

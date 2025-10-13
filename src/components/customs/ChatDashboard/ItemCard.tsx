@@ -26,11 +26,11 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
+import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 import TooltipWrapper from '../Wrappers/TooltipWrapper';
 import AttachmentModal from './AttachmentModal';
 import EditCard from './EditCard';
 import MoveToCollectionModal from './MoveToCollectionModal';
-import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
 
 interface OutletContext {
   refetchFolder: () => void;
@@ -136,9 +136,9 @@ const ItemCard = ({
   return (
     <CardHoverWrapper
       className={cn(
-        'group relative cursor-pointer rounded-md bg-card-main p-4 text-text-paragraph shadow-sm outline-transparent hover:bg-input-and-foreground-main hover:outline hover:outline-1 hover:outline-stroke-card',
+        'group relative cursor-pointer rounded-md bg-card-main p-4 text-text-paragraph shadow-sm outline-transparent hover:bg-hover-collection-card',
         (isSelectedForBulkDelete || isItemSelected) &&
-          'bg-input-and-foreground-main shadow-lg outline outline-1 outline-stroke-card',
+          'bg-hover-collection-card shadow-lg',
       )}
       onClick={() => {
         if (fromModal) {
@@ -187,6 +187,8 @@ const ItemCard = ({
                 components={markDownElements({
                   customP: 'text-xs leading-[1.8]',
                   customA: 'mb-6 text-xs leading-[1.8] underline break-words',
+                  customLi:
+                    'text-xs leading-[1.8] wrap-break-word max-w-full break-words',
                 })}
               />
             )}
@@ -217,7 +219,7 @@ const ItemCard = ({
                 </TooltipWrapper>
 
                 <DropdownMenuContent
-                  className="w-auto rounded-md bg-background-main p-1 shadow-sm"
+                  className="w-auto rounded-md bg-popup-menu p-2 shadow-sm"
                   align="start"
                 >
                   <DropdownMenuGroup>

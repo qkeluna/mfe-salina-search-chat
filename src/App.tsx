@@ -98,8 +98,7 @@ const App = () => {
           setLogsParameter(response.data);
         });
     } catch (error: any) {
-      // eslint-disable-next-line no-console
-      console.error(error);
+      console.warn(error);
     }
   }, []);
 
@@ -156,6 +155,7 @@ const App = () => {
             <AlertDialogFooter>
               <Button
                 id="cancel-button-alert"
+                className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
                 variant="outline"
                 onClick={() => setShare({ ...share, shareModalOpen: false })}
               >

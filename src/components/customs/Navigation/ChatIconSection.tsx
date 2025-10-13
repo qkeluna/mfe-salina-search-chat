@@ -2,6 +2,8 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable consistent-return */
 import Icon from '@/assets/icons/Icon';
+import { useToast } from '@/components/ui/use-toast';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
@@ -9,7 +11,8 @@ import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
-import { useEffect } from 'react';
+import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
+import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { TooltipWrapper } from '../Wrappers';
 
@@ -42,15 +45,23 @@ const ChatIconSection = () => {
     'showNotes',
     'setShowNotes',
   ]);
-  const { isBotTyping, isUploadingFile, isError } = useChatStore([
+  const {
+    isBotTyping,
+    isUploadingFile,
+    isError,
+    setHasUserClosedWorknoteSidebar,
+  } = useChatStore([
     'isBotTyping',
     'isUploadingFile',
     'isError',
+    'setHasUserClosedWorknoteSidebar',
   ]);
 
   const { uploadToApp } = useUploadStore();
   const { pathname } = useLocation();
   const isInDocument = pathname.includes('document');
+  const { isAnyWorknoteEditing } = useWorknoteUI();
+  const { toast } = useToast();
   const isInChatRoute =
     pathname === MAIN_ROUTES.CHAT || pathname === MAIN_ROUTES.CHATROOM;
   const isInTranslateAI =
@@ -61,6 +72,31 @@ const ChatIconSection = () => {
   const chatroomIdFromParams = searchParams.get('rid');
 
   const { theme } = useTheme();
+
+  // ✅ Get chat history to check for worknotes
+  const { getChatHistory } = chatHistoryService();
+  const currentRoomId = chatroomIdFromParams;
+
+  const { data: chatHistory } = getChatHistory({
+    payload: {
+      chat_room_id: currentRoomId!,
+      page: 1,
+      limit: 10,
+    },
+    enabled: !!currentRoomId,
+    retry: 1,
+  });
+
+  // ✅ Check if there are any worknotes in the chat history
+  const hasWorknotes = useMemo(() => {
+    if (!chatHistory) return false;
+
+    const chatHistoryData = chatHistory.pages.flatMap(
+      (queryPage) => queryPage.data,
+    );
+
+    return chatHistoryData.some((item) => item.worknote_id);
+  }, [chatHistory]);
 
   const VIDEOCONTAINERS: IContainer[] = [
     {
@@ -99,6 +135,32 @@ const ChatIconSection = () => {
         uploadToApp.UploadedFiles.length !== 0,
       hidden: !isInTranslateAI,
       active: !isInTranslateAI,
+    },
+    {
+      icon: (
+        <Icon.WorkNoteSidebarIcon
+          className={cn(
+            'h-5 w-5 text-icon-main',
+            activeIcon.includes('worknote') && 'text-primary-500',
+          )}
+        />
+      ),
+      type: 'worknote',
+      isFor: 'Work Notes',
+      disabled: !hasWorknotes, // ✅ Disable when no worknotes exist
+    },
+    {
+      icon: (
+        <Icon.ViewWorknoteSidebarIcon
+          className={cn(
+            'h-5 w-5 text-icon-main',
+            activeIcon.includes('viewworknote') && 'text-primary-500',
+          )}
+        />
+      ),
+      type: 'viewworknote',
+      isFor: 'View Work Notes',
+      disabled: !hasWorknotes, // ✅ Disable when no worknotes exist
     },
     // Temporarily hidden - uncomment to restore agents module
     // {
@@ -235,10 +297,33 @@ const ChatIconSection = () => {
                 )}
                 key={item.isFor}
                 onClick={() => {
+                  // Prevent icon switching when WorkNote is in editing mode
+                  if (isAnyWorknoteEditing) {
+                    toast({
+                      title: 'Exit Edit Mode',
+                      description:
+                        'Save your changes or cancel to exit edit mode before switching views.',
+                      variant: 'destructive',
+                      duration: 3000,
+                    });
+                    return;
+                  }
+
                   // Handle notes separately since it uses transcribeStore
                   if (item.type === 'notes') {
                     const isNotesActive = activeIcon.includes('notes');
                     setShowNotes(!isNotesActive);
+                  }
+
+                  // Handle worknote icon specifically
+                  if (item.type === 'worknote') {
+                    if (activeIcon.includes('worknote')) {
+                      // Closing worknote - set hasUserClosedWorknoteSidebar to true
+                      setHasUserClosedWorknoteSidebar(true);
+                    } else {
+                      // Opening worknote - reset hasUserClosedWorknoteSidebar to false
+                      setHasUserClosedWorknoteSidebar(false);
+                    }
                   }
 
                   toggleActiveIcon({

@@ -15,13 +15,14 @@ import { useEffect, useRef, useState } from 'react';
 import { MdErrorOutline } from 'react-icons/md';
 import { useMutation } from 'react-query';
 import ActiveNoteCard from '../Notes/ActiveNoteCard';
+import CustomPDFToolbar from '../PdfViewer/CustomPDFToolbar';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import VideoUploadPlayer from '../Transcript/VideoUploadPlayer';
 import Heading from '../Typography/Heading';
 
 // Union type for selected item - can be either a file or note
 type SelectedItem =
-  | (IFolderFile & { itemType: 'file' })
+  | (IFolderFile & { itemType: 'file' | 'worknote' })
   | (INoteObject & { itemType: 'note' });
 
 interface Props {
@@ -79,8 +80,8 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
   // Type guards
   const isFile = (
     item: SelectedItem,
-  ): item is IFolderFile & { itemType: 'file' } => {
-    return item.itemType === 'file';
+  ): item is IFolderFile & { itemType: 'file' | 'worknote' } => {
+    return item.itemType === 'file' || item.itemType === 'worknote';
   };
 
   const isNote = (
@@ -107,15 +108,19 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
 
     if (loadedFileId === selectedItem._id && activePdfID?.file?.url) {
       return (
-        <iframe
-          ref={pdfRef}
-          className="scrollbar h-[calc(100vh-220px)] w-full rounded-md !border-0 !bg-background-main !outline-0"
-          title="PDF Viewer"
-          src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
-            activePdfID.file.url,
-          )}#page=${activePdfID.page}&pagemode=none`}
-          onLoad={() => handleIframeLoad(pdfRef)}
-        />
+        <div className="relative">
+          <iframe
+            ref={pdfRef}
+            className="scrollbar h-[calc(100vh-220px)] w-full rounded-md !border-0 !bg-background-main !outline-0"
+            title="PDF Viewer"
+            src={`/chats/pdfjs-3.7.107-dist/web/viewer.html?file=${encodeURIComponent(
+              activePdfID.file.url,
+            )}#page=${activePdfID.page}&pagemode=none`}
+            onLoad={() => handleIframeLoad(pdfRef)}
+          />
+
+          <CustomPDFToolbar pdfRef={pdfRef} isInModal />
+        </div>
       );
     }
 
@@ -183,7 +188,6 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
         <ErrorMessage file_type={file_type} message="Unsupported file type" />
       );
     }
-
     return <ErrorMessage file_type="unknown" message="Unknown item type" />;
   };
 
@@ -304,7 +308,7 @@ const SelectedFileModal = ({ selectedItem }: Props) => {
   const displayInfo = getDisplayInfo();
 
   return (
-    <div className="flex w-full flex-col gap-4 bg-input-and-foreground-main p-4">
+    <div className="flex w-full flex-col gap-4 p-4">
       {!displayInfo.isNote && (
         <>
           <Heading level={4} className="max-w-[90%] text-xl font-semibold">

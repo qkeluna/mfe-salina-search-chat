@@ -21,7 +21,7 @@ import {
   IFolderResponsePayload,
   IUpdateFolderRequestPayload,
 } from '@/lib/typings/IBebotFolder';
-import { cn } from '@/lib/utils';
+import { cn, computeDelay } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import '@/styles/scrollbar.css';
@@ -38,6 +38,8 @@ import {
   useQueryClient,
 } from 'react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import Heading from '../Typography/Heading';
 import { Modal } from '../Wrappers';
@@ -207,18 +209,39 @@ const CollectionSidebar = ({
         </div>
       ) : foldersDataMemo.length > 0 && !foldersLoading ? (
         <div className="mt-6 flex w-full flex-col gap-4">
-          {folderItems.map((item) => (
-            <CollectionCard
-              key={item._id}
-              folderId={item._id}
-              folderName={item.folder_name}
-              folderItemCount={item.folderItemCount}
-              dateCreated={item.date_created || ''}
-              dateUpdated={item.date_updated || ''}
-              setTitle={setTitle}
-              setPrevTitle={setPrevTitle}
-            />
-          ))}
+          <AnimatePresence>
+            {folderItems.map((item, idx) => (
+              <motion.div
+                key={`folder-${item._id}`} // ✅ stable key on motion.div
+                layout // ✅ smooth reorder
+                initial={{ opacity: 0, y: 12 }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  transition: {
+                    delay: computeDelay(idx),
+                    duration: 0.42,
+                    ease: 'easeOut',
+                  },
+                }}
+                exit={{
+                  opacity: 0,
+                  y: 12,
+                  transition: { duration: 0.25, ease: 'easeIn' }, // ✅ smoother exit
+                }}
+              >
+                <CollectionCard
+                  folderId={item._id}
+                  folderName={item.folder_name}
+                  folderItemCount={item.folderItemCount}
+                  dateCreated={item.date_created || ''}
+                  dateUpdated={item.date_updated || ''}
+                  setTitle={setTitle}
+                  setPrevTitle={setPrevTitle}
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       ) : foldersDataMemo.length === 0 ? (
         <div className="mt-4 flex w-full flex-col items-start justify-start gap-4">
@@ -384,7 +407,7 @@ const CollectionSidebar = ({
           className="h-fit w-[35dvw] !p-0"
           onClose={() => setEditFolderOpen(false)}
           children={
-            <div className="flex flex-col gap-3 px-8 py-6">
+            <div className="flex flex-col gap-3 p-5">
               <Heading level={4} className="font-semibold">
                 Edit
               </Heading>
@@ -392,13 +415,14 @@ const CollectionSidebar = ({
                 id="edit-input-collection"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full text-sm"
+                className="w-full bg-message-bar-main text-sm focus:shadow-inputFieldFocused"
               />
               <div className="mt-2 flex items-center justify-end gap-2">
                 <Button
                   id="cancel-edit-button-collection"
                   variant="outline"
                   size="sm"
+                  className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
                   onClick={() => setEditFolderOpen(false)}
                 >
                   Cancel
@@ -451,6 +475,7 @@ const CollectionSidebar = ({
               variant="outline"
               disabled={deleteFolderLoading}
               onClick={() => setDeleteFolderOpen(false)}
+              className="border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
             >
               Cancel
             </Button>

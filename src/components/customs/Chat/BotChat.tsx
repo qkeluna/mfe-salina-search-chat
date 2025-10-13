@@ -10,34 +10,22 @@
 import Icon from '@/assets/icons/Icon';
 import { Button, Checkbox } from '@/components/ui';
 import {
+  HoverContentProps,
   IChatFeedbackRequestPayload,
   IDeleteChatRequestPayload,
   MessageType,
 } from '@/lib/typings/IBebotChatHistory';
-import { scrapedLinkSchema } from '@/schema/bebot';
 import '@/styles/CustomTable.css';
-import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useMainStore } from '@/zustand/stores/mainStore';
-import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
-import { EyeIcon } from 'lucide-react';
-import { DateTime } from 'luxon';
-import { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { z } from 'zod';
 // import { URLSearchParams } from 'url';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
 import { useToast } from '@/components/ui/use-toast';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import { ChildrenProps } from '@/hooks/useMarkDown';
 import useMoveTime from '@/hooks/useMoveTime';
 import useUploadFile from '@/hooks/useUploadFile';
 import { FOOTNOTES_REGEX, MARKDOWN_CLEANUP_REGEX } from '@/lib/constants';
-import { renderAvatar } from '@/lib/helpers/activityHelper';
 import {
   displayFootNote,
   extractTimestampStart,
@@ -50,16 +38,26 @@ import { HandleQueryType } from '@/lib/typings/ISalina';
 import { cn, formatTimeAgoCompact } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
-import { useAuthStore } from '@/zustand/stores/authStore';
+import { scrapedLinkSchema } from '@/schema/bebot';
+import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useDocumentMarkdownStore } from '@/zustand/stores/documentMarkdownStore';
+import { useMainStore } from '@/zustand/stores/mainStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
+import {
+  useWorknoteEditStore,
+  useWorknoteUI,
+} from '@/zustand/stores/worknoteEdit';
 import { motion } from 'framer-motion';
+import { EyeIcon } from 'lucide-react';
+import { DateTime } from 'luxon';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import LazyLoader from '../AnimatedLoader/LazyLoader';
 import CustomCode from '../CustomElements/CustomCode';
+import ReferenceHoverCard from '../Sidebar/ActivitySidebar/ReferenceHoverCard';
 import Heading from '../Typography/Heading';
 import { Grid } from '../Wrappers';
 import Action from './Action';
@@ -67,13 +65,7 @@ import ExpiringMessage from './ExpiringMessage';
 import ImageModal from './ImageModal';
 import ImagePulseLoader from './ImagePulseLoader';
 import MessageActions from './MessageActions';
-
-interface HoverContentProps {
-  title: string;
-  content: React.ReactNode;
-  websiteName?: string;
-  href?: string;
-}
+import WorknoteFileCard from './WorknoteFileCard';
 
 interface ReferenceProps {
   href?: string;
@@ -87,8 +79,6 @@ interface ReferenceProps {
 
 interface Props {
   message: string;
-  assistantIndex?: number;
-  suggestedReplies?: string[];
   handleQuery?: ({
     file_id,
     chat_room_id,
@@ -113,7 +103,6 @@ interface Props {
   index?: number;
   platform?: 'bebot' | 'salina' | 'kurii';
   files?: any;
-  videoTimestamps?: string[];
   isSummary?: boolean;
   clientHeight?: string | number;
   sourceContent?: any[];
@@ -130,6 +119,7 @@ interface Props {
   isRequestPending?: boolean;
   isChatHistoryLoading?: boolean;
   isFetchingChatHistory?: boolean;
+  worknoteId?: string;
 }
 
 const BotChat = ({
@@ -157,10 +147,12 @@ const BotChat = ({
   sourceContent,
   isHideAction,
   isLoadingFeedback,
+  botResponse: _botResponse, // eslint-disable-line @typescript-eslint/no-unused-vars
   isLastMessage,
   isDeleting,
   messagePair,
   isRequestPending,
+  worknoteId,
   isFetchingChatHistory,
 }: Props) => {
   const { toast } = useToast();
@@ -168,13 +160,24 @@ const BotChat = ({
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedMode = searchParams.get('mode');
 
+  // ✅ Get Zustand store actions at component level (NOT inside callback)
+  const { selectWorknote } = useWorknoteUI();
+  const { setDocumentBlocks } = useWorknoteEditStore();
+
+  // ✅ Ref to prevent infinite loops
+  const lastProcessedContentRef = useRef<string>('');
+
+  // Note: Worknote ID now comes from backend via props
+
+  // Note: Backend handles worknote detection, no local state needed
+
   const { theme } = useTheme();
 
   const [gradientStyle, setGradientStyle] = useState({
     background:
       theme === 'light'
         ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-        : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+        : 'linear-gradient(to bottom, transparent, rgba(38, 38, 38, 1))',
     backgroundSize: 'cover',
   });
 
@@ -216,7 +219,6 @@ const BotChat = ({
   const { activePdfTab } = useDocumentMarkdownStore();
 
   const { uploadToApp } = useUploadStore();
-  const { salinaToken } = useAuthStore();
 
   const {
     currentRoomId,
@@ -323,19 +325,14 @@ const BotChat = ({
       title: footnoteContent.title,
       content: (
         <p className="flex flex-col gap-1 text-xs leading-5">
-          {footnoteContent.cleaned_sentence.map(
-            (sentence: string, idx: number) => (
-              <span
-                key={`footnote-content-sentence-${idx}`}
-                className="text-xs leading-5"
-              >
-                {sentence
-                  .replace(MARKDOWN_CLEANUP_REGEX, '')
-                  .replace(/  +/g, ' ')
-                  .trim()}
-              </span>
-            ),
-          )}
+          {footnoteContent.cleaned_sentence.map((sentence: string) => (
+            <span className="text-xs leading-5">
+              {sentence
+                .replace(MARKDOWN_CLEANUP_REGEX, '')
+                .replace(/  +/g, ' ')
+                .trim()}
+            </span>
+          ))}
         </p>
       ),
     };
@@ -377,53 +374,6 @@ const BotChat = ({
     );
   };
 
-  const ReferenceHoverCard = ({
-    children,
-    content,
-  }: {
-    children: React.ReactNode;
-    content: HoverContentProps | null;
-  }) => {
-    if (!content) return children;
-
-    return (
-      <div className="inline-block">
-        <HoverCard openDelay={300} closeDelay={150}>
-          <HoverCardTrigger>{children}</HoverCardTrigger>
-          <HoverCardPrimitive.Portal>
-            <HoverCardContent
-              className="flex flex-col gap-2 p-4 px-2"
-              align="start"
-            >
-              <div className="flex flex-col gap-2 px-1">
-                <h3 className="truncate text-sm font-bold leading-5">
-                  {content.title}
-                </h3>
-
-                {content.websiteName && (
-                  <div className="flex items-center gap-1">
-                    {renderAvatar(
-                      content.href || '',
-                      content.websiteName,
-                      salinaToken.access_token,
-                    )}
-                    <span className="text-xs font-normal">
-                      {content.websiteName}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <p className="scrollbar flex max-h-[120px] w-full flex-col overflow-y-auto">
-                {content.content}
-              </p>
-            </HoverCardContent>
-          </HoverCardPrimitive.Portal>
-        </HoverCard>
-      </div>
-    );
-  };
-
   useEffect(() => {
     if (
       (generateImage || useImageGenerator) &&
@@ -449,10 +399,103 @@ const BotChat = ({
       background:
         currentTheme === 'light'
           ? 'linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8))'
-          : 'linear-gradient(to bottom, transparent, rgba(43, 42, 39, 1))',
+          : 'linear-gradient(to bottom, transparent, rgba(38, 38, 38, 1))',
       backgroundSize: 'cover',
     });
   }, [theme]);
+
+  // ✅ Simple worknote sidebar handling - backend handles detection
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const worknoteIdFromUrl = urlParams.get('worknoteId');
+
+    if (worknoteId) {
+      // Open worknote sidebar when worknoteId is provided by backend
+      setShowFilesSidebar(false);
+      setShowAgentSidebar(false);
+      setShowPdfViewer(false);
+      setActiveIcon(['worknote']);
+      if (!worknoteIdFromUrl) {
+        selectWorknote(worknoteId);
+      }
+    }
+  }, [
+    worknoteId,
+    selectWorknote,
+    setShowFilesSidebar,
+    setShowAgentSidebar,
+    setShowPdfViewer,
+    setActiveIcon,
+  ]);
+
+  // Note: Worknote creation is now handled by the backend, we just receive the worknote_id
+
+  // ✅ Memoize document blocks processing to prevent infinite re-renders
+  const processedDocumentBlocks = React.useMemo(() => {
+    if (!worknoteId) return null;
+
+    // Process the current message content
+    const contentToProcess =
+      isBotTyping && _botResponse ? _botResponse : message;
+    const processedMessage = contentToProcess
+      .replace(FOOTNOTES_REGEX, '')
+      .replace(/\s*"marker":\s*"End of Sources"*/, '');
+
+    // Extract document blocks
+    const documentBlocks = [];
+    const completeRegex = /```document\s*([\s\S]*?)```/g;
+    let match;
+    // eslint-disable-next-line no-cond-assign
+    while ((match = completeRegex.exec(processedMessage)) !== null) {
+      const documentContent = match[1];
+      // Remove document metadata from the content before storing
+      const cleanDocumentContent = documentContent
+        .replace(/^\{[^}]+\}\s*\n?/, '')
+        .trim();
+      documentBlocks.push({
+        content: cleanDocumentContent,
+        fullBlock: match[0],
+        isComplete: true,
+      });
+    }
+
+    // Partial blocks (for streaming)
+    if (isBotTyping && documentBlocks.length === 0) {
+      const partialRegex = /```document\s*([\s\S]*)$/;
+      const partialMatch = processedMessage.match(partialRegex);
+      if (partialMatch) {
+        const documentContent = partialMatch[1] || '';
+        // Remove document metadata from the partial content before storing
+        const cleanDocumentContent = documentContent
+          .replace(/^\{[^}]+\}\s*\n?/, '')
+          .trim();
+        documentBlocks.push({
+          content: cleanDocumentContent,
+          fullBlock: partialMatch[0],
+          isComplete: false,
+        });
+      }
+    }
+
+    return documentBlocks.length > 0 ? documentBlocks : null;
+  }, [worknoteId, message, _botResponse, isBotTyping]);
+
+  // ✅ Pass document blocks to store (with debounce effect and loop prevention)
+  useEffect(() => {
+    if (processedDocumentBlocks && worknoteId) {
+      const currentContent = JSON.stringify(processedDocumentBlocks);
+
+      // Only update if content has actually changed
+      if (lastProcessedContentRef.current !== currentContent) {
+        lastProcessedContentRef.current = currentContent;
+        setDocumentBlocks(
+          worknoteId,
+          processedDocumentBlocks,
+          isBotTyping || false,
+        );
+      }
+    }
+  }, [processedDocumentBlocks, worknoteId, isBotTyping, setDocumentBlocks]);
 
   return (
     <div className="relative flex items-start justify-center gap-4">
@@ -501,7 +544,7 @@ const BotChat = ({
         </div> */}
 
         <motion.div
-          className="w-full rounded-lg text-left text-[0.968rem] leading-7"
+          className="w-full rounded-lg text-left text-[0.968rem] leading-7 text-text-paragraph"
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           animate={{
             paddingBottom:
@@ -625,416 +668,623 @@ const BotChat = ({
           ) : (
             <div className="relative">
               <div className="space-y-2" id={`bot-message-${index}`}>
-                <ReactMarkdown
-                  children={displayFootNote({
-                    content: message
-                      .replace(FOOTNOTES_REGEX, '')
-                      .replace(/\s*"marker":\s*"End of Sources"*/, ''),
-                    sources: recoverFootNotes(),
-                    isSharedInPublic: isShare,
-                  })}
-                  remarkPlugins={[remarkGfm]}
-                  components={{
-                    h1: ({ children, ...props }) => (
-                      <h1
-                        className="text-4xl font-extrabold tracking-tight text-text-paragraph lg:text-5xl"
-                        {...props}
-                      >
-                        {children}
-                      </h1>
-                    ),
-                    h2: ({ children, ...props }) => (
-                      <h2
-                        className="text-[1.25rem] font-semibold tracking-tight text-text-paragraph first:mt-0"
-                        {...props}
-                      >
-                        {children}
-                      </h2>
-                    ),
-                    h3: ({ children, ...props }) => (
-                      <h3
-                        className="text-xl font-semibold tracking-tight text-text-paragraph"
-                        {...props}
-                      >
-                        {children}
-                      </h3>
-                    ),
-                    h4: ({ children, ...props }) => (
-                      <h4
-                        className="text-lg font-semibold tracking-tight text-text-paragraph"
-                        {...props}
-                      >
-                        {children}
-                      </h4>
-                    ),
-                    h5: ({ children, ...props }) => (
-                      <h5
-                        className="text-lg font-semibold tracking-tight text-text-paragraph"
-                        {...props}
-                      >
-                        {children}
-                      </h5>
-                    ),
-                    h6: ({ children, ...props }) => (
-                      <h6
-                        className="text-base font-semibold tracking-tight text-text-paragraph"
-                        {...props}
-                      >
-                        {children}
-                      </h6>
-                    ),
-                    ul: ({ children, ...props }) => (
-                      <ul className="text-default ml-5 list-disc" {...props}>
-                        {children}
-                      </ul>
-                    ),
-                    ol: ({ children, ...props }) => (
-                      <ol className="text-default ml-5 list-decimal" {...props}>
-                        {children}
-                      </ol>
-                    ),
-                    li: ({ children, ...props }) => (
-                      <li className="text-default ml-5 list-disc" {...props}>
-                        {children}
-                      </li>
-                    ),
-                    blockquote: ({ children, ...props }) => (
-                      <blockquote
-                        className="text-default mt-6 border-l-2 pl-6 italic"
-                        {...props}
-                      >
-                        {children}
-                      </blockquote>
-                    ),
-                    strong: ({ children, ...props }) => (
-                      <strong className="text-default font-semibold" {...props}>
-                        {children}
-                      </strong>
-                    ),
-                    p: ({ children, ...props }) => (
-                      <p
-                        className="text-default whitespace-pre-line break-words"
-                        {...props}
-                      >
-                        {children}
-                      </p>
-                    ),
-                    a: ({ children, ...props }: ChildrenProps) => {
-                      const { href } = props;
-                      const { jumpTime } = useMoveTime();
+                {(() => {
+                  // ✅ Use streaming botResponse when available, fallback to final message
+                  const contentToProcess =
+                    isBotTyping && _botResponse ? _botResponse : message;
 
-                      const footnotesPlatform = new URLSearchParams(
-                        new URL(href!).search,
-                      ).get('platform');
+                  // ✅ Process message to handle DocumentBlocks
+                  const processedMessage = contentToProcess
+                    .replace(FOOTNOTES_REGEX, '')
+                    .replace(/\s*"marker":\s*"End of Sources"*/, '');
 
-                      const fileId = new URLSearchParams(
-                        new URL(href!).search,
-                      ).get('file_id');
+                  // Note: Document blocks will be passed via useEffect outside IIFE
 
-                      if (footnotesPlatform === 'notes') {
-                        return (
-                          <div className="inline-block" id="footnote-file">
-                            <div
-                              className="ml-1.5 flex w-fit cursor-pointer items-center justify-center rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60"
-                              onClick={() => {
-                                setShowNotes(true);
-                                setShowPip(false);
-                                setShowPdfViewer(false);
-                                setShowActivitySidebar(false);
-                                setShowAgentSidebar(false);
-                                setShowFilesSidebar(false);
-                                setIsNotesClicked(true);
+                  // ✅ NEW: Render content with inline WorknoteFileCards
+                  const renderInlineContent = () => {
+                    // Split content at document block positions to render inline
+                    const parts = [];
+                    let lastIndex = 0;
+                    let blockIndex = 0;
 
-                                if (fileId) {
-                                  setActiveNoteId(fileId!);
-                                }
-                              }}
-                              // @ts-ignore
-                              disabled={isClickDisabled}
-                              {...props}
-                            >
-                              {children}
-                            </div>
-                          </div>
+                    // Find all document block positions
+                    const documentBlockRegex =
+                      /```document\s*([\s\S]*?)(?:```|$)/g;
+                    let match;
+
+                    let execResult = documentBlockRegex.exec(processedMessage);
+                    while (execResult !== null) {
+                      match = execResult;
+                      // Add text before the document block
+                      if (match.index > lastIndex) {
+                        const textBefore = processedMessage.slice(
+                          lastIndex,
+                          match.index,
                         );
+                        if (textBefore.trim()) {
+                          // Clean up literal \n characters in text before document blocks
+                          const cleanedTextBefore = textBefore
+                            .replace(/\\n/g, '\n') // Convert literal \n to actual newlines
+                            .replace(/\n{3,}/g, '\n\n'); // Clean up excessive newlines
+
+                          parts.push({
+                            type: 'text',
+                            content: cleanedTextBefore,
+                            key: `text-${parts.length}`,
+                          });
+                        }
                       }
 
-                      if (href?.includes('bebot')) {
-                        const handleReferenceClick = async (url: string) => {
-                          setShowNotes(false);
-                          setShowAgentSidebar(false);
-                          setShowFilesSidebar(false);
-                          setClickDisabled(true);
+                      // Add the document block as WorknoteFileCard
+                      const documentContent = match[1];
+                      const extractTitle = (content: string): string => {
+                        const titleMatch = content.match(/title="([^"]+)"/);
+                        const filenameMatch =
+                          content.match(/filename="([^"]+)"/);
 
-                          const documentId = new URLSearchParams(
-                            new URL(url).search,
-                          ).get('file_id');
+                        const rawTitle =
+                          titleMatch?.[1] ||
+                          filenameMatch?.[1]?.replace(/\.[^.]+$/, '') ||
+                          'Generated Document';
 
-                          const page = new URLSearchParams(
-                            new URL(url).search,
-                          ).get('reference');
+                        // Clean and format the title
+                        return rawTitle
+                          .replace(/\\n/g, ' ') // Convert literal \n to spaces in titles
+                          .replace(/[-_]/g, ' ') // Convert hyphens and underscores to spaces
+                          .replace(/\s+/g, ' ') // Clean up multiple spaces
+                          .split(' ') // Split into words
+                          .map(
+                            (word) =>
+                              word.charAt(0).toUpperCase() +
+                              word.slice(1).toLowerCase(),
+                          ) // Capitalize each word
+                          .join(' ') // Join back together
+                          .trim();
+                      };
 
-                          const params = {
-                            file_id: documentId!,
-                          };
+                      const streamingTitle = extractTitle(documentContent);
 
-                          setIsReferenceClicked(true);
-                          setShowPdfViewer(true);
-                          setActiveIcon(['pdf']);
-                          setShowMakeWithAiContent(false);
-                          setShowActivitySidebar(false);
+                      parts.push({
+                        type: 'worknote',
+                        content: documentContent,
+                        title: streamingTitle,
+                        key: `worknote-${blockIndex}`,
+                        blockIndex,
+                      });
 
-                          const queryParams = recoverFootNotes().find(
-                            (item) => {
-                              return (
-                                // eslint-disable-next-line eqeqeq
-                                item.sources == page &&
-                                item.file_id === documentId
-                              );
-                            },
-                          );
+                      lastIndex = match.index + match[0].length;
+                      blockIndex += 1;
+                      execResult = documentBlockRegex.exec(processedMessage);
+                    }
 
-                          if (
-                            activePdfID &&
-                            activePdfID.file._id === documentId
-                          ) {
-                            setShowPdfViewer(true);
-                            setActiveIcon(['pdf']);
-                            if (activePdfTab === 'pdf') {
-                              setActivePdfID({
-                                ...activePdfID,
-                                page,
-                              });
-                            }
+                    // Add remaining text after the last document block
+                    if (lastIndex < processedMessage.length) {
+                      const textAfter = processedMessage
+                        .slice(lastIndex)
+                        .trim();
 
-                            setCurrentPage(Number(page));
-                            setIsReferenceClicked(true);
-                            setQuerySentence(
-                              queryParams?.cleaned_sentence
-                                .map((sentence: string) =>
-                                  sentence
-                                    .replace(MARKDOWN_CLEANUP_REGEX, '')
-                                    .replace(/  +/g, ' ')
-                                    .trim(),
-                                )
-                                .filter(
-                                  (sentence: string) => sentence.length > 0,
-                                ),
+                      if (textAfter) {
+                        // Clean up literal \n characters for the remaining text
+                        const cleanedText = textAfter
+                          .replace(/\\n/g, '\n') // Convert literal \n to actual newlines
+                          .replace(/\n{3,}/g, '\n\n'); // Clean up excessive newlines
+
+                        parts.push({
+                          type: 'text',
+                          content: cleanedText,
+                          key: `text-${parts.length}`,
+                        });
+                      }
+                    }
+
+                    // If no document blocks found, render the entire content as text
+                    if (parts.length === 0 && processedMessage.trim()) {
+                      // Clean up literal \n characters for the entire message
+                      const cleanedMessage = processedMessage
+                        .replace(/\\n/g, '\n') // Convert literal \n to actual newlines
+                        .replace(/\n{3,}/g, '\n\n'); // Clean up excessive newlines
+
+                      parts.push({
+                        type: 'text',
+                        content: cleanedMessage,
+                        key: 'text-0',
+                      });
+                    }
+
+                    return (
+                      <div className="space-y-4">
+                        {parts.map((part) => {
+                          if (part.type === 'text') {
+                            return (
+                              <ReactMarkdown
+                                key={part.key}
+                                children={displayFootNote({
+                                  content: part.content,
+                                  sources: recoverFootNotes(),
+                                  isSharedInPublic: isShare,
+                                })}
+                                remarkPlugins={[remarkGfm]}
+                                components={{
+                                  h1: ({ children, ...props }) => (
+                                    <h1
+                                      className="text-4xl font-extrabold tracking-tight text-text-paragraph lg:text-5xl"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </h1>
+                                  ),
+                                  h2: ({ children, ...props }) => (
+                                    <h2
+                                      className="text-[1.25rem] font-semibold tracking-tight text-text-paragraph first:mt-0"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </h2>
+                                  ),
+                                  h3: ({ children, ...props }) => (
+                                    <h3
+                                      className="text-xl font-semibold tracking-tight text-text-paragraph"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </h3>
+                                  ),
+                                  h4: ({ children, ...props }) => (
+                                    <h4
+                                      className="text-lg font-semibold tracking-tight text-text-paragraph"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </h4>
+                                  ),
+                                  h5: ({ children, ...props }) => (
+                                    <h5
+                                      className="text-lg font-semibold tracking-tight text-text-paragraph"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </h5>
+                                  ),
+                                  h6: ({ children, ...props }) => (
+                                    <h6
+                                      className="text-base font-semibold tracking-tight text-text-paragraph"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </h6>
+                                  ),
+                                  ul: ({ children, ...props }) => (
+                                    <ul
+                                      className="text-default ml-5 list-disc"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </ul>
+                                  ),
+                                  ol: ({ children, ...props }) => (
+                                    <ol
+                                      className="text-default ml-5 list-decimal"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </ol>
+                                  ),
+                                  li: ({ children, ...props }) => (
+                                    <li
+                                      className="text-default wrap-break-word ml-5 max-w-full list-disc break-words"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </li>
+                                  ),
+                                  blockquote: ({ children, ...props }) => (
+                                    <blockquote
+                                      className="text-default mt-6 border-l-2 pl-6 italic"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </blockquote>
+                                  ),
+                                  strong: ({ children, ...props }) => (
+                                    <strong
+                                      className="text-default !font-semibold"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </strong>
+                                  ),
+                                  p: ({ children, ...props }) => (
+                                    <p
+                                      className="text-default whitespace-pre-line break-words"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </p>
+                                  ),
+                                  a: ({
+                                    children,
+                                    ...props
+                                  }: ChildrenProps) => {
+                                    const { href } = props;
+                                    const { jumpTime } = useMoveTime();
+
+                                    const footnotesPlatform =
+                                      new URLSearchParams(
+                                        new URL(href!).search,
+                                      ).get('platform');
+
+                                    const fileId = new URLSearchParams(
+                                      new URL(href!).search,
+                                    ).get('file_id');
+
+                                    if (footnotesPlatform === 'notes') {
+                                      return (
+                                        <div
+                                          className="inline-block"
+                                          id="footnote-file"
+                                        >
+                                          <div
+                                            className="ml-1.5 flex w-fit cursor-pointer items-center justify-center rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60"
+                                            onClick={() => {
+                                              setShowNotes(true);
+                                              setShowPip(false);
+                                              setShowPdfViewer(false);
+                                              setShowActivitySidebar(false);
+                                              setShowAgentSidebar(false);
+                                              setShowFilesSidebar(false);
+                                              setIsNotesClicked(true);
+
+                                              if (fileId) {
+                                                setActiveNoteId(fileId!);
+                                              }
+                                            }}
+                                            // @ts-ignore
+                                            disabled={isClickDisabled}
+                                            {...props}
+                                          >
+                                            {children}
+                                          </div>
+                                        </div>
+                                      );
+                                    }
+
+                                    if (href?.includes('bebot')) {
+                                      const handleReferenceClick = async (
+                                        url: string,
+                                      ) => {
+                                        setShowNotes(false);
+                                        setShowAgentSidebar(false);
+                                        setShowFilesSidebar(false);
+                                        setClickDisabled(true);
+
+                                        const documentId = new URLSearchParams(
+                                          new URL(url).search,
+                                        ).get('file_id');
+
+                                        const page = new URLSearchParams(
+                                          new URL(url).search,
+                                        ).get('reference');
+
+                                        const params = {
+                                          file_id: documentId!,
+                                        };
+
+                                        setIsReferenceClicked(true);
+                                        setShowPdfViewer(true);
+                                        setActiveIcon(['pdf']);
+                                        setShowMakeWithAiContent(false);
+                                        setShowActivitySidebar(false);
+
+                                        const queryParams =
+                                          recoverFootNotes().find((item) => {
+                                            return (
+                                              // eslint-disable-next-line eqeqeq
+                                              item.sources == page &&
+                                              item.file_id === documentId
+                                            );
+                                          });
+
+                                        if (
+                                          activePdfID &&
+                                          activePdfID.file._id === documentId
+                                        ) {
+                                          setShowPdfViewer(true);
+                                          setActiveIcon(['pdf']);
+                                          if (activePdfTab === 'pdf') {
+                                            setActivePdfID({
+                                              ...activePdfID,
+                                              page,
+                                            });
+                                          }
+
+                                          setCurrentPage(Number(page));
+                                          setIsReferenceClicked(true);
+                                          setQuerySentence(
+                                            queryParams?.cleaned_sentence
+                                              .map((sentence: string) =>
+                                                sentence
+                                                  .replace(
+                                                    MARKDOWN_CLEANUP_REGEX,
+                                                    '',
+                                                  )
+                                                  .replace(/  +/g, ' ')
+                                                  .trim(),
+                                              )
+                                              .filter(
+                                                (sentence: string) =>
+                                                  sentence.length > 0,
+                                              ),
+                                          );
+
+                                          setReferenceClick({
+                                            chat_room_id:
+                                              currentRoomId as string,
+                                            file_details: {
+                                              file_id: documentId!,
+                                              file_name:
+                                                activePdfID.file.file_name,
+                                              file_url: activePdfID.file.url,
+                                            },
+                                            page: page!,
+                                            query_sentence:
+                                              queryParams?.cleaned_sentence,
+                                          });
+
+                                          window.dispatchEvent(
+                                            new Event('referenceClick'),
+                                          );
+
+                                          if (isInTranscriptView) {
+                                            setSearchParams(
+                                              (prev) => {
+                                                prev.set(
+                                                  'showPdfViewer',
+                                                  'true',
+                                                );
+                                                return prev;
+                                              },
+                                              { replace: true },
+                                            );
+                                          }
+
+                                          return;
+                                        }
+
+                                        try {
+                                          const response = await getURL(params);
+
+                                          if (
+                                            activePdfID &&
+                                            activePdfID.file._id ===
+                                              response.data[0]._id
+                                          ) {
+                                            setActivePdfID({
+                                              ...activePdfID,
+                                              page,
+                                            });
+                                          } else {
+                                            setActivePdfID({
+                                              file: response.data[0],
+                                              page,
+                                            });
+                                          }
+
+                                          setCurrentPage(Number(page));
+                                          setQuerySentence(
+                                            queryParams?.cleaned_sentence
+                                              .map((sentence: string) =>
+                                                sentence
+                                                  .replace(
+                                                    MARKDOWN_CLEANUP_REGEX,
+                                                    '',
+                                                  )
+                                                  .trim(),
+                                              )
+                                              .filter(
+                                                (sentence: string) =>
+                                                  sentence.length > 0,
+                                              ),
+                                          );
+
+                                          setClickDisabled(false);
+                                          setShowAgentSidebar(false);
+
+                                          setReferenceClick({
+                                            chat_room_id:
+                                              currentRoomId as string,
+                                            file_details: {
+                                              file_id: documentId!,
+                                              file_name:
+                                                response.data[0].file_name,
+                                              file_url: response.data[0].url!,
+                                            },
+                                            page: page!,
+                                            query_sentence:
+                                              queryParams?.cleaned_sentence,
+                                          });
+
+                                          window.dispatchEvent(
+                                            new Event('referenceClick'),
+                                          );
+                                        } catch (error) {
+                                          toast({
+                                            variant: 'destructive',
+                                            title: toastLang.error,
+                                            description:
+                                              'Users need to be logged in to view PDF Reference',
+                                          });
+                                        }
+
+                                        setShowPip(false);
+                                        setShowPdfViewer(true);
+                                        setActiveIcon(['pdf']);
+                                        setShowActivitySidebar(false);
+                                      };
+
+                                      return (
+                                        <ReferenceHoverCard
+                                          content={getReferenceHoverContent(
+                                            href!,
+                                          )}
+                                        >
+                                          <ReferenceLink
+                                            href={href}
+                                            onMouseDown={() =>
+                                              setIsVideoPlaying(false)
+                                            }
+                                            onMouseUp={() =>
+                                              handleReferenceClick(href)
+                                            }
+                                            disabled={isClickDisabled}
+                                          >
+                                            {children}
+                                          </ReferenceLink>
+                                        </ReferenceHoverCard>
+                                      );
+                                    }
+
+                                    if (href?.includes('salina')) {
+                                      const timeStart = extractTimestampStart([
+                                        href,
+                                      ]);
+                                      return (
+                                        <div
+                                          className={cn(
+                                            'mb-2 ml-1.5 inline-block w-fit cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60',
+                                          )}
+                                          id="footnote-video"
+                                          onMouseDown={() => {
+                                            setIsVideoPlaying(false);
+                                          }}
+                                          onMouseUp={async () => {
+                                            const searchParamsUrl =
+                                              new URLSearchParams(href);
+                                            const processIdFormUrl =
+                                              searchParamsUrl.get('file_id');
+
+                                            if (
+                                              processIdFormUrl !==
+                                              videoDetails?._id
+                                            ) {
+                                              await videoInfo({
+                                                processId: processIdFormUrl!,
+                                                stopProcess: true,
+                                              });
+                                            }
+
+                                            setTimeout(() => {
+                                              setShowPip(true);
+                                              setShowPdfViewer(false);
+                                              setActiveIcon(['pip']);
+                                              setIsVideoPlaying(true);
+
+                                              jumpTime({
+                                                time: Number(timeStart[0]),
+                                                playVideo: true,
+                                              });
+                                            }, 200);
+                                          }}
+                                          {...props}
+                                        >
+                                          {children}
+                                        </div>
+                                      );
+                                    }
+
+                                    return (
+                                      <ReferenceHoverCard
+                                        content={getReferenceHoverContent(
+                                          href!,
+                                        )}
+                                      >
+                                        <ReferenceLink
+                                          href={href}
+                                          isExternalLink
+                                        >
+                                          {children}
+                                        </ReferenceLink>
+                                      </ReferenceHoverCard>
+                                    );
+                                  },
+                                  sub: ({ children, ...props }) => (
+                                    <sub
+                                      className="cursor-pointer rounded-full bg-[#B7CBFF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#1462EC] hover:text-[#1462EC]/60"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </sub>
+                                  ),
+                                  sup: ({ children, ...props }) => (
+                                    <sub
+                                      className="cursor-pointer rounded-full bg-[#B7CBFF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#1462EC] hover:text-[#1462EC]/60"
+                                      {...props}
+                                    >
+                                      {children}
+                                    </sub>
+                                  ),
+                                  table: ({ node, ...props }) => (
+                                    <table
+                                      className="custom-table overflow-auto"
+                                      {...props}
+                                    />
+                                  ),
+                                  th: ({ node, ...props }) => (
+                                    <th
+                                      className="custom-table th min-w-[100px]"
+                                      {...props}
+                                    />
+                                  ),
+                                  td: ({ node, ...props }) => (
+                                    <td
+                                      className="custom-table td min-w-[100px]"
+                                      {...props}
+                                    />
+                                  ),
+                                  code: ({ node, children, ...props }) => {
+                                    const isInline =
+                                      node &&
+                                      node.position &&
+                                      node.position.start.line ===
+                                        node.position.end.line;
+
+                                    return (
+                                      <CustomCode
+                                        inline={isInline}
+                                        chatId={id}
+                                        className="scrollbar custom-code border-none bg-[#e7ebef]"
+                                        {...props}
+                                      >
+                                        {children}
+                                      </CustomCode>
+                                    );
+                                  },
+                                  pre: ({ children, ...props }) => (
+                                    <pre className="scrollbar mb-4" {...props}>
+                                      {children}
+                                    </pre>
+                                  ),
+                                }}
+                              />
                             );
-
-                            setReferenceClick({
-                              chat_room_id: currentRoomId as string,
-                              file_details: {
-                                file_id: documentId!,
-                                file_name: activePdfID.file.file_name,
-                                file_url: activePdfID.file.url,
-                              },
-                              page: page!,
-                              query_sentence: queryParams?.cleaned_sentence,
-                            });
-
-                            window.dispatchEvent(new Event('referenceClick'));
-
-                            if (isInTranscriptView) {
-                              setSearchParams(
-                                (prev) => {
-                                  prev.set('showPdfViewer', 'true');
-                                  return prev;
-                                },
-                                { replace: true },
-                              );
-                            }
-
-                            return;
                           }
-
-                          try {
-                            const response = await getURL(params);
-
-                            if (
-                              activePdfID &&
-                              activePdfID.file._id === response.data[0]._id
-                            ) {
-                              setActivePdfID({
-                                ...activePdfID,
-                                page,
-                              });
-                            } else {
-                              setActivePdfID({
-                                file: response.data[0],
-                                page,
-                              });
-                            }
-
-                            setCurrentPage(Number(page));
-                            setQuerySentence(
-                              queryParams?.cleaned_sentence
-                                .map((sentence: string) =>
-                                  sentence
-                                    .replace(MARKDOWN_CLEANUP_REGEX, '')
-                                    .trim(),
-                                )
-                                .filter(
-                                  (sentence: string) => sentence.length > 0,
-                                ),
+                          if (part.type === 'worknote') {
+                            return (
+                              <WorknoteFileCard
+                                key={part.key}
+                                worknoteId={worknoteId || ''}
+                                isLoading={isBotTyping && !part.title}
+                                streamingTitle={part.title}
+                              />
                             );
-
-                            setClickDisabled(false);
-                            setShowAgentSidebar(false);
-
-                            setReferenceClick({
-                              chat_room_id: currentRoomId as string,
-                              file_details: {
-                                file_id: documentId!,
-                                file_name: response.data[0].file_name,
-                                file_url: response.data[0].url!,
-                              },
-                              page: page!,
-                              query_sentence: queryParams?.cleaned_sentence,
-                            });
-
-                            window.dispatchEvent(new Event('referenceClick'));
-                          } catch (error) {
-                            toast({
-                              variant: 'destructive',
-                              title: toastLang.error,
-                              description:
-                                'Users need to be logged in to view PDF Reference',
-                            });
                           }
+                          return null;
+                        })}
+                      </div>
+                    );
+                  };
 
-                          setShowPip(false);
-                          setShowPdfViewer(true);
-                          setActiveIcon(['pdf']);
-                          setShowActivitySidebar(false);
-                        };
-
-                        return (
-                          <ReferenceHoverCard
-                            content={getReferenceHoverContent(href!)}
-                          >
-                            <ReferenceLink
-                              href={href}
-                              onMouseDown={() => setIsVideoPlaying(false)}
-                              onMouseUp={() => handleReferenceClick(href)}
-                              disabled={isClickDisabled}
-                            >
-                              {children}
-                            </ReferenceLink>
-                          </ReferenceHoverCard>
-                        );
-                      }
-
-                      if (href?.includes('salina')) {
-                        const timeStart = extractTimestampStart([href]);
-                        return (
-                          <div
-                            className={cn(
-                              'mb-2 ml-1.5 inline-block w-fit cursor-pointer rounded-full bg-[#DFDFDF] px-1 text-xs font-medium text-[#1462EC] hover:bg-hover-icon hover:text-[#1462EC]/60',
-                            )}
-                            id="footnote-video"
-                            onMouseDown={() => {
-                              setIsVideoPlaying(false);
-                            }}
-                            onMouseUp={async () => {
-                              const searchParamsUrl = new URLSearchParams(href);
-                              const processIdFormUrl =
-                                searchParamsUrl.get('file_id');
-
-                              if (processIdFormUrl !== videoDetails?._id) {
-                                await videoInfo({
-                                  processId: processIdFormUrl!,
-                                  stopProcess: true,
-                                });
-                              }
-
-                              setTimeout(() => {
-                                setShowPip(true);
-                                setShowPdfViewer(false);
-                                setActiveIcon(['pip']);
-                                setIsVideoPlaying(true);
-
-                                jumpTime({
-                                  time: Number(timeStart[0]),
-                                  playVideo: true,
-                                });
-                              }, 200);
-                            }}
-                            {...props}
-                          >
-                            {children}
-                          </div>
-                        );
-                      }
-
-                      return (
-                        <ReferenceHoverCard
-                          content={getReferenceHoverContent(href!)}
-                        >
-                          <ReferenceLink href={href} isExternalLink>
-                            {children}
-                          </ReferenceLink>
-                        </ReferenceHoverCard>
-                      );
-                    },
-                    sub: ({ children, ...props }) => (
-                      <sub
-                        className="cursor-pointer rounded-full bg-[#B7CBFF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#1462EC] hover:text-[#1462EC]/60"
-                        {...props}
-                      >
-                        {children}
-                      </sub>
-                    ),
-                    sup: ({ children, ...props }) => (
-                      <sub
-                        className="cursor-pointer rounded-full bg-[#B7CBFF] px-1 text-xs font-medium text-[#1462EC] hover:bg-[#1462EC] hover:text-[#1462EC]/60"
-                        {...props}
-                      >
-                        {children}
-                      </sub>
-                    ),
-                    table: ({ node, ...props }) => (
-                      <table
-                        className="custom-table overflow-auto"
-                        {...props}
-                      />
-                    ),
-                    th: ({ node, ...props }) => (
-                      <th
-                        className="custom-table th min-w-[100px]"
-                        {...props}
-                      />
-                    ),
-                    td: ({ node, ...props }) => (
-                      <td
-                        className="custom-table td min-w-[100px]"
-                        {...props}
-                      />
-                    ),
-                    code: ({ node, children, ...props }) => {
-                      const isInline =
-                        node &&
-                        node.position &&
-                        node.position.start.line === node.position.end.line;
-
-                      return (
-                        <CustomCode
-                          inline={isInline}
-                          chatId={id}
-                          className="scrollbar custom-code border-none bg-[#e7ebef]"
-                          {...props}
-                        >
-                          {children}
-                        </CustomCode>
-                      );
-                    },
-                    pre: ({ children, ...props }) => (
-                      <pre className="scrollbar mb-4" {...props}>
-                        {children}
-                      </pre>
-                    ),
-                  }}
-                />
+                  return renderInlineContent();
+                })()}
               </div>
 
               <div
@@ -1082,7 +1332,10 @@ const BotChat = ({
                 isChatStoreBotTyping &&
                 !isFetchingChatHistory && (
                   <div
-                    className="absolute bottom-0 h-[100px] w-full"
+                    className={cn(
+                      'absolute bottom-0 h-[100px] w-full',
+                      theme === 'light' && 'hidden',
+                    )}
                     style={{
                       background: gradientStyle.background,
                       backgroundSize: 'cover',

@@ -39,7 +39,12 @@ import Facebook from './Facebook';
 import Feedback from './Feedback';
 import File from './File';
 import File2 from './File2';
+import File3 from './File3';
 import Folder from './Folder';
+import WorkNoteSidebarIcon from './WorknoteSidebarIcon';
+import ViewWorknoteSidebarIcon from './ViewWorknoteSidebarIcon';
+
+import ActivityListIcon from './ActivityListIcon';
 import Folder2 from './Folder2';
 import FolderLibrary from './FolderLibrary';
 import FullscreenIcon from './FullscreenIcon';
@@ -98,12 +103,13 @@ import WorkHistory from './WorkHistory';
 import YouTube from './YouTube';
 import YouTubeCartoon from './YouTubeCartoon';
 import YoutubeNew from './YoutubeNew';
-import ActivityListIcon from './ActivityListIcon';
 
 const Icon = {
   ActivityListIcon,
   AgentDefaultIcon,
   AgentSidebarIcon,
+  WorkNoteSidebarIcon,
+  ViewWorknoteSidebarIcon,
   AiIdea,
   ArrowDownHalfTriangle,
   Arxiv,
@@ -143,6 +149,7 @@ const Icon = {
   Feedback,
   File,
   File2,
+  File3,
   Folder,
   Folder2,
   FolderLibrary,
