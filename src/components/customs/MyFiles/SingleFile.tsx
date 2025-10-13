@@ -37,11 +37,11 @@ import { useMutation } from 'react-query';
 import { useParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import DropdownSort from '../DropdownSort/DropdownSort';
+import AudioVisualizer3DIcon from '../PIP/AudioVisualizer3DIcon';
 import FileMenus from './FileMenus';
 import FileProgress from './FileProgress';
 import MoveToFolderModal from './MoveToFolderModal';
 import ViewChatsModal from './ViewChatsModal';
-import AudioVisualizer3DIcon from '../PIP/AudioVisualizer3DIcon';
 
 type Props = { refetch: boolean; filesLenght?: number } & IFiles;
 
@@ -104,6 +104,7 @@ const SingleFile = (props: Props) => {
     foldered_by_user,
     is_default,
     status,
+    worknote_id,
   } = props;
 
   // const { pathname } = useLocation();
@@ -276,6 +277,12 @@ const SingleFile = (props: Props) => {
     }
 
     return '';
+  };
+
+  const getDisplayFileType = () => {
+    if (worknote_id) return 'WORKNOTE';
+    if (videoFiles.includes(file_type!)) return file_type;
+    return 'PDF';
   };
 
   const isFileInChatroom = multipleFileId?.includes(_id);
@@ -493,7 +500,7 @@ const SingleFile = (props: Props) => {
                     'flex-1 truncate bg-red-500/0 text-[.9rem] font-medium capitalize',
                   )}
                 >
-                  {!videoFiles.includes(file_type!) ? 'PDF' : file_type}
+                  {getDisplayFileType()}
                 </p>
               </div>
 

@@ -204,7 +204,7 @@ const ActivitySideBarData = ({
     >
       <AccordionItem
         className={cn(
-          'h-fit w-full rounded-md bg-background-main text-text-paragraph',
+          'h-fit w-full rounded-md text-text-paragraph',
           type === 'sources' && 'px-4',
         )}
         value="item-1"
