@@ -65,13 +65,41 @@ const WorkNoteSidebar = ({
   const [isRenaming, setIsRenaming] = useState(false);
   const [closeAttempts, setCloseAttempts] = useState(0);
 
-  // ✅ Streaming state management - tied to chatId, NOT worknoteId
+  // ✅ Streaming state management - tied to LIVE GENERATION, NOT message content
   const [isShowingStreaming, setIsShowingStreaming] = useState(false);
   const [streamingContent, setStreamingContent] = useState('');
   const [hasStreamingCompleted, setHasStreamingCompleted] = useState(false);
 
-  // ✅ Track which chatIds have been streamed (not worknoteIds)
-  const streamedChatIdsRef = useRef<Set<string>>(new Set());
+  // ✅ Track which worknote IDs have completed their INITIAL streaming animation
+  // This ensures we only stream DURING generation, not on refresh
+  // PERSIST to localStorage so it survives page refresh
+  const STREAMED_WORKNOTES_KEY = 'salina_streamed_worknotes';
+
+  const getStreamedWorknotes = (): Set<string> => {
+    try {
+      const stored = localStorage.getItem(STREAMED_WORKNOTES_KEY);
+      return stored ? new Set(JSON.parse(stored)) : new Set();
+    } catch {
+      return new Set();
+    }
+  };
+
+  const markWorknoteAsStreamed = (id: string) => {
+    try {
+      const streamed = getStreamedWorknotes();
+      streamed.add(id);
+      localStorage.setItem(
+        STREAMED_WORKNOTES_KEY,
+        JSON.stringify([...streamed]),
+      );
+    } catch (error) {
+      console.error('Failed to mark worknote as streamed:', error);
+    }
+  };
+
+  const hasWorknoteBeenStreamed = (id: string): boolean => {
+    return getStreamedWorknotes().has(id);
+  };
 
   // ✅ Track the previous worknoteId to detect switches
   const prevWorknoteIdRef = useRef<string | null>(null);
@@ -81,7 +109,7 @@ const WorkNoteSidebar = ({
 
   const { toast } = useToast();
 
-  const { initializeWorknote, setTitle, markTitleSaved, markAsStreamed } =
+  const { initializeWorknote, setTitle, markTitleSaved } =
     useWorknoteEditStore();
   const { setWorknoteEditing } = useWorknoteUI();
   const { activeIcon, setActiveIcon } = useMainStore([
@@ -114,11 +142,6 @@ const WorkNoteSidebar = ({
     worknoteId ? state.worknotes[worknoteId]?.documentBlocks || [] : [],
   );
 
-  // ✅ Get hasBeenStreamed flag from Zustand store (persisted across refreshes)
-  const hasBeenStreamed = useWorknoteEditStore((state) =>
-    worknoteId ? state.worknotes[worknoteId]?.hasBeenStreamed || false : false,
-  );
-
   const hasValidWorknoteId = hasSelectedWorknote && worknoteId !== 'generating';
   const isGeneratingWorknote = worknoteId === 'generating';
 
@@ -141,17 +164,16 @@ const WorkNoteSidebar = ({
     }
   }, [worknoteId]);
 
-  // ✅ Streaming orchestration logic - Stream for new content and updates
+  // ✅ NEW APPROACH: Stream only during LIVE GENERATION (bot typing)
+  // Do NOT stream on page refresh or when switching to existing worknotes
   useEffect(() => {
+    const hasBeenStreamedBefore = worknoteId
+      ? hasWorknoteBeenStreamed(worknoteId)
+      : false;
+
     // Skip if no chatId or worknoteId
     if (!chatId || !worknoteId) {
       return;
-    }
-
-    // ✅ CRITICAL FIX: Check persisted hasBeenStreamed flag from store
-    // This prevents re-streaming on page refresh or sidebar reopening
-    if (hasBeenStreamed) {
-      return; // Already streamed, don't stream again
     }
 
     // ✅ CRITICAL: If streaming has already been initiated, skip to prevent re-trigger
@@ -159,35 +181,28 @@ const WorkNoteSidebar = ({
       return; // Streaming already in progress
     }
 
+    // ✅ CRITICAL: If this worknote already completed streaming, don't stream again
+    // This prevents re-streaming on page refresh or sidebar reopen
+    // Checked from localStorage so it persists across page refreshes
+    if (hasBeenStreamedBefore) {
+      return;
+    }
+
+    // ✅ KEY INSIGHT: Only stream if bot is currently typing OR just finished
+    // This means we're in GENERATION mode, not REFRESH mode
+    // On refresh: isBotTyping = false, so this check prevents re-streaming
+
     // Check if we have document blocks in the current message or botResponse
     const currentContent = (isBotTyping ? botResponse : message) || '';
     const hasDocumentBlocksInContent =
       /```document\s*([\s\S]*?)(?:```|$)/g.test(currentContent);
-
-    // ✅ CRITICAL FIX: If worknote has existing content from API but no streaming content available
-    // This prevents re-streaming when switching between existing worknotes
-    if (
-      documentBlocks &&
-      documentBlocks.length > 0 &&
-      !hasDocumentBlocksInContent &&
-      !isBotTyping
-    ) {
-      // This is an existing worknote loaded from API, mark as streamed
-      if (worknoteId) {
-        markAsStreamed(worknoteId);
-      }
-      return;
-    }
 
     // Skip if no document blocks in the current chat message
     if (!hasDocumentBlocksInContent) {
       return;
     }
 
-    // ✅ Check if this specific chat message has already been streamed (component-level)
-    const hasStreamedThisChat = streamedChatIdsRef.current.has(chatId);
-
-    // For new worknotes or live updates: Allow streaming if bot is typing
+    // ✅ ONLY stream if bot is actively typing (GENERATION mode)
     if (isBotTyping && hasDocumentBlocksInContent) {
       // Start/continue streaming animation while bot is typing
       if (!isShowingStreaming && !streamingInitiatedRef.current) {
@@ -202,10 +217,10 @@ const WorkNoteSidebar = ({
       return;
     }
 
-    // For new worknotes: Only stream if not already streamed and bot finished typing
+    // ✅ If bot JUST finished typing and we have content, start final streaming
+    // But ONLY if we haven't already completed streaming for this worknote
     if (
       !isBotTyping &&
-      !hasStreamedThisChat &&
       hasDocumentBlocksInContent &&
       !isShowingStreaming &&
       !streamingInitiatedRef.current
@@ -216,8 +231,11 @@ const WorkNoteSidebar = ({
       setHasStreamingCompleted(false);
       streamingInitiatedRef.current = true; // Mark as initiated
 
-      // ✅ Track this chatId as streamed (prevents re-streaming when switching worknotes)
-      streamedChatIdsRef.current.add(chatId);
+      // ✅ Mark this worknote as having completed streaming in localStorage
+      // This prevents re-streaming on refresh
+      if (worknoteId) {
+        markWorknoteAsStreamed(worknoteId);
+      }
     }
   }, [
     chatId,
@@ -226,9 +244,8 @@ const WorkNoteSidebar = ({
     botResponse,
     isBotTyping,
     isShowingStreaming,
-    hasBeenStreamed, // ✅ Add this dependency to check persisted flag
-    documentBlocks, // ✅ Add this to check for existing content
-    markAsStreamed, // ✅ Add this to the dependency array
+    hasWorknoteBeenStreamed,
+    markWorknoteAsStreamed,
   ]);
 
   // ✅ Use ref to store worknoteData to prevent callback recreation
@@ -245,10 +262,6 @@ const WorkNoteSidebar = ({
 
       // Store the processed document content in the worknote store using worknoteId
       if (worknoteId && processedContent) {
-        // ✅ CRITICAL: Mark as streamed IMMEDIATELY to prevent re-triggering
-        // This must happen BEFORE the API call to prevent race conditions
-        markAsStreamed(worknoteId);
-
         // Initialize worknote locally with the streamed content
         initializeWorknote(worknoteId, processedContent, 1);
 
@@ -293,7 +306,7 @@ const WorkNoteSidebar = ({
         // }
       }
     },
-    [worknoteId, chatId, initializeWorknote, markAsStreamed],
+    [worknoteId, chatId, initializeWorknote],
   );
 
   // ✅ Click-outside handler to prevent interactions during editing mode
@@ -382,7 +395,7 @@ const WorkNoteSidebar = ({
     }
   }, [worknoteTitle]);
 
-  // ✅ Initialize worknote from API data and mark as already streamed
+  // ✅ Initialize worknote from API data
   useEffect(() => {
     if (!worknoteId) return;
 
@@ -395,27 +408,10 @@ const WorkNoteSidebar = ({
         worknoteData.edit_history || [], // Pass edit history from API
       );
       setFileNameState(worknoteData.title);
-
-      // ✅ CRITICAL FIX: Mark worknote as already streamed when loaded from API
-      // This prevents re-streaming on page refresh
-      if (worknoteData.content && worknoteData.content.trim().length > 0) {
-        markAsStreamed(worknoteId);
-      }
     } else if (propContent) {
       initializeWorknote(worknoteId, propContent, 1, propFileName);
-      // If we have propContent, also mark as streamed
-      if (propContent.trim().length > 0) {
-        markAsStreamed(worknoteId);
-      }
     }
-  }, [
-    worknoteData,
-    worknoteId,
-    propContent,
-    propFileName,
-    initializeWorknote,
-    markAsStreamed,
-  ]);
+  }, [worknoteData, worknoteId, propContent, propFileName, initializeWorknote]);
 
   // ✅ Auto-open worknote sidebar when a worknote is restored from localStorage
   useEffect(() => {
@@ -539,7 +535,6 @@ const WorkNoteSidebar = ({
     !isShowingStreaming &&
     (hasStreamingCompleted ||
       hasDocumentBlocks || // ✅ Show editor when we have existing content
-      hasBeenStreamed || // ✅ Show editor for already streamed worknotes
       (!hasDocumentBlocks && !isGeneratingWorknote));
 
   // ✅ Check if we have worknote data even without a selected ID (for refresh scenarios)

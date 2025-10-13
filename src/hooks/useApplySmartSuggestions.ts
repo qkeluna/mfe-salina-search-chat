@@ -289,15 +289,18 @@ export const useApplySmartSuggestions = ({
   // Reload editor content when currentContent changes (after accept)
   // ✅ FIX: Only reload when suggestions are completely done to prevent conflicts
   // Note: Reject is handled directly in DOM via removeSuggestionFromDOM
+  //
+  // CRITICAL FIX: Disabled automatic reload to prevent cursor jumps during normal editing
+  // Content changes from typing are already handled by BlockNote's onChange event
+  // This reload was causing the cursor to jump to the end of the document after typing
   useEffect(() => {
     // Don't reload while suggestions are active - prevents text mixing
-    if (isShowingSuggestions || smartSuggestions.length > 0) return;
-
-    const timer = setTimeout(async () => {
-      await reloadEditorContent(currentContent);
-    }, 150);
-
-    return () => clearTimeout(timer);
+    // Skip automatic reload - it's not needed during normal editing and causes cursor issues
+    // Only reload when explicitly needed (handled elsewhere, e.g., after accepting suggestions)
+    // const timer = setTimeout(async () => {
+    //   await reloadEditorContent(currentContent);
+    // }, 150);
+    // return () => clearTimeout(timer);
   }, [
     currentContent,
     isShowingSuggestions,

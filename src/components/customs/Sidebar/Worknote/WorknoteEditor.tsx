@@ -315,7 +315,7 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
 
     // 🚀 Load content into editor
     const loadContentIntoEditor = useCallback(
-      async (content: string) => {
+      async (content: string, shouldPositionCursor: boolean = false) => {
         try {
           const blocks = await editor.tryParseMarkdownToBlocks(content);
           editor.replaceBlocks(editor.document, blocks);
@@ -326,16 +326,19 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
           hasInitialized.current = true;
           setIsInitialLoading(false);
 
-          setTimeout(() => {
-            const lastBlock = editor.document.at(-1);
-            if (lastBlock) {
-              try {
-                editor.setTextCursorPosition(lastBlock, 'end');
-              } catch {
-                // Ignore cursor positioning errors
+          // Only position cursor on initial load or version switch, not during normal editing
+          if (shouldPositionCursor) {
+            setTimeout(() => {
+              const lastBlock = editor.document.at(-1);
+              if (lastBlock) {
+                try {
+                  editor.setTextCursorPosition(lastBlock, 'end');
+                } catch {
+                  // Ignore cursor positioning errors
+                }
               }
-            }
-          }, 50);
+            }, 50);
+          }
         } catch (error) {
           editor.replaceBlocks(editor.document, []);
           lastLoadedContent.current = '';
@@ -419,8 +422,12 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
         if (!isMounted) return;
 
         // Direct load content into editor
+        // Only position cursor for initial load or version switch, not during normal editing
         if (displayContent) {
-          await loadContentIntoEditor(displayContent);
+          await loadContentIntoEditor(
+            displayContent,
+            isInitialLoad || isVersionSwitch,
+          );
         }
       }
 
