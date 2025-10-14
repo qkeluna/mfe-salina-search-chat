@@ -310,7 +310,7 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
                 <span className="text-xxs text-text-paragraph">
                   {item.itemType === 'file' &&
                     (item as IFolderFile).file_type?.toUpperCase()}
-                  {item.itemType === 'worknote' && 'WORKNOTE'}
+                  {item.itemType === 'worknote' && 'Worknote'}
                   {item.itemType === 'note' && 'NOTE'}
                 </span>
 
