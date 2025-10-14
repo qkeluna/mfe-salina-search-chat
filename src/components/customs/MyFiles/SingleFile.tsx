@@ -280,7 +280,7 @@ const SingleFile = (props: Props) => {
   };
 
   const getDisplayFileType = () => {
-    if (worknote_id) return 'WORKNOTE';
+    if (worknote_id) return 'Worknote';
     if (videoFiles.includes(file_type!)) return file_type;
     return 'PDF';
   };
