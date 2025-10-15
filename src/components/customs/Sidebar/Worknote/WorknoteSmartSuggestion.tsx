@@ -24,6 +24,10 @@ const WorknoteSmartSuggestion = ({
   const hasProcessedData = useRef(false);
   // ✅ Track if edit mode was already triggered to prevent re-triggering
   const hasTriggeredEditMode = useRef(false);
+  // ✅ NEW: Track if API has been called for this worknote (cache results)
+  const hasCalledAPI = useRef(false);
+  // ✅ NEW: Track if we've shown the "no suggestions" message
+  const hasShownNoSuggestionsToast = useRef(false);
 
   const {
     setSmartSuggestions,
@@ -33,6 +37,7 @@ const WorknoteSmartSuggestion = ({
     isShowingSuggestions,
     setLoadingSmartSuggestions,
     smartSuggestions,
+    clearSuggestionHistory,
   } = useWorknoteEditStore((state) => ({
     setSmartSuggestions: state.setSmartSuggestions,
     showSuggestions: state.showSuggestions,
@@ -42,14 +47,18 @@ const WorknoteSmartSuggestion = ({
       state.worknotes[worknoteId]?.isShowingSuggestions || false,
     setLoadingSmartSuggestions: state.setLoadingSmartSuggestions,
     smartSuggestions: state.worknotes[worknoteId]?.smartSuggestions || [],
+    clearSuggestionHistory: state.clearSuggestionHistory,
   }));
 
-  // Fetch smart suggestions when triggered
+  // ✅ Only fetch when explicitly enabled and haven't called API yet
   const {
     data: suggestionsData,
     isLoading,
     error,
-  } = useSmartSuggestions({ worknote_id: worknoteId }, fetchEnabled);
+  } = useSmartSuggestions(
+    { worknote_id: worknoteId },
+    fetchEnabled && !hasCalledAPI.current,
+  );
 
   // Update loading state when isLoading changes
   useEffect(() => {
@@ -65,7 +74,29 @@ const WorknoteSmartSuggestion = ({
       !hasProcessedData.current &&
       fetchEnabled
     ) {
-      setSmartSuggestions(worknoteId, suggestionsData.data.smart_suggestions);
+      const suggestions = suggestionsData.data.smart_suggestions;
+
+      // ✅ Mark API as called
+      hasCalledAPI.current = true;
+
+      // ✅ Check if API returned no suggestions
+      if (!suggestions || suggestions.length === 0) {
+        setLoadingSmartSuggestions(worknoteId, false);
+        setFetchEnabled(false);
+        hasProcessedData.current = true;
+        hasShownNoSuggestionsToast.current = true;
+
+        toast({
+          variant: 'default',
+          title: 'No Suggestions',
+          description:
+            'The content is already satisfactory and does not require any revisions.',
+        });
+        return;
+      }
+
+      // ✅ Process suggestions if we have them
+      setSmartSuggestions(worknoteId, suggestions);
       showSuggestions(worknoteId);
       hasProcessedData.current = true;
       setFetchEnabled(false); // Disable fetching after processing
@@ -89,6 +120,7 @@ const WorknoteSmartSuggestion = ({
     setLoadingSmartSuggestions,
     onSuggestionModeStart,
     fetchEnabled,
+    toast,
   ]);
 
   // Handle error
@@ -109,6 +141,8 @@ const WorknoteSmartSuggestion = ({
   useEffect(() => {
     hasProcessedData.current = false;
     hasTriggeredEditMode.current = false;
+    hasCalledAPI.current = false; // ✅ Reset API cache when switching worknotes
+    hasShownNoSuggestionsToast.current = false;
   }, [worknoteId]);
 
   // ✅ Reset flags when suggestions are cleared (from Cancel/Save)
@@ -136,12 +170,40 @@ const WorknoteSmartSuggestion = ({
       return;
     }
 
-    // ✅ Always allow re-triggering to fetch new suggestions
+    // ✅ If API has been called and we have cached suggestions, just show them
+    if (hasCalledAPI.current && smartSuggestions.length > 0) {
+      showSuggestions(worknoteId);
+
+      // Trigger suggestion mode if not already in it
+      if (!hasTriggeredEditMode.current) {
+        setTimeout(() => {
+          onSuggestionModeStart?.();
+          hasTriggeredEditMode.current = true;
+        }, 200);
+      }
+      return;
+    }
+
+    // ✅ If API was called but returned no suggestions, show the toast again
+    if (hasCalledAPI.current && smartSuggestions.length === 0) {
+      toast({
+        variant: 'default',
+        title: 'No Suggestions',
+        description:
+          'The content is already satisfactory and does not require any revisions.',
+      });
+      return;
+    }
+
+    // ✅ First time calling API - fetch new suggestions
     // Clear existing suggestions first to show loader
     clearSuggestions(worknoteId);
     hideSuggestions(worknoteId);
 
-    // ✅ Reset all flags to allow fresh API call and processing
+    // ✅ Clear suggestion history when fetching new suggestions
+    clearSuggestionHistory(worknoteId);
+
+    // ✅ Reset processing flags (but keep hasCalledAPI to track caching)
     hasTriggeredEditMode.current = false;
     hasProcessedData.current = false;
 

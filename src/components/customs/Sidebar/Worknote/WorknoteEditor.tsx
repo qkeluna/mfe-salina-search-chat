@@ -296,13 +296,19 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
 
     const storeContent = worknoteState?.content || '';
     const currentVersionNumber = worknoteState?.currentVersionNumber || 1;
+    const isPreviewMode = worknoteState?.isPreviewMode || false;
+    const previewContent = worknoteState?.previewContent || '';
 
     // Process content - NO modification before BlockNote parsing
     const displayContent = React.useMemo(() => {
       let content = '';
 
+      // Priority 0: Preview content (when viewing edit history)
+      if (isPreviewMode && previewContent) {
+        content = processDocumentBlocks(previewContent);
+      }
       // Priority 1: Store content
-      if (storeContent) {
+      else if (storeContent) {
         content = processDocumentBlocks(storeContent);
       } else if (worknoteData?.data?.content) {
         // Priority 2: Worknote data with document blocks
@@ -311,11 +317,17 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
 
       // Return unmodified content - suggestions will be applied via DOM manipulation
       return content;
-    }, [storeContent, worknoteData?.data?.content, processDocumentBlocks]);
+    }, [
+      isPreviewMode,
+      previewContent,
+      storeContent,
+      worknoteData?.data?.content,
+      processDocumentBlocks,
+    ]);
 
     // 🚀 Load content into editor
     const loadContentIntoEditor = useCallback(
-      async (content: string) => {
+      async (content: string, shouldPositionCursor: boolean = false) => {
         try {
           const blocks = await editor.tryParseMarkdownToBlocks(content);
           editor.replaceBlocks(editor.document, blocks);
@@ -326,16 +338,19 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
           hasInitialized.current = true;
           setIsInitialLoading(false);
 
-          setTimeout(() => {
-            const lastBlock = editor.document.at(-1);
-            if (lastBlock) {
-              try {
-                editor.setTextCursorPosition(lastBlock, 'end');
-              } catch {
-                // Ignore cursor positioning errors
+          // Only position cursor on initial load or version switch, not during normal editing
+          if (shouldPositionCursor) {
+            setTimeout(() => {
+              const lastBlock = editor.document.at(-1);
+              if (lastBlock) {
+                try {
+                  editor.setTextCursorPosition(lastBlock, 'end');
+                } catch {
+                  // Ignore cursor positioning errors
+                }
               }
-            }
-          }, 50);
+            }, 50);
+          }
         } catch (error) {
           editor.replaceBlocks(editor.document, []);
           lastLoadedContent.current = '';
@@ -419,8 +434,12 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
         if (!isMounted) return;
 
         // Direct load content into editor
+        // Only position cursor for initial load or version switch, not during normal editing
         if (displayContent) {
-          await loadContentIntoEditor(displayContent);
+          await loadContentIntoEditor(
+            displayContent,
+            isInitialLoad || isVersionSwitch,
+          );
         }
       }
 

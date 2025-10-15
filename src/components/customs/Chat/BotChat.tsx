@@ -744,10 +744,43 @@ const BotChat = ({
 
                       const streamingTitle = extractTitle(documentContent);
 
+                      // ✅ Extract version number from document metadata
+                      const extractVersion = (
+                        content: string,
+                      ): number | undefined => {
+                        const versionMatch =
+                          content.match(/version[=:]"?(\d+)"?/);
+                        return versionMatch
+                          ? parseInt(versionMatch[1], 10)
+                          : undefined;
+                      };
+
+                      const versionNumber = extractVersion(documentContent);
+
+                      // ✅ Extract clean content without metadata
+                      const extractCleanContent = (content: string): string => {
+                        return content
+                          .replace(/^\s*\{[^}]*\}\s*/gm, '') // Remove metadata blocks
+                          .replace(/^\s*filename="[^"]*"[^}]*\}\s*/gm, '')
+                          .replace(/document\s*\{[^}]*\}\s*/g, '')
+                          .replace(
+                            /filename="[^"]*";\s*title="[^"]*";\s*type="[^"]*"\}\s*/g,
+                            '',
+                          )
+                          .replace(/\{[^}]*filename="[^"]*"[^}]*\}\s*/g, '')
+                          .replace(/\\n/g, '\n')
+                          .replace(/\n{3,}/g, '\n\n')
+                          .trim();
+                      };
+
+                      const cleanContent = extractCleanContent(documentContent);
+
                       parts.push({
                         type: 'worknote',
                         content: documentContent,
+                        cleanContent, // ✅ Store clean content for version display
                         title: streamingTitle,
+                        versionNumber, // ✅ Store version number from metadata
                         key: `worknote-${blockIndex}`,
                         blockIndex,
                       });
@@ -1274,6 +1307,8 @@ const BotChat = ({
                                 worknoteId={worknoteId || ''}
                                 isLoading={isBotTyping && !part.title}
                                 streamingTitle={part.title}
+                                versionNumber={part.versionNumber} // ✅ Pass version from metadata
+                                messageContent={part.cleanContent} // ✅ Pass clean content
                               />
                             );
                           }

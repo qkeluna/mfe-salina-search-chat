@@ -14,6 +14,16 @@ export interface DocumentBlock {
   isComplete: boolean;
 }
 
+// ✅ NEW: Track suggestion actions for undo/redo
+export interface SuggestionAction {
+  id: string; // unique action id
+  suggestionId: number; // the suggestion that was acted upon
+  suggestion: SmartSuggestion; // full suggestion data
+  action: 'accept' | 'reject';
+  previousContent: string; // content before action
+  timestamp: number;
+}
+
 export interface WorknoteEditState {
   content: string;
   title: string; // ✅ Add title field
@@ -34,6 +44,13 @@ export interface WorknoteEditState {
   smartSuggestions: SmartSuggestion[];
   isShowingSuggestions: boolean;
   isLoadingSmartSuggestions: boolean;
+  // ✅ NEW: Track suggestion action history for undo/redo
+  suggestionActionHistory: SuggestionAction[];
+  suggestionHistoryIndex: number; // Current position in history (-1 means no actions)
+  // ✅ NEW: Preview mode for edit history
+  previewContent: string | null; // Content being previewed from edit history
+  isPreviewMode: boolean; // Whether we're in preview mode
+  previewEditId: number | null; // Which edit is being previewed
 }
 
 export interface WorknoteUIState {
@@ -148,6 +165,18 @@ export interface WorknoteEditStore {
   rejectSuggestion: (id: string, suggestionId: number) => void;
   clearSuggestions: (id: string) => void;
   setLoadingSmartSuggestions: (id: string, loading: boolean) => void;
+
+  // ✅ NEW: Suggestion history actions for undo/redo
+  recordSuggestionAction: (id: string, action: SuggestionAction) => void;
+  undoSuggestionAction: (id: string) => SuggestionAction | null;
+  redoSuggestionAction: (id: string) => SuggestionAction | null;
+  canUndoSuggestion: (id: string) => boolean;
+  canRedoSuggestion: (id: string) => boolean;
+  clearSuggestionHistory: (id: string) => void;
+
+  // ✅ NEW: Preview mode actions for edit history
+  setPreviewMode: (id: string, previewContent: string, editId: number) => void;
+  clearPreviewMode: (id: string) => void;
 }
 
 // ======================
@@ -205,6 +234,12 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   smartSuggestions: [], // Initialize empty smart suggestions
                   isShowingSuggestions: false, // Initialize not showing suggestions
                   isLoadingSmartSuggestions: false, // Initialize not loading
+                  suggestionActionHistory: [], // ✅ Initialize empty suggestion action history
+                  suggestionHistoryIndex: -1, // ✅ Initialize at -1 (no actions)
+                  // ✅ Initialize preview mode
+                  previewContent: null,
+                  isPreviewMode: false,
+                  previewEditId: null,
                 },
               },
             };
@@ -240,6 +275,12 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     smartSuggestions: [], // Initialize empty smart suggestions
                     isShowingSuggestions: false, // Initialize not showing suggestions
                     isLoadingSmartSuggestions: false, // Initialize not loading
+                    suggestionActionHistory: [], // ✅ Initialize empty suggestion action history
+                    suggestionHistoryIndex: -1, // ✅ Initialize at -1 (no actions)
+                    // ✅ Initialize preview mode
+                    previewContent: null,
+                    isPreviewMode: false,
+                    previewEditId: null,
                   },
                 },
               };
@@ -389,6 +430,12 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     smartSuggestions: [], // Initialize empty smart suggestions
                     isShowingSuggestions: false, // Initialize not showing suggestions
                     isLoadingSmartSuggestions: false, // Initialize not loading
+                    suggestionActionHistory: [], // ✅ Initialize empty suggestion action history
+                    suggestionHistoryIndex: -1, // ✅ Initialize at -1 (no actions)
+                    // ✅ Initialize preview mode
+                    previewContent: null,
+                    isPreviewMode: false,
+                    previewEditId: null,
                   },
                 },
               };
@@ -494,6 +541,12 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     smartSuggestions: [], // Initialize empty smart suggestions
                     isShowingSuggestions: false, // Initialize not showing suggestions
                     isLoadingSmartSuggestions: false, // Initialize not loading
+                    suggestionActionHistory: [], // ✅ Initialize empty suggestion action history
+                    suggestionHistoryIndex: -1, // ✅ Initialize at -1 (no actions)
+                    // ✅ Initialize preview mode
+                    previewContent: null,
+                    isPreviewMode: false,
+                    previewEditId: null,
                   },
                 },
               };
@@ -989,17 +1042,33 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
       },
 
       acceptSuggestion: (id: string, suggestionId: number) => {
+        const state = get();
+        const current = state.worknotes[id];
+        if (!current) return;
+
+        const suggestion = current.smartSuggestions.find(
+          (s) => s.id === suggestionId,
+        );
+        if (!suggestion) return;
+
+        // ✅ Record the action BEFORE applying it
+        const action: SuggestionAction = {
+          id: `${Date.now()}-${suggestionId}`,
+          suggestionId,
+          suggestion,
+          action: 'accept',
+          previousContent: current.content,
+          timestamp: Date.now(),
+        };
+
+        get().recordSuggestionAction(id, action);
+
         set(
-          (state) => {
-            const current = state.worknotes[id];
-            if (!current) return state;
+          (stateToUpdate) => {
+            const currentState = stateToUpdate.worknotes[id];
+            if (!currentState) return stateToUpdate;
 
-            const suggestion = current.smartSuggestions.find(
-              (s) => s.id === suggestionId,
-            );
-            if (!suggestion) return state;
-
-            let newContent = current.content;
+            let newContent = currentState.content;
             let wasReplaced = false;
 
             if (suggestion.change_type === 'delete') {
@@ -1112,19 +1181,19 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
             }
 
             // Remove the accepted suggestion
-            const updatedSuggestions = current.smartSuggestions.filter(
+            const updatedSuggestions = currentState.smartSuggestions.filter(
               (s) => s.id !== suggestionId,
             );
 
             return {
               worknotes: {
-                ...state.worknotes,
+                ...stateToUpdate.worknotes,
                 [id]: {
-                  ...current,
+                  ...currentState,
                   content: newContent,
                   smartSuggestions: updatedSuggestions,
                   hasChanges:
-                    newContent.trim() !== current.lastSavedContent.trim(),
+                    newContent.trim() !== currentState.lastSavedContent.trim(),
                 },
               },
             };
@@ -1135,21 +1204,42 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
       },
 
       rejectSuggestion: (id: string, suggestionId: number) => {
+        const state = get();
+        const current = state.worknotes[id];
+        if (!current) return;
+
+        const suggestion = current.smartSuggestions.find(
+          (s) => s.id === suggestionId,
+        );
+        if (!suggestion) return;
+
+        // ✅ Record the action BEFORE applying it
+        const action: SuggestionAction = {
+          id: `${Date.now()}-${suggestionId}`,
+          suggestionId,
+          suggestion,
+          action: 'reject',
+          previousContent: current.content,
+          timestamp: Date.now(),
+        };
+
+        get().recordSuggestionAction(id, action);
+
         set(
-          (state) => {
-            const current = state.worknotes[id];
-            if (!current) return state;
+          (stateToUpdate) => {
+            const currentState = stateToUpdate.worknotes[id];
+            if (!currentState) return stateToUpdate;
 
             // Remove the rejected suggestion
-            const updatedSuggestions = current.smartSuggestions.filter(
+            const updatedSuggestions = currentState.smartSuggestions.filter(
               (s) => s.id !== suggestionId,
             );
 
             return {
               worknotes: {
-                ...state.worknotes,
+                ...stateToUpdate.worknotes,
                 [id]: {
-                  ...current,
+                  ...currentState,
                   smartSuggestions: updatedSuggestions,
                 },
               },
@@ -1203,6 +1293,228 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
           'setLoadingSmartSuggestions',
         );
       },
+
+      // ✅ NEW: Suggestion history management for undo/redo
+      recordSuggestionAction: (id: string, action: SuggestionAction) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            // Remove any actions after current index (standard undo/redo pattern)
+            const newHistory = current.suggestionActionHistory.slice(
+              0,
+              current.suggestionHistoryIndex + 1,
+            );
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  suggestionActionHistory: [...newHistory, action],
+                  suggestionHistoryIndex: newHistory.length,
+                },
+              },
+            };
+          },
+          false,
+          'recordSuggestionAction',
+        );
+      },
+
+      undoSuggestionAction: (id: string) => {
+        const state = get();
+        const current = state.worknotes[id];
+        if (!current) return null;
+
+        const { suggestionHistoryIndex, suggestionActionHistory } = current;
+
+        if (suggestionHistoryIndex < 0) return null;
+
+        const actionToUndo = suggestionActionHistory[suggestionHistoryIndex];
+
+        set(
+          (prevState) => {
+            const prev = prevState.worknotes[id];
+            if (!prev) return prevState;
+
+            return {
+              worknotes: {
+                ...prevState.worknotes,
+                [id]: {
+                  ...prev,
+                  // ✅ Restore the previous content (before the suggestion was applied)
+                  content: actionToUndo.previousContent,
+                  // ✅ Re-add the suggestion to the smartSuggestions array
+                  // This will trigger useApplySmartSuggestions to re-apply the styling
+                  smartSuggestions: [
+                    ...prev.smartSuggestions,
+                    actionToUndo.suggestion,
+                  ],
+                  suggestionHistoryIndex: suggestionHistoryIndex - 1,
+                  hasChanges:
+                    actionToUndo.previousContent.trim() !==
+                    prev.lastSavedContent.trim(),
+                },
+              },
+            };
+          },
+          false,
+          'undoSuggestionAction',
+        );
+
+        return actionToUndo;
+      },
+
+      redoSuggestionAction: (id: string) => {
+        const state = get();
+        const current = state.worknotes[id];
+        if (!current) return null;
+
+        const { suggestionHistoryIndex, suggestionActionHistory } = current;
+
+        if (suggestionHistoryIndex >= suggestionActionHistory.length - 1)
+          return null;
+
+        const actionToRedo =
+          suggestionActionHistory[suggestionHistoryIndex + 1];
+
+        set(
+          (prevState) => {
+            const prev = prevState.worknotes[id];
+            if (!prev) return prevState;
+
+            const { suggestion } = actionToRedo;
+
+            // ✅ Re-apply the suggestion change to the content
+            let newContent = prev.content;
+
+            if (actionToRedo.action === 'accept') {
+              // Re-apply the accepted suggestion
+              if (suggestion.change_type === 'delete') {
+                newContent = newContent.replace(
+                  suggestion.original_text || '',
+                  '',
+                );
+              } else if (suggestion.change_type === 'replace') {
+                newContent = newContent.replace(
+                  suggestion.original_text || '',
+                  suggestion.suggested_text || '',
+                );
+              } else if (suggestion.change_type === 'insert') {
+                newContent = newContent.replace(
+                  suggestion.original_text || '',
+                  suggestion.suggested_text || '',
+                );
+              }
+            }
+
+            return {
+              worknotes: {
+                ...prevState.worknotes,
+                [id]: {
+                  ...prev,
+                  content: newContent,
+                  smartSuggestions: prev.smartSuggestions.filter(
+                    (s) => s.id !== suggestion.id,
+                  ),
+                  suggestionHistoryIndex: suggestionHistoryIndex + 1,
+                  hasChanges:
+                    newContent.trim() !== prev.lastSavedContent.trim(),
+                },
+              },
+            };
+          },
+          false,
+          'redoSuggestionAction',
+        );
+
+        return actionToRedo;
+      },
+
+      canUndoSuggestion: (id: string) => {
+        const current = get().worknotes[id];
+        return current && current.suggestionHistoryIndex >= 0;
+      },
+
+      canRedoSuggestion: (id: string) => {
+        const current = get().worknotes[id];
+        return (
+          current &&
+          current.suggestionHistoryIndex <
+            current.suggestionActionHistory.length - 1
+        );
+      },
+
+      clearSuggestionHistory: (id: string) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  suggestionActionHistory: [],
+                  suggestionHistoryIndex: -1,
+                },
+              },
+            };
+          },
+          false,
+          'clearSuggestionHistory',
+        );
+      },
+
+      // ✅ NEW: Preview mode actions
+      setPreviewMode: (id: string, previewContent: string, editId: number) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  previewContent,
+                  isPreviewMode: true,
+                  previewEditId: editId,
+                },
+              },
+            };
+          },
+          false,
+          'setPreviewMode',
+        );
+      },
+
+      clearPreviewMode: (id: string) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  previewContent: null,
+                  isPreviewMode: false,
+                  previewEditId: null,
+                },
+              },
+            };
+          },
+          false,
+          'clearPreviewMode',
+        );
+      },
     }),
     {
       name: 'worknote-edit-store',
@@ -1249,6 +1561,13 @@ export const useWorknoteEditState = (id: string) => {
     rejectSuggestion: state.rejectSuggestion,
     clearSuggestions: state.clearSuggestions,
     setLoadingSmartSuggestions: state.setLoadingSmartSuggestions,
+    // Suggestion history actions
+    recordSuggestionAction: state.recordSuggestionAction,
+    undoSuggestionAction: state.undoSuggestionAction,
+    redoSuggestionAction: state.redoSuggestionAction,
+    canUndoSuggestion: state.canUndoSuggestion,
+    canRedoSuggestion: state.canRedoSuggestion,
+    clearSuggestionHistory: state.clearSuggestionHistory,
   }));
 
   return {

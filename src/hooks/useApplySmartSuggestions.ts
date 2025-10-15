@@ -205,40 +205,62 @@ export const useApplySmartSuggestions = ({
         existingPopover.remove();
       }
 
-      // Create popover container
-      const popover = document.createElement('div');
-      popover.className = 'suggestion-popover fixed z-50';
-
-      // Get the editor container for better positioning context
+      // Get the editor container for positioning context
       const editorContainer = containerRef.current;
       if (!editorContainer) return;
 
-      // Position the popover relative to the clicked element
-      const rect = target.getBoundingClientRect();
-      let { left } = rect;
-      let top = rect.bottom + 8;
+      // Create popover container with absolute positioning
+      const popover = document.createElement('div');
+      popover.className = 'suggestion-popover absolute z-50';
 
-      // Ensure popover stays within viewport bounds
-      const popoverWidth = 320;
-      const popoverHeight = 200;
+      // Function to update popover position
+      const updatePosition = () => {
+        const rect = target.getBoundingClientRect();
+        const containerRect = editorContainer.getBoundingClientRect();
 
-      if (left + popoverWidth > window.innerWidth) {
-        left = window.innerWidth - popoverWidth - 16;
-      }
+        // Calculate position relative to the editor container
+        let left = rect.left - containerRect.left;
+        let top = rect.bottom - containerRect.top + 8;
 
-      if (top + popoverHeight > window.innerHeight) {
-        top = rect.top - popoverHeight - 8;
-      }
+        // Ensure popover stays within container bounds
+        const popoverWidth = 320;
+        const popoverHeight = 200;
+        const containerWidth = containerRect.width;
+        const containerHeight = containerRect.height;
 
-      left = Math.max(16, left);
-      top = Math.max(16, top);
+        // Adjust horizontal position if it goes outside container
+        if (left + popoverWidth > containerWidth) {
+          left = containerWidth - popoverWidth - 16;
+        }
+        left = Math.max(16, left);
 
-      popover.style.left = `${left}px`;
-      popover.style.top = `${top}px`;
+        // Adjust vertical position if it goes outside container
+        // Try to show below first, if not enough space, show above
+        if (top + popoverHeight > containerHeight) {
+          // Show above the target
+          top = rect.top - containerRect.top - popoverHeight - 8;
+        }
+        top = Math.max(16, top);
+
+        popover.style.left = `${left}px`;
+        popover.style.top = `${top}px`;
+      };
+
+      // Initial positioning
+      updatePosition();
 
       // Create popover content
       const popoverContent = document.createElement('div');
       popover.appendChild(popoverContent);
+
+      // Close popover when clicking outside - define first before using in onClose
+      const handleOutsideClick = (event: Event) => {
+        if (!popover.contains(event.target as Node)) {
+          popover.remove();
+          document.removeEventListener('click', handleOutsideClick);
+          editorContainer.removeEventListener('scroll', updatePosition);
+        }
+      };
 
       // Use React to render the popover content
       const root = ReactDOM.createRoot(popoverContent);
@@ -251,6 +273,10 @@ export const useApplySmartSuggestions = ({
             // Then update the store
             onAcceptSuggestion(s.id);
             popover.remove();
+            // Clean up scroll listener
+            editorContainer.removeEventListener('scroll', updatePosition);
+            // Clean up outside click listener
+            document.removeEventListener('click', handleOutsideClick);
           },
           onReject: (s) => {
             // First remove the suggestion from DOM (restore original content)
@@ -258,20 +284,27 @@ export const useApplySmartSuggestions = ({
             // Then update the store to remove from suggestions array
             onRejectSuggestion(s.id);
             popover.remove();
+            // Clean up scroll listener
+            editorContainer.removeEventListener('scroll', updatePosition);
+            // Clean up outside click listener
+            document.removeEventListener('click', handleOutsideClick);
+          },
+          onClose: () => {
+            // ✅ Just close the popover, keeping the suggestion highlighted in the editor
+            popover.remove();
+            // Clean up scroll listener
+            editorContainer.removeEventListener('scroll', updatePosition);
+            // Clean up outside click listener
+            document.removeEventListener('click', handleOutsideClick);
           },
         }),
       );
 
-      // Add to document
-      document.body.appendChild(popover);
+      // Add to editor container instead of document.body
+      editorContainer.appendChild(popover);
 
-      // Close popover when clicking outside
-      const handleOutsideClick = (event: Event) => {
-        if (!popover.contains(event.target as Node)) {
-          popover.remove();
-          document.removeEventListener('click', handleOutsideClick);
-        }
-      };
+      // Update position on scroll
+      editorContainer.addEventListener('scroll', updatePosition);
 
       setTimeout(() => {
         document.addEventListener('click', handleOutsideClick);
@@ -289,15 +322,18 @@ export const useApplySmartSuggestions = ({
   // Reload editor content when currentContent changes (after accept)
   // ✅ FIX: Only reload when suggestions are completely done to prevent conflicts
   // Note: Reject is handled directly in DOM via removeSuggestionFromDOM
+  //
+  // CRITICAL FIX: Disabled automatic reload to prevent cursor jumps during normal editing
+  // Content changes from typing are already handled by BlockNote's onChange event
+  // This reload was causing the cursor to jump to the end of the document after typing
   useEffect(() => {
     // Don't reload while suggestions are active - prevents text mixing
-    if (isShowingSuggestions || smartSuggestions.length > 0) return;
-
-    const timer = setTimeout(async () => {
-      await reloadEditorContent(currentContent);
-    }, 150);
-
-    return () => clearTimeout(timer);
+    // Skip automatic reload - it's not needed during normal editing and causes cursor issues
+    // Only reload when explicitly needed (handled elsewhere, e.g., after accepting suggestions)
+    // const timer = setTimeout(async () => {
+    //   await reloadEditorContent(currentContent);
+    // }, 150);
+    // return () => clearTimeout(timer);
   }, [
     currentContent,
     isShowingSuggestions,
@@ -314,6 +350,26 @@ export const useApplySmartSuggestions = ({
     const timer = setTimeout(async () => {
       const editorElement = containerRef.current?.querySelector('.bn-editor');
       if (!editorElement) return;
+
+      // ✅ CRITICAL FIX: Check if suggestions are already applied to prevent duplication
+      const existingSuggestionIds = new Set<string>();
+      const existingSuggestions = editorElement.querySelectorAll(
+        '[data-suggestion-id]',
+      );
+      existingSuggestions.forEach((el) => {
+        const id = el.getAttribute('data-suggestion-id');
+        if (id) existingSuggestionIds.add(id);
+      });
+
+      // Filter out suggestions that are already applied
+      const suggestionsToApply = smartSuggestions.filter(
+        (s) => !existingSuggestionIds.has(s.id.toString()),
+      );
+
+      // If no new suggestions to apply, skip
+      if (suggestionsToApply.length === 0) {
+        return;
+      }
 
       // Get markdown content from editor for position matching
       const markdownContent = await editor.blocksToMarkdownLossy(
@@ -360,7 +416,7 @@ export const useApplySmartSuggestions = ({
       });
 
       // Sort suggestions by start position in descending order
-      const pendingSuggestions = smartSuggestions.sort(
+      const pendingSuggestions = suggestionsToApply.sort(
         (a, b) => (b.start_position ?? 0) - (a.start_position ?? 0),
       );
 
@@ -461,7 +517,7 @@ export const useApplySmartSuggestions = ({
               insertSpan.style.fontWeight = '500';
               insertSpan.style.cursor = 'pointer';
               insertSpan.style.pointerEvents = 'auto'; // ✅ Ensure clickable in edit mode
-              insertSpan.textContent = ` ${insertedText} `;
+              insertSpan.textContent = `${insertedText} `;
 
               insertRange.insertNode(insertSpan);
 

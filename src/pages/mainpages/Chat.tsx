@@ -2817,12 +2817,13 @@ const Chat = () => {
             // 2. Either:
             //    a) There are document blocks AND bot finished typing AND user hasn't closed it, OR
             //    b) User explicitly opened it (worknote icon is active)
-            // 3. BUT NOT if another sidebar icon is active (notes, files, pdf, pip)
+            // 3. BUT NOT if another sidebar icon is active (notes, files, pdf, pip, viewworknote)
             const otherSidebarActive =
               activeIcon.includes('notes') ||
               activeIcon.includes('files') ||
               activeIcon.includes('pdf') ||
-              activeIcon.includes('pip');
+              activeIcon.includes('pip') ||
+              activeIcon.includes('viewworknote'); // ✅ Add viewworknote to exclude list
 
             return (
               isInChat &&
