@@ -219,6 +219,29 @@ const NewChatBar = ({
         }
       }
 
+      // ✅ Detect if user is requesting worknote generation/editing
+      // Keywords that indicate worknote operations (not just normal chat)
+      const worknoteKeywords = [
+        'edit',
+        'update',
+        'modify',
+        'change',
+        'generate',
+        'create',
+        'worknote',
+        'document',
+        'rewrite',
+        'revise',
+        'improve',
+        'enhance',
+      ];
+
+      const isWorknoteRequest =
+        !!targetWorknoteId &&
+        worknoteKeywords.some((keyword) =>
+          finalMessage.toLowerCase().includes(keyword),
+        );
+
       // Regular chat request (always include worknote_id if available)
       handleQuery({
         file_id: (multipleFileId as string) || fileIdFromParams!,
@@ -227,7 +250,10 @@ const NewChatBar = ({
           (useImageGenerator as boolean) || (generateImage as boolean),
         message: finalMessage,
         is_suggest_reply: isSuggestReply,
-        keepSidebarOpen: hasSelectedText, // Keep WorknoteEditor open when using Ask Salina
+        // ✅ Keep sidebar open only when:
+        // 1. Using Ask Salina feature (hasSelectedText), OR
+        // 2. User is explicitly requesting worknote operations (edit, generate, etc.)
+        keepSidebarOpen: hasSelectedText || isWorknoteRequest,
         ...(targetWorknoteId && { worknote_id: targetWorknoteId }), // Include worknote_id for backend context
       });
     }

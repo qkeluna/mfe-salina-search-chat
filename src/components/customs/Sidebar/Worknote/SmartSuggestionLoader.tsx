@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion';
 import { Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import WorknoteSkeleton from './WorknoteSkeleton';
@@ -157,39 +156,18 @@ const SmartSuggestionLoader = ({
           {/* ✅ Animated text that cycles through messages - separate animations for title and subtitle */}
           <div className="relative mb-4 h-20 overflow-hidden text-center">
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              {/* Title animation */}
+              {/* Title (no animation) */}
               <div className="relative h-8 w-full overflow-hidden">
-                <AnimatePresence mode="wait">
-                  <motion.p
-                    key={`title-${messageIndex}`}
-                    initial={{ y: 40, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: -40, opacity: 0 }}
-                    transition={{ duration: 0.5, ease: 'easeInOut' }}
-                    className="items-bottom absolute inset-0 flex justify-center font-['Inter'] text-lg font-semibold text-zinc-900 dark:text-white"
-                  >
-                    {LOADING_MESSAGES[messageIndex].title}
-                  </motion.p>
-                </AnimatePresence>
+                <p className="absolute inset-0 flex items-center justify-center font-['Inter'] text-lg font-semibold text-zinc-900 dark:text-white">
+                  {LOADING_MESSAGES[messageIndex].title}
+                </p>
               </div>
-              {/* Subtitle animation with slight delay */}
+
+              {/* Subtitle (no animation) */}
               <div className="relative h-8 w-full overflow-hidden">
-                <AnimatePresence mode="wait">
-                  <motion.p
-                    key={`subtitle-${messageIndex}`}
-                    initial={{ y: 40, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: -40, opacity: 0 }}
-                    transition={{
-                      duration: 0.5,
-                      ease: 'easeInOut',
-                      delay: 0.1,
-                    }}
-                    className="items-top absolute inset-0 flex justify-center font-['Inter'] text-sm text-slate-600 dark:text-slate-400"
-                  >
-                    {LOADING_MESSAGES[messageIndex].subtitle}
-                  </motion.p>
-                </AnimatePresence>
+                <p className="absolute inset-0 flex items-center justify-center font-['Inter'] text-sm text-slate-600 dark:text-slate-400">
+                  {LOADING_MESSAGES[messageIndex].subtitle}
+                </p>
               </div>
             </div>
           </div>
