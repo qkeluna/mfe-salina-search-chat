@@ -645,6 +645,13 @@ const Chat = () => {
       setShowPdfViewer(false);
       setShowNotes(false);
       setActiveIcon(['chat']);
+    } else if (worknote_id && !activeIcon.includes('worknote')) {
+      // ✅ When keeping sidebar open (editing worknote), ensure worknote icon stays active
+      // This keeps the WorknoteSidebar visible during edit via chat
+      setActiveIcon([
+        ...activeIcon.filter((icon) => icon !== 'chat'),
+        'worknote',
+      ]);
     }
 
     const xhr = new XMLHttpRequest();
