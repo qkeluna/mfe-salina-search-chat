@@ -22,12 +22,16 @@ interface WorknoteDummyFileCardProps {
   worknoteId: string;
   isLoading?: boolean;
   streamingTitle?: string;
+  versionNumber?: number; // ✅ NEW: Version number from chat message
+  messageContent?: string; // ✅ NEW: Store the content for this version
 }
 
 const WorknoteDummyFileCard = ({
   worknoteId,
   isLoading = false,
   streamingTitle,
+  versionNumber,
+  messageContent,
 }: WorknoteDummyFileCardProps) => {
   const { setActiveIcon, activeIcon } = useMainStore([
     'setActiveIcon',
@@ -45,6 +49,11 @@ const WorknoteDummyFileCard = ({
   // ✅ Check if this is a temporary worknote ID
   const isTemporaryId = worknoteId?.startsWith('temp_');
 
+  // ✅ Store the version number when first loaded (to preserve it even if API version changes)
+  const [capturedVersion, setCapturedVersion] = useState<number | undefined>(
+    versionNumber,
+  );
+
   // Check if this specific worknote is being updated
   const isUpdating =
     queryClient.isMutating({
@@ -60,9 +69,25 @@ const WorknoteDummyFileCard = ({
     data: worknoteData,
     isError,
     error,
+    isFetching,
   } = useWorknote(worknoteId || '', !!worknoteId && !isTemporaryId);
 
   const [showSkeleton, setShowSkeleton] = useState(true);
+
+  // ✅ Capture the version from API when data is fully loaded (not during fetching)
+  // CRITICAL: Only capture after fetching is complete to ensure we get the latest version
+  // This ensures the first edit via chat shows version 2, not version 1
+  useEffect(() => {
+    if (
+      !capturedVersion &&
+      !isFetching &&
+      worknoteData?.data?.current_version
+    ) {
+      // Capture the API version only when fetching is complete
+      // This ensures we get the updated version after backend creates it
+      setCapturedVersion(worknoteData.data.current_version);
+    }
+  }, [capturedVersion, isFetching, worknoteData?.data?.current_version]);
 
   // ✅ Compute title with proper priority logic
   const source = worknoteData?.data;
@@ -97,17 +122,19 @@ const WorknoteDummyFileCard = ({
   }, [streamingTitle, fileName]);
 
   // ✅ Build DummyFile object - emulating WorknoteDownloadFile pattern
+  // CRITICAL: Each file card must retain its original version number from when it was created
+  // This allows users to switch between different versions using different file cards
   const file: DummyFile | null = React.useMemo(() => {
     // Handle temporary worknote IDs
     if (isTemporaryId) {
       return {
         file_id: worknoteId,
         file_name: streamingTitle || 'Generated Document',
-        content: '',
+        content: messageContent || '',
         file_type: 'text',
         date_generated: new Date().toISOString(),
-        version: 1,
-        file_size: 0,
+        version: versionNumber || 1, // ✅ Use provided version number
+        file_size: messageContent?.length || 0,
       };
     }
 
@@ -116,24 +143,33 @@ const WorknoteDummyFileCard = ({
       return {
         file_id: worknoteId,
         file_name: displayTitle,
-        content: '',
+        content: messageContent || '',
         file_type: 'text',
         date_generated: new Date().toISOString(),
-        version: 1,
-        file_size: 0,
+        version: versionNumber || 1, // ✅ Use provided version number
+        file_size: messageContent?.length || 0,
       };
     }
 
     if (!source) return null;
 
+    // ✅ CRITICAL FIX: Version priority order:
+    // Priority: capturedVersion (captured when first loaded from API) > versionNumber (from metadata)
+    // Why: The API's current_version is the source of truth after save
+    // Document metadata might be stale (sent before version increment)
+    // We capture API version on first load to preserve the version this card represents
+    // Example: v1 card shows v1, v2 card shows v2, even when v3 exists
+    const cardVersion =
+      capturedVersion ?? versionNumber ?? source.current_version;
+
     return {
       file_id: source._id,
       file_name: displayTitle, // ✅ Use displayTitle (follows WorknoteDownloadFile pattern)
-      content: source.content,
+      content: messageContent || source.content, // ✅ Prefer messageContent from chat
       file_type: 'text',
       date_generated: source.created_at,
-      version: source.current_version,
-      file_size: source.content.length,
+      version: cardVersion, // ✅ Use captured version as-is (API should provide correct version)
+      file_size: (messageContent || source.content).length,
     };
   }, [
     source, // ✅ Direct dependency on source
@@ -141,6 +177,9 @@ const WorknoteDummyFileCard = ({
     isTemporaryId,
     worknoteId,
     streamingTitle,
+    versionNumber, // ✅ NEW dependency - version from chat message
+    capturedVersion, // ✅ NEW dependency - captured version when first loaded
+    messageContent, // ✅ NEW dependency - content from chat message
   ]);
 
   // Skeleton animation - hide when we have data or after timeout
@@ -157,8 +196,35 @@ const WorknoteDummyFileCard = ({
     return () => clearTimeout(timer);
   }, []);
 
+  const { initializeWorknote } = useWorknoteEditStore((state) => ({
+    initializeWorknote: state.initializeWorknote,
+  }));
+
   const handleFileClick = () => {
     if (file) {
+      // ✅ Initialize worknote with the specific version this card represents
+      // This ensures clicking different cards switches to the correct version
+      const versionToLoad = file.version; // This uses cardVersion from the file object
+
+      if (messageContent && versionToLoad) {
+        // Initialize the worknote with the specific version content from this chat message
+        initializeWorknote(
+          file.file_id,
+          messageContent,
+          versionToLoad,
+          file.file_name,
+        );
+      } else if (versionToLoad) {
+        // If no messageContent, still initialize with the version number
+        // The editor will fetch the content for this version
+        initializeWorknote(
+          file.file_id,
+          '', // Empty content, will be loaded from API
+          versionToLoad,
+          file.file_name,
+        );
+      }
+
       // For temporary IDs, we still want to open the worknote sidebar
       // The WorknoteEditor will handle the temporary content
       selectWorknote(file.file_id);

@@ -309,6 +309,11 @@ const ChatIconSection = () => {
                     return;
                   }
 
+                  // ✅ When switching to a different icon (not notes), close notes
+                  if (item.type !== 'notes' && activeIcon.includes('notes')) {
+                    setShowNotes(false);
+                  }
+
                   // Handle notes separately since it uses transcribeStore
                   if (item.type === 'notes') {
                     const isNotesActive = activeIcon.includes('notes');

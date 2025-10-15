@@ -95,6 +95,11 @@ const WorkNoteActions = ({
     hideSuggestions,
     smartSuggestions,
     isShowingSuggestions,
+    undoSuggestionAction,
+    redoSuggestionAction,
+    canUndoSuggestion,
+    canRedoSuggestion,
+    suggestionActionHistory,
   } = useWorknoteEditStore((state) => ({
     markSaved: state.markSaved,
     setLoading: state.setLoading,
@@ -109,6 +114,12 @@ const WorkNoteActions = ({
     smartSuggestions: state.worknotes[worknoteId]?.smartSuggestions || [],
     isShowingSuggestions:
       state.worknotes[worknoteId]?.isShowingSuggestions || false,
+    undoSuggestionAction: state.undoSuggestionAction,
+    redoSuggestionAction: state.redoSuggestionAction,
+    canUndoSuggestion: state.canUndoSuggestion,
+    canRedoSuggestion: state.canRedoSuggestion,
+    suggestionActionHistory:
+      state.worknotes[worknoteId]?.suggestionActionHistory || [],
   }));
 
   const updateSameVersion = useUpdateSameVersion();
@@ -216,6 +227,9 @@ const WorkNoteActions = ({
 
   // ✅ Enable buttons if content changed OR there are pending suggestions
   const hasAnyChanges = hasContentChanged || hasPendingSuggestions;
+
+  // ✅ Check if there are any suggestion actions (for enabling save button in suggestion mode)
+  const hasSuggestionActions = suggestionActionHistory.length > 0;
 
   // ✅ Helper function to reject all remaining suggestions in DOM
   const rejectAllRemainingSuggestions = () => {
@@ -598,10 +612,38 @@ const WorkNoteActions = ({
   };
 
   // Handle selecting an edit to preview in the editor
-  const handleSelectEdit = (editContent: string) => {
+  const handleSelectEdit = (editContent: string, editId: number) => {
     if (!worknoteId || !worknoteState) return;
-    // This will update the editor content to show the selected edit
-    onLoadVersion(editContent, worknoteState.currentVersionNumber);
+    // Set preview mode to show the edit without modifying actual content
+    const { setPreviewMode } = useWorknoteEditStore.getState();
+    setPreviewMode(worknoteId, editContent, editId);
+  };
+
+  // ✅ NEW: Handlers for suggestion undo/redo
+  // These update the store which triggers the editor to reload with the correct content
+  const handleUndoSuggestion = () => {
+    if (!worknoteId) return;
+
+    // ✅ Undo in the store:
+    // - Restores previousContent
+    // - Re-adds the suggestion to smartSuggestions array
+    // - Decrements suggestionHistoryIndex
+    undoSuggestionAction(worknoteId);
+
+    // The editor will automatically reload with the reverted content
+    // and useApplySmartSuggestions will re-apply the suggestion styling
+  };
+
+  const handleRedoSuggestion = () => {
+    if (!worknoteId) return;
+
+    // ✅ Redo in the store:
+    // - Re-applies the content change
+    // - Removes the suggestion from smartSuggestions array
+    // - Increments suggestionHistoryIndex
+    redoSuggestionAction(worknoteId);
+
+    // The editor will automatically reload with the updated content
   };
 
   const handleCancel = () => {
@@ -629,10 +671,46 @@ const WorkNoteActions = ({
     <div className="flex w-full items-end gap-3">
       {isEditing ? (
         <div className="flex gap-2" data-editing-toolbar="worknote">
-          {/* ✅ Show undo/redo only in full edit mode, not suggestion mode */}
-          {!isSuggestionMode && (
+          {/* ✅ Show undo/redo - different behavior for suggestion vs full edit mode */}
+          {isSuggestionMode ? (
             <>
-              {/* Undo button */}
+              {/* Undo button - for suggestions */}
+              <TooltipWrapper content="Undo Suggestion" side="top">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={handleUndoSuggestion}
+                  className={`flex h-8 w-8 items-center justify-center p-0 transition-opacity ${
+                    canUndoSuggestion(worknoteId)
+                      ? 'opacity-100'
+                      : 'cursor-not-allowed opacity-50'
+                  }`}
+                  disabled={!canUndoSuggestion(worknoteId)}
+                >
+                  <Undo2 className="h-4 w-4" />
+                </Button>
+              </TooltipWrapper>
+
+              {/* Redo button - for suggestions */}
+              <TooltipWrapper content="Redo Suggestion" side="top">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={handleRedoSuggestion}
+                  className={`flex h-8 w-8 items-center justify-center p-0 transition-opacity ${
+                    canRedoSuggestion(worknoteId)
+                      ? 'opacity-100'
+                      : 'cursor-not-allowed opacity-50'
+                  }`}
+                  disabled={!canRedoSuggestion(worknoteId)}
+                >
+                  <Redo2 className="h-4 w-4" />
+                </Button>
+              </TooltipWrapper>
+            </>
+          ) : (
+            <>
+              {/* Undo button - for full edit mode */}
               <TooltipWrapper content="Undo (Ctrl+Z)" side="top">
                 <Button
                   size="sm"
@@ -649,7 +727,7 @@ const WorkNoteActions = ({
                 </Button>
               </TooltipWrapper>
 
-              {/* Redo button */}
+              {/* Redo button - for full edit mode */}
               <TooltipWrapper content="Redo (Ctrl+Y)" side="top">
                 <Button
                   size="sm"
@@ -667,7 +745,8 @@ const WorkNoteActions = ({
               </TooltipWrapper>
             </>
           )}
-          {/* Cancel button */}
+
+          {/* Cancel button - always clickable */}
           <Button
             size="sm"
             variant="outline"
@@ -677,7 +756,7 @@ const WorkNoteActions = ({
             Cancel
           </Button>
 
-          {/* Save split button */}
+          {/* Save split button - conditional enable logic based on mode */}
           <div
             className="relative flex items-center rounded-md shadow-sm"
             data-worknote-save-buttons
@@ -686,11 +765,15 @@ const WorkNoteActions = ({
             <Button
               size="sm"
               className={`rounded-r-none border-r ${
-                hasAnyChanges && !isLoading
+                (isSuggestionMode ? hasSuggestionActions : hasAnyChanges) &&
+                !isLoading
                   ? 'border-gray-600 bg-gray-900 text-white hover:border-gray-800 hover:bg-gray-800 hover:shadow-md'
                   : 'cursor-not-allowed border-gray-500 bg-gray-700 text-gray-200'
               }`}
-              disabled={!hasAnyChanges || isLoading}
+              disabled={
+                (isSuggestionMode ? !hasSuggestionActions : !hasAnyChanges) ||
+                isLoading
+              }
               onClick={() => handleSave(false)} // Same version
             >
               {isLoading ? 'Saving...' : 'Save'}
@@ -703,11 +786,16 @@ const WorkNoteActions = ({
                   size="sm"
                   variant="outline"
                   className={`flex w-6 items-center justify-center rounded-l-none border-l ${
-                    hasAnyChanges && !isLoading
+                    (isSuggestionMode ? hasSuggestionActions : hasAnyChanges) &&
+                    !isLoading
                       ? 'border-gray-900 bg-gray-900 text-white hover:border-gray-800 hover:bg-gray-800 hover:shadow-md'
                       : 'cursor-not-allowed border-gray-700 bg-gray-700 text-gray-200'
                   }`}
-                  disabled={!hasAnyChanges || isLoading}
+                  disabled={
+                    (isSuggestionMode
+                      ? !hasSuggestionActions
+                      : !hasAnyChanges) || isLoading
+                  }
                 >
                   <ChevronDownIcon className="h-4 w-4 text-white" />
                 </Button>
