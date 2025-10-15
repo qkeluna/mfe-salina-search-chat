@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { EditHistoryEntry } from '@/dataServices/bebot/worknote';
+import { useWorknoteEditStore } from '@/zustand/stores/worknoteEdit';
 import { History } from 'lucide-react';
 import { useState } from 'react';
 
@@ -28,7 +29,7 @@ interface WorknoteHistoryVersionProps {
     versionNumber: number,
     editId: number,
   ) => void;
-  onSelectEdit: (content: string) => void; // New prop to preview edit
+  onSelectEdit: (content: string, editId: number) => void; // New prop to preview edit
 }
 
 const WorknoteHistoryVersion = ({
@@ -79,7 +80,17 @@ const WorknoteHistoryVersion = ({
     setSelectedEditId(entry.edit_id);
     // Preview the content from this edit
     if (entry.new_content) {
-      onSelectEdit(entry.new_content);
+      onSelectEdit(entry.new_content, entry.edit_id);
+    }
+  };
+
+  // Clear preview mode when dropdown closes
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      // Clear preview mode and selection when closing dropdown
+      setSelectedEditId(null);
+      const { clearPreviewMode } = useWorknoteEditStore.getState();
+      clearPreviewMode(worknoteId);
     }
   };
 
@@ -143,7 +154,7 @@ const WorknoteHistoryVersion = ({
       );
       if (originalEdit) {
         const { date, time } = formatDateTime(originalEdit.timestamp);
-        return `Restored from ${date} ${time}`;
+        return `Restored from ${date}, ${time}`;
       }
     }
     // Fallback: use the restored entry's own timestamp
@@ -158,7 +169,7 @@ const WorknoteHistoryVersion = ({
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu onOpenChange={handleOpenChange}>
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
@@ -219,25 +230,27 @@ const WorknoteHistoryVersion = ({
                         </span>
                       )}
                     </div>
-                    <div className="text-neutral-text flex flex-col text-xs">
-                      <span>{time}</span>
-                    </div>
                     {showRestoredInfo && (
                       <div className="text-neutral-text text-xs">
                         {getRestoredFromInfo(entry)}
                       </div>
                     )}
+                    <div className="text-neutral-text flex flex-col text-xs">
+                      <span>{time}</span>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation(); // Prevent triggering the parent onClick
-                      handleOpenRestoreModal(entry);
-                    }}
-                    className="text-neutral-text text-xs"
-                  >
-                    Restore
-                  </button>
+                  {!isLatest && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation(); // Prevent triggering the parent onClick
+                        handleOpenRestoreModal(entry);
+                      }}
+                      className="text-neutral-text text-xs"
+                    >
+                      Restore
+                    </button>
+                  )}
                 </div>
               </div>
             );

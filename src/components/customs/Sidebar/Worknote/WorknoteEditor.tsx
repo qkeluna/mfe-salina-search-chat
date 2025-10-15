@@ -296,13 +296,19 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
 
     const storeContent = worknoteState?.content || '';
     const currentVersionNumber = worknoteState?.currentVersionNumber || 1;
+    const isPreviewMode = worknoteState?.isPreviewMode || false;
+    const previewContent = worknoteState?.previewContent || '';
 
     // Process content - NO modification before BlockNote parsing
     const displayContent = React.useMemo(() => {
       let content = '';
 
+      // Priority 0: Preview content (when viewing edit history)
+      if (isPreviewMode && previewContent) {
+        content = processDocumentBlocks(previewContent);
+      }
       // Priority 1: Store content
-      if (storeContent) {
+      else if (storeContent) {
         content = processDocumentBlocks(storeContent);
       } else if (worknoteData?.data?.content) {
         // Priority 2: Worknote data with document blocks
@@ -311,7 +317,13 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
 
       // Return unmodified content - suggestions will be applied via DOM manipulation
       return content;
-    }, [storeContent, worknoteData?.data?.content, processDocumentBlocks]);
+    }, [
+      isPreviewMode,
+      previewContent,
+      storeContent,
+      worknoteData?.data?.content,
+      processDocumentBlocks,
+    ]);
 
     // 🚀 Load content into editor
     const loadContentIntoEditor = useCallback(

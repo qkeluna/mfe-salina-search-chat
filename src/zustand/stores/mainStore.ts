@@ -380,6 +380,24 @@ const middleWare: StateCreator<MainStoreState> = (set, get) => ({
         set({ showPdfViewer: true });
       }
 
+      // ✅ Handle worknote and viewworknote as mutually exclusive
+      if (value === 'worknote' || value === 'viewworknote') {
+        // If clicking the same icon that's already active, close it
+        if (currentActiveIcons.includes(value)) {
+          return {
+            activeIcon: currentActiveIcons.filter((icon) => icon !== value),
+          };
+        }
+
+        // If clicking the other worknote icon, close the other one and open this one
+        const otherWorknoteIcon =
+          value === 'worknote' ? 'viewworknote' : 'worknote';
+        const filteredIcons = currentActiveIcons.filter(
+          (icon) => icon !== otherWorknoteIcon,
+        );
+        return { activeIcon: [...filteredIcons, value] };
+      }
+
       // For document chat routes chat is always active
       if (pathname.includes('chats/document/chat')) {
         if (currentActiveIcons.includes(value)) {
@@ -415,6 +433,14 @@ const middleWare: StateCreator<MainStoreState> = (set, get) => ({
 
       if (value !== 'pdf' && get().showPdfViewer) {
         set({ showPdfViewer: false });
+      }
+
+      // ✅ When opening a new icon (except 'notes'), close 'notes' if it's active
+      // This ensures only one sidebar is open at a time
+      if (value !== 'notes' && currentActiveIcons.includes('notes')) {
+        return {
+          activeIcon: [value],
+        };
       }
 
       return { activeIcon: [value] };
