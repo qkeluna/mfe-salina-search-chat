@@ -68,8 +68,8 @@ const FileUploadInputCard = ({
           )}
         >
           {type === 'media'
-            ? 'AAC, AVI, FLAC, FLV, M4A, M4V, MOV, MP3, MP4, OGG, OGV, WAV, WEBM, WMV'
-            : 'PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX'}
+            ? 'AAC, AVI, FLV, MOV, MP3, MP4, OGG, OGV, WAV'
+            : 'DOCX, PDF, PPTX, TXT, XLSX'}
         </p>
       </div>
 
@@ -79,8 +79,8 @@ const FileUploadInputCard = ({
         name="file"
         accept={
           type === 'media'
-            ? 'audio/aac, .aac, .avi, .ogg, video/x-flv, video/quicktime, video/mp4, audio/mpeg, audio/mp3, audio/wav, audio/webm, audio/ogg, video/webm, video/ogg'
-            : 'application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.presentationml.presentation, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/plain'
+            ? '.aac, .avi, .flv, .mov, .mp3, .mp4, .ogg, .ogv, .wav, audio/aac, audio/mpeg, audio/mp3, audio/wav, audio/webm, audio/ogg, video/x-flv, video/quicktime, video/mp4, video/webm, video/ogg'
+            : '.pdf, .docx, .xlsx, .pptx, .txt, application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.presentationml.presentation, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/plain'
         }
         multiple={multipleFiles || false}
         onChange={
