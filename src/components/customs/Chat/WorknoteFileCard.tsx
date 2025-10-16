@@ -59,16 +59,10 @@ const WorknoteDummyFileCard = ({
   );
 
   // ✅ Track if we should use versionNumber from props (for metadata-based versioning)
-  const [shouldUsePropsVersion, setShouldUsePropsVersion] = useState(false);
+  const [shouldUsePropsVersion] = useState(false);
 
   // ✅ FIX: If versionNumber prop is provided and changes, use it (from document metadata)
   // This handles cases where backend includes version in the document block
-  useEffect(() => {
-    if (versionNumber !== undefined && versionNumber > 0) {
-      setCapturedVersion(versionNumber);
-      setShouldUsePropsVersion(true);
-    }
-  }, [versionNumber]);
 
   // Check if this specific worknote is being updated
   const isUpdating =
