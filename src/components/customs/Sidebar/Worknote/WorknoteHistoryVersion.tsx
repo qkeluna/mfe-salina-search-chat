@@ -13,9 +13,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { EditHistoryEntry } from '@/dataServices/bebot/worknote';
-import { useWorknoteEditStore } from '@/zustand/stores/worknoteEdit';
 import { History } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface WorknoteHistoryVersionProps {
   worknoteId: string;
@@ -29,7 +28,7 @@ interface WorknoteHistoryVersionProps {
     versionNumber: number,
     editId: number,
   ) => void;
-  onSelectEdit: (content: string, editId: number) => void; // New prop to preview edit
+  onSelectEdit: (content: string) => void; // New prop to load edit content
 }
 
 const WorknoteHistoryVersion = ({
@@ -47,14 +46,25 @@ const WorknoteHistoryVersion = ({
   const [editToRestore, setEditToRestore] = useState<EditHistoryEntry | null>(
     null,
   );
+  // ✅ Track if we're actively viewing an edit to prevent icon disappearing
+  const [isViewingEdit, setIsViewingEdit] = useState(false);
 
   // ✅ Filter edit history to only show entries from current version
   const currentVersionEdits = editHistory.filter(
     (entry) => entry.version_number === currentVersionNumber,
   );
 
+  // ✅ Reset isViewingEdit when version changes or when edit history becomes available again
+  useEffect(() => {
+    if (currentVersionEdits.length >= 2) {
+      // Edit history is available, reset viewing state
+      setIsViewingEdit(false);
+    }
+  }, [currentVersionNumber, currentVersionEdits.length]);
+
   // ✅ Hide edit history when generating/streaming or when there are less than 2 edits
-  if (isGenerating || currentVersionEdits.length < 2) {
+  // BUT keep it visible if we're currently viewing an edit
+  if (isGenerating || (currentVersionEdits.length < 2 && !isViewingEdit)) {
     return null;
   }
 
@@ -68,6 +78,8 @@ const WorknoteHistoryVersion = ({
       onRestore(worknoteId, currentVersionNumber, editToRestore.edit_id);
       setIsRestoreModalOpen(false);
       setEditToRestore(null);
+      // ✅ Reset viewing state after restore
+      setIsViewingEdit(false);
     }
   };
 
@@ -78,19 +90,25 @@ const WorknoteHistoryVersion = ({
 
   const handleSelectEdit = (entry: EditHistoryEntry) => {
     setSelectedEditId(entry.edit_id);
-    // Preview the content from this edit
-    if (entry.new_content) {
-      onSelectEdit(entry.new_content, entry.edit_id);
+    // ✅ Mark that we're viewing an edit to keep icon visible
+    setIsViewingEdit(true);
+
+    // ✅ Try both possible content fields (new_content or content)
+    const contentToLoad = entry.new_content || entry.content;
+
+    if (contentToLoad) {
+      onSelectEdit(contentToLoad);
     }
   };
 
-  // Clear preview mode when dropdown closes
+  // Clear selection when dropdown closes (but keep the content loaded in editor)
   const handleOpenChange = (open: boolean) => {
     if (!open) {
-      // Clear preview mode and selection when closing dropdown
+      // ✅ Just clear the selection highlighting
+      // Don't clear the loaded content - user can view it and decide to restore
       setSelectedEditId(null);
-      const { clearPreviewMode } = useWorknoteEditStore.getState();
-      clearPreviewMode(worknoteId);
+      // ✅ Content stays loaded in editor until user changes version or restores
+      // Keep isViewingEdit true so icon stays visible
     }
   };
 

@@ -213,36 +213,13 @@ const NewChatBar = ({
         const worknoteIds = extractWorknoteIds();
 
         // ✅ If worknotes exist, always send the most recent one as context
-        // Backend will decide if it's an edit or just context
+        // Backend LLM will decide if it's an edit request or just normal chat
         if (worknoteIds.length > 0) {
           targetWorknoteId = worknoteIds[worknoteIds.length - 1]; // Most recent worknote
         }
       }
 
-      // ✅ Detect if user is requesting worknote generation/editing
-      // Keywords that indicate worknote operations (not just normal chat)
-      const worknoteKeywords = [
-        'edit',
-        'update',
-        'modify',
-        'change',
-        'generate',
-        'create',
-        'worknote',
-        'document',
-        'rewrite',
-        'revise',
-        'improve',
-        'enhance',
-      ];
-
-      const isWorknoteRequest =
-        !!targetWorknoteId &&
-        worknoteKeywords.some((keyword) =>
-          finalMessage.toLowerCase().includes(keyword),
-        );
-
-      // Regular chat request (always include worknote_id if available)
+      // Regular chat request (always include worknote_id if available for backend context)
       handleQuery({
         file_id: (multipleFileId as string) || fileIdFromParams!,
         chat_room_id: (currentRoomId as string) || activeChatroomId!,
@@ -250,10 +227,9 @@ const NewChatBar = ({
           (useImageGenerator as boolean) || (generateImage as boolean),
         message: finalMessage,
         is_suggest_reply: isSuggestReply,
-        // ✅ Keep sidebar open only when:
-        // 1. Using Ask Salina feature (hasSelectedText), OR
-        // 2. User is explicitly requesting worknote operations (edit, generate, etc.)
-        keepSidebarOpen: hasSelectedText || isWorknoteRequest,
+        // ✅ Keep sidebar open only when using Ask Salina feature (hasSelectedText)
+        // Backend will return document blocks if it's a worknote operation, which will auto-open sidebar
+        keepSidebarOpen: hasSelectedText,
         ...(targetWorknoteId && { worknote_id: targetWorknoteId }), // Include worknote_id for backend context
       });
     }

@@ -1979,6 +1979,7 @@ const Chat = () => {
       if (worknoteId) {
         // Always invalidate to mark cache as stale
         queryClient.invalidateQueries(['worknote', worknoteId]);
+        queryClient.invalidateQueries(['worknote_versions', worknoteId]); // ✅ FIX: Invalidate versions to show WorknoteVersion dropdown
         queryClient.invalidateQueries(['infinite_worknotes']);
 
         // Don't refetch during typing - let the streaming effect handle it
@@ -1988,6 +1989,10 @@ const Chat = () => {
             queryKey: ['worknote', worknoteId],
             exact: true,
           });
+          queryClient.refetchQueries({
+            queryKey: ['worknote_versions', worknoteId],
+            exact: true,
+          }); // ✅ FIX: Also refetch versions after bot finishes
         }
       }
 
@@ -2018,6 +2023,11 @@ const Chat = () => {
         // Force refetch to get the latest saved worknote from backend
         queryClient.refetchQueries({
           queryKey: ['worknote', lastMessage.worknote_id],
+          exact: true,
+        });
+        // ✅ FIX: Also refetch versions to update WorknoteVersion dropdown
+        queryClient.refetchQueries({
+          queryKey: ['worknote_versions', lastMessage.worknote_id],
           exact: true,
         });
       }

@@ -1309,6 +1309,7 @@ const BotChat = ({
                                 streamingTitle={part.title}
                                 versionNumber={part.versionNumber} // ✅ Pass version from metadata
                                 messageContent={part.cleanContent} // ✅ Pass clean content
+                                messageCreatedAt={createdDate} // ✅ FIX: Pass message timestamp to calculate version
                               />
                             );
                           }

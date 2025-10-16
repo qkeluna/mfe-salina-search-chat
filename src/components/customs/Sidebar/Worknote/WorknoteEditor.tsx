@@ -280,9 +280,11 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
       // eslint-disable-next-line no-cond-assign
       while ((match = documentBlockRegex.exec(content)) !== null) {
         const documentContent = match[1];
-        // Remove document metadata from the content
+        // Remove document metadata from the content and convert escape sequences
         const cleanDocumentContent = documentContent
           .replace(/^\{[^}]+\}\s*\n?/, '')
+          .replace(/\\n/g, '\n') // ✅ Convert literal \n to actual newlines
+          .replace(/\n{3,}/g, '\n\n') // ✅ Clean up excessive newlines
           .trim();
         // Replace document block with processed markdown content (without metadata)
         processedContent = processedContent.replace(

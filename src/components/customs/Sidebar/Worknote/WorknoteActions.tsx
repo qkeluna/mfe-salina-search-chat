@@ -158,16 +158,38 @@ const WorkNoteActions = ({
     edit_history: v.edit_history || [], // Include edit history from API
   }));
 
+  // ✅ Track if we're currently viewing an edit (to prevent useEffect interference)
+  const isViewingEditRef = useRef(false);
+
   // ✅ Sync edit history from API to Zustand after refetch
+  // BUT only when viewing the current version (not historical versions)
   useEffect(() => {
     if (worknoteData && worknoteId && worknoteState) {
       const apiEditHistory = worknoteData.edit_history || [];
       const currentEditHistory = editHistory;
 
+      // ✅ NEW: Only sync if we're viewing the current version
+      // Don't overwrite edit history when viewing historical versions
+      const isViewingCurrentVersion =
+        worknoteState.currentVersionNumber === worknoteData.current_version;
+
+      if (!isViewingCurrentVersion) {
+        // Don't sync - we're viewing a historical version
+        // Edit history should come from the version's own edit_history field
+        return;
+      }
+
+      // ✅ NEW: Don't sync when user is just viewing an edit
+      // This prevents the icon from disappearing when browsing edit history
+      if (isViewingEditRef.current) {
+        return;
+      }
+
       // Only update if API has different edit history
-      if (
-        JSON.stringify(apiEditHistory) !== JSON.stringify(currentEditHistory)
-      ) {
+      const isDifferent =
+        JSON.stringify(apiEditHistory) !== JSON.stringify(currentEditHistory);
+
+      if (isDifferent) {
         initializeWorknote(
           worknoteId,
           worknoteState.content,
@@ -177,7 +199,12 @@ const WorkNoteActions = ({
         );
       }
     }
-  }, [worknoteData?.edit_history, worknoteId]);
+  }, [
+    worknoteData?.edit_history,
+    worknoteData?.current_version,
+    worknoteId,
+    worknoteState?.currentVersionNumber,
+  ]);
 
   // ✅ Auto-select latest version ONLY when a new version is created (versions count increases)
   useEffect(() => {
@@ -591,6 +618,10 @@ const WorkNoteActions = ({
         edit_id: editId,
       });
 
+      // ✅ NEW: After restore, refetch worknote data to get updated edit history
+      // This ensures the edit history icon reflects the new state
+      // The useWorknote hook will automatically refetch and trigger the sync effect
+
       toast({
         variant: 'success',
         title: 'Restored Successfully',
@@ -599,9 +630,11 @@ const WorkNoteActions = ({
       });
 
       setLoading(targetWorknoteId, false);
+
+      // ✅ The data will be automatically synced by the useEffect above
+      // since we're on the current version after restore
     } catch (error) {
       setLoading(targetWorknoteId, false);
-      console.error('❌ Failed to restore edit history:', error);
       toast({
         variant: 'destructive',
         title: 'Restore Failed',
@@ -611,12 +644,43 @@ const WorkNoteActions = ({
     }
   };
 
-  // Handle selecting an edit to preview in the editor
-  const handleSelectEdit = (editContent: string, editId: number) => {
+  // Handle selecting an edit to view in the editor (like WorknoteVersion does)
+  const handleSelectEdit = (editContent: string) => {
     if (!worknoteId || !worknoteState) return;
-    // Set preview mode to show the edit without modifying actual content
-    const { setPreviewMode } = useWorknoteEditStore.getState();
-    setPreviewMode(worknoteId, editContent, editId);
+
+    // ✅ Set flag to prevent useEffect interference while viewing
+    isViewingEditRef.current = true;
+
+    // ✅ Use the editHistory from getEditHistory() instead of worknoteState
+    // This ensures we have the most up-to-date edit history
+    const currentEditHistory = getEditHistory(worknoteId);
+
+    // ✅ Load the content directly into editor (like handleSelectVersion does)
+    // Instead of just preview mode, actually initialize the worknote with this content
+    initializeWorknote(
+      worknoteId,
+      editContent,
+      worknoteState.currentVersionNumber, // Keep same version number
+      worknoteState.title, // Preserve title
+      currentEditHistory, // ✅ Use the fetched edit history, not from worknoteState
+    );
+
+    // Load into editor
+    onLoadVersion(editContent, worknoteState.currentVersionNumber);
+
+    // ✅ Clear the flag after a short delay to allow normal sync to resume
+    setTimeout(() => {
+      isViewingEditRef.current = false;
+    }, 100);
+
+    // Optional: Show a subtle indicator that this is a historical edit
+    toast({
+      variant: 'default',
+      title: 'Edit History Loaded',
+      description:
+        'Viewing a previous edit. Click "Restore" to make it permanent.',
+      duration: 2000,
+    });
   };
 
   // ✅ NEW: Handlers for suggestion undo/redo
