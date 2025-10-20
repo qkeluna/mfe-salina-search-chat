@@ -2870,7 +2870,8 @@ const Chat = () => {
             </>
           )}
 
-          {activeIcon.includes('viewworknote') && (
+          {/* ViewWorknoteListSidebar is rendered in ChatParent.tsx for document views */}
+          {activeIcon.includes('viewworknote') && !isInDocumentView && (
             <motion.div
               className={cn(
                 'relative right-auto h-full w-[500px]',

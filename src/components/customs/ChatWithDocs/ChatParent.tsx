@@ -128,7 +128,7 @@ const ChatParent = () => {
       page: 1,
       limit: 10,
     },
-    enabled: !!chatroomIdFromParams && activeIcon.includes('viewworknote'),
+    enabled: !!chatroomIdFromParams,
     retry: 1,
   });
 
@@ -459,37 +459,24 @@ const ChatParent = () => {
               </>
             )}
 
-            {/* Add view worknote list sidebar - only for non-chat document views (Translate, Make with Salina) */}
-            {activeIcon.includes('viewworknote') && !isInChat && (
-              <>
-                <ResizableHandle
-                  id="resizable-handle-viewworknote"
-                  withHandle
+            {/* Add view worknote list sidebar - for all document views */}
+            {activeIcon.includes('viewworknote') && (
+              <motion.div
+                className="h-full w-[27%] flex-shrink-0"
+                initial={{ opacity: 0, x: '100%' }}
+                animate={{ opacity: 1, x: '0%' }}
+                exit={{ opacity: 0, x: '100%' }}
+                transition={{
+                  duration: 0.5,
+                  type: 'spring',
+                  ease: 'easeOut',
+                  delay: 0,
+                }}
+              >
+                <ViewWorknoteListSidebar
+                  chatHistory={chatHistoryForWorknotes}
                 />
-                <ResizablePanel
-                  defaultSize={40}
-                  minSize={30}
-                  maxSize={40}
-                  order={3}
-                >
-                  <motion.div
-                    className="h-full w-full"
-                    initial={{ opacity: 0, x: '100%' }}
-                    animate={{ opacity: 1, x: '0%' }}
-                    exit={{ opacity: 0, x: '100%' }}
-                    transition={{
-                      duration: 0.5,
-                      type: 'spring',
-                      ease: 'easeOut',
-                      delay: 0,
-                    }}
-                  >
-                    <ViewWorknoteListSidebar
-                      chatHistory={chatHistoryForWorknotes}
-                    />
-                  </motion.div>
-                </ResizablePanel>
-              </>
+              </motion.div>
             )}
 
             {/* <AgentSidebar
