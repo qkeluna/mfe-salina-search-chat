@@ -389,13 +389,9 @@ const middleWare: StateCreator<MainStoreState> = (set, get) => ({
           };
         }
 
-        // If clicking the other worknote icon, close the other one and open this one
-        const otherWorknoteIcon =
-          value === 'worknote' ? 'viewworknote' : 'worknote';
-        const filteredIcons = currentActiveIcons.filter(
-          (icon) => icon !== otherWorknoteIcon,
-        );
-        return { activeIcon: [...filteredIcons, value] };
+        // When opening worknote or viewworknote, close ALL other sidebars
+        // Only keep this worknote icon active
+        return { activeIcon: [value] };
       }
 
       // For document chat routes chat is always active
@@ -435,14 +431,8 @@ const middleWare: StateCreator<MainStoreState> = (set, get) => ({
         set({ showPdfViewer: false });
       }
 
-      // ✅ When opening a new icon (except 'notes'), close 'notes' if it's active
+      // ✅ When opening a new icon, replace all existing icons
       // This ensures only one sidebar is open at a time
-      if (value !== 'notes' && currentActiveIcons.includes('notes')) {
-        return {
-          activeIcon: [value],
-        };
-      }
-
       return { activeIcon: [value] };
     }),
 

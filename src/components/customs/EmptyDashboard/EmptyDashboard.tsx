@@ -65,7 +65,7 @@ const EmptyDashboard = ({ create, isLoading, type, className }: Props) => {
   return (
     <div
       className={cn(
-        'mt-16 flex h-full w-full flex-col items-center justify-center gap-4 text-text-paragraph',
+        'mb-16 flex h-full w-full flex-col items-center justify-center gap-4 text-text-paragraph',
         className,
       )}
     >

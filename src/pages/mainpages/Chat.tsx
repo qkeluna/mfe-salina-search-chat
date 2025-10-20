@@ -646,8 +646,8 @@ const Chat = () => {
       setShowNotes(false);
       setActiveIcon(['chat']);
     } else if (worknote_id && !activeIcon.includes('worknote')) {
-      // ✅ When keeping sidebar open (editing worknote), ensure worknote icon stays active
-      // This keeps the WorknoteSidebar visible during edit via chat
+      // ✅ When keeping sidebar open (Ask Salina or editing worknote), ensure worknote icon stays active
+      // This keeps the WorknoteSidebar visible so users can see changes in real-time
       setActiveIcon([
         ...activeIcon.filter((icon) => icon !== 'chat'),
         'worknote',

@@ -14,7 +14,7 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
-import { useWorknote } from '@/hooks/useWorknote';
+import { useWorknote, useWorknoteVersions } from '@/hooks/useWorknote';
 import { useQueryClient } from 'react-query';
 import { DummyFile } from './DummyFile';
 
@@ -24,7 +24,6 @@ interface WorknoteDummyFileCardProps {
   streamingTitle?: string;
   versionNumber?: number; // ✅ NEW: Version number from chat message
   messageContent?: string; // ✅ NEW: Store the content for this version
-  messageCreatedAt?: string; // ✅ NEW: Message creation timestamp to determine version
 }
 
 const WorknoteDummyFileCard = ({
@@ -33,7 +32,6 @@ const WorknoteDummyFileCard = ({
   streamingTitle,
   versionNumber,
   messageContent,
-  messageCreatedAt,
 }: WorknoteDummyFileCardProps) => {
   const { setActiveIcon, activeIcon } = useMainStore([
     'setActiveIcon',
@@ -52,17 +50,9 @@ const WorknoteDummyFileCard = ({
   const isTemporaryId = worknoteId?.startsWith('temp_');
 
   // ✅ Store the version number when first loaded (to preserve it even if API version changes)
-  // ✅ FIX: Don't initialize with versionNumber - let API be the source of truth
-  // This ensures we capture the LATEST version after backend increments it
   const [capturedVersion, setCapturedVersion] = useState<number | undefined>(
-    undefined,
+    versionNumber,
   );
-
-  // ✅ Track if we should use versionNumber from props (for metadata-based versioning)
-  const [shouldUsePropsVersion] = useState(false);
-
-  // ✅ FIX: If versionNumber prop is provided and changes, use it (from document metadata)
-  // This handles cases where backend includes version in the document block
 
   // Check if this specific worknote is being updated
   const isUpdating =
@@ -82,76 +72,66 @@ const WorknoteDummyFileCard = ({
     isFetching,
   } = useWorknote(worknoteId || '', !!worknoteId && !isTemporaryId);
 
+  // ✅ Fetch all versions to match content (only if no versionNumber provided)
+  const { data: versionsData } = useWorknoteVersions(
+    worknoteId || '',
+    !!worknoteId && !isTemporaryId && !versionNumber,
+  );
+
   const [showSkeleton, setShowSkeleton] = useState(true);
 
-  // ✅ NEW: Calculate version based on message timestamp and edit history
-  // This helps determine which version the message represents after page refresh
-  const calculateVersionFromTimestamp = React.useCallback(():
-    | number
-    | undefined => {
-    if (!messageCreatedAt || !worknoteData?.data?.edit_history) {
+  // ✅ Find version by matching content (simple comparison, no calculations!)
+  const findVersionByContent = React.useCallback((): number | undefined => {
+    if (!messageContent || !versionsData || versionsData.length === 0) {
       return undefined;
     }
 
-    const messageDate = new Date(messageCreatedAt);
-    const editHistory = worknoteData.data.edit_history;
-
-    // Sort edit history by version number (ascending)
-    const sortedHistory = [...editHistory].sort(
-      (a, b) => a.version_number - b.version_number,
+    // Find the version that has this exact content
+    const matchingVersion = versionsData.find(
+      (v) => v.content === messageContent,
     );
 
-    // Find the highest version that existed at or before the message was created
-    // Using reduce instead of for loop to avoid iterator/generator issues
-    const versionAtCreation = sortedHistory.reduce((version, entry) => {
-      const entryDate = new Date(entry.timestamp);
-      return entryDate <= messageDate ? entry.version_number : version;
-    }, 1);
+    return matchingVersion?.version_number;
+  }, [messageContent, versionsData]);
 
-    return versionAtCreation;
-  }, [messageCreatedAt, worknoteData?.data?.edit_history]);
-
-  // ✅ Capture the version from API when data is fully loaded (not during fetching)
-  // Priority order:
-  // 1. versionNumber from props (if provided) - handled by useEffect above
-  // 2. Version calculated from message timestamp + edit history (for page refresh)
-  // 3. Current version from API (for newly created/edited worknotes, after backend saves)
+  // ✅ Simple version capture - priority order without complex calculations
+  // Priority 1: versionNumber from props (backend metadata)
+  // Priority 2: Match content with versions (for old messages)
+  // Priority 3: Capture from API (for new real-time worknotes)
   useEffect(() => {
-    // ✅ Skip if we're already using version from props (document metadata)
-    if (shouldUsePropsVersion) return;
+    // Priority 1: versionNumber from props (backend metadata)
+    if (versionNumber !== undefined && versionNumber > 0) {
+      if (capturedVersion !== versionNumber) {
+        setCapturedVersion(versionNumber);
+      }
+      return;
+    }
 
-    // ✅ CRITICAL: Capture version when data loads AND when it updates from refetch
-    // Remove the `!capturedVersion` condition to allow recapturing after refetch
-    if (!isFetching && worknoteData?.data) {
-      // For NEW messages (no messageCreatedAt yet), always use current_version from API
-      // This ensures we get the LATEST version after backend increments it
-      if (!messageCreatedAt) {
-        const apiVersion = worknoteData.data.current_version;
-        // Only update if it's different (to avoid unnecessary re-renders)
-        if (apiVersion !== capturedVersion) {
-          setCapturedVersion(apiVersion);
-        }
+    // Priority 2: Match content with versions (for old messages without metadata)
+    if (messageContent && versionsData) {
+      const matchedVersion = findVersionByContent();
+      if (matchedVersion && matchedVersion !== capturedVersion) {
+        setCapturedVersion(matchedVersion);
         return;
       }
+    }
 
-      // For EXISTING messages (after page refresh), use timestamp-based calculation
-      const calculatedVersion = calculateVersionFromTimestamp();
-
-      if (calculatedVersion && calculatedVersion !== capturedVersion) {
-        setCapturedVersion(calculatedVersion);
-      } else if (!calculatedVersion && !capturedVersion) {
-        // Fallback to API version if timestamp calculation fails
-        setCapturedVersion(worknoteData.data.current_version);
-      }
+    // Priority 3: Capture from API (for new real-time worknotes)
+    if (
+      !capturedVersion &&
+      !isFetching &&
+      worknoteData?.data?.current_version
+    ) {
+      setCapturedVersion(worknoteData.data.current_version);
     }
   }, [
+    versionNumber,
+    messageContent,
+    versionsData,
+    capturedVersion,
     isFetching,
-    worknoteData?.data,
-    worknoteData?.data?.current_version, // ✅ ADD THIS: React to current_version changes
-    calculateVersionFromTimestamp,
-    shouldUsePropsVersion,
-    messageCreatedAt,
-    capturedVersion, // Keep this to avoid infinite loops
+    worknoteData?.data?.current_version,
+    findVersionByContent,
   ]);
 
   // ✅ Compute title with proper priority logic
@@ -219,18 +199,11 @@ const WorknoteDummyFileCard = ({
     if (!source) return null;
 
     // ✅ CRITICAL FIX: Version priority order:
-    // Priority:
-    // 1. capturedVersion (captured ONCE when API data loads after refetch)
-    // 2. versionNumber (from document metadata in chat message)
-    // 3. source.current_version (fallback from API)
-    //
-    // How it works:
-    // - User has version 5 selected → edits via chat
-    // - Backend creates version 6 and returns it
-    // - Chat.tsx triggers queryClient.refetchQueries(['worknote', worknoteId])
-    // - File card's useWorknote hook fetches the latest data
-    // - capturedVersion captures the NEW version 6 from worknoteData.data.current_version
-    // - File card displays version 6
+    // Priority: capturedVersion (captured when first loaded from API) > versionNumber (from metadata)
+    // Why: The API's current_version is the source of truth after save
+    // Document metadata might be stale (sent before version increment)
+    // We capture API version on first load to preserve the version this card represents
+    // Example: v1 card shows v1, v2 card shows v2, even when v3 exists
     const cardVersion =
       capturedVersion ?? versionNumber ?? source.current_version;
 
@@ -257,17 +230,16 @@ const WorknoteDummyFileCard = ({
   // Skeleton animation - hide when we have data or after timeout
   useEffect(() => {
     if (worknoteData?.data || streamingTitle || isTemporaryId) {
-      // Hide skeleton immediately when we have streaming title or data
+      // Hide skeleton immediately when we have data or for temporary IDs
       setShowSkeleton(false);
     }
   }, [worknoteData?.data, streamingTitle, isTemporaryId]);
 
   useEffect(() => {
-    // Hide skeleton after shorter timeout if we have streaming title
-    const timeout = streamingTitle ? 100 : 1000;
-    const timer = setTimeout(() => setShowSkeleton(false), timeout);
+    // Hide skeleton after timeout if no data
+    const timer = setTimeout(() => setShowSkeleton(false), 1000);
     return () => clearTimeout(timer);
-  }, [streamingTitle]);
+  }, []);
 
   const { initializeWorknote } = useWorknoteEditStore((state) => ({
     initializeWorknote: state.initializeWorknote,
@@ -369,9 +341,7 @@ const WorknoteDummyFileCard = ({
           {/* Right content */}
           <div className="flex w-full items-center justify-between">
             <div className="ml-2 flex w-full flex-col items-start justify-start gap-1 px-2 py-4 text-text-paragraph">
-              {(showSkeleton || isLoading || isUpdating) &&
-              !file &&
-              !streamingTitle ? (
+              {(showSkeleton || isLoading || isUpdating) && !file ? (
                 <div className="flex w-full flex-col gap-2">
                   <motion.div
                     animate={{ width: ['50%', '95%', '50%'] }}
@@ -393,12 +363,7 @@ const WorknoteDummyFileCard = ({
                   />
                 </div>
               ) : (
-                <motion.div
-                  initial={{ opacity: 0, y: 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2, ease: 'easeOut' }}
-                  className="flex w-full flex-col gap-1"
-                >
+                <>
                   <span
                     className={cn(
                       'w-full text-sm font-medium',
@@ -416,15 +381,15 @@ const WorknoteDummyFileCard = ({
                       isSelected ? '' : 'text-placeholder-dark',
                     )}
                   >
-                    {file?.file_type &&
+                    {file.file_type &&
                       convertMimeToExtension(file.file_type) && (
                         <span className="font-light">Click to open</span>
                       )}
                     <span className="px-1 text-xs font-light">•</span>
                     <span className="text-xs font-light">Version</span>
-                    {file?.version && `  ${file.version}`}
+                    {file.version && `  ${file.version}`}
                   </span>
-                </motion.div>
+                </>
               )}
             </div>
 
