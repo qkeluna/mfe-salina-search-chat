@@ -1206,7 +1206,7 @@ const Chat = () => {
     sizeContainer: 'max' | 'min' | 'default';
   }): number => {
     if (sizeContainer === 'default' || sizeContainer === 'min') {
-      return 36;
+      return 38;
     }
 
     if (sizeContainer === 'max') {

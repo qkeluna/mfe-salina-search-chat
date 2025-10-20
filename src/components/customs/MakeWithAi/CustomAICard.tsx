@@ -2,11 +2,6 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 import Icon from '@/assets/icons/Icon';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
 import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -14,6 +9,7 @@ import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
 // eslint-disable-next-line import/extensions
 import { useEffect, useState } from 'react';
 import { FaRegStar, FaStar } from 'react-icons/fa';
+import { TooltipWrapper } from '../Wrappers';
 
 interface CustomAICardProps {
   title?: string;
@@ -115,22 +111,18 @@ const CustomAICard = ({
             />
           )}
         </div>
-        <HoverCard>
-          <HoverCardTrigger asChild>
-            <p className="line-clamp-3 text-start text-xxs leading-[1.6]">
-              {description ||
-                'Generate concise summaries of text by analyzing key elements, topics, and structure'}
-            </p>
-          </HoverCardTrigger>
-          <HoverCardContent
-            className="px-2 py-1 text-start"
-            side="right"
-            align="center"
-          >
+        <TooltipWrapper
+          content={
+            description ||
+            'Generate concise summaries of text by analyzing key elements, topics, and structure'
+          }
+          side="right"
+        >
+          <p className="line-clamp-3 text-start text-xxs leading-[1.6]">
             {description ||
               'Generate concise summaries of text by analyzing key elements, topics, and structure'}
-          </HoverCardContent>
-        </HoverCard>
+          </p>
+        </TooltipWrapper>
       </div>
     </div>
   );

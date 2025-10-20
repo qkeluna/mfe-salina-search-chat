@@ -8,6 +8,7 @@ import Icon from '@/assets/icons/Icon';
 import { MAX_LANG_PER_COL } from '@/lib/constants';
 import { LanguageProps } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -24,6 +25,8 @@ const RenderColumn: React.FC<{
   const [searchParams] = useSearchParams();
   const translationLanguage = searchParams.get('translationLanguage');
   const translationService = searchParams.get('translationService');
+
+  const { theme } = useTheme();
 
   const {
     selectedPlatform,
@@ -110,17 +113,19 @@ const RenderColumn: React.FC<{
               id={`${language.value}-item-column`}
               key={language.value}
               className={cn(
-                'flex w-[120px] cursor-pointer flex-row rounded-lg px-2 py-1 text-sm hover:bg-hover-main focus:bg-hover-main',
+                'flex w-[120px] cursor-pointer flex-row rounded-lg px-2 py-1 text-sm hover:bg-card-hover focus:bg-card-hover',
                 renderTranslatedLanguage({ language }) &&
                   'bg-[#F0FFF2] text-black focus:bg-[#F0FFF2] focus:text-black',
                 selectedTranslatedOption({ language }) &&
                   'bg-[#BEFFC6] text-black focus:bg-[#BEFFC6] focus:text-black',
-                selectedLanguage?.value &&
-                  selectedLanguage.value === language.value &&
-                  'bg-[#E8F3FF] text-black focus:bg-[#E8F3FF] focus:text-black',
                 translationLanguage &&
                   translationLanguage === language.value &&
                   'pointer-events-none',
+                selectedLanguage?.value === language.value &&
+                  'bg-[#E8F3FF] text-black focus:bg-[#E8F3FF] focus:text-black',
+                selectedLanguage?.value === language.value &&
+                  theme === 'dark' &&
+                  'bg-card-hover text-white focus:bg-card-hover focus:text-white',
               )}
               onClick={() => {
                 const validateSelectedLanguage = selectedTranslatedOption({
@@ -136,7 +141,7 @@ const RenderColumn: React.FC<{
               }}
             >
               {language.index === 0 && (
-                <span className="w-[20px] items-center pr-3 text-base font-medium text-[#1462EC]">
+                <span className="w-[20px] items-center pr-3 text-base font-medium text-[#E05044]">
                   {language.firstLetter}
                 </span>
               )}

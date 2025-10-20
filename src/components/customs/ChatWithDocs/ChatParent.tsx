@@ -192,7 +192,7 @@ const ChatParent = () => {
     sizeContainer: 'max' | 'min';
   }): number => {
     if (sizeContainer === 'min') {
-      return 36;
+      return 38;
     }
 
     if (sizeContainer === 'max') {
@@ -313,7 +313,8 @@ const ChatParent = () => {
               />
             </ResizablePanel>
 
-            {activeIcon.includes('pdf') && activeIcon.length <= 2 && (
+            {((activeIcon.includes('pdf') && activeIcon.length <= 2) ||
+              (activeIcon.includes('notes') && isNotesClicked)) && (
               <ResizableHandle
                 id="resizable-handle-chatdocs"
                 withHandle

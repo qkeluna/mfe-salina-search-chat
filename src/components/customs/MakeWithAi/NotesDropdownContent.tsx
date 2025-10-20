@@ -132,7 +132,7 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
           </div>
         </div>
         <hr className="bg-stroke-card" />
-        <div className="scrollbar h-full max-h-[250px] overflow-y-auto rounded-md pl-1 focus:bg-transparent">
+        <div className="scrollbar -ml-1 h-full max-h-[250px] overflow-y-auto rounded-md focus:bg-transparent">
           <AllNotes
             isPasteToNotes
             contents={md.render(content)}
@@ -171,7 +171,7 @@ const NotesDropdownContent = ({ content, contextMenu, isTranslate }: Props) => {
         </DropdownMenuItem>
       </DropdownMenuGroup>
       <DropdownMenuSeparator className="bg-stroke-card" />
-      <div className="scrollbar h-full max-h-[250px] overflow-y-auto rounded-md pl-1 focus:bg-transparent">
+      <div className="scrollbar -ml-1 h-full max-h-[250px] overflow-y-auto rounded-md focus:bg-transparent">
         <AllNotes
           isPasteToNotes
           contents={md.render(content)}
