@@ -227,9 +227,9 @@ const NewChatBar = ({
           (useImageGenerator as boolean) || (generateImage as boolean),
         message: finalMessage,
         is_suggest_reply: isSuggestReply,
-        // ✅ Keep sidebar open only when using Ask Salina feature (hasSelectedText)
-        // Backend will return document blocks if it's a worknote operation, which will auto-open sidebar
-        keepSidebarOpen: hasSelectedText,
+        // ✅ Keep sidebar open when using Ask Salina feature OR when editing a worknote
+        // This allows users to see changes in real-time when editing via chat
+        keepSidebarOpen: hasSelectedText || !!targetWorknoteId,
         ...(targetWorknoteId && { worknote_id: targetWorknoteId }), // Include worknote_id for backend context
       });
     }

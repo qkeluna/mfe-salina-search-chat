@@ -18,6 +18,7 @@ import { BlockNoteView } from '@blocknote/mantine';
 import '@blocknote/mantine/style.css';
 import { useCreateBlockNote } from '@blocknote/react';
 import { debounce } from 'lodash';
+import { History } from 'lucide-react';
 import React, {
   forwardRef,
   useCallback,
@@ -300,6 +301,9 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
     const currentVersionNumber = worknoteState?.currentVersionNumber || 1;
     const isPreviewMode = worknoteState?.isPreviewMode || false;
     const previewContent = worknoteState?.previewContent || '';
+    const clearPreviewMode = useWorknoteEditStore(
+      (state) => state.clearPreviewMode,
+    );
 
     // Process content - NO modification before BlockNote parsing
     const displayContent = React.useMemo(() => {
@@ -596,13 +600,35 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
             ref={containerRef}
             className="worknote-editor-container relative flex h-full w-full justify-center overflow-auto bg-transparent py-[50px] transition-colors duration-500 ease-in-out"
           >
+            {/* Preview Mode Banner */}
+            {isPreviewMode && (
+              <div className="absolute left-0 right-0 top-0 z-10 border-b border-gray-500 bg-transparent px-4 py-3">
+                <div className="flex max-w-[800px] items-center justify-between gap-4">
+                  <div className="flex items-center gap-2 text-sm font-medium text-placeholder-dark dark:text-blue-200">
+                    <History className="h-4 w-4" />
+                    <span>Viewing Edit History</span>
+                  </div>
+                  <button
+                    onClick={() => clearPreviewMode(worknoteId)}
+                    className="rounded-md px-3 py-1 text-xs font-medium text-placeholder-dark transition-colors hover:bg-blue-100 dark:text-blue-300 dark:hover:bg-blue-800/50"
+                    type="button"
+                  >
+                    Exit Preview
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div
               className="pointer-events-none absolute inset-0 transition-opacity duration-500 ease-in-out"
               style={{
-                backgroundColor: editable
-                  ? `rgba(var(--color-background-worknote-edit-mode), 1)`
-                  : 'transparent',
-                opacity: editable ? 1 : 0,
+                backgroundColor: (() => {
+                  if (isPreviewMode) return 'rgba(219, 234, 254, 0)';
+                  if (editable)
+                    return `rgba(var(--color-background-worknote-edit-mode), 1)`;
+                  return 'transparent';
+                })(),
+                opacity: isPreviewMode || editable ? 1 : 0,
               }}
             />
 

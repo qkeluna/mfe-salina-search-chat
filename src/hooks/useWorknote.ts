@@ -71,7 +71,7 @@ export const useWorknoteVersions = (id: string, enabled: boolean = true) => {
     enabled: enabled && !!id,
     staleTime: 0, // ✅ CHANGED: Set to 0 so queries immediately become stale after invalidation
     cacheTime: 30 * 60 * 1000, // Keep cached for 30 minutes
-    refetchOnMount: true, // ✅ CHANGED: Refetch on mount if data is stale
+    refetchOnMount: false, // ✅ CHANGED: Refetch on mount if data is stale
     refetchOnWindowFocus: false, // ✅ Don't refetch when window regains focus
   });
 };
@@ -85,7 +85,7 @@ export const useSmartSuggestions = (
     queryKey: ['smart_suggestions', payload.worknote_id],
     queryFn: () => worknoteService.getSmartSuggestions(payload),
     enabled: enabled && !!payload.worknote_id,
-    staleTime: 0, // Don't cache suggestions, always fetch fresh
+    staleTime: Infinity, // Don't cache suggestions, always fetch fresh
     retry: 1, // Only retry once on failure
   });
 };

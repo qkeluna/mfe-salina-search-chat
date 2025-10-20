@@ -5,6 +5,7 @@ import ChatIconSection from '@/components/customs/Navigation/ChatIconSection';
 import PdfViewer from '@/components/customs/PdfViewer/PdfViewer';
 import FilesSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
 import TranscriptNotes from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
+import ViewWorknoteListSidebar from '@/components/customs/Sidebar/Worknote/ViewWorknoteListSidebar';
 import WorkNoteSidebar from '@/components/customs/Sidebar/Worknote/WorkNoteSidebar';
 import ChatroomProvider from '@/components/customs/Wrappers/ChatroomProvider';
 import {
@@ -21,6 +22,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable';
+import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { bebotUploadService } from '@/dataServices/bebot/upload';
 import useGetChatrooms from '@/hooks/useGetChatrooms';
 import useMediaQuery from '@/hooks/useMediaQuery';
@@ -33,7 +35,7 @@ import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useTranslatedStore } from '@/zustand/stores/translateStore';
 import { videoPlayerStore } from '@/zustand/stores/videoPlayerStore';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useMutation } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTimer } from 'react-timer-hook';
@@ -54,6 +56,7 @@ const ChatParent = () => {
     setShowDocumentChat,
     setShowActivitySidebar,
     activeIcon,
+    setActiveIcon,
     showWorkNoteSidebar,
     setShowWorkNoteSidebar,
   } = useMainStore([
@@ -65,6 +68,7 @@ const ChatParent = () => {
     'setShowDocumentChat',
     'setShowActivitySidebar',
     'activeIcon',
+    'setActiveIcon',
     'showWorkNoteSidebar',
     'setShowWorkNoteSidebar',
   ]);
@@ -73,6 +77,7 @@ const ChatParent = () => {
     'setFileTranslatedData',
   ]);
   const { getUrlQuery, getURL } = bebotUploadService();
+  const { getChatHistory } = chatHistoryService();
   const {
     isBotTyping,
     isUploadingFile,
@@ -115,6 +120,25 @@ const ChatParent = () => {
   const { apiResponse } = getUrlQuery({
     payload: { file_id: fileIdFromParams! },
   });
+
+  // Fetch chat history for worknote list
+  const { data: chatHistoryData } = getChatHistory({
+    payload: {
+      chat_room_id: chatroomIdFromParams!,
+      page: 1,
+      limit: 10,
+    },
+    enabled: !!chatroomIdFromParams && activeIcon.includes('viewworknote'),
+    retry: 1,
+  });
+
+  // Memoize chat history for ViewWorknoteListSidebar
+  const chatHistoryForWorknotes = useMemo(() => {
+    if (chatHistoryData) {
+      return chatHistoryData.pages.flatMap((queryPage) => queryPage.data);
+    }
+    return [];
+  }, [chatHistoryData]);
 
   const { mutateAsync: getUrlMutation } = useMutation(getURL);
 
@@ -412,19 +436,58 @@ const ChatParent = () => {
               </AnimatePresence>
             )}
 
-            {/* Add worknote sidebar */}
-            {shouldShowWorknoteSidebar() && (
+            {/* Add worknote sidebar - show when worknote icon is active OR when in document/chat with worknote blocks */}
+            {(activeIcon.includes('worknote') ||
+              shouldShowWorknoteSidebar()) && (
               <>
                 <ResizableHandle id="resizable-handle-worknote" withHandle />
                 <ResizablePanel
-                  defaultSize={60}
+                  defaultSize={40}
                   minSize={30}
-                  maxSize={60}
+                  maxSize={40}
                   order={3}
                 >
                   <WorkNoteSidebar
-                    onClose={() => setShowWorkNoteSidebar(false)}
+                    onClose={() => {
+                      setShowWorkNoteSidebar(false);
+                      setActiveIcon(
+                        activeIcon.filter((icon) => icon !== 'worknote'),
+                      );
+                    }}
                   />
+                </ResizablePanel>
+              </>
+            )}
+
+            {/* Add view worknote list sidebar - only for non-chat document views (Translate, Make with Salina) */}
+            {activeIcon.includes('viewworknote') && !isInChat && (
+              <>
+                <ResizableHandle
+                  id="resizable-handle-viewworknote"
+                  withHandle
+                />
+                <ResizablePanel
+                  defaultSize={40}
+                  minSize={30}
+                  maxSize={40}
+                  order={3}
+                >
+                  <motion.div
+                    className="h-full w-full"
+                    initial={{ opacity: 0, x: '100%' }}
+                    animate={{ opacity: 1, x: '0%' }}
+                    exit={{ opacity: 0, x: '100%' }}
+                    transition={{
+                      duration: 0.5,
+                      type: 'spring',
+                      ease: 'easeOut',
+                      delay: 0,
+                    }}
+                  >
+                    <ViewWorknoteListSidebar
+                      chatHistory={chatHistoryForWorknotes}
+                    />
+                  </motion.div>
                 </ResizablePanel>
               </>
             )}
