@@ -294,6 +294,10 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
         );
       }
 
+      processedContent = processedContent
+        .replace(/\\n/g, '\n') // Convert literal \n to actual newlines everywhere
+        .replace(/\n{3,}/g, '\n\n');
+
       return processedContent;
     }, []);
 
