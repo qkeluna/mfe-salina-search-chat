@@ -108,6 +108,15 @@ const ViewWorknoteListSidebar = ({
     fetchChatWorknotes();
   }, [perRoomWorknotes]);
 
+  const filteredWorknotes = useMemo(() => {
+    if (!searchQuery) return chatWorknotes;
+
+    const lowerCaseQuery = searchQuery.toLowerCase();
+    return chatWorknotes.filter((worknote: any) => {
+      return worknote.title?.toLowerCase().includes(lowerCaseQuery);
+    });
+  }, [chatWorknotes, searchQuery]);
+
   return (
     <AnimatePresence mode="popLayout">
       {activeIcon.includes('viewworknote') && (
@@ -170,7 +179,7 @@ const ViewWorknoteListSidebar = ({
               )}
 
               <AnimatePresence mode="popLayout">
-                {!isLoading && chatWorknotes.length === 0 && (
+                {!isLoading && filteredWorknotes.length === 0 && (
                   <motion.div
                     className="flex flex-col items-center justify-center py-8 text-center"
                     {...emptyState}
@@ -189,9 +198,9 @@ const ViewWorknoteListSidebar = ({
               </AnimatePresence>
 
               <AnimatePresence mode="popLayout">
-                {!isLoading && chatWorknotes.length > 0 && (
+                {!isLoading && filteredWorknotes.length > 0 && (
                   <motion.div className="grid max-w-lg grid-cols-2 gap-3">
-                    {chatWorknotes.map((worknote: any, idx: number) => (
+                    {filteredWorknotes.map((worknote: any, idx: number) => (
                       <motion.div
                         key={worknote._id}
                         layout
