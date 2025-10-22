@@ -233,6 +233,7 @@ export const SALINA = {
     UPDATE_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/update`,
     DELETE_NOTE: (noteId: string) =>
       `${CONFIG.BEBOT_API_URL_V2}/note/delete/${noteId}`,
+    UPDATE_FILES_NOTE: `${CONFIG.BEBOT_API_URL_V2}/note/update/files`,
   },
 
   TRANSLATED_TRANSCRIPT: {
