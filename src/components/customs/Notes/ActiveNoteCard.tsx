@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 /**
  * ActiveNoteCard component displays and manages the active note.
  *
@@ -18,12 +19,15 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 // @ts-nocheck
+import Icon from '@/assets/icons/Icon';
+import { Button } from '@/components/ui';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { getImageUrl } from '@/lib/helpers/getFqdn';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMakeWithAiStore } from '@/zustand/stores/makeWithAiStore';
+import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
 import { motion, useElementScroll } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
@@ -31,7 +35,18 @@ import { IoMdAdd, IoMdClose } from 'react-icons/io';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 // import ActiveNoteTags from './ActiveNoteTags';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useTheme } from '@/providers/ThemeProvider';
 import debounce from 'lodash/debounce';
+import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
+import SingleAttachmentCard from '../MyFiles/SingleAttachmentCard';
 import ActiveNoteCardSkeleton from '../Skeletons/ActiveNoteCardSkeleton';
 import BlockNoteContent from './BlockNoteContent';
 import ChatwithNotesModal from './ChatWithNotesModal';
@@ -71,6 +86,28 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   const [currentContent, setCurrentContent] = useState(
     selectedNote?.content || '',
   );
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const { addMyFilesModalOpen, setAddMyFilesModalOpen } = useMyFilesStore();
+
+  const { theme } = useTheme();
+
+  useEffect(() => {
+    const handleDropdownClick = () => {
+      setIsDropdownOpen(true);
+    };
+
+    document.addEventListener(
+      'trigger-add-files-dropdown',
+      handleDropdownClick,
+    );
+
+    return () => {
+      document.removeEventListener(
+        'trigger-add-files-dropdown',
+        handleDropdownClick,
+      );
+    };
+  }, []);
 
   useEffect(() => {
     window.dispatchEvent(
@@ -249,139 +286,192 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
   }, [selectedNote]);
 
   return (
-    <motion.div
-      ref={ref}
-      layoutScroll
-      onPan={handlePan}
-      className={cn(
-        'scrollbar flex h-full w-full flex-col overflow-y-scroll bg-input-and-foreground-main py-4 pr-4',
-        (makewithairoute || isInDocument) && 'bg-background-main px-2 py-2',
-        chatroute && 'bg-background-main',
-      )}
-      // onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-    >
-      {isNotesLoading && !isSaving ? (
-        <ActiveNoteCardSkeleton />
-      ) : (
-        <>
-          {/* Close button */}
-          <div className="flex flex-col items-end pr-20">
+    <>
+      <motion.div
+        ref={ref}
+        layoutScroll
+        onPan={handlePan}
+        className={cn(
+          'scrollbar flex h-full w-full flex-col overflow-y-scroll bg-input-and-foreground-main py-4 pr-4',
+          (makewithairoute || isInDocument) && 'bg-background-main px-2 py-2',
+          chatroute && 'bg-background-main',
+        )}
+        // onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+      >
+        {isNotesLoading && !isSaving ? (
+          <ActiveNoteCardSkeleton />
+        ) : (
+          <>
+            {/* Close button */}
+            <div className="flex flex-col items-end pr-20">
+              <div
+                className={cn(
+                  'hover:cursor-pointer hover:bg-hover-main',
+                  (makewithairoute ||
+                    isInDocument ||
+                    chatroute ||
+                    isInSentenceRoute) &&
+                    'hidden',
+                )}
+                onClick={() => close()}
+              >
+                <IoMdClose />
+              </div>
+            </div>
+            {/* Note title and tags */}
             <div
               className={cn(
-                'hover:cursor-pointer hover:bg-hover-main',
-                (makewithairoute ||
-                  isInDocument ||
-                  chatroute ||
-                  isInSentenceRoute) &&
-                  'hidden',
+                'flex flex-col items-center gap-4 pr-[10px] text-[32px] font-semibold',
+                makewithairoute && 'p-0',
               )}
-              onClick={() => close()}
             >
-              <IoMdClose />
-            </div>
-          </div>
-          {/* Note title and tags */}
-          <div
-            className={cn(
-              'flex flex-col items-center gap-4 pr-[10px] text-[32px] font-semibold',
-              makewithairoute && 'p-0',
-            )}
-          >
-            <textarea
-              id="query-area-note-card"
-              ref={textareaRef}
-              className={`break-words ${
-                !isEdit && ''
-              } scrollbar ml-[-10px] h-full min-h-24 w-full max-w-[600px] cursor-text resize-none bg-transparent outline-none`}
-              placeholder="Untitled Note"
-              value={NewTitle}
-              onClick={() => setIsEdit(true)}
-              onChange={(e) => {
-                setNewTitle(e.target.value);
-              }}
-              onBlur={(e) => {
-                const title =
-                  e.target.innerHTML.length !== 0
-                    ? e.target.innerHTML
-                    : 'Untitled Note';
-                if (title !== lastSavedTitleRef.current) {
-                  handleSave(title, currentContent || '');
-                  lastSavedTitleRef.current = title;
-                }
-                setIsEdit(false);
-              }}
-              maxLength={100}
-            />
-            {(isInNotesRoute || chatroute) && (
-              <div
-                className={
-                  chatroute
-                    ? 'items-left flex w-full max-w-[600px]'
-                    : 'w-[600px]'
-                }
-              >
-                <ChatwithNotesModal notedIdProp={noteid} />
-              </div>
-            )}
+              <textarea
+                id="query-area-note-card"
+                ref={textareaRef}
+                className={`break-words ${
+                  !isEdit && ''
+                } scrollbar ml-[-10px] h-12 w-full max-w-[600px] cursor-text resize-none bg-transparent outline-none`}
+                placeholder="Untitled Note"
+                value={NewTitle}
+                onClick={() => setIsEdit(true)}
+                onChange={(e) => {
+                  setNewTitle(e.target.value);
+                }}
+                onBlur={(e) => {
+                  const title =
+                    e.target.innerHTML.length !== 0
+                      ? e.target.innerHTML
+                      : 'Untitled Note';
+                  if (title !== lastSavedTitleRef.current) {
+                    handleSave(title, currentContent || '');
+                    lastSavedTitleRef.current = title;
+                  }
+                  setIsEdit(false);
+                }}
+                maxLength={100}
+              />
+              {(isInNotesRoute || chatroute) && (
+                <div className="item-left flex w-full max-w-[600px] flex-row gap-2">
+                  {/* <div className={chatroute ? '' : 'w-[600px]'}>
+                    <ChatwithNotesModal notedIdProp={noteid} />
+                  </div> */}
+                  <div>
+                    <DropdownMenu
+                      open={isDropdownOpen}
+                      onOpenChange={setIsDropdownOpen}
+                    >
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          id="chat-with-notes-button-modal"
+                          variant="secondary"
+                          className={cn(
+                            `mt-[5px] rounded-lg bg-button-new-chat py-1.5 text-sm font-medium text-white hover:text-white focus:outline-none focus:ring-0 focus-visible:ring-transparent`,
+                            theme === 'dark'
+                              ? 'hover:bg-primary-500/80'
+                              : 'hover:bg-[#01010B]/75',
+                          )}
+                        >
+                          <p>Add Reference</p>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="border-none bg-popup-menu p-2 shadow-inputFieldFocused"
+                      >
+                        <DropdownMenuGroup>
+                          <DropdownMenuItem
+                            data-testid="my-files-button-projects"
+                            id="my-files-button-projects"
+                            onClick={() => {
+                              setAddMyFilesModalOpen(true);
+                            }}
+                            className="cursor-pointer gap-2"
+                          >
+                            <Icon.Folder2 className="size-5" />
+                            {/* {homeLang.searchBar.myFilesLabel} */}
+                            <span>My Files</span>
+                          </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+              )}
 
-            {/* Note tags */}
-            {/* <ActiveNoteTags
+              {/* Note tags */}
+              {/* <ActiveNoteTags
               newTitle={NewTitle}
               currentContent={currentContent}
             /> */}
-          </div>
+            </div>
 
-          {/* Note content and image */}
-          <div className="mb-4 mt-4 flex items-center justify-center">
-            {/* If Image Exists */}
-            {selectedNote?.images && selectedNote?.images?.length !== 0 && (
-              <div className="flex w-full justify-center rounded-md">
-                <img
-                  src={
-                    // selectedNote?.images[0]
-                    getImageUrl(
-                      `${selectedNote?.images[0]}`,
-                      salinaToken.access_token,
-                    )
-                  }
-                  alt="img"
-                  className="w-full max-w-[600px] rounded-md object-contain"
-                />
-              </div>
-            )}
-
-            {/* All text functionality for content is handled by BlockNoteContent */}
-          </div>
-          <div className="flex w-full justify-center">
-            <div className="w-full max-w-[600px] font-medium">
-              {contentArray !== null && (
-                <BlockNoteContent
-                  key={selectedNote?.content}
-                  contentArray={contentArray}
-                  selectedNoteContent={`${selectedNote?.content} ${makewithairoute || isInSentenceRoute ? content || '' : ''}`}
-                  setEditedContentArray={setEditedContentArray}
-                  editedContentArray={editedContentArray}
-                  handleSave={handleSave}
-                  pathname={pathname}
-                  handleContentChange={handleContentChange}
-                  selectedNoteTitle={NewTitle}
-                />
-              )}
-              {!contentArray && (
-                <div
-                  className="flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-md border p-2 text-[14px]"
-                  onClick={() => handleCreateNewContent(1)}
-                >
-                  <IoMdAdd />
-                  <p> Create New Content</p>
+            {/* Note content and image */}
+            <div className="flex items-center justify-center">
+              {/* If Image Exists */}
+              {selectedNote?.images && selectedNote?.images?.length !== 0 && (
+                <div className="flex w-full justify-center rounded-md">
+                  <img
+                    src={
+                      // selectedNote?.images[0]
+                      getImageUrl(
+                        `${selectedNote?.images[0]}`,
+                        salinaToken.access_token,
+                      )
+                    }
+                    alt="img"
+                    className="w-full max-w-[600px] rounded-md object-contain"
+                  />
                 </div>
               )}
+
+              {/* All text functionality for content is handled by BlockNoteContent */}
             </div>
-          </div>
-        </>
-      )}
-    </motion.div>
+            <div className="flex w-full justify-center">
+              <div className="w-full max-w-[600px] font-medium">
+                {contentArray !== null && (
+                  <BlockNoteContent
+                    key={selectedNote?.content}
+                    contentArray={contentArray}
+                    selectedNoteContent={`${selectedNote?.content} ${makewithairoute || isInSentenceRoute ? content || '' : ''}`}
+                    setEditedContentArray={setEditedContentArray}
+                    editedContentArray={editedContentArray}
+                    handleSave={handleSave}
+                    pathname={pathname}
+                    handleContentChange={handleContentChange}
+                    selectedNoteTitle={NewTitle}
+                  />
+                )}
+                {!contentArray && (
+                  <div
+                    className="flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-md border p-2 text-[14px]"
+                    onClick={() => handleCreateNewContent(1)}
+                  >
+                    <IoMdAdd />
+                    <p> Create New Content</p>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="flex w-full justify-center">
+              <div className="w-full max-w-[700px] pl-[54px]">
+                <SingleAttachmentCard fileObjects={selectedNote.file_objects} />
+              </div>
+            </div>
+          </>
+        )}
+      </motion.div>
+      <Dialog
+        open={addMyFilesModalOpen}
+        onOpenChange={(open) => {
+          setAddMyFilesModalOpen(open);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] max-w-6xl border-none px-0 pb-0">
+          <AddMyFilesModal noteId={noteid} />
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 

@@ -202,9 +202,8 @@ const ChatwithNotesModal = ({ notedIdProp }: ChatwithNotesModalProps) => {
             <Button
               id="chat-with-notes-button-modal"
               variant="secondary"
-              size="sm"
               className={cn(
-                'border-none bg-[#333333] px-2 py-1.5',
+                'mt-[12px] border-none bg-[#333333] px-4 py-1.5',
                 theme !== 'light' &&
                   'border-stroke-card bg-background-main hover:bg-hover-card',
                 theme !== 'light' &&

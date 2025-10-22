@@ -22,6 +22,8 @@ import useMyFilesStore from '@/zustand/stores/myFilesStore';
 import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { CaretDownIcon } from '@radix-ui/react-icons';
 // import { useRef } from 'react';
+import { useNotes } from '@/dataServices/salina/getNotes';
+import { useNotesStore } from '@/zustand/stores/notesStore';
 import { useMutation, useQueryClient } from 'react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import DropdownSort from '../DropdownSort/DropdownSort';
@@ -32,11 +34,12 @@ import FilesSortComponent from './FilesSortComponent';
 import FolderView from './FolderView';
 
 interface Props {
+  noteId?: string;
   refetch?: () => void;
   isInAgents?: boolean;
 }
 
-const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
+const AddMyFilesModal = ({ noteId, refetch, isInAgents }: Props) => {
   // const tabs = [
   //   { id: 'files', label: 'My Files' },
   //   // { id: 'upload', label: 'Upload' },
@@ -79,11 +82,18 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
   const { updateChatRoom } = bebotChatroomService();
   const { updateChatThreadFile } = chatThreadService();
   const { updateProjectFiles } = projectHistoryService();
+  const { updateFilesNote, getNotes } = useNotes();
+  const { setSelectedNote } = useNotesStore();
 
   const {
     mutateAsync: updateProjectMutation,
     isLoading: isUpdateProjectLoading,
   } = useMutation(updateProjectFiles);
+
+  const {
+    mutateAsync: updateNoteFilesMutation,
+    isLoading: isUpdatingNoteFiles,
+  } = useMutation(updateFilesNote);
 
   const { mutateAsync: updateChatroomMutation, isLoading: isLoadingChatroom } =
     useMutation(updateChatRoom);
@@ -91,6 +101,51 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
     mutateAsync: updateChatThreadFileMutation,
     isLoading: isLoadingChatThreadFile,
   } = useMutation(updateChatThreadFile);
+
+  const handleInsertFilesInNotes = async () => {
+    if (!noteId || selectedFiles.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: toastLang.error,
+        description: 'No note selected or no files to add',
+        duration: 3000,
+      });
+      return;
+    }
+
+    try {
+      const payload = {
+        id: noteId,
+        action: 'add',
+        file_ids: selectedFiles,
+      } as { id: string; action: string; file_ids: string[] };
+
+      await updateNoteFilesMutation(payload);
+
+      const updateNoteData = await getNotes({ _id: noteId });
+      if (updateNoteData?.data && updateNoteData.data.length > 0) {
+        setSelectedNote(updateNoteData.data[0]);
+      }
+
+      setSelectedFiles([]);
+      setAddMyFilesModalOpen(false);
+
+      toast({
+        variant: 'success',
+        title: toastLang.success,
+        description: `${selectedFiles.length > 1 ? 'Files have been' : 'File has been'} added to the note`,
+        duration: 3000,
+      });
+      queryClient.invalidateQueries('all_notes');
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: toastLang.error,
+        description: error.response?.data.message || errorLang.tryAgain,
+        duration: 3000,
+      });
+    }
+  };
 
   // Insert selected files and update the chat room
   const handleInsertFiles = async (payload: IUpdateChatRoomRequestPayload) => {
@@ -334,6 +389,8 @@ const AddMyFilesModal = ({ refetch, isInAgents }: Props) => {
                   });
                 } else if (isInProjectRoute && selectedProject) {
                   handleInsertFilesInProject();
+                } else if (noteId) {
+                  handleInsertFilesInNotes();
                 } else {
                   // Otherwise, insert files into the regular chat room
                   handleInsertFiles({
