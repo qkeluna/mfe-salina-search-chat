@@ -49,7 +49,6 @@ import AddMyFilesModal from '../MyFiles/AddMyFilesModal';
 import SingleAttachmentCard from '../MyFiles/SingleAttachmentCard';
 import ActiveNoteCardSkeleton from '../Skeletons/ActiveNoteCardSkeleton';
 import BlockNoteContent from './BlockNoteContent';
-import ChatwithNotesModal from './ChatWithNotesModal';
 
 const ActiveNoteCard = ({ noteid, close }: any) => {
   const { selectedNote, setSelectedNote } = useNotesStore();

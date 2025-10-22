@@ -90,10 +90,7 @@ const AddMyFilesModal = ({ noteId, refetch, isInAgents }: Props) => {
     isLoading: isUpdateProjectLoading,
   } = useMutation(updateProjectFiles);
 
-  const {
-    mutateAsync: updateNoteFilesMutation,
-    isLoading: isUpdatingNoteFiles,
-  } = useMutation(updateFilesNote);
+  const { mutateAsync: updateNoteFilesMutation } = useMutation(updateFilesNote);
 
   const { mutateAsync: updateChatroomMutation, isLoading: isLoadingChatroom } =
     useMutation(updateChatRoom);
