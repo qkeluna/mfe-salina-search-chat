@@ -14,9 +14,21 @@ interface Props {
   isLoading?: boolean;
   type?: 'chat' | 'files';
   className?: string;
+  customMessage?: {
+    heading: string;
+    label: string;
+    cta: string;
+    icon: React.ReactNode;
+  };
 }
 
-const EmptyDashboard = ({ create, isLoading, type, className }: Props) => {
+const EmptyDashboard = ({
+  create,
+  isLoading,
+  type,
+  className,
+  customMessage,
+}: Props) => {
   const location = useLocation();
   const { setAddToChatroomOpen } = useChatDashboardStore();
   const { setIsCreateProjectModalOpen } = useProjectStore([
@@ -60,12 +72,12 @@ const EmptyDashboard = ({ create, isLoading, type, className }: Props) => {
     }
   };
 
-  const emptyMessage = getEmptyMessage();
+  const emptyMessage = customMessage || getEmptyMessage();
 
   return (
     <div
       className={cn(
-        'mt-16 flex h-full w-full flex-col items-center justify-center gap-4 text-text-paragraph',
+        'mb-16 flex h-full w-full flex-col items-center justify-center gap-4 text-text-paragraph',
         className,
       )}
     >

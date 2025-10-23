@@ -645,6 +645,13 @@ const Chat = () => {
       setShowPdfViewer(false);
       setShowNotes(false);
       setActiveIcon(['chat']);
+    } else if (worknote_id && !activeIcon.includes('worknote')) {
+      // ✅ When keeping sidebar open (Ask Salina or editing worknote), ensure worknote icon stays active
+      // This keeps the WorknoteSidebar visible so users can see changes in real-time
+      setActiveIcon([
+        ...activeIcon.filter((icon) => icon !== 'chat'),
+        'worknote',
+      ]);
     }
 
     const xhr = new XMLHttpRequest();
@@ -1199,7 +1206,7 @@ const Chat = () => {
     sizeContainer: 'max' | 'min' | 'default';
   }): number => {
     if (sizeContainer === 'default' || sizeContainer === 'min') {
-      return 36;
+      return 38;
     }
 
     if (sizeContainer === 'max') {
@@ -1972,6 +1979,7 @@ const Chat = () => {
       if (worknoteId) {
         // Always invalidate to mark cache as stale
         queryClient.invalidateQueries(['worknote', worknoteId]);
+        queryClient.invalidateQueries(['worknote_versions', worknoteId]); // ✅ FIX: Invalidate versions to show WorknoteVersion dropdown
         queryClient.invalidateQueries(['infinite_worknotes']);
 
         // Don't refetch during typing - let the streaming effect handle it
@@ -1981,6 +1989,10 @@ const Chat = () => {
             queryKey: ['worknote', worknoteId],
             exact: true,
           });
+          queryClient.refetchQueries({
+            queryKey: ['worknote_versions', worknoteId],
+            exact: true,
+          }); // ✅ FIX: Also refetch versions after bot finishes
         }
       }
 
@@ -2011,6 +2023,11 @@ const Chat = () => {
         // Force refetch to get the latest saved worknote from backend
         queryClient.refetchQueries({
           queryKey: ['worknote', lastMessage.worknote_id],
+          exact: true,
+        });
+        // ✅ FIX: Also refetch versions to update WorknoteVersion dropdown
+        queryClient.refetchQueries({
+          queryKey: ['worknote_versions', lastMessage.worknote_id],
           exact: true,
         });
       }
@@ -2853,7 +2870,8 @@ const Chat = () => {
             </>
           )}
 
-          {activeIcon.includes('viewworknote') && (
+          {/* ViewWorknoteListSidebar is rendered in ChatParent.tsx for document views */}
+          {activeIcon.includes('viewworknote') && !isInDocumentView && (
             <motion.div
               className={cn(
                 'relative right-auto h-full w-[500px]',

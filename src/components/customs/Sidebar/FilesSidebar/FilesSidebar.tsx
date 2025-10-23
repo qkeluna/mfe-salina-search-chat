@@ -229,7 +229,6 @@ const FilesSidebar = ({
             <div className="relative w-full">
               <Input
                 id="search-input-filesidebar"
-                type="search"
                 value={searchQuery}
                 placeholder="Search"
                 onChange={(e) => setSearchQuery(e.target.value)}

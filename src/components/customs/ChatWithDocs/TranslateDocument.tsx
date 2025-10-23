@@ -451,7 +451,7 @@ const TranslateDocument = () => {
               <HoverCardTrigger asChild>
                 <Button
                   id="copy-button-results"
-                  className="rounded-full p-0 px-2 hover:bg-hover-main"
+                  className="rounded-full p-0 px-2"
                   variant="ghost"
                   icon={
                     <Icon.CopyWithAi className="h-5 w-5 text-text-paragraph" />

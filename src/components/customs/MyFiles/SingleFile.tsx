@@ -26,6 +26,7 @@ import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
+import { useNotesStore } from '@/zustand/stores/notesStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { getVideoCover } from '@rajesh896/video-thumbnails-generator';
 import { motion } from 'framer-motion';
@@ -111,8 +112,7 @@ const SingleFile = (props: Props) => {
   const { folderIdPath } = useParams();
   // const navigate = useNavigate();
   const { socket } = useWebSocket();
-  const { isListLayout, setSingleFile, setCurrentFileId, multipleFileId } =
-    useFileStore();
+  const { isListLayout, setSingleFile, setCurrentFileId } = useFileStore();
   const { salinaToken } = useAuthStore();
   const { selectedFiles, setSelectedFiles, addMyFilesModalOpen } =
     useMyFilesStore();
@@ -142,6 +142,8 @@ const SingleFile = (props: Props) => {
   const [displayCurrentStatus, setDisplayCurrentStatus] = useState(status);
 
   const isSelectedToAddFiles = selectedFiles.includes(_id!);
+
+  const { selectedNote } = useNotesStore();
 
   const { data: chatRoomData, isLoading: isChatroomsLoading } =
     getInfiniteChatrooms({
@@ -282,10 +284,13 @@ const SingleFile = (props: Props) => {
   const getDisplayFileType = () => {
     if (worknote_id) return 'Worknote';
     if (videoFiles.includes(file_type!)) return file_type;
-    return 'PDF';
+    return 'Document';
+    return 'Document';
   };
 
-  const isFileInChatroom = multipleFileId?.includes(_id);
+  const isFileInNote =
+    selectedNote?.file_objects?.some((fileObj: any) => fileObj._id === _id) ||
+    false;
 
   const fileState = () => {
     if (displayCurrentStatus !== 'Done') {
@@ -437,11 +442,15 @@ const SingleFile = (props: Props) => {
               addMyFilesModalOpen &&
               'border border-primary-500',
             addMyFilesModalOpen &&
-              isFileInChatroom &&
-              'cursor-not-allowed opacity-30 hover:shadow-none',
+              isFileInNote &&
+              'pointer-events-none opacity-30 hover:shadow-none',
             displayCurrentStatus !== 'Done' && 'cursor-default',
           )}
           onClick={() => {
+            if (addMyFilesModalOpen && isFileInNote) {
+              return;
+            }
+
             if (displayCurrentStatus === 'Done') {
               if (!isSelectedToAddFiles && addMyFilesModalOpen) {
                 setSelectedFiles([...selectedFiles, _id!]);

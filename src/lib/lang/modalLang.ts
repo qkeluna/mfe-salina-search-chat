@@ -7,7 +7,7 @@ export const modalLang = {
     uploadVid: 'Upload',
     placeholder: 'Paste Video link',
     validVids:
-      'AAC, AVI, FLAC, FLV, M4A, M4V, MOV, MP3, MP4, OGG, OGV, WAV, WEBM, WMV ',
+      'AAC, AVI, FLAC, FLV, M4A, M4V, MOV, MP3, MP4, MKV, OGG, OGV, WAV, WEBM, WMV',
     err: {
       link: {
         duration:
@@ -26,11 +26,12 @@ export const modalLang = {
     },
     btn: 'Upload',
     validating: 'Validating',
+    convertFormats: ['avi', 'flv', 'wmv'],
   },
 
   uploadFiles: {
     heading: 'Upload file',
-    validFiles: 'PDF, DOCX, XLSX, PPTX, TXT',
+    validFiles: 'CSV, DOC, DOCX, PDF, PPT, PPTX, TXT, XLS, XLSX, CS, MD, JSON',
     subHeading:
       'Please note that you can only upload one file this time. Salina supports multiple file formats.',
     subSubHeading:

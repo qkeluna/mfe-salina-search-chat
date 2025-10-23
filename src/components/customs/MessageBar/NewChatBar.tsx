@@ -213,13 +213,13 @@ const NewChatBar = ({
         const worknoteIds = extractWorknoteIds();
 
         // ✅ If worknotes exist, always send the most recent one as context
-        // Backend will decide if it's an edit or just context
+        // Backend LLM will decide if it's an edit request or just normal chat
         if (worknoteIds.length > 0) {
           targetWorknoteId = worknoteIds[worknoteIds.length - 1]; // Most recent worknote
         }
       }
 
-      // Regular chat request (always include worknote_id if available)
+      // Regular chat request (always include worknote_id if available for backend context)
       handleQuery({
         file_id: (multipleFileId as string) || fileIdFromParams!,
         chat_room_id: (currentRoomId as string) || activeChatroomId!,
@@ -227,7 +227,9 @@ const NewChatBar = ({
           (useImageGenerator as boolean) || (generateImage as boolean),
         message: finalMessage,
         is_suggest_reply: isSuggestReply,
-        keepSidebarOpen: hasSelectedText, // Keep WorknoteEditor open when using Ask Salina
+        // ✅ Keep sidebar open when using Ask Salina feature OR when editing a worknote
+        // This allows users to see changes in real-time when editing via chat
+        keepSidebarOpen: hasSelectedText || !!targetWorknoteId,
         ...(targetWorknoteId && { worknote_id: targetWorknoteId }), // Include worknote_id for backend context
       });
     }

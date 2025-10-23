@@ -14,7 +14,7 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
-import { useWorknote } from '@/hooks/useWorknote';
+import { useWorknote, useWorknoteVersions } from '@/hooks/useWorknote';
 import { useQueryClient } from 'react-query';
 import { DummyFile } from './DummyFile';
 
@@ -72,22 +72,67 @@ const WorknoteDummyFileCard = ({
     isFetching,
   } = useWorknote(worknoteId || '', !!worknoteId && !isTemporaryId);
 
+  // ✅ Fetch all versions to match content (only if no versionNumber provided)
+  const { data: versionsData } = useWorknoteVersions(
+    worknoteId || '',
+    !!worknoteId && !isTemporaryId && !versionNumber,
+  );
+
   const [showSkeleton, setShowSkeleton] = useState(true);
 
-  // ✅ Capture the version from API when data is fully loaded (not during fetching)
-  // CRITICAL: Only capture after fetching is complete to ensure we get the latest version
-  // This ensures the first edit via chat shows version 2, not version 1
+  // ✅ Find version by matching content (simple comparison, no calculations!)
+  const findVersionByContent = React.useCallback((): number | undefined => {
+    if (!messageContent || !versionsData || versionsData.length === 0) {
+      return undefined;
+    }
+
+    // Find the version that has this exact content
+    const matchingVersion = versionsData.find(
+      (v) => v.content === messageContent,
+    );
+
+    return matchingVersion?.version_number;
+  }, [messageContent, versionsData]);
+
+  // ✅ Simple version capture - priority order without complex calculations
+  // Priority 1: versionNumber from props (backend metadata)
+  // Priority 2: Match content with versions (for old messages)
+  // Priority 3: Capture from API (for new real-time worknotes)
   useEffect(() => {
+    // Priority 1: versionNumber from props (backend metadata)
+    if (versionNumber !== undefined && versionNumber > 0) {
+      if (capturedVersion !== versionNumber) {
+        setCapturedVersion(versionNumber);
+      }
+      return;
+    }
+
+    // Priority 2: Match content with versions (for old messages without metadata)
+    if (messageContent && versionsData) {
+      const matchedVersion = findVersionByContent();
+      if (matchedVersion && matchedVersion !== capturedVersion) {
+        setCapturedVersion(matchedVersion);
+        return;
+      }
+    }
+
+    // Priority 3: Capture from API (for new real-time worknotes)
     if (
       !capturedVersion &&
       !isFetching &&
       worknoteData?.data?.current_version
     ) {
-      // Capture the API version only when fetching is complete
-      // This ensures we get the updated version after backend creates it
       setCapturedVersion(worknoteData.data.current_version);
     }
-  }, [capturedVersion, isFetching, worknoteData?.data?.current_version]);
+  }, [
+    versionNumber,
+    messageContent,
+    versionsData,
+    capturedVersion,
+    isFetching,
+    worknoteData?.data?.current_version,
+    findVersionByContent,
+  ]);
 
   // ✅ Compute title with proper priority logic
   const source = worknoteData?.data;

@@ -1,11 +1,14 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/default-param-last */
 import { useAxios } from '@/hooks/useAxios';
-import { IGetNotesResponsePayload } from '@/lib/typings/IBebotNotes';
+import {
+  IGetNotesResponsePayload,
+  IUpdateNoteFilesPayload,
+} from '@/lib/typings/IBebotNotes';
 import { SALINA } from '@/shared/endpoints/endpoints';
 import { useInfiniteQuery } from 'react-query';
 
-const { GET, POST, DELETE } = useAxios();
+const { GET, POST, DELETE, PUT } = useAxios();
 
 export const useNotes = () => {
   const getNotes = async (payload?: any) => {
@@ -75,11 +78,21 @@ export const useNotes = () => {
     });
     return response.data;
   };
+
+  const updateFilesNote = async (payload: IUpdateNoteFilesPayload) => {
+    const response = await PUT<any, any>({
+      url: SALINA.NOTES.UPDATE_FILES_NOTE,
+      data: payload,
+    });
+    return response.data;
+  };
+
   return {
     getNotes,
     updateNote,
     deleteNote,
     createNote,
     getInfiniteNotes,
+    updateFilesNote,
   };
 };

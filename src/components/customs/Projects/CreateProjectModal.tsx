@@ -168,7 +168,7 @@ const CreateProjectModal = () => {
               value={projectName}
               onChange={handleNameChange}
               disabled={isCreatingProject}
-              className="bg-message-bar-main text-text-paragraph focus:shadow-inputFieldFocused focus-visible:ring-0"
+              className="bg-message-bar-main text-text-paragraph focus:shadow-inputFieldFocused"
               aria-required="true"
             />
           </div>
@@ -186,7 +186,7 @@ const CreateProjectModal = () => {
               value={projectDescription}
               onChange={handleDescriptionChange}
               disabled={isCreatingProject}
-              className="scrollbar min-h-[100px] resize-none border-none bg-message-bar-main text-text-paragraph focus:shadow-inputFieldFocused focus-visible:ring-0"
+              className="scrollbar min-h-[100px] resize-none border-none bg-message-bar-main text-text-paragraph focus:shadow-inputFieldFocused"
             />
           </div>
         </div>

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui';
 import { useAudioRecorder } from '@/hooks/useAudioRecorder';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
+import { useWorknoteUI } from '@/zustand/stores/worknoteEdit';
 import { Icon } from '@iconify/react';
 import { useEffect } from 'react';
 import { AnimatedLoader } from '../AnimatedLoader/AnimatedLoader';
@@ -55,6 +56,8 @@ const MicButton = ({
     setIsMicActive,
   });
 
+  const { isAnyWorknoteEditing } = useWorknoteUI();
+
   const { theme } = useTheme();
 
   // Notify parent component about mediaRecorder changes
@@ -81,7 +84,7 @@ const MicButton = ({
             document.activeElement === textareaElementProjects);
 
         // activate mic if textarea is not focused
-        if (!isTextareaFocused) {
+        if (!isTextareaFocused && !isAnyWorknoteEditing) {
           handleRecord();
           setIsMicActive?.(true);
         }
@@ -93,7 +96,7 @@ const MicButton = ({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [handleCancelRecord, handleRecord, setIsMicActive]);
+  }, [handleCancelRecord, handleRecord, setIsMicActive, isAnyWorknoteEditing]);
 
   if (isSTTLoading) {
     return (

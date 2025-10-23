@@ -1,3 +1,4 @@
+import { modalLang } from '@/lib/lang/modalLang';
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { fetchFile, toBlobURL } from '@ffmpeg/util';
 import { Transcoder, TranscoderStatus } from '../viewModel/Transcoder';
@@ -216,7 +217,7 @@ class TranscoderVModel implements Transcoder {
 
       // Read the output file
       const fileData = await this.ffmpeg.readFile('output.mp3');
-      const data = new Uint8Array(fileData as ArrayBuffer);
+      const data = new Uint8Array(fileData as unknown as ArrayBuffer);
 
       if (data.length === 0) {
         throw new Error('NO_AUDIO_OUTPUT');
@@ -260,6 +261,241 @@ class TranscoderVModel implements Transcoder {
 
       throw new Error(
         'Failed to process audio from this file. Please try a different file.',
+      );
+    } finally {
+      // Always clean up the URL
+      if (url) {
+        URL.revokeObjectURL(url);
+      }
+    }
+  };
+
+  /**
+   * Extracts video duration from a file using FFmpeg
+   * @param file - The video file to extract duration from
+   * @returns Promise that resolves to duration in seconds
+   * @throws Error if extraction fails
+   */
+  public extractDuration = async (file: File): Promise<number> => {
+    let inputFileName = '';
+    let durationFound = false;
+
+    try {
+      // Determine input file name based on file type
+      const fileName = file.name.toLowerCase();
+      const fileExtension = fileName.split('.').pop()?.toLowerCase() || '';
+      inputFileName = `input.${fileExtension}`;
+
+      // Write file to FFmpeg virtual filesystem
+      await this.ffmpeg.writeFile(inputFileName, await fetchFile(file));
+
+      // Capture log messages to extract duration
+      let durationInSeconds = 0;
+
+      // Set up log listener to capture duration
+      const logHandler = ({ message }: { message: string }) => {
+        if (!durationFound) {
+          const durationMatch = message.match(
+            /Duration:\s*(\d{2}):(\d{2}):(\d{2}\.\d+)/,
+          );
+
+          if (durationMatch) {
+            const hours = parseInt(durationMatch[1], 10);
+            const minutes = parseInt(durationMatch[2], 10);
+            const seconds = parseFloat(durationMatch[3]);
+            durationInSeconds = hours * 3600 + minutes * 60 + seconds;
+            durationFound = true;
+          }
+        }
+      };
+
+      this.ffmpeg.on('log', logHandler);
+
+      try {
+        await this.ffmpeg.exec(['-i', inputFileName]);
+      } catch {
+        // continue
+      }
+
+      // Remove the log listener
+      this.ffmpeg.off('log', logHandler);
+
+      // Clean up
+      try {
+        await this.ffmpeg.deleteFile(inputFileName);
+      } catch {
+        // Ignore cleanup errors
+      }
+
+      if (durationInSeconds <= 0 || Number.isNaN(durationInSeconds)) {
+        throw new Error('INVALID_DURATION');
+      }
+
+      return durationInSeconds;
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : '';
+
+      if (errorMsg === 'INVALID_DURATION') {
+        throw new Error(
+          'Could not extract valid duration from video file. The file may be corrupted.',
+        );
+      }
+
+      throw new Error(
+        'Failed to process video metadata. Please try another format.',
+      );
+    }
+  };
+
+  /**
+   * Converts video files (.flv, .avi, .wmv) to MP4 format
+   * @param file - The video file to convert
+   * @param onProgress - Optional callback for conversion progress updates
+   * @returns Promise that resolves to the converted video as Uint8Array
+   * @throws Error if conversion fails or file format is not supported
+   */
+  public convertToMp4 = async (
+    file: File,
+    onProgress?: (progress: number) => void,
+  ): Promise<Uint8Array> => {
+    let inputFileName = '';
+    let url = '';
+
+    try {
+      // Validate file first
+      if (!file || file.size === 0) {
+        throw new Error('INVALID_FILE');
+      }
+
+      const fileName = file.name.toLowerCase();
+      const supportedFormats = modalLang.uploadVideo.convertFormats;
+      const fileExtension = fileName.split('.').pop()?.toLowerCase() || '';
+
+      // Validate that it's a supported format
+      if (!supportedFormats.includes(fileExtension)) {
+        throw new Error('UNSUPPORTED_FORMAT');
+      }
+
+      // Create blob URL for file reading
+      const blob = new Blob([file], { type: file.type });
+      url = URL.createObjectURL(blob);
+
+      // Determine input file name based on file type
+      if (fileName.includes('.flv')) {
+        inputFileName = 'input.flv';
+      } else if (fileName.includes('.avi')) {
+        inputFileName = 'input.avi';
+      } else if (fileName.includes('.wmv')) {
+        inputFileName = 'input.wmv';
+      }
+
+      // Write file to FFmpeg virtual filesystem
+      await this.ffmpeg.writeFile(inputFileName, await fetchFile(url));
+
+      // Set up progress listener if callback provided
+      let progressHandler: ((event: { progress: number }) => void) | undefined;
+      if (onProgress) {
+        progressHandler = ({ progress }) => {
+          if (progress <= 1) {
+            onProgress(progress);
+          }
+        };
+        this.ffmpeg.on('progress', progressHandler);
+      }
+
+      try {
+        // Convert to MP4 with standard settings
+        await this.ffmpeg.exec([
+          '-i',
+          inputFileName,
+          '-vcodec',
+          'copy',
+          '-acodec',
+          'copy',
+          'output.mp4',
+        ]);
+      } catch (conversionError) {
+        const errorMsg =
+          conversionError instanceof Error ? conversionError.message : '';
+
+        // Check for specific conversion errors
+        if (
+          errorMsg.includes('Invalid data') ||
+          errorMsg.includes('moov atom not found')
+        ) {
+          throw new Error('CORRUPTED_FILE');
+        }
+
+        if (errorMsg.includes('Encoder') || errorMsg.includes('codec')) {
+          throw new Error('CODEC_ERROR');
+        }
+
+        throw new Error('CONVERSION_FAILED');
+      } finally {
+        // Remove progress listener if it was added
+        if (progressHandler) {
+          this.ffmpeg.off('progress', progressHandler);
+        }
+      }
+
+      // Read the output file
+      const fileData = await this.ffmpeg.readFile('output.mp4');
+      const data = new Uint8Array(fileData as unknown as ArrayBuffer);
+
+      if (data.length === 0) {
+        throw new Error('EMPTY_OUTPUT');
+      }
+
+      // Clean up FFmpeg virtual filesystem
+      try {
+        await this.ffmpeg.deleteFile(inputFileName);
+        await this.ffmpeg.deleteFile('output.mp4');
+      } catch {
+        // Ignore cleanup errors
+      }
+
+      return data;
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : '';
+
+      // Handle specific errors with user-friendly messages
+      if (errorMsg === 'INVALID_FILE') {
+        throw new Error('The uploaded file is invalid or corrupted.');
+      }
+
+      if (errorMsg === 'UNSUPPORTED_FORMAT') {
+        throw new Error(
+          'Unsupported file format. Please upload .flv, .avi, or .wmv files.',
+        );
+      }
+
+      if (errorMsg === 'CORRUPTED_FILE') {
+        throw new Error(
+          'The video file appears to be corrupted. Please try another file.',
+        );
+      }
+
+      if (errorMsg === 'CODEC_ERROR') {
+        throw new Error(
+          'Video codec error. The file may use an unsupported encoding.',
+        );
+      }
+
+      if (errorMsg === 'EMPTY_OUTPUT') {
+        throw new Error(
+          'Conversion produced no output. The video file may be invalid.',
+        );
+      }
+
+      if (errorMsg === 'CONVERSION_FAILED') {
+        throw new Error(
+          'Video conversion failed. Please try a different file.',
+        );
+      }
+
+      // Generic fallback error
+      throw new Error(
+        'Failed to convert video to MP4. Please try a different file or format.',
       );
     } finally {
       // Always clean up the URL

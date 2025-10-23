@@ -18,20 +18,16 @@ import { PrivateRoutes, PublicRoutes } from '@/routes';
 // import { ReactPlugin } from '@stagewise-plugins/react';
 // import { StagewiseToolbar } from '@stagewise/toolbar-react';
 
-import axios from 'axios';
-import { useCallback, useEffect } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
 import Provider from './Provider';
 import { copyText } from './lib/helpers/copyText';
 import { chatLang } from './lib/lang/chatLang';
-import { IIPInfoResponse } from './lib/typings/IGeolocation';
 import { cn } from './lib/utils';
 import { PUBLIC_ROUTES } from './routings/publicRoutes';
 import { useAgentListStore } from './zustand/stores/agentStore';
 import { useAuthStore } from './zustand/stores/authStore';
-import { useLogStore } from './zustand/stores/logStore';
 import { useMainStore } from './zustand/stores/mainStore';
 import { shareStore } from './zustand/stores/shareStore';
 
@@ -87,26 +83,6 @@ const App = () => {
 
     return <PrivateRoutes />;
   };
-
-  const { logsParameter, setLogsParameter } = useLogStore();
-
-  const fetchData = useCallback(async () => {
-    try {
-      await axios
-        .get<IIPInfoResponse>('https://ipapi.co/json/')
-        .then((response) => {
-          setLogsParameter(response.data);
-        });
-    } catch (error: any) {
-      console.warn(error);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!logsParameter) {
-      fetchData();
-    }
-  }, [logsParameter]);
 
   if (!user.token && !user._id && !isSharedChatRoute) {
     window.location.href = '/login';

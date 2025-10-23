@@ -291,7 +291,7 @@ const MoveToFolderModal = ({
         {getFolderData.length === 0 && !isLoadingFolders && (
           <Button
             id="create-folder-modal"
-            className="mr-auto border-stroke-card"
+            className="mr-auto border-none bg-card-button hover:bg-hover-collection-card hover:text-text-paragraph"
             variant="outline"
             onClick={() => {
               closeModal();

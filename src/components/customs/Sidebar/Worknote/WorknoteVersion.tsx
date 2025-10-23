@@ -1,7 +1,8 @@
 /* eslint-disable react/button-has-type */
 import { TooltipWrapper } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
-import { CheckIcon, ChevronDownIcon } from 'lucide-react';
+import { EditHistoryEntry } from '@/dataServices/bebot/worknote';
+import { CheckIcon, ChevronDownIcon, History } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 interface Version {
@@ -9,6 +10,7 @@ interface Version {
   label: string;
   content: string;
   created_at: string;
+  edit_history?: EditHistoryEntry[]; // Add edit history to version
 }
 
 interface WorknoteVersionProps {
@@ -107,7 +109,16 @@ const WorknoteVersion = ({
               >
                 <div className="flex w-full flex-col">
                   <div className="flex items-center justify-between">
-                    <span>{v.label}</span>
+                    <div className="flex items-center gap-2">
+                      <span>{v.label}</span>
+                      {/* Show edit history indicator if version has edits */}
+                      {v.edit_history && v.edit_history.length > 0 && (
+                        <div className="text-muted-foreground flex items-center gap-1 text-xs">
+                          <History className="h-3 w-3" />
+                          <span>{v.edit_history.length}</span>
+                        </div>
+                      )}
+                    </div>
                     {v.version_number === selectedVersionNumber && (
                       <CheckIcon className="h-4 w-4" />
                     )}

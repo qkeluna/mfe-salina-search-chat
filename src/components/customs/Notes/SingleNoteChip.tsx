@@ -64,7 +64,7 @@ const SingleNoteChip = ({
     return (
       <ContextMenuItem
         id="note-chip-item-context"
-        className="relative w-full rounded-md p-0 duration-300 hover:cursor-pointer hover:bg-gray-400"
+        className="relative w-full rounded-md p-0 duration-300 hover:cursor-pointer hover:bg-card-hover"
       >
         <div className="" key={item._id}>
           <div
@@ -104,7 +104,7 @@ const SingleNoteChip = ({
     return (
       <div
         id="note-chip-item-context"
-        className="relative w-full rounded-md p-0 duration-300 hover:cursor-pointer hover:bg-gray-400"
+        className="relative w-full rounded-md p-0 duration-300 hover:cursor-pointer hover:bg-card-hover"
       >
         <div className="" key={item._id}>
           <div
@@ -143,7 +143,7 @@ const SingleNoteChip = ({
   return (
     <DropdownMenuItem
       id="note-chip-item"
-      className="relative w-full overflow-hidden rounded-md p-0 duration-300 hover:cursor-pointer hover:bg-gray-400"
+      className="relative w-full overflow-hidden rounded-md p-0 duration-300 hover:cursor-pointer hover:bg-card-hover"
     >
       <div key={item._id}>
         <div
@@ -169,7 +169,65 @@ const SingleNoteChip = ({
             <span
               className="line-clamp-1 overflow-y-hidden break-words text-left text-xxs text-textPrimary-400"
               dangerouslySetInnerHTML={{
-                __html: content,
+                __html: (() => {
+                  try {
+                    const blocks = JSON.parse(item.content);
+                    return blocks
+                      .map((block: any) => {
+                        if (block.type === 'table' && block.content) {
+                          // Handle table with rows property
+                          if (block.content.rows) {
+                            return block.content.rows
+                              .map((row: any) =>
+                                row.cells
+                                  .map((cell: any) =>
+                                    Array.isArray(cell.content)
+                                      ? cell.content
+                                          .map((c: any) => c.text || '')
+                                          .join('')
+                                      : cell.content || '',
+                                  )
+                                  .join(' | '),
+                              )
+                              .join(' • ');
+                          }
+                          // Fallback for old table format
+                          return block.content
+                            .map((row: any) =>
+                              Array.isArray(row)
+                                ? row
+                                    .map((cell: any) =>
+                                      Array.isArray(cell?.content)
+                                        ? cell.content
+                                            .map((c: any) => c.text || '')
+                                            .join('')
+                                        : cell?.content || '',
+                                    )
+                                    .join(' | ')
+                                : '',
+                            )
+                            .filter(Boolean)
+                            .join(' • ');
+                        }
+                        if (block.content) {
+                          if (typeof block.content === 'string')
+                            return block.content;
+                          if (Array.isArray(block.content)) {
+                            return block.content
+                              .map((c: any) => c.text || '')
+                              .join('');
+                          }
+                        }
+                        return '';
+                      })
+                      .filter(Boolean)
+                      .join(' ');
+                  } catch (error) {
+                    return item.content
+                      ?.split('***')
+                      .join("</p><p style='padding-top: 15px'>");
+                  }
+                })(),
               }}
             ></span>
           </div>

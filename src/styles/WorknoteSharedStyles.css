@@ -2,11 +2,11 @@
 
 /* General worknote shared styles */
 .worknote-shared,
-.worknote-shared * {
+.worknote-shared *:not([style*='background-color']):not(h1):not(h2):not(h3):not(h4):not(h5):not(h6) {
   background: transparent !important;
   padding: 0 !important;
   line-height: 26px !important;
-  font-size: 16px !important; /* Default for all text */
+  font-size: 16px !important; /* Default for all text except headers */
 }
 
 .worknote-shared {
@@ -207,4 +207,35 @@
 
 .dark .worknote-shared a {
   color: #60a5fa;
+}
+
+/* ========================================
+   DIFF HIGHLIGHTING STYLES
+   ======================================== */
+/* Inline diff highlights - preserve inline HTML styles for added/removed text */
+.worknote-shared span[style*='background-color'] {
+  display: inline !important;
+  white-space: pre-wrap !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  padding: 2px 4px !important;
+  border-radius: 2px !important;
+}
+
+/* Specific styles for added text (green background) */
+.worknote-shared span[style*='background-color: rgba(212, 255, 212'] {
+  background-color: rgba(212, 255, 212, 0.6) !important;
+}
+
+/* Specific styles for removed text (red background + strikethrough) */
+.worknote-shared span[style*='background-color: rgba(255, 212, 212'] {
+  background-color: rgba(255, 212, 212, 0.6) !important;
+  text-decoration: line-through !important;
+  opacity: 0.8 !important;
+}
+
+/* Ensure strikethrough is preserved for removed text */
+.worknote-shared span[style*='line-through'] {
+  text-decoration: line-through !important;
+  opacity: 0.8 !important;
 }

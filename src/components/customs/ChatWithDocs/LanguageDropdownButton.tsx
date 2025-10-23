@@ -232,7 +232,7 @@ const LanguageDropdownButton = () => {
       >
         <Button
           id="target-language-button-dropdown"
-          className="border-stroke-card bg-background-main text-text-paragraph hover:bg-hover-main hover:text-text-paragraph"
+          className="border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
           variant="outline"
           icon={<Icon.ArrowDownHalfTriangle className="w-4" />}
           childClass="flex-row-reverse"
@@ -251,7 +251,10 @@ const LanguageDropdownButton = () => {
           </div>
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="-translate-x-[2px]" align="start">
+      <DropdownMenuContent
+        className="-translate-x-[2px] bg-background-main"
+        align="start"
+      >
         <LanguageDropdown languageOptions={allLanguage} />
       </DropdownMenuContent>
     </DropdownMenu>

@@ -125,7 +125,7 @@ const MakeWithAIContent = ({
           <TabsContent value="history">
             <div
               ref={containerRef}
-              className="scrollbar flex h-[calc(100vh-108px)] w-full flex-col gap-4 overflow-y-auto overflow-x-hidden whitespace-pre-line break-words px-4"
+              className="scrollbar flex h-[calc(100vh-108px)] w-full flex-col gap-4 overflow-y-auto overflow-x-hidden whitespace-pre-line break-words"
             >
               {getChatHistoryData.length === 0 &&
                 !getChatHistoryDataLoading && (

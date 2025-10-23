@@ -18,17 +18,17 @@
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-underscore-dangle */
-import { Skeleton } from '@/components/ui/skeleton';
+import Icon from '@/assets/icons/Icon';
 import { toast } from '@/components/ui/use-toast';
 import { useNotes } from '@/dataServices/salina/getNotes';
 import { slideUpDelay } from '@/lib/animations';
 import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { useNotesStore } from '@/zustand/stores/notesStore';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useMutation, useQueryClient } from 'react-query';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   useLocation,
   useNavigate,
@@ -37,6 +37,7 @@ import {
 } from 'react-router-dom';
 import EmptyDashboard from '../EmptyDashboard/EmptyDashboard';
 import NotesCardSkeleton from '../Skeletons/NotesCardSkeleton';
+import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
 import SingleNoteCard from './SingleNoteCard';
 import SingleNoteChip from './SingleNoteChip';
 
@@ -62,7 +63,7 @@ const AllNotes = ({
   const { createNote, getInfiniteNotes } = useNotes();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const makewithairoute = pathname.includes('makewithairoute');
+  const makewithairoute = pathname.includes('makewithsalina');
   const chatroute = pathname.includes('chats');
   const documentroute = pathname.includes('document');
   const { mutateAsync: createNoteMutation, isLoading: isCreatingNewNote } =
@@ -168,7 +169,7 @@ const AllNotes = ({
           <motion.div className="-mt-6 flex w-full flex-col gap-2" layout>
             {Array.from({ length: 5 }, (_, index) => (
               <motion.div key={`skeleton-${index}`} {...slideUpDelay(index)}>
-                <Skeleton progressAnimate className="h-10 w-full" />
+                <SkeletonComponent height={44} width="100%" />
               </motion.div>
             ))}
           </motion.div>
@@ -199,8 +200,21 @@ const AllNotes = ({
           <EmptyDashboard
             create={handleCreateNewNote}
             isLoading={isCreatingNewNote}
-            className={isInModal ? 'mt-0 h-fit' : undefined}
+            className={cn(
+              isInModal ? 'mt-0 h-fit' : undefined,
+              isPasteToNotes && 'my-4',
+            )}
             key="empty-dashboard"
+            {...(isPasteToNotes && {
+              customMessage: {
+                heading: 'No notes found',
+                label: 'You don’t have any notes yet, start creating some.',
+                cta: '',
+                icon: (
+                  <Icon.Note className="size-6 stroke-[#050505] text-[#050505]" />
+                ),
+              },
+            })}
           />
         )}
       </AnimatePresence>

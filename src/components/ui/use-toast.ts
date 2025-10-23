@@ -157,6 +157,7 @@ function toast({ ...props }: Toast) {
     toast: {
       ...props,
       id,
+      duration: props.duration ?? 3000,
       open: true,
       onOpenChange: (open) => {
         if (!open) dismiss();

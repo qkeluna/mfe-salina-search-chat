@@ -26,7 +26,7 @@ import {
   useWorknoteUI,
 } from '@/zustand/stores/worknoteEdit';
 import { ChevronDownIcon, Redo2, Undo2 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import WorkNoteAddToNote from './WorknoteAddToNote';
 import WorknoteDownloadFile from './WorknoteDownloadFile';
 import WorknoteHistoryVersion from './WorknoteHistoryVersion';
@@ -138,6 +138,8 @@ const WorkNoteActions = ({
   const lastVersionsCountRef = useRef<number>(0);
   // ✅ Track if this is the first mount to skip auto-selection on initial load
   const isInitialMountRef = useRef<boolean>(true);
+  // ✅ Track when to trigger edit history fetching
+  const [shouldFetchEditHistory, setShouldFetchEditHistory] = useState(false);
 
   // ✅ FIX: Always fetch versions when worknoteId exists
   // This ensures immediate UI updates after saving new versions
@@ -555,19 +557,38 @@ const WorkNoteActions = ({
     }
   };
 
-  const handleSelectVersion = (version: Version) => {
+  const handleSelectVersion = async (version: Version) => {
     if (!worknoteState || !worknoteId) return;
 
-    // selectVersion(worknoteId, version.version_number, version.content);
-    // ✅ FIX: Pass edit history when switching versions
+    // ✅ Trigger edit history fetching in WorknoteHistoryVersion
+    setShouldFetchEditHistory(true);
+
+    // ✅ Use cached version data to get latest edit content
+    const cachedVersionEdits = version.edit_history || [];
+    const sortedCachedEdits = [...cachedVersionEdits].sort(
+      (a, b) =>
+        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+    );
+    const latestCachedEdit = sortedCachedEdits[0];
+    const contentToUse =
+      latestCachedEdit?.new_content ||
+      latestCachedEdit?.content ||
+      version.content;
+
+    // ✅ Update Zustand store with cached edit history
     initializeWorknote(
       worknoteId,
-      version.content,
+      contentToUse, // ✅ Use latest edit content if available
       version.version_number,
       worknoteState.title, // Preserve title
-      version.edit_history || [], // ✅ Pass edit history for this version
+      cachedVersionEdits, // ✅ Use cached edit history
     );
-    onLoadVersion(version.content, version.version_number);
+    onLoadVersion(contentToUse, version.version_number);
+
+    // ✅ Reset the fetch trigger after a short delay (WorknoteHistoryVersion will handle the actual fetch)
+    setTimeout(() => {
+      setShouldFetchEditHistory(false);
+    }, 1000);
 
     toast({
       variant: 'success',
@@ -612,12 +633,12 @@ const WorkNoteActions = ({
   };
 
   // Handle selecting an edit to preview in the editor
-  const handleSelectEdit = (editContent: string, editId: number) => {
-    if (!worknoteId || !worknoteState) return;
-    // Set preview mode to show the edit without modifying actual content
-    const { setPreviewMode } = useWorknoteEditStore.getState();
-    setPreviewMode(worknoteId, editContent, editId);
-  };
+  // const handleSelectEdit = (editContent: string, editId: number) => {
+  //   if (!worknoteId || !worknoteState) return;
+  //   // Set preview mode to show the edit without modifying actual content
+  //   const { setPreviewMode } = useWorknoteEditStore.getState();
+  //   setPreviewMode(worknoteId, editContent, editId);
+  // };
 
   // ✅ NEW: Handlers for suggestion undo/redo
   // These update the store which triggers the editor to reload with the correct content
@@ -835,8 +856,8 @@ const WorkNoteActions = ({
               currentContent={content}
               disabled={disabled || isGenerating}
               onRestore={handleRestoreEditHistory}
-              onSelectEdit={handleSelectEdit}
               isGenerating={isGenerating}
+              shouldFetchEditHistory={shouldFetchEditHistory}
             />
 
             <TooltipWrapper content="Copy" side="top">

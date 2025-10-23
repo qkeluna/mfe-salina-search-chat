@@ -26,6 +26,7 @@ import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useNotesStore } from '@/zustand/stores/notesStore';
+import { useProjectStore } from '@/zustand/stores/projectsStore';
 import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
@@ -51,6 +52,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
     setSelectedNotesForProject,
     selectedNotesForProject,
   } = useNotesStore();
+  const { openNotesModal } = useProjectStore(['openNotesModal']);
   const { pathname } = useLocation();
   const makewithairoute =
     pathname.includes(MAIN_ROUTES.DOCUMENT.MAKE_WITH_SALINA) ||
@@ -243,6 +245,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           </div>
         )}
       </div>
+
       <div
         className={cn(
           'flex min-h-[33px] items-center justify-between rounded-b-md bg-card-main p-2 px-4',
@@ -289,7 +292,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
           onMouseLeave={() => setIsHover(false)}
         >
           <p
-            className={`text-xxs font-medium ${isHover && !noteId ? 'hidden' : ''}`}
+            className={`text-xxs font-medium ${isHover && !noteId && !openNotesModal ? 'hidden' : ''}`}
           >
             {format(
               new Date(item?.date_created).setHours(
@@ -299,7 +302,7 @@ const SingleNoteCard = ({ item, toggle, refetch }: any) => {
             )}
           </p>
           <div
-            className={`flex items-center gap-3 ${isHover && !noteId ? '' : 'hidden'}`}
+            className={`flex items-center gap-3 ${isHover && !noteId && !openNotesModal ? '' : 'hidden'}`}
           >
             {/* <TooltipWrapper side="bottom" content="Tags">
               <div

@@ -18,6 +18,7 @@ import { BlockNoteView } from '@blocknote/mantine';
 import '@blocknote/mantine/style.css';
 import { useCreateBlockNote } from '@blocknote/react';
 import { debounce } from 'lodash';
+import { History } from 'lucide-react';
 import React, {
   forwardRef,
   useCallback,
@@ -29,6 +30,7 @@ import React, {
 import { useLocation } from 'react-router-dom';
 import ExplainPopover from '../../TextSelection/ExplainPopover';
 import SmartSuggestionLoader from './SmartSuggestionLoader';
+import WorknoteDiffViewer from './WorknoteDiffViewer';
 
 // Worknote-specific wrapper for ExplainPopover that handles scroll coordinate updates
 interface WorknoteExplainPopoverProps {
@@ -280,9 +282,11 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
       // eslint-disable-next-line no-cond-assign
       while ((match = documentBlockRegex.exec(content)) !== null) {
         const documentContent = match[1];
-        // Remove document metadata from the content
+        // Remove document metadata from the content and convert escape sequences
         const cleanDocumentContent = documentContent
           .replace(/^\{[^}]+\}\s*\n?/, '')
+          .replace(/\\n/g, '\n') // ✅ Convert literal \n to actual newlines
+          .replace(/\n{3,}/g, '\n\n') // ✅ Clean up excessive newlines
           .trim();
         // Replace document block with processed markdown content (without metadata)
         processedContent = processedContent.replace(
@@ -291,6 +295,10 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
         );
       }
 
+      processedContent = processedContent
+        .replace(/\\n/g, '\n') // Convert literal \n to actual newlines everywhere
+        .replace(/\n{3,}/g, '\n\n');
+
       return processedContent;
     }, []);
 
@@ -298,6 +306,13 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
     const currentVersionNumber = worknoteState?.currentVersionNumber || 1;
     const isPreviewMode = worknoteState?.isPreviewMode || false;
     const previewContent = worknoteState?.previewContent || '';
+    const clearPreviewMode = useWorknoteEditStore(
+      (state) => state.clearPreviewMode,
+    );
+    // ✅ Get diff highlighting state
+    const isShowingDiff = worknoteState?.isShowingDiff || false;
+    const diffOldContent = worknoteState?.diffOldContent || '';
+    const diffNewContent = worknoteState?.diffNewContent || '';
 
     // Process content - NO modification before BlockNote parsing
     const displayContent = React.useMemo(() => {
@@ -594,13 +609,39 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
             ref={containerRef}
             className="worknote-editor-container relative flex h-full w-full justify-center overflow-auto bg-transparent py-[50px] transition-colors duration-500 ease-in-out"
           >
+            {/* Preview Mode Banner */}
+            {isPreviewMode && (
+              <div className="absolute left-0 right-0 top-0 z-10 border-b border-gray-500 bg-transparent px-4 py-3">
+                <div className="flex max-w-[800px] items-center justify-between gap-4">
+                  <div className="flex items-center gap-2 text-sm font-medium text-placeholder-dark dark:text-blue-200">
+                    <History className="h-4 w-4" />
+                    <span>
+                      {isShowingDiff
+                        ? 'Comparing Changes'
+                        : 'Viewing Edit History'}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => clearPreviewMode(worknoteId)}
+                    className="rounded-md px-3 py-1 text-xs font-medium text-placeholder-dark transition-colors hover:bg-blue-100 dark:text-blue-300 dark:hover:bg-blue-800/50"
+                    type="button"
+                  >
+                    {isShowingDiff ? 'Exit Comparison' : 'Exit Preview'}
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div
               className="pointer-events-none absolute inset-0 transition-opacity duration-500 ease-in-out"
               style={{
-                backgroundColor: editable
-                  ? `rgba(var(--color-background-worknote-edit-mode), 1)`
-                  : 'transparent',
-                opacity: editable ? 1 : 0,
+                backgroundColor: (() => {
+                  if (isPreviewMode) return 'rgba(219, 234, 254, 0)';
+                  if (editable)
+                    return `rgba(var(--color-background-worknote-edit-mode), 1)`;
+                  return 'transparent';
+                })(),
+                opacity: isPreviewMode || editable ? 1 : 0,
               }}
             />
 
@@ -610,30 +651,43 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
               ref={blockNoteContainerRef}
               data-selection-container
             >
-              {/* BlockNote editor */}
-              {shouldShowBlockNote && (
-                <BlockNoteView
-                  editor={editor}
-                  onChange={handleChange}
-                  theme={theme}
-                  editable={editable && !isShowingSuggestions} // ✅ Block editing during suggestions
-                  className="h-full w-full !bg-transparent"
-                />
-              )}
+              {/* ✅ CONDITIONAL RENDERING: Show either DiffViewer or BlockNote */}
+              {isShowingDiff
+                ? // Show WorknoteDiffViewer when comparing versions
+                  shouldShowBlockNote && (
+                    <WorknoteDiffViewer
+                      oldContent={diffOldContent}
+                      newContent={diffNewContent}
+                    />
+                  )
+                : // Show BlockNote editor when not in diff mode
+                  shouldShowBlockNote && (
+                    <BlockNoteView
+                      editor={editor}
+                      onChange={handleChange}
+                      theme={theme}
+                      editable={editable && !isShowingSuggestions}
+                      className="h-full w-full !bg-transparent"
+                    />
+                  )}
             </div>
           </div>
         )}
 
-        {/* Text Selection Explain Popover - With scroll-aware positioning */}
-        {!shouldShowLoader && !editable && selection && !isSelecting && (
-          <WorknoteExplainPopover
-            selection={selection}
-            containerRef={containerRef}
-            onExplain={handleExplainSelection}
-            onAskSalina={handleAskSalinaSelection}
-            isDisabled={isExplainPopoverDisabled}
-          />
-        )}
+        {/* Text Selection Explain Popover - Only show when NOT in diff mode */}
+        {!shouldShowLoader &&
+          !editable &&
+          !isShowingDiff &&
+          selection &&
+          !isSelecting && (
+            <WorknoteExplainPopover
+              selection={selection}
+              containerRef={containerRef}
+              onExplain={handleExplainSelection}
+              onAskSalina={handleAskSalinaSelection}
+              isDisabled={isExplainPopoverDisabled}
+            />
+          )}
       </>
     );
   },
