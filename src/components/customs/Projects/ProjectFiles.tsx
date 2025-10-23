@@ -9,6 +9,7 @@ import { projectHistoryService } from '@/dataServices/bebot/project';
 import { bytesToMB } from '@/lib/helpers/numberFormat';
 import { errorLang } from '@/lib/lang/errorLang';
 import { toastLang } from '@/lib/lang/toastLang';
+import { videoFiles } from '@/lib/static/myFiles/fileType';
 import { IFolderFile } from '@/lib/typings/IBebotFolder';
 import { INoteObject, IProject } from '@/lib/typings/IProject';
 import { cn, computeDelay } from '@/lib/utils';
@@ -150,6 +151,30 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
     if (!aDate || !bDate) return 0;
     return new Date(bDate).getTime() - new Date(aDate).getTime();
   });
+
+  const getFileTypeLabel = (itemType: string, fileType: string) => {
+    if (
+      !videoFiles.includes(fileType) &&
+      itemType !== 'worknote' &&
+      itemType !== 'note'
+    ) {
+      return 'Document';
+    }
+
+    if (videoFiles.includes(fileType)) {
+      return fileType;
+    }
+
+    if (itemType === 'worknote') {
+      return 'Worknote';
+    }
+
+    if (itemType === 'note') {
+      return 'NOTE';
+    }
+
+    return '';
+  };
 
   if (
     !selectedProject ||
@@ -307,11 +332,11 @@ const ProjectFiles = ({ selectedProject, inMasonry = false }: Props) => {
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xxs text-text-paragraph">
-                  {item.itemType === 'file' &&
-                    (item as IFolderFile).file_type?.toUpperCase()}
-                  {item.itemType === 'worknote' && 'Worknote'}
-                  {item.itemType === 'note' && 'NOTE'}
+                <span className="text-xxs capitalize text-text-paragraph">
+                  {getFileTypeLabel(
+                    item.itemType,
+                    (item as IFolderFile).file_type!,
+                  )}
                 </span>
 
                 <TooltipWrapper side="bottom" content="Delete">

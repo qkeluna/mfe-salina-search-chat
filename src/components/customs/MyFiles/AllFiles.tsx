@@ -162,12 +162,11 @@ const AllFiles = () => {
               })}
 
             {isFetchingNextPage &&
-              !addMyFilesModalOpen &&
-              Array.from({ length: 5 }).map((_, idx) => {
+              Array.from({ length: 4 }).map((_, idx) => {
                 return (
                   <FilesLoader
                     key={`my-files-fetching-next-page-loader-${idx}`}
-                    dataLength={5}
+                    dataLength={4}
                     arrayIndex={idx}
                   />
                 );

@@ -1,6 +1,7 @@
 import UploadFileCard from '@/assets/icons/UploadFileCard';
 import useUpload from '@/hooks/useUpload';
 import { MAXIMUM_FILES_UPLOADS } from '@/lib/constants';
+import { modalLang } from '@/lib/lang/modalLang';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 
@@ -68,8 +69,8 @@ const FileUploadInputCard = ({
           )}
         >
           {type === 'media'
-            ? 'AAC, AVI, FLV, MOV, MP3, MP4, OGG, OGV, WAV'
-            : 'DOCX, PDF, PPTX, TXT, XLSX'}
+            ? modalLang.uploadVideo.validVids.toLocaleUpperCase()
+            : modalLang.uploadFiles.validFiles.toLocaleUpperCase()}
         </p>
       </div>
 
@@ -79,8 +80,8 @@ const FileUploadInputCard = ({
         name="file"
         accept={
           type === 'media'
-            ? '.aac, .avi, .flv, .mov, .mp3, .mp4, .ogg, .ogv, .wav, audio/aac, audio/mpeg, audio/mp3, audio/wav, audio/webm, audio/ogg, video/x-flv, video/quicktime, video/mp4, video/webm, video/ogg'
-            : '.pdf, .docx, .xlsx, .pptx, .txt, application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.presentationml.presentation, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/plain'
+            ? '.aac, .avi, .flac, .flv, .m4a, .mf4, .mkv, .mov, .mp3, .mp4, .ogg, .ogv, .wav, .webm, .wmv, audio/aac, audio/flac, audio/mpeg, audio/mp3, audio/mp4, audio/m4a, audio/wav, audio/webm, audio/ogg, video/x-flv, video/quicktime, video/mp4, video/webm, video/ogg, video/x-ms-wmv, video/x-matroska'
+            : '.pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx, .txt, .csv, .cs, .md, .json, application/pdf, application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.presentationml.presentation, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/plain, text/csv, text/markdown, application/json'
         }
         multiple={multipleFiles || false}
         onChange={

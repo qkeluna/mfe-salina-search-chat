@@ -285,6 +285,7 @@ const SingleFile = (props: Props) => {
     if (worknote_id) return 'Worknote';
     if (videoFiles.includes(file_type!)) return file_type;
     return 'Document';
+    return 'Document';
   };
 
   const isFileInNote =
@@ -442,7 +443,7 @@ const SingleFile = (props: Props) => {
               'border border-primary-500',
             addMyFilesModalOpen &&
               isFileInNote &&
-              'cursor-not-allowed opacity-30 hover:shadow-none',
+              'pointer-events-none opacity-30 hover:shadow-none',
             displayCurrentStatus !== 'Done' && 'cursor-default',
           )}
           onClick={() => {
