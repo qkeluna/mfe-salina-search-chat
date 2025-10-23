@@ -427,7 +427,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               {/* All text functionality for content is handled by BlockNoteContent */}
             </div>
             <div className="flex w-full justify-center">
-              <div className="w-full max-w-[600px] font-medium">
+              <div className="ml-[25px] w-full max-w-[700px] font-medium">
                 {contentArray !== null && (
                   <BlockNoteContent
                     key={selectedNote?.content}
@@ -453,7 +453,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
               </div>
             </div>
             <div className="flex w-full justify-center">
-              <div className="w-full max-w-[700px] pl-[54px]">
+              <div className="w-full max-w-[700px] pl-6">
                 <SingleAttachmentCard fileObjects={selectedNote.file_objects} />
               </div>
             </div>
@@ -467,7 +467,10 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
         }}
       >
         <DialogContent className="max-h-[90vh] max-w-6xl border-none px-0 pb-0">
-          <AddMyFilesModal noteId={noteid} />
+          <AddMyFilesModal
+            noteId={noteid}
+            selectedFileObjects={selectedNote.file_objects}
+          />
         </DialogContent>
       </Dialog>
     </>
