@@ -51,6 +51,10 @@ export interface WorknoteEditState {
   previewContent: string | null; // Content being previewed from edit history
   isPreviewMode: boolean; // Whether we're in preview mode
   previewEditId: number | null; // Which edit is being previewed
+  // ✅ NEW: Diff highlighting mode (inline in editor)
+  isShowingDiff: boolean; // Whether to show diff highlighting in editor
+  diffOldContent: string | null; // Original content for comparison
+  diffNewContent: string | null; // New content for comparison
 }
 
 export interface WorknoteUIState {
@@ -177,6 +181,10 @@ export interface WorknoteEditStore {
   // ✅ NEW: Preview mode actions for edit history
   setPreviewMode: (id: string, previewContent: string, editId: number) => void;
   clearPreviewMode: (id: string) => void;
+
+  // ✅ NEW: Diff highlighting mode actions
+  setDiffMode: (id: string, oldContent: string, newContent: string) => void;
+  clearDiffMode: (id: string) => void;
 }
 
 // ======================
@@ -240,6 +248,10 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   previewContent: null,
                   isPreviewMode: false,
                   previewEditId: null,
+                  // ✅ Initialize diff mode
+                  isShowingDiff: false,
+                  diffOldContent: null,
+                  diffNewContent: null,
                 },
               },
             };
@@ -281,6 +293,10 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     previewContent: null,
                     isPreviewMode: false,
                     previewEditId: null,
+                    // ✅ Initialize diff mode
+                    isShowingDiff: false,
+                    diffOldContent: null,
+                    diffNewContent: null,
                   },
                 },
               };
@@ -436,6 +452,10 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     previewContent: null,
                     isPreviewMode: false,
                     previewEditId: null,
+                    // ✅ Initialize diff mode
+                    isShowingDiff: false,
+                    diffOldContent: null,
+                    diffNewContent: null,
                   },
                 },
               };
@@ -547,6 +567,10 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     previewContent: null,
                     isPreviewMode: false,
                     previewEditId: null,
+                    // ✅ Initialize diff mode
+                    isShowingDiff: false,
+                    diffOldContent: null,
+                    diffNewContent: null,
                   },
                 },
               };
@@ -1507,12 +1531,63 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   previewContent: null,
                   isPreviewMode: false,
                   previewEditId: null,
+                  // Also clear diff mode when exiting preview
+                  isShowingDiff: false,
+                  diffOldContent: null,
+                  diffNewContent: null,
                 },
               },
             };
           },
           false,
           'clearPreviewMode',
+        );
+      },
+
+      // ✅ NEW: Diff highlighting mode actions
+      setDiffMode: (id: string, oldContent: string, newContent: string) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  isShowingDiff: true,
+                  diffOldContent: oldContent,
+                  diffNewContent: newContent,
+                },
+              },
+            };
+          },
+          false,
+          'setDiffMode',
+        );
+      },
+
+      clearDiffMode: (id: string) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  isShowingDiff: false,
+                  diffOldContent: null,
+                  diffNewContent: null,
+                },
+              },
+            };
+          },
+          false,
+          'clearDiffMode',
         );
       },
     }),

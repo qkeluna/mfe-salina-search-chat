@@ -30,6 +30,7 @@ import React, {
 import { useLocation } from 'react-router-dom';
 import ExplainPopover from '../../TextSelection/ExplainPopover';
 import SmartSuggestionLoader from './SmartSuggestionLoader';
+import WorknoteDiffViewer from './WorknoteDiffViewer';
 
 // Worknote-specific wrapper for ExplainPopover that handles scroll coordinate updates
 interface WorknoteExplainPopoverProps {
@@ -308,6 +309,10 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
     const clearPreviewMode = useWorknoteEditStore(
       (state) => state.clearPreviewMode,
     );
+    // ✅ Get diff highlighting state
+    const isShowingDiff = worknoteState?.isShowingDiff || false;
+    const diffOldContent = worknoteState?.diffOldContent || '';
+    const diffNewContent = worknoteState?.diffNewContent || '';
 
     // Process content - NO modification before BlockNote parsing
     const displayContent = React.useMemo(() => {
@@ -610,14 +615,18 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
                 <div className="flex max-w-[800px] items-center justify-between gap-4">
                   <div className="flex items-center gap-2 text-sm font-medium text-placeholder-dark dark:text-blue-200">
                     <History className="h-4 w-4" />
-                    <span>Viewing Edit History</span>
+                    <span>
+                      {isShowingDiff
+                        ? 'Comparing Changes'
+                        : 'Viewing Edit History'}
+                    </span>
                   </div>
                   <button
                     onClick={() => clearPreviewMode(worknoteId)}
                     className="rounded-md px-3 py-1 text-xs font-medium text-placeholder-dark transition-colors hover:bg-blue-100 dark:text-blue-300 dark:hover:bg-blue-800/50"
                     type="button"
                   >
-                    Exit Preview
+                    {isShowingDiff ? 'Exit Comparison' : 'Exit Preview'}
                   </button>
                 </div>
               </div>
@@ -642,30 +651,43 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
               ref={blockNoteContainerRef}
               data-selection-container
             >
-              {/* BlockNote editor */}
-              {shouldShowBlockNote && (
-                <BlockNoteView
-                  editor={editor}
-                  onChange={handleChange}
-                  theme={theme}
-                  editable={editable && !isShowingSuggestions} // ✅ Block editing during suggestions
-                  className="h-full w-full !bg-transparent"
-                />
-              )}
+              {/* ✅ CONDITIONAL RENDERING: Show either DiffViewer or BlockNote */}
+              {isShowingDiff
+                ? // Show WorknoteDiffViewer when comparing versions
+                  shouldShowBlockNote && (
+                    <WorknoteDiffViewer
+                      oldContent={diffOldContent}
+                      newContent={diffNewContent}
+                    />
+                  )
+                : // Show BlockNote editor when not in diff mode
+                  shouldShowBlockNote && (
+                    <BlockNoteView
+                      editor={editor}
+                      onChange={handleChange}
+                      theme={theme}
+                      editable={editable && !isShowingSuggestions}
+                      className="h-full w-full !bg-transparent"
+                    />
+                  )}
             </div>
           </div>
         )}
 
-        {/* Text Selection Explain Popover - With scroll-aware positioning */}
-        {!shouldShowLoader && !editable && selection && !isSelecting && (
-          <WorknoteExplainPopover
-            selection={selection}
-            containerRef={containerRef}
-            onExplain={handleExplainSelection}
-            onAskSalina={handleAskSalinaSelection}
-            isDisabled={isExplainPopoverDisabled}
-          />
-        )}
+        {/* Text Selection Explain Popover - Only show when NOT in diff mode */}
+        {!shouldShowLoader &&
+          !editable &&
+          !isShowingDiff &&
+          selection &&
+          !isSelecting && (
+            <WorknoteExplainPopover
+              selection={selection}
+              containerRef={containerRef}
+              onExplain={handleExplainSelection}
+              onAskSalina={handleAskSalinaSelection}
+              isDisabled={isExplainPopoverDisabled}
+            />
+          )}
       </>
     );
   },

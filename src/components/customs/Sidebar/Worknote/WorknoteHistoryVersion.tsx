@@ -12,7 +12,10 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { EditHistoryEntry } from '@/dataServices/bebot/worknote';
+import {
+  EditHistoryEntry,
+  worknoteService,
+} from '@/dataServices/bebot/worknote';
 import { useWorknoteEditStore } from '@/zustand/stores/worknoteEdit';
 import { History } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -29,7 +32,8 @@ interface WorknoteHistoryVersionProps {
     versionNumber: number,
     editId: number,
   ) => void;
-  // New prop to load edit content
+  // New prop to trigger fetching edit history when version changes
+  shouldFetchEditHistory?: boolean;
 }
 
 const WorknoteHistoryVersion = ({
@@ -40,6 +44,7 @@ const WorknoteHistoryVersion = ({
   currentContent,
   disabled = false,
   onRestore,
+  shouldFetchEditHistory = false,
 }: WorknoteHistoryVersionProps) => {
   const [selectedEditId, setSelectedEditId] = useState<number | null>(null);
   const [isRestoreModalOpen, setIsRestoreModalOpen] = useState(false);
@@ -51,24 +56,103 @@ const WorknoteHistoryVersion = ({
   // ✅ Control dropdown open state
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  // ✅ Filter edit history to only show entries from current version
+  // ✅ Get edit history for current version from complete edit history (fetched by WorknoteActions)
   const currentVersionEdits = editHistory.filter(
     (entry) => entry.version_number === currentVersionNumber,
   );
 
+  // ✅ Get edit count for current version from complete edit history
+  const getCurrentVersionEditCount = () => {
+    // Use the complete edit history from Zustand (fetched by WorknoteActions)
+    const versionEdits = editHistory.filter(
+      (entry) => entry.version_number === currentVersionNumber,
+    );
+
+    return versionEdits.length;
+  };
+
+  const currentVersionEditCount = getCurrentVersionEditCount();
+
+  // ✅ Fetch edit history when shouldFetchEditHistory is true
+  useEffect(() => {
+    if (shouldFetchEditHistory && worknoteId) {
+      const fetchEditHistory = async () => {
+        try {
+          // Fetch complete worknote data to get ALL edit history
+          const worknoteApiResponse =
+            await worknoteService.getWorknoteById(worknoteId);
+          const completeEditHistory =
+            worknoteApiResponse.data.edit_history || [];
+
+          // Update Zustand store with complete edit history
+          const { initializeWorknote } = useWorknoteEditStore.getState();
+          const worknoteState =
+            useWorknoteEditStore.getState().worknotes[worknoteId];
+
+          if (worknoteState) {
+            // ✅ Get the latest edit history for the current version
+            const fetchedCurrentVersionEdits = completeEditHistory.filter(
+              (entry: EditHistoryEntry) =>
+                entry.version_number === currentVersionNumber,
+            );
+
+            // ✅ Sort by timestamp to get the latest edit
+            const sortedCurrentVersionEdits = [
+              ...fetchedCurrentVersionEdits,
+            ].sort(
+              (a, b) =>
+                new Date(b.timestamp).getTime() -
+                new Date(a.timestamp).getTime(),
+            );
+
+            // ✅ Use the latest edit content if available, otherwise use the original content
+            const latestEdit = sortedCurrentVersionEdits[0];
+            const contentToUse =
+              latestEdit?.new_content ||
+              latestEdit?.content ||
+              worknoteState.content;
+
+            initializeWorknote(
+              worknoteId,
+              contentToUse, // ✅ Use latest edit content instead of original content
+              worknoteState.currentVersionNumber,
+              worknoteState.title,
+              completeEditHistory, // ✅ Pass ALL edit history
+            );
+          }
+        } catch (error) {
+          console.error('Error fetching edit history:', error);
+        }
+      };
+
+      fetchEditHistory();
+    }
+  }, [shouldFetchEditHistory, worknoteId, currentVersionNumber]);
+
   // ✅ Reset isViewingEdit when version changes or when edit history becomes available again
   useEffect(() => {
-    if (currentVersionEdits.length >= 2) {
+    if (currentVersionEditCount >= 1) {
       // Edit history is available, reset viewing state
       setIsViewingEdit(false);
     }
-  }, [currentVersionNumber, currentVersionEdits.length]);
+  }, [currentVersionNumber, editHistory.length]);
 
-  // ✅ Hide edit history when generating/streaming or when there are less than 2 edits
+  // ✅ Hide edit history when generating/streaming or when there are no edits
   // BUT keep it visible if we're currently viewing an edit
-  if (isGenerating || (currentVersionEdits.length < 2 && !isViewingEdit)) {
+  const shouldHideIcon =
+    isGenerating || (currentVersionEditCount === 0 && !isViewingEdit);
+
+  if (shouldHideIcon) {
     return null;
   }
+
+  // Sort current version edits by timestamp (newest first)
+  const sortedHistory = [...currentVersionEdits].sort(
+    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+  );
+
+  // Get the latest entry for current version (most recent edit in this version)
+  const latestEntry = sortedHistory[0];
 
   const handleOpenRestoreModal = (entry: EditHistoryEntry) => {
     setEditToRestore(entry);
@@ -88,43 +172,6 @@ const WorknoteHistoryVersion = ({
   const handleCancelRestore = () => {
     setIsRestoreModalOpen(false);
     setEditToRestore(null);
-  };
-
-  const handleSelectEdit = (entry: EditHistoryEntry) => {
-    setSelectedEditId(entry.edit_id);
-    // ✅ Mark that we're viewing an edit to keep icon visible
-    setIsViewingEdit(true);
-
-    // ✅ Load the edit content into preview mode
-    // Try both possible content fields (new_content or content)
-    const contentToPreview = entry.new_content || entry.content || '';
-
-    if (contentToPreview && worknoteId) {
-      const { setPreviewMode } = useWorknoteEditStore.getState();
-      setPreviewMode(worknoteId, contentToPreview, entry.edit_id);
-    }
-
-    // ✅ Close dropdown after selecting an edit
-    setIsDropdownOpen(false);
-  };
-
-  // Handle dropdown open/close
-  const handleOpenChange = (open: boolean) => {
-    setIsDropdownOpen(open);
-
-    if (!open) {
-      // Clear the selection highlighting
-      setSelectedEditId(null);
-
-      // Exit preview mode when dropdown closes
-      if (worknoteId) {
-        const { clearPreviewMode } = useWorknoteEditStore.getState();
-        clearPreviewMode(worknoteId);
-      }
-
-      // Reset viewing state
-      setIsViewingEdit(false);
-    }
   };
 
   const formatDateTime = (timestamp: string) => {
@@ -160,13 +207,52 @@ const WorknoteHistoryVersion = ({
     return { date: dateStr, time: timeStr };
   };
 
-  // Sort current version edits by timestamp (newest first)
-  const sortedHistory = [...currentVersionEdits].sort(
-    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
-  );
+  const handleSelectEdit = (entry: EditHistoryEntry) => {
+    setSelectedEditId(entry.edit_id);
+    // ✅ Mark that we're viewing an edit to keep icon visible
+    setIsViewingEdit(true);
 
-  // Get the latest entry for current version (most recent edit in this version)
-  const latestEntry = sortedHistory[0];
+    // ✅ Load the edit content into preview mode
+    // Try both possible content fields (new_content or content)
+    const contentToPreview = entry.new_content || entry.content || '';
+
+    if (contentToPreview && worknoteId) {
+      const { setPreviewMode, setDiffMode } = useWorknoteEditStore.getState();
+      setPreviewMode(worknoteId, contentToPreview, entry.edit_id);
+
+      // ✅ ALWAYS compare against the latest version (stored in sortedHistory[0])
+      // This ensures consistent comparison regardless of which edit is being viewed
+      const latestContent =
+        latestEntry?.new_content || latestEntry?.content || currentContent;
+
+      // Enable inline diff highlighting: compare latest version with selected edit
+      setDiffMode(worknoteId, latestContent, contentToPreview);
+    }
+
+    // ✅ Close dropdown after selecting an edit
+    setIsDropdownOpen(false);
+  };
+
+  // Handle dropdown open/close
+  const handleOpenChange = (open: boolean) => {
+    setIsDropdownOpen(open);
+
+    if (!open) {
+      // Clear the selection highlighting
+      setSelectedEditId(null);
+
+      // Exit preview mode and diff mode when dropdown closes
+      if (worknoteId) {
+        const { clearPreviewMode, clearDiffMode } =
+          useWorknoteEditStore.getState();
+        clearPreviewMode(worknoteId);
+        clearDiffMode(worknoteId); // ✅ Clear diff highlighting when exiting
+      }
+
+      // Reset viewing state
+      setIsViewingEdit(false);
+    }
+  };
 
   // Check if an entry is restored (has "Restored" in summary)
   const isRestored = (entry: EditHistoryEntry) => {
@@ -207,9 +293,9 @@ const WorknoteHistoryVersion = ({
           <Button
             variant="ghost"
             size="sm"
-            className="flex h-8 w-8 items-center justify-center p-0"
+            className="relative flex h-8 w-8 items-center justify-center p-0"
             disabled={disabled}
-            title="Edit History"
+            title={`Edit History (${currentVersionEditCount} edits)`}
           >
             <History className="h-4 w-4" />
           </Button>
@@ -218,6 +304,11 @@ const WorknoteHistoryVersion = ({
           align="end"
           className="w-75 max-h-96 overflow-y-auto border-none shadow-none"
         >
+          {sortedHistory.length === 1 && currentVersionEditCount === 1 && (
+            <div className="text-muted-foreground px-3 py-2 text-sm">
+              Only 1 edit available. Make more changes to compare versions.
+            </div>
+          )}
           {sortedHistory.map((entry) => {
             const { date, time } = formatDateTime(entry.timestamp);
             // The latest entry is the most recent edit in current version

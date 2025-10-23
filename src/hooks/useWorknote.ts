@@ -69,9 +69,9 @@ export const useWorknoteVersions = (id: string, enabled: boolean = true) => {
       return response || [];
     },
     enabled: enabled && !!id,
-    staleTime: 0, // ✅ CHANGED: Set to 0 so queries immediately become stale after invalidation
-    cacheTime: 30 * 60 * 1000, // Keep cached for 30 minutes
-    refetchOnMount: false, // ✅ CHANGED: Refetch on mount if data is stale
+    staleTime: 0, // ✅ Always consider data stale for real-time updates
+    cacheTime: 5 * 60 * 1000, // ✅ Reduced cache time to 5 minutes for fresher data
+    refetchOnMount: true, // ✅ Refetch on mount to get latest data
     refetchOnWindowFocus: false, // ✅ Don't refetch when window regains focus
   });
 };
