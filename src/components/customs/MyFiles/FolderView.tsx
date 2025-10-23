@@ -167,21 +167,23 @@ const FolderView = () => {
           >
             <Masonry gutter="1rem" className="">
               {/* <div className="w-[100%] inline-block"></div> */}
-              {getFilesData?.map((file, index) => {
-                return (
-                  <CardHoverWrapper
-                    key={file._id}
-                    className="w-full"
-                    ref={index === getFilesData.length - 1 ? bottomRef : null}
-                  >
-                    <SingleFile
-                      filesLenght={getFilesData.length}
-                      refetch={isRefecthingFiles}
-                      {...file}
-                    />
-                  </CardHoverWrapper>
-                );
-              })}
+              {getFilesData
+                ?.filter((file) => file.is_default === false)
+                .map((file, index) => {
+                  return (
+                    <CardHoverWrapper
+                      key={file._id}
+                      className="w-full"
+                      ref={index === getFilesData.length - 1 ? bottomRef : null}
+                    >
+                      <SingleFile
+                        filesLenght={getFilesData.length}
+                        refetch={isRefecthingFiles}
+                        {...file}
+                      />
+                    </CardHoverWrapper>
+                  );
+                })}
 
               {isFetchingNextPage &&
                 Array.from({ length: getNextFiles }).map((_, idx) => {

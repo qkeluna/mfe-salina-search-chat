@@ -16,8 +16,8 @@ import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { useSearchParams } from 'react-router-dom';
 import FilesLoader from '../AnimatedLoader/FilesLoader';
 import { SkeletonComponent } from '../Skeletons/SkeletonComponent';
-import SingleFile from './SingleFile';
 import CardHoverWrapper from '../Wrappers/CardHoverWrapper';
+import SingleFile from './SingleFile';
 
 const AllFiles = () => {
   const [searchParams] = useSearchParams();
@@ -138,26 +138,28 @@ const AllFiles = () => {
         >
           <Masonry gutter="1rem" className="">
             {/* <div className="w-[100%] inline-block"></div> */}
-            {getFilesData?.map((file, index) => {
-              return (
-                <CardHoverWrapper
-                  ref={index === getFilesData.length - 5 ? bottomRef : null}
-                  key={file._id}
-                  className={cn(
-                    'inline-block w-[100%]',
-                    // flex-[1_1_auto] max-w-[20rem]
-                    isListLayout && 'w-full',
-                  )}
-                  // className="w-full"
-                >
-                  <SingleFile
-                    filesLenght={getFilesData.length}
-                    refetch={isRefecthingFiles}
-                    {...file}
-                  />
-                </CardHoverWrapper>
-              );
-            })}
+            {getFilesData
+              ?.filter((file) => file.is_default === false)
+              .map((file, index) => {
+                return (
+                  <CardHoverWrapper
+                    ref={index === getFilesData.length - 5 ? bottomRef : null}
+                    key={file._id}
+                    className={cn(
+                      'inline-block w-[100%]',
+                      // flex-[1_1_auto] max-w-[20rem]
+                      isListLayout && 'w-full',
+                    )}
+                    // className="w-full"
+                  >
+                    <SingleFile
+                      filesLenght={getFilesData.length}
+                      refetch={isRefecthingFiles}
+                      {...file}
+                    />
+                  </CardHoverWrapper>
+                );
+              })}
 
             {isFetchingNextPage &&
               !addMyFilesModalOpen &&
