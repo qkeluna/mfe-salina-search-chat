@@ -74,11 +74,12 @@ const SmartSuggestionLoader = ({
 
     setWasLoading(true);
 
-    // Progress animation (0 to 90% over 10 seconds, then slow down)
+    // Progress animation (0 to 90% over 10 seconds, then slow down, cap at 99%)
     const progressInterval = setInterval(() => {
       setProgress((prev) => {
-        if (prev >= 90) return prev + 0.5; // Slow down near completion
-        return prev + 9; // 9% per second for first 10 seconds
+        if (prev >= 99) return 99; // Cap at 99% until suggestions are ready
+        if (prev >= 95) return prev + 0.5; // Slow down near completion
+        return prev + 5; // 9% per second for first 10 seconds
       });
     }, 1000);
 
@@ -99,20 +100,68 @@ const SmartSuggestionLoader = ({
     };
   }, [isLoading]);
 
-  // Complete progress when loading finishes and show skeleton
+  // Complete progress only when suggestions are actually showing
   useEffect(() => {
-    if (!isLoading && wasLoading && progress > 0) {
-      setProgress(100);
-      // Show skeleton after loader completes
-      setTimeout(() => {
-        setShowSkeleton(true);
-        setProgress(0);
-        setTime(0);
-        setMessageIndex(0);
-        setWasLoading(false);
-      }, 500);
+    if (!isLoading && wasLoading && isShowingSuggestions) {
+      // Ensure minimum progress for instant API responses
+      const startProgress = Math.max(progress, 10); // At least 10% to show animation
+
+      // Calculate animation duration based on remaining progress
+      // Minimum 500ms even for instant responses to ensure visible animation
+      const remainingProgress = 100 - startProgress;
+      const minDuration = 500;
+      const baseDuration = 300;
+      const animationDuration = Math.max(
+        minDuration,
+        baseDuration + remainingProgress * 5,
+      );
+
+      const startTime = Date.now();
+
+      const animateToComplete = () => {
+        const elapsed = Date.now() - startTime;
+        const animationProgress = Math.min(elapsed / animationDuration, 1);
+
+        // Ease out animation
+        const easedProgress =
+          startProgress +
+          (100 - startProgress) * (1 - (1 - animationProgress) ** 3);
+
+        setProgress(easedProgress);
+
+        if (animationProgress < 1) {
+          requestAnimationFrame(animateToComplete);
+        } else {
+          // Animation complete, show skeleton after brief pause
+          setTimeout(() => {
+            setShowSkeleton(true);
+            setProgress(0);
+            setTime(0);
+            setMessageIndex(0);
+            setWasLoading(false);
+          }, 200); // Brief pause at 100% before showing skeleton
+        }
+      };
+
+      requestAnimationFrame(animateToComplete);
     }
-  }, [isLoading, progress, wasLoading]);
+    // Reset if loading was cancelled without suggestions after a delay
+    else if (
+      !isLoading &&
+      wasLoading &&
+      !isShowingSuggestions &&
+      progress > 0
+    ) {
+      setTimeout(() => {
+        if (!isShowingSuggestions) {
+          setProgress(0);
+          setTime(0);
+          setMessageIndex(0);
+          setWasLoading(false);
+        }
+      }, 2000); // Wait 2 seconds in case suggestions are coming
+    }
+  }, [isLoading, wasLoading, isShowingSuggestions]);
 
   // Hide skeleton when suggestions appear
   useEffect(() => {

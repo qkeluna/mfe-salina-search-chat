@@ -71,13 +71,7 @@ const WorknoteVersion = ({
                 const currentVersion = versions.find(
                   (v) => v.version_number === selectedVersionNumber,
                 );
-                // If current version not found, fallback to latest version
-                if (!currentVersion && versions.length > 0) {
-                  const latestVersion = Math.max(
-                    ...versions.map((v) => v.version_number),
-                  );
-                  return `Version ${latestVersion}`;
-                }
+                // Show the selected version or fallback to the version number
                 return (
                   currentVersion?.label || `Version ${selectedVersionNumber}`
                 );

@@ -306,7 +306,7 @@ const WorknoteHistoryVersion = ({
         >
           {sortedHistory.length === 1 && currentVersionEditCount === 1 && (
             <div className="text-muted-foreground px-3 py-2 text-sm">
-              Only 1 edit available. Make more changes to compare versions.
+              Only 1 edit available.
             </div>
           )}
           {sortedHistory.map((entry) => {

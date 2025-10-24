@@ -49,8 +49,10 @@ const WorknoteDiffViewer = ({
     return diffWords(oldHtml, newHtml);
   }, [oldContent, newContent]);
 
-  // Check if there are any changes
-  const hasChanges = diffResult.some((part) => part.added || part.removed);
+  // Check if there are any meaningful changes (excluding whitespace-only changes)
+  const hasChanges = diffResult.some(
+    (part) => (part.added || part.removed) && part.value.trim().length > 0,
+  );
 
   // Build diff content with inline HTML for ReactMarkdown
   const diffMarkdown = useMemo(() => {
@@ -61,13 +63,19 @@ const WorknoteDiffViewer = ({
 
     return diffResult
       .map((part: Change) => {
+        // Skip highlighting if the part is only whitespace or empty
+        const trimmedValue = part.value.trim();
+        if (!trimmedValue) {
+          return part.value; // Return unchanged whitespace
+        }
+
         if (part.added) {
           // Added text: wrap in HTML span with green background
           return `<span style=" text-decoration: line-through; opacity: 0.8; padding: 2px 4px; border-radius: 2px; display: inline;">${part.value}</span>`;
         }
         if (part.removed) {
           // Removed text: wrap in HTML span with red background + strikethrough
-          return `<span style="background-color: rgba(212, 255, 212, 0.6); padding: 2px 4px; border-radius: 2px; display: inline;">${part.value}</span>`;
+          return `<span style="background-color: rgba(255, 204, 0, 0.6); padding: 2px 4px; border-radius: 2px; display: inline; color: #292928">${part.value}</span>`;
         }
         // Unchanged text - return as-is (already HTML)
         return part.value;
