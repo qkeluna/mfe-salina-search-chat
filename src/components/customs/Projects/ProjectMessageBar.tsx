@@ -10,6 +10,7 @@ import { toastLang } from '@/lib/lang/toastLang';
 import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
+import { useCriticalOperationsStore } from '@/zustand/stores/criticalOperationsStore';
 import { useFileStore } from '@/zustand/stores/fileStore';
 import { useLogStore } from '@/zustand/stores/logStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -57,6 +58,7 @@ const ProjectMessageBar = ({
   const navigate = useNavigate();
   const { resetChatState } = useResetChatState();
   const { logsParameter: geoInfo } = useLogStore();
+  const { addOperation, removeOperation } = useCriticalOperationsStore();
 
   // Services and Mutations
   const { createChatRoom, getChatroomModels } = bebotChatroomService();
@@ -212,14 +214,45 @@ const ProjectMessageBar = ({
     )
       return;
 
-    if (fileList.length > 0) {
-      if (fileList.every((file) => videoFileTypeChecker(file.name))) {
+    const operationId = `message-${Date.now()}`;
+
+    try {
+      addOperation({
+        id: operationId,
+        type: 'sending_message',
+        description: 'Sending message',
+        startedAt: Date.now(),
+        abortHandler: () => {
+          setQuery('');
+          setFileList([]);
+          setUploadToApp({
+            UploadedFiles: [],
+            uploadedTo: 'chat',
+            currentChatRoomId: '',
+          });
+
+          sessionStorage.removeItem('query');
+          sessionStorage.removeItem('projectId');
+        },
+      });
+
+      if (fileList.length > 0) {
+        if (fileList.every((file) => videoFileTypeChecker(file.name))) {
+          await handleCreateChatroom();
+        } else if (fileList.every((file) => !videoFileTypeChecker(file.name))) {
+          await handleUpload();
+        }
+      } else if (userQuery.trim()) {
         await handleCreateChatroom();
-      } else if (fileList.every((file) => !videoFileTypeChecker(file.name))) {
-        await handleUpload();
       }
-    } else if (userQuery.trim()) {
-      await handleCreateChatroom();
+    } catch (error: any) {
+      toast({
+        title: 'Error sending message',
+        description: error.response?.data.message || errorLang.tryAgain,
+        variant: 'destructive',
+      });
+    } finally {
+      removeOperation(operationId);
     }
 
     setUserQuery('');
