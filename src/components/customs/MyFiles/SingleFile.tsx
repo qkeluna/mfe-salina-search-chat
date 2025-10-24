@@ -285,7 +285,6 @@ const SingleFile = (props: Props) => {
     if (worknote_id) return 'Worknote';
     if (videoFiles.includes(file_type!)) return file_type;
     return 'Document';
-    return 'Document';
   };
 
   const isFileInNote =
