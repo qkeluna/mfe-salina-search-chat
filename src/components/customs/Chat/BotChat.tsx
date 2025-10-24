@@ -65,6 +65,7 @@ import ExpiringMessage from './ExpiringMessage';
 import ImageModal from './ImageModal';
 import ImagePulseLoader from './ImagePulseLoader';
 import MessageActions from './MessageActions';
+import ShareChatDocumentFileCard from './ShareChatDocumentFileCard';
 import WorknoteFileCard from './WorknoteFileCard';
 
 interface ReferenceProps {
@@ -120,6 +121,8 @@ interface Props {
   isChatHistoryLoading?: boolean;
   isFetchingChatHistory?: boolean;
   worknoteId?: string;
+  onDocumentClick?: (documentId: string) => void;
+  selectedDocumentId?: string | null;
 }
 
 const BotChat = ({
@@ -154,6 +157,8 @@ const BotChat = ({
   isRequestPending,
   worknoteId,
   isFetchingChatHistory,
+  onDocumentClick,
+  selectedDocumentId,
 }: Props) => {
   const { toast } = useToast();
 
@@ -1301,6 +1306,42 @@ const BotChat = ({
                             );
                           }
                           if (part.type === 'worknote') {
+                            // Use ShareChatDocumentFileCard for shared chats
+                            if (isShare) {
+                              // Create document object for ShareChatDocumentFileCard
+                              const title = part.title || 'Untitled Document';
+                              const filename = `${title.toLowerCase().replace(/\s+/g, '-')}.md`;
+
+                              // Generate a unique ID based on content hash and position
+                              const contentHash = part.cleanContent
+                                ? part.cleanContent
+                                    .substring(0, 50)
+                                    .replace(/\s+/g, '')
+                                    .toLowerCase()
+                                : 'empty';
+                              const uniqueId = `doc-${contentHash}-${part.blockIndex}-${id || 'unknown'}`;
+
+                              const document = {
+                                id: uniqueId,
+                                title,
+                                content: part.cleanContent || '',
+                                filename,
+                                messageId: id,
+                              };
+
+                              return (
+                                <ShareChatDocumentFileCard
+                                  key={part.key}
+                                  document={document}
+                                  isSelected={
+                                    selectedDocumentId === document.id
+                                  }
+                                  onClick={() => onDocumentClick?.(document.id)}
+                                />
+                              );
+                            }
+
+                            // Use regular WorknoteFileCard for non-shared chats
                             return (
                               <WorknoteFileCard
                                 key={part.key}

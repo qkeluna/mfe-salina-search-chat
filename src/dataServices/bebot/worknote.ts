@@ -66,11 +66,13 @@ export interface UpdateSameVersionPayload {
   is_public?: boolean;
   folder_id?: string | null;
   project_id?: string | null;
+  version_number?: number; // ✅ Specify which version to update
   new_edit_entry: {
     type: 'content_update' | 'title_update' | 'formatting';
     summary: string;
     previous_content?: string;
     new_content?: string;
+    version_number: number;
   };
 }
 
@@ -244,7 +246,17 @@ export const worknoteService = {
     const response = await PUT<WorknoteApiResponse, any>({
       url: WORKNOTE.UPDATE_WORKNOTE,
       data: {
-        ...payload,
+        id: payload.id,
+        content: payload.content,
+        title: payload.title,
+        tags: payload.tags,
+        is_public: payload.is_public,
+        folder_id: payload.folder_id,
+        project_id: payload.project_id,
+        // ✅ Map to the new API schema
+        change_summary: payload.new_edit_entry?.summary || 'Content updated',
+        type: payload.new_edit_entry?.type || 'content_update',
+        target_version_number: payload.version_number, // ✅ Use the new field name
         create_new_version: false, // Explicitly set to false
       },
     });
@@ -256,8 +268,18 @@ export const worknoteService = {
     const response = await PUT<WorknoteApiResponse, any>({
       url: WORKNOTE.UPDATE_WORKNOTE,
       data: {
-        ...payload,
+        id: payload.id,
+        content: payload.content,
+        title: payload.title,
+        tags: payload.tags,
+        is_public: payload.is_public,
+        folder_id: payload.folder_id,
+        project_id: payload.project_id,
+        // ✅ For new version creation
+        change_summary: 'New version created',
+        type: 'major_change',
         create_new_version: true, // Explicitly set to true
+        // Note: target_version_number is ignored when create_new_version: true
       },
     });
     return response.data;

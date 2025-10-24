@@ -14,6 +14,36 @@
   color: inherit;
 }
 
+/* Theme-aware text colors for worknote shared content */
+.worknote-shared {
+  color: rgb(var(--color-text-main)) !important;
+}
+
+.worknote-shared h1,
+.worknote-shared h2,
+.worknote-shared h3,
+.worknote-shared h4,
+.worknote-shared h5,
+.worknote-shared h6 {
+  color: rgb(var(--color-text-main)) !important;
+}
+
+.worknote-shared p,
+.worknote-shared li,
+.worknote-shared blockquote {
+  color: rgb(var(--color-text-main)) !important;
+}
+
+.worknote-shared strong,
+.worknote-shared b {
+  color: rgb(var(--color-text-main)) !important;
+}
+
+.worknote-shared em,
+.worknote-shared i {
+  color: rgb(var(--color-text-main)) !important;
+}
+
 /* Header font sizes for worknote shared - EXACTLY matching BlockNote */
 .worknote-shared h1 {
   font-size: 32px !important;

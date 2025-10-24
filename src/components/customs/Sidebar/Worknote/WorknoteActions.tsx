@@ -88,8 +88,10 @@ const WorkNoteActions = ({
     resetChanges,
     initializeWorknote,
     selectVersion,
+    setUserSelectedVersion,
     addEditHistoryEntry,
     getEditHistory,
+    setEditHistory,
     clearEditHistory,
     clearSuggestions,
     hideSuggestions,
@@ -106,8 +108,10 @@ const WorkNoteActions = ({
     resetChanges: state.resetChanges,
     initializeWorknote: state.initializeWorknote,
     selectVersion: state.selectVersion,
+    setUserSelectedVersion: state.setUserSelectedVersion,
     addEditHistoryEntry: state.addEditHistoryEntry,
     getEditHistory: state.getEditHistory,
+    setEditHistory: state.setEditHistory,
     clearEditHistory: state.clearEditHistory,
     clearSuggestions: state.clearSuggestions,
     hideSuggestions: state.hideSuggestions,
@@ -160,7 +164,7 @@ const WorkNoteActions = ({
     edit_history: v.edit_history || [], // Include edit history from API
   }));
 
-  // ✅ Sync edit history from API to Zustand after refetch
+  // ✅ Sync edit history from API to Zustand after refetch (without touching version)
   useEffect(() => {
     if (worknoteData && worknoteId && worknoteState) {
       const apiEditHistory = worknoteData.edit_history || [];
@@ -170,54 +174,26 @@ const WorkNoteActions = ({
       if (
         JSON.stringify(apiEditHistory) !== JSON.stringify(currentEditHistory)
       ) {
-        initializeWorknote(
-          worknoteId,
-          worknoteState.content,
-          worknoteState.currentVersionNumber,
-          worknoteState.title,
-          apiEditHistory, // ✅ Sync edit history from API
-        );
+        // ✅ FIX: Only update edit history, don't touch version number or other state
+        setEditHistory(worknoteId, apiEditHistory);
       }
     }
   }, [worknoteData?.edit_history, worknoteId]);
 
-  // ✅ Auto-select latest version ONLY when a new version is created (versions count increases)
+  // ✅ Track versions count for reference (no auto-selection)
   useEffect(() => {
     if (versions.length > 0 && worknoteId && worknoteState) {
-      // Skip auto-selection on initial mount
+      // Skip on initial mount
       if (isInitialMountRef.current) {
         lastVersionsCountRef.current = versions.length;
         isInitialMountRef.current = false;
         return;
       }
 
-      const latestVersion = Math.max(...versions.map((v) => v.version_number));
-
-      // Only auto-select if versions count increased (new version was saved)
-      const versionsCountIncreased =
-        versions.length > lastVersionsCountRef.current;
-
-      if (versionsCountIncreased && currentVersionNumber !== latestVersion) {
-        const latest = versions.find((v) => v.version_number === latestVersion);
-
-        if (latest) {
-          // ✅ Switch to latest version after save
-          initializeWorknote(
-            worknoteId,
-            latest.content,
-            latest.version_number,
-            worknoteState.title, // Preserve existing title
-            latest.edit_history || [], // Pass edit history from version
-          );
-          onLoadVersion(latest.content, latest.version_number);
-          selectVersion(worknoteId, latest.version_number, latest.content);
-        }
-      }
-
-      // Update the ref to current count
+      // Update the ref to current count (no auto-selection logic)
       lastVersionsCountRef.current = versions.length;
     }
-  }, [versions, worknoteId, currentVersionNumber]);
+  }, [versions, worknoteId]);
 
   const hasContentChanged = worknoteState?.hasChanges || false;
   const content = worknoteState?.content || '';
@@ -495,6 +471,9 @@ const WorkNoteActions = ({
         );
         onLoadVersion(trimmedContent, newVersionNumber);
 
+        // ✅ CRITICAL FIX: When creating new version, mark that user selected this new version
+        setUserSelectedVersion(worknoteId, true);
+
         toast({
           variant: 'success',
           title: toastLang.success,
@@ -502,6 +481,8 @@ const WorkNoteActions = ({
         });
       } else {
         // NEW: Use separate function for same version updates with edit history
+
+        // ✅ Create edit entry for the current version
         const editEntry = {
           type: 'content_update' as const,
           summary: 'Content updated',
@@ -516,9 +497,11 @@ const WorkNoteActions = ({
         // ✅ Get the updated edit history AFTER adding the entry
         const updatedEditHistory = getEditHistory(worknoteId);
 
+        // ✅ Send API request with target_version_number
         await updateSameVersion.mutateAsync({
           id: worknoteId,
           content: trimmedContent,
+          version_number: worknoteState.currentVersionNumber, // ✅ This maps to target_version_number
           new_edit_entry: editEntry,
         });
 
@@ -528,7 +511,7 @@ const WorkNoteActions = ({
           trimmedContent,
         );
 
-        // ✅ FIX: Preserve edit history by passing it to initializeWorknote
+        // ✅ Preserve edit history by passing it to initializeWorknote
         initializeWorknote(
           worknoteId,
           trimmedContent,
@@ -537,6 +520,9 @@ const WorkNoteActions = ({
           updatedEditHistory, // ✅ Pass the updated edit history
         );
         onLoadVersion(trimmedContent, worknoteState.currentVersionNumber);
+
+        // ✅ CRITICAL FIX: Set this AFTER initializeWorknote to override the reset
+        setUserSelectedVersion(worknoteId, true);
 
         toast({
           variant: 'success',
@@ -559,6 +545,9 @@ const WorkNoteActions = ({
 
   const handleSelectVersion = async (version: Version) => {
     if (!worknoteState || !worknoteId) return;
+
+    // ✅ Mark that user manually selected a version
+    setUserSelectedVersion(worknoteId, true);
 
     // ✅ Trigger edit history fetching in WorknoteHistoryVersion
     setShouldFetchEditHistory(true);
