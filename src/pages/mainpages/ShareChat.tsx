@@ -7,10 +7,16 @@ import SourceCard from '@/components/customs/Chat/SourceCard';
 import UserChat from '@/components/customs/Chat/UserChat';
 import ErrorPage from '@/components/customs/Errors/ErrorPage';
 import ChatMinimap from '@/components/customs/Minimap/ChatMinimap';
+import ShareChatWorknoteSidebar from '@/components/customs/Sidebar/ShareChatWorknoteSidebar';
 import Heading from '@/components/customs/Typography/Heading';
 import { Modal } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from '@/components/ui/resizable';
 import { chatHistoryService } from '@/dataServices/bebot/chatHistory';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { getInitials } from '@/lib/helpers/getInitials';
@@ -261,6 +267,14 @@ const ShareChat = () => {
     }
   }, [chatRef, isContinueLoading]);
 
+  // Add state for worknote sidebar
+  const [showWorknoteSidebar, setShowWorknoteSidebar] = useState(false);
+  const [selectedDocumentId, setSelectedDocumentId] = useState<string | null>(
+    null,
+  );
+
+  // Check if chat history contains document blocks
+
   if (isLoading && !isFetchingNextPage) {
     return (
       <div
@@ -310,249 +324,286 @@ const ShareChat = () => {
         />
       </div>
 
-      <div
-        className={cn(
-          'scrollbar flex h-[calc(100vh-95px)] w-full justify-center overflow-x-hidden rounded-md px-4 py-3 2xl:px-[400px]',
-          !getCurrentUser()?.token &&
-            'h-[calc(100vh-135px)] px-8 md:px-0 2xl:ml-16',
-          showPdfViewer && '2xl:px-[100px]',
-        )}
-        ref={chatRef}
-      >
-        <div className="flex h-full w-full max-w-[40rem] flex-col gap-8">
-          {chatHistory.length > 0 &&
-            (() => {
-              // group to pairs (user + assistant)
-              const messagePairs: Array<typeof chatHistory> = [];
-              for (let i = 0; i < chatHistory.length; i += 2) {
-                const pair = chatHistory.slice(i, i + 2);
-                messagePairs.push(pair);
-              }
-
-              const totalPairs = totalMessagePairs;
-              const visibleCount = messagePairs.length;
-
-              return (
-                <>
-                  {hasNextPage && !isFetchingNextPage ? (
-                    <div ref={topRef} />
-                  ) : null}
-
-                  {isFetchingNextPage && (
-                    <div className="flex justify-center py-4">
-                      <AnimatedLoader
-                        className="text-text-paragraph"
-                        height={20}
-                        width={20}
-                      />
-                    </div>
-                  )}
-
-                  {messagePairs.map((pair, pairIndex) => (
-                    <div
-                      key={`pair-${pairIndex}`}
-                      className={cn(
-                        'space-y-6 p-[8px] transition-all duration-1000',
-                        highlightedMessagePairIndex ===
-                          totalPairs - visibleCount + pairIndex &&
-                          'bg-[rgba(255,52,52,0.03)] shadow-[0_4px_20px_rgba(255,52,52,0.25)]',
-                      )}
-                      ref={(el) => {
-                        messageRefs.current[
-                          totalPairs - visibleCount + pairIndex
-                        ] = el;
-                      }}
-                    >
-                      {pair.map((message, messageIndex) => {
-                        const globalIndex = pairIndex * 2 + messageIndex;
-                        return (
-                          <div
-                            key={message._id}
-                            ref={
-                              globalIndex === chatHistory.length - 1
-                                ? bottomRef
-                                : null
-                            }
-                          >
-                            {message.role === 'user' ? (
-                              <div>
-                                {isLoading ? (
-                                  <AnimatedLoader className="text-text-paragraph" />
-                                ) : (
-                                  <UserChat
-                                    isLoading={isLoading}
-                                    message={message.content}
-                                    key={message._id}
-                                    id={message._id}
-                                    file={
-                                      message.files &&
-                                      message.files.length > 0 &&
-                                      message.files[0]
-                                        ? [
-                                            {
-                                              ...message.files[0],
-                                              status: 'Done',
-                                            } as FileItem,
-                                          ]
-                                        : undefined
-                                    }
-                                  />
-                                )}
-                              </div>
-                            ) : (
-                              <BotChat
-                                id={message._id}
-                                message={message.content.replace(/~/g, '')}
-                                key={message._id}
-                                // suggestedReplies={message.suggested_replies}
-                                imageUrl={message.image_url || ''}
-                                imageErrorMsg={message.error_message || ''}
-                                scrapedLinks={
-                                  message.scraped_links &&
-                                  message.scraped_links.length > 0
-                                    ? message.scraped_links
-                                    : undefined
-                                }
-                                sourceContent={message.sources}
-                                createdDate={message.date_created}
-                                isShare
-                              />
-                            )}
-                            {/* <ChatMinimap
-                                messagesCount={chatHistory.length}
-                                currentlyVisibleIndex={currentlyVisibleMessageIndex}
-                                setCurrentlyVisibleMessageIndex={
-                                  setCurrentlyVisibleMessageIndex
-                                }
-                                messagePairObserver={messagePairObserver}
-                                messageRefs={messageRefs}
-                                isFetchingChatHistory={isLoading}
-                                chatContainerRef={chatRef}
-                                chatRoomId={chatRoomId || ''}
-                              /> */}
-                            <div className="w-full">
-                              {message.is_agent_selected &&
-                                message.agent_name &&
-                                message.agent_name.length > 0 && (
-                                  <div className="mb-4 ml-4 w-full md:mb-0 md:ml-0">
-                                    <AgentSelected
-                                      agentName={
-                                        message.agent_name as Array<
-                                          string | string[]
-                                        >
-                                      }
-                                    />
-                                  </div>
-                                )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </>
-              );
-            })()}
-        </div>
-
-        {openSourceModal && (
-          <Modal
-            open={openSourceModal}
-            className="h-fit w-[35rem] p-4"
-            onClose={() => setOpenSourceModal(false)}
-            children={
-              <div className="flex flex-col">
-                <Heading className="mb-4 font-semibold" level={6}>
-                  Sources
-                </Heading>
-                <div className="grid w-full grid-cols-3 gap-2">
-                  {scrapedLinks &&
-                    scrapedLinks.map((item, index) => (
-                      <Link to={item.links} target="_blank" title={item.title}>
-                        <SourceCard>
-                          <span className="text-xs leading-normal">
-                            {ellipseText(item.title, 25)}
-                          </span>
-                          <div className="flex items-center justify-start gap-1">
-                            <Avatar className="h-4 w-4">
-                              <AvatarImage
-                                asChild
-                                src={`https://www.google.com/s2/favicons?sz=128&domain=${item.source}`}
-                              >
-                                <img
-                                  src={`https://www.google.com/s2/favicons?sz=128&domain=${item.source}`}
-                                  alt=""
-                                />
-                              </AvatarImage>
-                              <AvatarFallback className="flex w-full items-center justify-center border bg-white">
-                                {getInitials(item.source)}
-                              </AvatarFallback>
-                            </Avatar>
-                            <span className="text-xs leading-normal">
-                              {ellipseText(toTitleCase(item.website_name), 8)} -{' '}
-                              {index + 3}
-                            </span>
-                          </div>
-                        </SourceCard>
-                      </Link>
-                    ))}
-                </div>
-              </div>
-            }
-          />
-        )}
-
-        {!isLoading && (
+      <ResizablePanelGroup direction="horizontal">
+        {/* Main chat area */}
+        <ResizablePanel
+          defaultSize={showWorknoteSidebar ? 60 : 60}
+          minSize={60}
+          maxSize={80}
+        >
           <div
             className={cn(
-              'fixed bottom-4 z-[5] w-full max-w-[42.2rem] rounded-lg p-[18px] shadow-shareChat',
-              theme === 'light' ? 'bg-[#F7F7F7]' : 'bg-nav-main',
-              !getCurrentUser()?.token && 'bottom-2',
+              'scrollbar flex h-full w-full justify-center overflow-x-hidden rounded-md px-4 py-3',
+              !getCurrentUser()?.token &&
+                'h-[calc(100vh-135px)] px-8 md:px-0 2xl:ml-16',
+              showPdfViewer && '2xl:px-[100px]',
             )}
+            ref={chatRef}
           >
-            <div className="flex w-full justify-between gap-3">
-              <Button
-                id="continue-chat-button-sharechat"
-                loading={isContinueLoading}
-                disabled={isContinueLoading}
-                className="block w-full duration-300"
-                onClick={() =>
-                  handleContinueChat({
-                    share_id: shareid as string,
-                    chat_room_id: chatHistory[0]?.chat_room_id!,
-                  })
-                }
-              >
-                <p className="flex items-center justify-center gap-2">
-                  <GrLinkNext />
-                  Continue Chat
-                </p>
-              </Button>
-              <Button
-                id="new-chat-button-sharechat"
-                disabled={isContinueLoading}
-                onClick={() => {
-                  if (getCurrentUser()?.is_user_verified) {
-                    window.location.href = MAIN_ROUTES.HOME;
-                  } else {
-                    setModalConfig({
-                      modalOpen: true,
-                      modalChildren: <Login type="new" />,
-                      modalClass: 'w-[min(90%,26rem)] overflow',
-                    });
-                    setIsNewChatClicked(true);
+            <div className="flex h-full w-full max-w-[40rem] flex-col gap-8">
+              {chatHistory.length > 0 &&
+                (() => {
+                  // group to pairs (user + assistant)
+                  const messagePairs: Array<typeof chatHistory> = [];
+                  for (let i = 0; i < chatHistory.length; i += 2) {
+                    const pair = chatHistory.slice(i, i + 2);
+                    messagePairs.push(pair);
                   }
-                }}
-                className="w-full border-2 border-[#E2E8F0] bg-white text-black shadow-none hover:bg-slate-100"
-              >
-                <p className="flex items-center justify-center gap-2 font-semibold">
-                  <GrAdd /> New Chat
-                </p>
-              </Button>
+
+                  const totalPairs = totalMessagePairs;
+                  const visibleCount = messagePairs.length;
+
+                  return (
+                    <>
+                      {hasNextPage && !isFetchingNextPage ? (
+                        <div ref={topRef} />
+                      ) : null}
+
+                      {isFetchingNextPage && (
+                        <div className="flex justify-center py-4">
+                          <AnimatedLoader
+                            className="text-text-paragraph"
+                            height={20}
+                            width={20}
+                          />
+                        </div>
+                      )}
+
+                      {messagePairs.map((pair, pairIndex) => (
+                        <div
+                          key={`pair-${pairIndex}`}
+                          className={cn(
+                            'space-y-6 p-[8px] transition-all duration-1000',
+                            highlightedMessagePairIndex ===
+                              totalPairs - visibleCount + pairIndex &&
+                              'bg-[rgba(255,52,52,0.03)] shadow-[0_4px_20px_rgba(255,52,52,0.25)]',
+                          )}
+                          ref={(el) => {
+                            messageRefs.current[
+                              totalPairs - visibleCount + pairIndex
+                            ] = el;
+                          }}
+                        >
+                          {pair.map((message, messageIndex) => {
+                            const globalIndex = pairIndex * 2 + messageIndex;
+                            return (
+                              <div
+                                key={message._id}
+                                ref={
+                                  globalIndex === chatHistory.length - 1
+                                    ? bottomRef
+                                    : null
+                                }
+                              >
+                                {message.role === 'user' ? (
+                                  <div>
+                                    {isLoading ? (
+                                      <AnimatedLoader className="text-text-paragraph" />
+                                    ) : (
+                                      <UserChat
+                                        isLoading={isLoading}
+                                        message={message.content}
+                                        key={message._id}
+                                        id={message._id}
+                                        file={
+                                          message.files &&
+                                          message.files.length > 0 &&
+                                          message.files[0]
+                                            ? [
+                                                {
+                                                  ...message.files[0],
+                                                  status: 'Done',
+                                                } as FileItem,
+                                              ]
+                                            : undefined
+                                        }
+                                      />
+                                    )}
+                                  </div>
+                                ) : (
+                                  <BotChat
+                                    id={message._id}
+                                    message={message.content.replace(/~/g, '')}
+                                    key={message._id}
+                                    // suggestedReplies={message.suggested_replies}
+                                    imageUrl={message.image_url || ''}
+                                    imageErrorMsg={message.error_message || ''}
+                                    scrapedLinks={
+                                      message.scraped_links &&
+                                      message.scraped_links.length > 0
+                                        ? message.scraped_links
+                                        : undefined
+                                    }
+                                    sourceContent={message.sources}
+                                    createdDate={message.date_created}
+                                    isShare
+                                    onDocumentClick={(documentId) => {
+                                      setSelectedDocumentId(documentId);
+                                      setShowWorknoteSidebar(true);
+                                    }}
+                                    selectedDocumentId={selectedDocumentId}
+                                  />
+                                )}
+                                {/* <ChatMinimap
+                                    messagesCount={chatHistory.length}
+                                    currentlyVisibleIndex={currentlyVisibleMessageIndex}
+                                    setCurrentlyVisibleMessageIndex={
+                                      setCurrentlyVisibleMessageIndex
+                                    }
+                                    messagePairObserver={messagePairObserver}
+                                    messageRefs={messageRefs}
+                                    isFetchingChatHistory={isLoading}
+                                    chatContainerRef={chatRef}
+                                    chatRoomId={chatRoomId || ''}
+                                  /> */}
+                                <div className="w-full">
+                                  {message.is_agent_selected &&
+                                    message.agent_name &&
+                                    message.agent_name.length > 0 && (
+                                      <div className="mb-4 ml-4 w-full md:mb-0 md:ml-0">
+                                        <AgentSelected
+                                          agentName={
+                                            message.agent_name as Array<
+                                              string | string[]
+                                            >
+                                          }
+                                        />
+                                      </div>
+                                    )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </>
+                  );
+                })()}
             </div>
+
+            {openSourceModal && (
+              <Modal
+                open={openSourceModal}
+                className="h-fit w-[35rem] p-4"
+                onClose={() => setOpenSourceModal(false)}
+                children={
+                  <div className="flex flex-col">
+                    <Heading className="mb-4 font-semibold" level={6}>
+                      Sources
+                    </Heading>
+                    <div className="grid w-full grid-cols-3 gap-2">
+                      {scrapedLinks &&
+                        scrapedLinks.map((item, index) => (
+                          <Link
+                            to={item.links}
+                            target="_blank"
+                            title={item.title}
+                          >
+                            <SourceCard>
+                              <span className="text-xs leading-normal">
+                                {ellipseText(item.title, 25)}
+                              </span>
+                              <div className="flex items-center justify-start gap-1">
+                                <Avatar className="h-4 w-4">
+                                  <AvatarImage
+                                    asChild
+                                    src={`https://www.google.com/s2/favicons?sz=128&domain=${item.source}`}
+                                  >
+                                    <img
+                                      src={`https://www.google.com/s2/favicons?sz=128&domain=${item.source}`}
+                                      alt=""
+                                    />
+                                  </AvatarImage>
+                                  <AvatarFallback className="flex w-full items-center justify-center border bg-white">
+                                    {getInitials(item.source)}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <span className="text-xs leading-normal">
+                                  {ellipseText(
+                                    toTitleCase(item.website_name),
+                                    8,
+                                  )}{' '}
+                                  - {index + 3}
+                                </span>
+                              </div>
+                            </SourceCard>
+                          </Link>
+                        ))}
+                    </div>
+                  </div>
+                }
+              />
+            )}
+
+            {!isLoading && (
+              <div
+                className={cn(
+                  'fixed bottom-4 z-[5] w-full max-w-[42.2rem] rounded-lg p-[18px] shadow-shareChat',
+                  theme === 'light' ? 'bg-[#F7F7F7]' : 'bg-nav-main',
+                  !getCurrentUser()?.token && 'bottom-2',
+                )}
+              >
+                <div className="flex w-full justify-between gap-3">
+                  <Button
+                    id="continue-chat-button-sharechat"
+                    loading={isContinueLoading}
+                    disabled={isContinueLoading}
+                    className="block w-full duration-300"
+                    onClick={() =>
+                      handleContinueChat({
+                        share_id: shareid as string,
+                        chat_room_id: chatHistory[0]?.chat_room_id!,
+                      })
+                    }
+                  >
+                    <p className="flex items-center justify-center gap-2">
+                      <GrLinkNext />
+                      Continue Chat
+                    </p>
+                  </Button>
+                  <Button
+                    id="new-chat-button-sharechat"
+                    disabled={isContinueLoading}
+                    onClick={() => {
+                      if (getCurrentUser()?.is_user_verified) {
+                        window.location.href = MAIN_ROUTES.HOME;
+                      } else {
+                        setModalConfig({
+                          modalOpen: true,
+                          modalChildren: <Login type="new" />,
+                          modalClass: 'w-[min(90%,26rem)] overflow',
+                        });
+                        setIsNewChatClicked(true);
+                      }
+                    }}
+                    className="w-full border-2 border-[#E2E8F0] bg-white text-black shadow-none hover:bg-slate-100"
+                  >
+                    <p className="flex items-center justify-center gap-2 font-semibold">
+                      <GrAdd /> New Chat
+                    </p>
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
+        </ResizablePanel>
+
+        {/* Worknote Sidebar */}
+        {showWorknoteSidebar && (
+          <>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={40} minSize={30} maxSize={60}>
+              <ShareChatWorknoteSidebar
+                chatHistory={chatHistory}
+                isOpen={showWorknoteSidebar}
+                onClose={() => setShowWorknoteSidebar(false)}
+                selectedDocumentId={selectedDocumentId}
+                onDocumentSelect={setSelectedDocumentId}
+              />
+            </ResizablePanel>
+          </>
         )}
-      </div>
+      </ResizablePanelGroup>
     </div>
   );
 };

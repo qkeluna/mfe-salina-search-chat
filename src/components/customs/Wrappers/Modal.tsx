@@ -5,6 +5,7 @@ import { useAnimation } from '@/hooks/useAnimation';
 import { ls } from '@/lib/ls';
 import { cn } from '@/lib/utils';
 import { useChatStore } from '@/zustand/stores/chatStore';
+import { useCriticalOperationsStore } from '@/zustand/stores/criticalOperationsStore';
 import { useFolderStore } from '@/zustand/stores/folderStore';
 import { useEffect } from 'react';
 
@@ -27,7 +28,7 @@ const Modal = ({
 }: Props) => {
   const { fadeIn, fadeOut, scaleIn, scaleOut } = useAnimation();
   const { resetFolder } = useFolderStore();
-
+  const { clearAll } = useCriticalOperationsStore();
   const { isUploadingFile, isVideoAttaching } = useChatStore([
     'isUploadingFile',
     'isVideoAttaching',
@@ -48,6 +49,8 @@ const Modal = ({
   }, [open]);
 
   const closeModal = () => {
+    clearAll();
+
     if (isUploadingFile && isVideoAttaching) return;
     onClose();
     resetFolder();
@@ -68,19 +71,13 @@ const Modal = ({
         'parent fixed inset-0 isolate z-[50] flex w-full items-center justify-center overflow-auto !bg-trans-200',
         rootClassName,
       )}
-      // className={`fixed parent invisible fade z-[50] isolate !bg-trans-200 inset-0 w-full h-full ${rootClassName} overflow-auto px-2`}
     >
-      {/* fixed parent invisible fade z-[50] isolate !bg-trans-200 inset-0 w-full h-full ${rootClassName} overflow-auto px-2 */}
-
       <div
         className={cn(
           'scale child scale-0 rounded-md bg-background-main p-2 text-text-paragraph',
           className,
         )}
-
-        // className={` bg-[#FFFFFF] scale scale-0  rounded-md p-2 child ${className}`}
       >
-        {/* bg-[#FFFFFF] scale scale-0 absolute top-1/2 left-1/2 -translate-y-1/2  -translate-x-1/2  rounded-md p-2 child ${className} */}
         <div
           id="modal-close-button"
           onClick={closeModal}

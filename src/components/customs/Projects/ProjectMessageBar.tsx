@@ -212,14 +212,22 @@ const ProjectMessageBar = ({
     )
       return;
 
-    if (fileList.length > 0) {
-      if (fileList.every((file) => videoFileTypeChecker(file.name))) {
+    try {
+      if (fileList.length > 0) {
+        if (fileList.every((file) => videoFileTypeChecker(file.name))) {
+          await handleCreateChatroom();
+        } else if (fileList.every((file) => !videoFileTypeChecker(file.name))) {
+          await handleUpload();
+        }
+      } else if (userQuery.trim()) {
         await handleCreateChatroom();
-      } else if (fileList.every((file) => !videoFileTypeChecker(file.name))) {
-        await handleUpload();
       }
-    } else if (userQuery.trim()) {
-      await handleCreateChatroom();
+    } catch (error: any) {
+      toast({
+        title: 'Error sending message',
+        description: error.response?.data.message || errorLang.tryAgain,
+        variant: 'destructive',
+      });
     }
 
     setUserQuery('');

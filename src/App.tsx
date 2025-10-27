@@ -30,6 +30,7 @@ import { useAgentListStore } from './zustand/stores/agentStore';
 import { useAuthStore } from './zustand/stores/authStore';
 import { useMainStore } from './zustand/stores/mainStore';
 import { shareStore } from './zustand/stores/shareStore';
+import { BeforeUnloadManager } from './providers';
 
 /**
  * Main component that serves as the entry point for the application.
@@ -98,6 +99,7 @@ const App = () => {
         }}
       /> */}
 
+      <BeforeUnloadManager />
       <BrowserRouter>
         <Routes>
           <Route path="*" element={renderRoutes()} />

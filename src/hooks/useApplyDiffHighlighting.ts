@@ -44,7 +44,9 @@ export const useApplyDiffHighlighting = ({
     // Create a map of text content to highlight info
     const highlightMap = new Map<string, 'added' | 'removed'>();
     diff.forEach((part) => {
-      if (part.value.trim()) {
+      // Only highlight if the part has meaningful content (not just whitespace)
+      const trimmedValue = part.value.trim();
+      if (trimmedValue && trimmedValue.length > 0) {
         if (part.added) {
           highlightMap.set(part.value, 'added');
           console.log('➕ Added:', part.value.substring(0, 50));
@@ -107,15 +109,15 @@ export const useApplyDiffHighlighting = ({
           htmlBlock.setAttribute('data-diff-type', 'added');
           processedBlocks.add(block);
         } else if (hasRemoved) {
-          console.log(`🔴 Applying RED highlight to block ${index}`);
+          console.log(`🟡 Applying YELLOW highlight to block ${index}`);
           htmlBlock.style.setProperty(
             'border-left',
-            '4px solid #ef4444',
+            '4px solid rgba(255, 204, 0, 1)',
             'important',
           );
           htmlBlock.style.setProperty(
             'background-color',
-            'rgba(255, 212, 212, 0.15)',
+            'rgba(255, 204, 0, 0.6)',
             'important',
           );
           htmlBlock.style.setProperty('padding-left', '12px', 'important');

@@ -33,6 +33,7 @@ export interface WorknoteEditState {
   lastSavedTitle: string; // ✅ Add last saved title
   isLoading: boolean;
   currentVersionNumber: number; // Track which version is currently being viewed
+  userSelectedVersion: boolean; // ✅ Track if user manually selected a version
   isStreaming: boolean; // Track if content is currently streaming
   streamingContent: string; // Separate streaming content that gets appended
   documentBlocks: DocumentBlock[]; // Document blocks from BotChat
@@ -98,6 +99,7 @@ export interface WorknoteEditStore {
   resetChanges: (id: string) => void;
   clearWorknote: (id: string) => void;
   selectVersion: (id: string, versionNumber: number, content: string) => void;
+  setUserSelectedVersion: (id: string, value: boolean) => void;
 
   // ✅ Title management actions
   setTitle: (id: string, title: string) => void;
@@ -158,6 +160,7 @@ export interface WorknoteEditStore {
     entry: Omit<EditHistoryEntry, 'edit_id' | 'timestamp' | 'edited_by'>,
   ) => void;
   getEditHistory: (id: string) => EditHistoryEntry[];
+  setEditHistory: (id: string, editHistory: EditHistoryEntry[]) => void;
   restoreToEditHistoryEntry: (id: string, editId: number) => void;
   clearEditHistory: (id: string) => void;
 
@@ -233,6 +236,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   lastSavedTitle: title, // ✅ Use preserved or new title
                   isLoading: false,
                   currentVersionNumber: versionId,
+                  userSelectedVersion: false, // ✅ Reset to false on initialize
                   isStreaming: false,
                   streamingContent: '',
                   documentBlocks: [],
@@ -278,6 +282,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     lastSavedTitle: 'Untitled Work Note', // ✅ Add last saved title
                     isLoading: false,
                     currentVersionNumber: 1,
+                    userSelectedVersion: false, // ✅ Initialize as false
                     isStreaming: false,
                     streamingContent: '',
                     documentBlocks: [],
@@ -418,6 +423,26 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
         );
       },
 
+      setUserSelectedVersion: (id: string, value: boolean) => {
+        set(
+          (state) => {
+            if (!state.worknotes[id]) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...state.worknotes[id],
+                  userSelectedVersion: value,
+                },
+              },
+            };
+          },
+          false,
+          'setUserSelectedVersion',
+        );
+      },
+
       // Streaming content actions
       startStreaming: (id: string) => {
         set(
@@ -437,6 +462,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     lastSavedTitle: 'Untitled Work Note', // ✅ Add last saved title
                     isLoading: false,
                     currentVersionNumber: 1,
+                    userSelectedVersion: false, // ✅ Initialize as false
                     isStreaming: true,
                     streamingContent: '',
                     documentBlocks: [],
@@ -552,6 +578,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     lastSavedTitle: 'Untitled Work Note', // ✅ Add last saved title
                     isLoading: false,
                     currentVersionNumber: 1,
+                    userSelectedVersion: false, // ✅ Initialize as false
                     isStreaming: false,
                     streamingContent: '',
                     documentBlocks: blocks,
@@ -936,6 +963,27 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
 
       getEditHistory: (id: string) => {
         return get().worknotes[id]?.editHistory || [];
+      },
+
+      setEditHistory: (id: string, editHistory: EditHistoryEntry[]) => {
+        set(
+          (state) => {
+            const current = state.worknotes[id];
+            if (!current) return state;
+
+            return {
+              worknotes: {
+                ...state.worknotes,
+                [id]: {
+                  ...current,
+                  editHistory,
+                },
+              },
+            };
+          },
+          false,
+          'setEditHistory',
+        );
       },
 
       restoreToEditHistoryEntry: (id: string, editId: number) => {
@@ -1626,6 +1674,7 @@ export const useWorknoteEditState = (id: string) => {
     // Edit history actions
     addEditHistoryEntry: state.addEditHistoryEntry,
     getEditHistory: state.getEditHistory,
+    setEditHistory: state.setEditHistory,
     restoreToEditHistoryEntry: state.restoreToEditHistoryEntry,
     clearEditHistory: state.clearEditHistory,
     // Smart suggestions actions

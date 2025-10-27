@@ -25,6 +25,7 @@ import { UploadCardProps, UploadedFileProps } from '@/lib/typings/IUpload';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
+import { useCriticalOperationsStore } from '@/zustand/stores/criticalOperationsStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import { useUploadStore } from '@/zustand/stores/uploadStore';
 import { ClockIcon } from 'lucide-react';
@@ -72,6 +73,8 @@ const FromComputer = ({
     uploadToApp,
     addUploadedFile,
   } = useUploadStore();
+
+  const { addOperation, removeOperation } = useCriticalOperationsStore();
 
   const { minutes, seconds, start, reset } = useStopwatch();
 
@@ -174,6 +177,15 @@ const FromComputer = ({
   };
 
   const handleVideoConversion = async (file: File): Promise<Uint8Array> => {
+    const conversionOperationId = `transcoding_conversion_${file.name}_${Date.now()}`;
+
+    addOperation({
+      id: conversionOperationId,
+      type: 'transcoding',
+      description: `Converting ${file.name} to MP4`,
+      startedAt: Date.now(),
+    });
+
     try {
       const convertedData = await ResumableUpload.convertToMp4(
         file,
@@ -181,9 +193,14 @@ const FromComputer = ({
           console.warn(`Conversion progress: ${Math.round(progress * 100)}%`);
         },
       );
+
+      removeOperation(conversionOperationId);
+
       return convertedData;
     } catch (err) {
       console.error('Conversion failed:', err);
+      removeOperation(conversionOperationId);
+
       throw err;
     }
   };

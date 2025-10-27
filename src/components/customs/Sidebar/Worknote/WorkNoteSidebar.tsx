@@ -109,8 +109,12 @@ const WorkNoteSidebar = ({
 
   const { toast } = useToast();
 
-  const { initializeWorknote, setTitle, markTitleSaved } =
-    useWorknoteEditStore();
+  const {
+    initializeWorknote,
+    setTitle,
+    markTitleSaved,
+    setUserSelectedVersion,
+  } = useWorknoteEditStore();
   const { setWorknoteEditing } = useWorknoteUI();
   const { activeIcon, setActiveIcon } = useMainStore([
     'activeIcon',
@@ -400,10 +404,38 @@ const WorkNoteSidebar = ({
     if (!worknoteId) return;
 
     if (worknoteData) {
+      // ✅ FIX: Check if user has manually selected a version
+      const currentState =
+        useWorknoteEditStore.getState().worknotes[worknoteId];
+      const userSelectedVersion = currentState?.userSelectedVersion || false;
+
+      // ✅ Use user's selected version if they manually selected one, otherwise use version with latest edit history
+      let versionToUse = worknoteData.current_version; // Default to API version
+
+      if (userSelectedVersion) {
+        // User manually selected a version, preserve it
+        versionToUse =
+          currentState?.currentVersionNumber || worknoteData.current_version;
+      } else {
+        // Auto-select version with latest edit history
+        const editHistory = worknoteData.edit_history || [];
+        if (editHistory.length > 0) {
+          // Sort by timestamp descending to get the latest edit
+          const sortedEdits = [...editHistory].sort(
+            (a, b) =>
+              new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+          );
+          const latestEditVersion = sortedEdits[0]?.version_number;
+          if (latestEditVersion) {
+            versionToUse = latestEditVersion;
+          }
+        }
+      }
+
       initializeWorknote(
         worknoteId,
         worknoteData.content,
-        worknoteData.current_version,
+        versionToUse, // ✅ Use preserved version instead of always using API version
         worknoteData.title, // ✅ Pass title to initializeWorknote
         worknoteData.edit_history || [], // Pass edit history from API
       );
@@ -422,7 +454,18 @@ const WorkNoteSidebar = ({
 
   const handleLoadVersion = (versionContent: string, versionNumber: number) => {
     if (!worknoteId) return;
+
+    // ✅ FIX: Preserve userSelectedVersion when loading version content
+    const currentState = useWorknoteEditStore.getState().worknotes[worknoteId];
+    const preservedUserSelectedVersion =
+      currentState?.userSelectedVersion || false;
+
     initializeWorknote(worknoteId, versionContent, versionNumber);
+
+    // ✅ Restore userSelectedVersion after initializeWorknote
+    if (preservedUserSelectedVersion) {
+      setUserSelectedVersion(worknoteId, true);
+    }
   };
 
   const handleSaveFileName = async () => {
@@ -560,7 +603,7 @@ const WorkNoteSidebar = ({
         >
           <div className="flex h-full flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-stroke-card p-4">
+            <div className="flex items-center justify-between p-4">
               {isRenaming ? (
                 <Input
                   value={fileNameState}
@@ -575,7 +618,7 @@ const WorkNoteSidebar = ({
                   }}
                   autoFocus
                   style={{ width: `${Math.max(fileNameState.length, 1)}ch` }}
-                  className="mb-[5px] mt-1.5 h-full w-auto min-w-[1ch] max-w-[510px] truncate border-none bg-transparent p-0 text-lg font-semibold shadow-none focus:ring-0"
+                  className="mb-[5px] mt-1.5 h-full w-auto min-w-[1ch] max-w-[510px] truncate border-none bg-transparent p-0 text-lg font-semibold shadow-none focus:bg-transparent focus:ring-0 focus-visible:ring-0"
                 />
               ) : (
                 <TooltipWrapper

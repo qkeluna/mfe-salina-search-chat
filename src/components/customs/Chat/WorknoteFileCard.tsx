@@ -155,16 +155,18 @@ const WorknoteDummyFileCard = ({
 
   // ✅ Display title with streaming priority (emulating WorknoteDownloadFile pattern)
   const displayTitle = React.useMemo(() => {
-    // Priority 1: Streaming title (for real-time updates)
-    if (streamingTitle) {
+    // Priority 1: Streaming title (ONLY during active loading/streaming)
+    // Don't use streamingTitle for historical messages - they should show current Zustand title
+    if (streamingTitle && isLoading) {
       return streamingTitle;
     }
 
     // Priority 2: Use fileName (which follows WorkNoteSidebar pattern)
+    // This ensures all cards with same worknoteId show the same current title
     const cleanedFileName = fileName.replace(/ - \d{1,2}\/\d{1,2}\/\d{4}$/, '');
 
     return cleanedFileName;
-  }, [streamingTitle, fileName]);
+  }, [streamingTitle, isLoading, fileName]);
 
   // ✅ Build DummyFile object - emulating WorknoteDownloadFile pattern
   // CRITICAL: Each file card must retain its original version number from when it was created
