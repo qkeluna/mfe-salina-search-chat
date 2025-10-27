@@ -26,13 +26,14 @@ import { mainLang } from '@/lib/lang/mainLang';
 import { ILayout } from '@/lib/typings/ILayout';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
-import { motion } from 'framer-motion';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import '@/styles/scrollbar.css';
 import { useAuthStore } from '@/zustand/stores/authStore';
+import { useCriticalOperationsStore } from '@/zustand/stores/criticalOperationsStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
-import { useRef, useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import { AiFillInfoCircle } from 'react-icons/ai';
 import { useLocation } from 'react-router-dom';
 
@@ -50,6 +51,8 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
 
   const { removeUser, removeSalinaToken } = useAuthStore();
+  const { clearAll } = useCriticalOperationsStore();
+
   const {
     isInactiveModalOpen,
     setIsInactiveModalOpen,
@@ -85,12 +88,15 @@ const MainpageLayout = ({ className, children }: ILayout) => {
   const handleOnLogout = () => {
     removeUser();
     removeSalinaToken();
+    clearAll();
     window.location.reload();
     window.location.href = AUTH_ROUTES.LOGIN;
     setIsInactiveModalOpen(false);
   };
 
   useIdleTimeout(milliseconds, () => {
+    clearAll();
+
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     setIsInactiveModalOpen(true);
   });

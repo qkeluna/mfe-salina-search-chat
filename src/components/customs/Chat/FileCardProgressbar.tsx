@@ -5,7 +5,6 @@ import { cn } from '@/lib/utils';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useChatStore } from '@/zustand/stores/chatStore';
-import { useCriticalOperationsStore } from '@/zustand/stores/criticalOperationsStore';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from 'react-query';
 
@@ -34,12 +33,10 @@ const FileCardProgressbar = ({
   const { theme } = useTheme();
 
   const { setIsUploadingFile } = useChatStore(['setIsUploadingFile']);
-  const { addOperation, removeOperation } = useCriticalOperationsStore();
 
   const [fileProgressBar, setFileProgressBar] = useState<null | number>(null);
   const [fileCurrentStatus, setFileCurrentStatus] = useState('');
   const [isProgressVisible, setIsProgressVisible] = useState(false);
-  const [operationId, setOperationId] = useState<string>('');
 
   const getProgressBarColor = (progress: number): string => {
     if (progress === 100) return 'bg-[#32D291]';
@@ -74,7 +71,6 @@ const FileCardProgressbar = ({
         setTimeout(() => {
           disregardWebsocket.current = false;
           setIsProgressVisible(false);
-          removeOperation(operationId);
         }, 1000);
       } else {
         setIsProgressVisible(true);
@@ -85,14 +81,6 @@ const FileCardProgressbar = ({
 
   useEffect(() => {
     socket.emit('join_room', fileId);
-    setOperationId(`file_upload_${fileId}_${Date.now()}`);
-
-    addOperation({
-      id: operationId,
-      type: 'file_upload',
-      description: `Uploading document: ${fileId}`,
-      startedAt: Date.now(),
-    });
 
     const statusEvent = `extraction_status_${fileId}`;
     socket.on(statusEvent, (data: any) => {
@@ -113,7 +101,6 @@ const FileCardProgressbar = ({
       if (parsedData.progress_bar === 100 && parsedData.status === 'Done') {
         setIsUploadingFile(false);
         setTimeout(() => {
-          removeOperation(operationId);
           setIsProgressVisible(false);
           // setFileProgressBar(100);
         }, 1000);
