@@ -1,6 +1,6 @@
 /* eslint-disable react/no-array-index-key */
 import '@/styles/WorknoteSharedStyles.css';
-import { Change, diffWords } from 'diff';
+import { Change, diffChars } from 'diff';
 import { useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
@@ -46,7 +46,7 @@ const WorknoteDiffViewer = ({
     // Convert both contents to HTML first, then diff
     const oldHtml = convertMarkdownToHtml(oldContent);
     const newHtml = convertMarkdownToHtml(newContent);
-    return diffWords(oldHtml, newHtml);
+    return diffChars(oldHtml, newHtml);
   }, [oldContent, newContent]);
 
   // Check if there are any meaningful changes (excluding whitespace-only changes)
@@ -63,20 +63,48 @@ const WorknoteDiffViewer = ({
 
     return diffResult
       .map((part: Change) => {
-        // Skip highlighting if the part is only whitespace or empty
-        const trimmedValue = part.value.trim();
-        if (!trimmedValue) {
-          return part.value; // Return unchanged whitespace
+        if (part.added) {
+          // Skip highlighting if the entire part is just whitespace or empty lines
+          if (/^\s*$/.test(part.value)) {
+            return part.value; // Return unchanged whitespace/empty lines
+          }
+
+          // Split by word boundaries to properly separate words from spaces
+          return part.value
+            .split(/(\b|\s+)/) // Split by word boundaries and whitespace
+            .map((segment) => {
+              // Check if this segment contains actual letters/numbers (is a word)
+              if (/[a-zA-Z0-9]/.test(segment)) {
+                // This is a word - highlight it
+                return `<span style="padding: 1px 3px; border-radius: 3px; display: inline; font-weight: 500; text-decoration: line-through;">${segment}</span>`;
+              }
+              // This is whitespace or punctuation - return unchanged
+              return segment;
+            })
+            .join('');
         }
 
-        if (part.added) {
-          // Added text: wrap in HTML span with green background
-          return `<span style=" text-decoration: line-through; opacity: 0.8; padding: 2px 4px; border-radius: 2px; display: inline;">${part.value}</span>`;
-        }
         if (part.removed) {
-          // Removed text: wrap in HTML span with red background + strikethrough
-          return `<span style="background-color: rgba(255, 204, 0, 0.6); padding: 2px 4px; border-radius: 2px; display: inline; color: #292928">${part.value}</span>`;
+          // Skip highlighting if the entire part is just whitespace or empty lines
+          if (/^\s*$/.test(part.value)) {
+            return part.value; // Return unchanged whitespace/empty lines
+          }
+
+          // Split by word boundaries to properly separate words from spaces
+          return part.value
+            .split(/(\b|\s+)/) // Split by word boundaries and whitespace
+            .map((segment) => {
+              // Check if this segment contains actual letters/numbers (is a word)
+              if (/[a-zA-Z0-9]/.test(segment)) {
+                // This is a word - highlight it
+                return `<span style="background-color: rgba(255, 204, 0, 0.6); padding: 2px 4px; border-radius: 2px; display: inline; color: #292928">${segment}</span>`;
+              }
+              // This is whitespace or punctuation - return unchanged
+              return segment;
+            })
+            .join('');
         }
+
         // Unchanged text - return as-is (already HTML)
         return part.value;
       })
