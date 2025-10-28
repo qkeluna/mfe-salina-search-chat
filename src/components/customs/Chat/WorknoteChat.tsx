@@ -49,7 +49,7 @@ const WorknoteChat: React.FC<WorknoteChatProps> = ({
 
     // Try to extract filename from document block
     const filenameMatch = content.match(
-      /```document\{[^}]*filename="([^"]+)"[^}]*\}/,
+      /~~~document\{[^}]*filename="([^"]+)"[^}]*\}/,
     );
     if (filenameMatch) {
       return filenameMatch[1].replace(/\.(md|txt)$/, ''); // Remove extension
@@ -57,14 +57,14 @@ const WorknoteChat: React.FC<WorknoteChatProps> = ({
 
     // Try to extract title attribute
     const titleMatch = content.match(
-      /```document\{[^}]*title="([^"]+)"[^}]*\}/,
+      /~~~document\{[^}]*title="([^"]+)"[^}]*\}/,
     );
     if (titleMatch) {
       return titleMatch[1];
     }
 
     // Try to extract first markdown header from document content
-    const docMatch = /```document\{[^}]*\}\s*([\s\S]*?)(?:```|$)/.exec(content);
+    const docMatch = /~~~document\{[^}]*\}\s*([\s\S]*?)(?:~~|$)/.exec(content);
     if (docMatch) {
       const headerMatch = /^#+\s+(.+)$/m.exec(docMatch[1]);
       if (headerMatch) {
@@ -81,24 +81,24 @@ const WorknoteChat: React.FC<WorknoteChatProps> = ({
 
   // ✅ Function to extract document content from streaming message
   const extractDocumentContent = (text: string): string => {
-    // Look for document blocks like: ```document{...}\n content \n```
+    // Look for document blocks like: ~~~document{...}\n content \n~~~
     // Handle both complete and incomplete blocks during streaming
 
     // First, try to find a complete document block
-    const completeBlockRegex = /```document\{[^}]*\}\s*([\s\S]*?)```/g;
+    const completeBlockRegex = /~~~document\{[^}]*\}\s*([\s\S]*?)~~~/g;
     const completeMatches = text.match(completeBlockRegex);
 
     if (completeMatches && completeMatches.length > 0) {
       // Extract the content inside the complete document block
       const lastMatch = completeMatches[completeMatches.length - 1];
       const contentMatch = lastMatch.match(
-        /```document\{[^}]*\}\s*([\s\S]*?)```/,
+        /~~~document\{[^}]*\}\s*([\s\S]*?)~~~/,
       );
       return contentMatch ? contentMatch[1].trim() : '';
     }
 
     // If no complete block, try to find partial/streaming block
-    const partialBlockRegex = /```document\{[^}]*\}\s*([\s\S]*?)$/;
+    const partialBlockRegex = /~~~document\{[^}]*\}\s*([\s\S]*?)$/;
     const partialMatch = text.match(partialBlockRegex);
 
     if (partialMatch) {
@@ -125,7 +125,7 @@ const WorknoteChat: React.FC<WorknoteChatProps> = ({
       if (
         documentContent &&
         !isStreamingDocument &&
-        contentSource.includes('```document{')
+        contentSource.includes('~~~document{')
       ) {
         setIsStreamingDocument(true);
         startStreaming(worknoteId);

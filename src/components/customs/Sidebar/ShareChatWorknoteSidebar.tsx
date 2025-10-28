@@ -19,8 +19,8 @@ const extractDocumentBlocks = (
     .replace(/\s*"marker":\s*"End of Sources"*/, '');
 
   // Updated regex to match the exact format from API response
-  // Looking for: ```document{filename="..."; title="..."; type="..."}
-  const completeRegex = /```document\{([^}]+)\}\s*([\s\S]*?)```/g;
+  // Looking for: ~~~document{filename="..."; title="..."; type="..."}
+  const completeRegex = /~~~document\{([^}]+)\}\s*([\s\S]*?)~~~/g;
   let match;
   let blockIndex = 0;
 

@@ -5,17 +5,17 @@
  * Parser for document content that contains pre-text, file blocks, and post-text
  *
  * Expected format:
- * ```
+ * ~~~
  * Sure! I'll create a planning strategy document...
  *
- * ```document{filename="file.md"; title="Document Title"; type="document"}
+ * ~~~document{filename="file.md"; title="Document Title"; type="document"}
  * # Markdown Content
  * ## Section 1
  * - List item
- * ```
+ * ~~~
  *
  * Some additional text after the file...
- * ```
+ * ~~~
  */
 
 export interface DocumentBlock {
@@ -87,7 +87,7 @@ function parseDocumentMetadata(
  */
 export function parseDocumentContent(content: string): ParsedDocumentContent {
   // Pattern to match document blocks with metadata
-  const documentBlockPattern = /```document\{([^}]+)\}\s*\n([\s\S]*?)```/g;
+  const documentBlockPattern = /~~~document\{([^}]+)\}\s*\n([\s\S]*?)~~~/g;
 
   const documentBlocks: DocumentBlock[] = [];
   let cleanMarkdown = '';
@@ -152,7 +152,7 @@ export function parseDocumentContent(content: string): ParsedDocumentContent {
  * Helper to determine if content contains document blocks
  */
 export function hasDocumentBlocks(content: string): boolean {
-  return /```document\{[^}]+\}/.test(content);
+  return /~~~document\{[^}]+\}/.test(content);
 }
 
 /**

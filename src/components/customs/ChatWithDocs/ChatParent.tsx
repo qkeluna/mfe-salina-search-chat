@@ -235,7 +235,7 @@ const ChatParent = () => {
 
   const hasDocumentBlocks = chatRoomData?.pages?.[0]?.data?.some(
     (message: any) =>
-      message.content?.includes('```document') || message.worknote_id,
+      message.content?.includes('~~~document') || message.worknote_id,
   );
 
   const shouldShowWorknoteSidebar = () => {

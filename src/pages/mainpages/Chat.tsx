@@ -557,7 +557,7 @@ const Chat = () => {
 
   // 🚀 NEW: Simple document block detection for worknote_id extraction
   const detectDocumentBlocks = (message: string) => {
-    const documentBlockRegex = /```document\s*([\s\S]*?)(?:```|$)/g;
+    const documentBlockRegex = /~~~document\s*([\s\S]*?)(?:~~|$)/g;
     const worknoteIdRegex = /worknote_id[=:]"?([^"\s}]+)"?/;
 
     let documentFound = false;
@@ -2221,7 +2221,7 @@ const Chat = () => {
       isBotTyping && botResponse
         ? botResponse
         : messages[messages.length - 1]?.message || '';
-    const hasDocumentBlocks = /```document\s*([\s\S]*?)(?:```|$)/g.test(
+    const hasDocumentBlocks = /~~~document\s*([\s\S]*?)(?:~~|$)/g.test(
       currentContent,
     );
 
@@ -2825,7 +2825,7 @@ const Chat = () => {
           {(() => {
             // Check if current content has document blocks (only check final message, not during typing)
             const currentContent = messages[messages.length - 1]?.message || '';
-            const hasDocumentBlocks = /```document\s*([\s\S]*?)(?:```|$)/g.test(
+            const hasDocumentBlocks = /~~~document\s*([\s\S]*?)(?:~~|$)/g.test(
               currentContent,
             );
 
