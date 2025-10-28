@@ -306,7 +306,7 @@ const ShareChat = () => {
     <div
       className={cn(
         'relative flex h-[91dvh] w-full rounded-lg bg-background-main',
-        !getCurrentUser()?.token && 'h-screen',
+        !getCurrentUser()?.token && 'h-[calc(100vh-56px)]',
       )}
     >
       <div className="ml-[15px]">

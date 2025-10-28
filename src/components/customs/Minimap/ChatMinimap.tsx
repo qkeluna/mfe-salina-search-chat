@@ -81,7 +81,9 @@ const ChatMinimap = ({
       messagePairObserver.current?.disconnect();
       setCurrentlyVisibleMessageIndex(index);
 
-      messageRefs.current[index]?.scrollIntoView({ behavior: 'smooth' });
+      messageRefs.current[index]?.scrollIntoView({
+        behavior: 'smooth',
+      });
       setHighlightedMessagePairIndex(index);
       setTimeout(() => {
         setHighlightedMessagePairIndex(null);
@@ -252,8 +254,10 @@ const ChatMinimap = ({
       const height =
         (minimapMessagePair[i].total_count / totalLength) * availableHeight;
 
+      const shareChatMargin = fromShareChat ? 10 : 0;
+
       positions.push({
-        top: topMargin + offset,
+        top: topMargin + offset + shareChatMargin,
         height: segmentHeight,
       });
       offset += height;
@@ -265,10 +269,14 @@ const ChatMinimap = ({
   const withoutScrollbar = () => {
     const segmentHeight = 15;
     const divPadding = isInChatWithDocs ? 75 : 40; // due to div padding + 5 to center
+    const shareChatMargin = fromShareChat ? 30 : 0;
     const positions = [];
     for (let i = 0; i < totalMessages; i += 1) {
       positions.push({
-        top: divPadding + (messageRefs.current[i]?.offsetTop || 50),
+        top:
+          divPadding +
+          shareChatMargin +
+          (messageRefs.current[i]?.offsetTop || 50),
         height: segmentHeight,
       });
     }
@@ -427,7 +435,7 @@ const ChatMinimap = ({
                   </div>
                 </div>
               )}
-              <p className="line-clamp-2 text-[12px] text-text-paragraph">
+              <p className="max-w-sm truncate pr-4 text-[12px] text-text-paragraph">
                 {minimapMessagePair[hoveredIndex].user?.content
                   ? minimapMessagePair[hoveredIndex].user?.content
                   : minimapMessagePair[hoveredIndex].user.files?.[0].file_name}

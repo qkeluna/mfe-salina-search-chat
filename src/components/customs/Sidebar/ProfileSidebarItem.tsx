@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ellipseText } from '@/lib/helpers/ellipseText';
 import { getUserAvatar } from '@/lib/helpers/getUserAvatar';
+import { cn } from '@/lib/utils';
 import { MAIN_ROUTES } from '@/routings/mainRoutes';
 import { AUTH_ROUTES } from '@/routings/publicRoutes';
 import { useAuthStore } from '@/zustand/stores/authStore';
@@ -108,7 +109,11 @@ export const ProfileSidebarItem = () => {
               e.stopPropagation();
               item.onClick?.();
             }}
-            className="cursor-pointer hover:bg-hover-home-dropdown"
+            className={cn(
+              'cursor-pointer hover:bg-hover-home-dropdown',
+              item.key === '5' &&
+                'hover-bg-transparent cursor-default focus:bg-transparent',
+            )}
             key={item.key}
           >
             {item.label}
