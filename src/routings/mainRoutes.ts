@@ -40,7 +40,7 @@ export const MAIN_ROUTES = {
 
   CONNECT: '/connect',
   ACCOUNT_SETTINGS: '/home/account/settings',
-  RELEASE_NOTES: '/release-notes',
+  RELEASE_NOTES: '/home/release-notes',
   CREDITS: '/account/credits',
   PRIVACY_POLICY: '/home/privacy-policy',
   TERMS_OF_SERVICE: '/home/terms-of-service',

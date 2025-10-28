@@ -54,14 +54,15 @@ export const ProfileSidebarItem = () => {
         window.location.href = MAIN_ROUTES.ACCOUNT_SETTINGS;
       },
     },
-    {
-      key: '6',
-      label: 'Credits',
-      className: 'hover:bg-hover-home-dropdown p-2 cursor-pointer',
-      onClick: () => {
-        window.location.href = MAIN_ROUTES.CREDITS;
-      },
-    },
+    // TODO: Uncomment this when the credits are implemented
+    // {
+    //   key: '6',
+    //   label: 'Credits',
+    //   className: 'hover:bg-hover-home-dropdown p-2 cursor-pointer',
+    //   onClick: () => {
+    //     window.location.href = MAIN_ROUTES.CREDITS;
+    //   },
+    // },
     {
       key: '3',
       label: 'Release Notes',

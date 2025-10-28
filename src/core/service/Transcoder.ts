@@ -92,9 +92,7 @@ class TranscoderVModel implements Transcoder {
    * 
    */
   constructor({ onError }: { onError?: () => void } = {}) {
-    this.crossOriginIsolationCheckerWorker = new Worker(
-      '/ffmpeg/app.worker.js',
-    );
+    this.crossOriginIsolationCheckerWorker = new Worker('/chats/app.worker.js');
     this.crossOriginIsolationCheckerWorker.onmessage = (event) => {
       console.warn({ crossOriginIsolated: event.data });
     };
