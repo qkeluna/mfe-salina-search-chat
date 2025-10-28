@@ -9,13 +9,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/use-toast';
-import { useFileServices } from '@/dataServices/bebot/getFiles';
 import {
   useAddWorknoteToFiles,
   useSelectedWorknote,
 } from '@/hooks/useWorknote';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 interface WorkNoteAddToNoteProps {
   onAdd?: () => void;
@@ -39,66 +38,6 @@ const WorkNoteAddToNote = ({
   const { mutateAsync: addWorknoteToFiles, isLoading } =
     useAddWorknoteToFiles();
   const { worknoteData } = useSelectedWorknote();
-
-  const { getFiles } = useFileServices();
-  const [isWorknoteInFiles, setIsWorknoteInFiles] = useState(false);
-  const [isVersionInFiles, setIsVersionInFiles] = useState(false);
-
-  const [isLoadingFiles, setIsLoadingFiles] = useState(false);
-
-  const fetchFiles = async () => {
-    try {
-      const filesData = await getFiles({
-        page: 1,
-        limit: 10,
-      });
-      return filesData;
-    } catch (error) {
-      console.error('Error fetching files:', error);
-      return [];
-    }
-  };
-
-  const getVersionNumber = (filename: string) => {
-    const match = filename.match(/_v(\d+)/);
-    return match ? match[1] : null;
-  };
-
-  const loadFiles = async () => {
-    try {
-      setIsLoadingFiles(true);
-      const filesData = await fetchFiles();
-      if (
-        !filesData ||
-        !('data' in filesData) ||
-        !Array.isArray(filesData.data)
-      )
-        return;
-
-      const worknoteInFiles = filesData.data.filter(
-        (file: { worknote_id?: string | null }) =>
-          file.worknote_id === worknoteId,
-      );
-      // length > 0 then it is in files
-      const newValue = worknoteInFiles.length > 0;
-      setIsWorknoteInFiles(newValue);
-
-      // check if current worknote version is existing in files
-      const hasMatchingVersion = worknoteInFiles.some((file) => {
-        const version = Number(getVersionNumber(file.file_name));
-        return version === currentVersionNumber;
-      });
-      setIsVersionInFiles(hasMatchingVersion);
-    } catch (error) {
-      console.error('Error fetching files:', error);
-    } finally {
-      setIsLoadingFiles(false);
-    }
-  };
-
-  useEffect(() => {
-    loadFiles();
-  }, [worknoteId, currentVersionNumber]);
 
   const handleButtonClick = () => {
     setIsModalOpen(true);
@@ -141,9 +80,6 @@ const WorkNoteAddToNote = ({
         description: 'Worknote has been added to files',
       });
 
-      // refresh to update UI
-      await loadFiles();
-
       // Call the original onAdd callback if provided
       onAdd?.();
       setIsModalOpen(false);
@@ -156,7 +92,6 @@ const WorkNoteAddToNote = ({
       });
     }
   };
-  const disableButtonFiles = isWorknoteInFiles && isVersionInFiles;
 
   return (
     <>
@@ -170,7 +105,7 @@ const WorkNoteAddToNote = ({
           size="sm"
           onClick={handleButtonClick}
           className="flex h-8 w-[36px] items-center justify-center bg-[rgb(var(--color-button-secondary))] p-0 hover:bg-[rgb(var(--color-button-secondary-hover))]"
-          disabled={disabled || disableButtonFiles || isLoadingFiles}
+          disabled={disabled}
         >
           <Icon.Plus className="h-4 w-4 text-white" />
         </Button>

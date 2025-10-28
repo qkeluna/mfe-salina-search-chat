@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/use-toast';
 import {
   WorknoteVersion as APIWorknoteVersion,
   EditHistoryEntry,
+  worknoteService,
 } from '@/dataServices/bebot/worknote';
 import {
   useRestoreWorknoteEditHistory,
@@ -27,6 +28,7 @@ import {
 } from '@/zustand/stores/worknoteEdit';
 import { ChevronDownIcon, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from 'react-query';
 import WorkNoteAddToNote from './WorknoteAddToNote';
 import WorknoteDownloadFile from './WorknoteDownloadFile';
 import WorknoteHistoryVersion from './WorknoteHistoryVersion';
@@ -130,6 +132,7 @@ const WorkNoteActions = ({
   const updateNewVersion = useUpdateNewVersion();
   const restoreEditHistory = useRestoreWorknoteEditHistory();
   const { setWorknoteEditing } = useWorknoteUI();
+  const queryClient = useQueryClient();
 
   // ✅ Fetch worknote data to get edit history from API
   const { data: worknoteResponse } = useWorknote(worknoteId, !!worknoteId);
@@ -595,11 +598,46 @@ const WorkNoteActions = ({
     try {
       setLoading(targetWorknoteId, true);
 
+      // ✅ Store current state before restore
+      const currentState = worknoteState;
+      const currentVersion =
+        currentState?.currentVersionNumber || versionNumber;
+
       const response = await restoreEditHistory.mutateAsync({
         worknote_id: targetWorknoteId,
         version_number: versionNumber,
         edit_id: editId,
       });
+
+      // ✅ FIX: After successful restore, update local state properly
+      if (response.data) {
+        // Fetch the updated worknote data to get restored content
+        const updatedWorknoteResponse = await queryClient.fetchQuery({
+          queryKey: ['worknote', targetWorknoteId],
+          queryFn: () => worknoteService.getWorknoteById(targetWorknoteId),
+        });
+
+        if (updatedWorknoteResponse?.data) {
+          const restoredContent = updatedWorknoteResponse.data.content;
+          const restoredEditHistory =
+            updatedWorknoteResponse.data.edit_history || [];
+
+          // ✅ Update local state with restored content in the SAME version
+          initializeWorknote(
+            targetWorknoteId,
+            restoredContent, // Restored content
+            currentVersion, // ✅ Keep the SAME version number (not API's current_version)
+            updatedWorknoteResponse.data.title,
+            restoredEditHistory,
+          );
+
+          // ✅ Mark that user selected this version to prevent auto-selection
+          setUserSelectedVersion(targetWorknoteId, true);
+
+          // Load the restored content in the same version
+          onLoadVersion(restoredContent, currentVersion);
+        }
+      }
 
       toast({
         variant: 'success',
