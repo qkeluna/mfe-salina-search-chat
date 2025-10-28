@@ -83,7 +83,6 @@ const ChatMinimap = ({
 
       messageRefs.current[index]?.scrollIntoView({
         behavior: 'smooth',
-        block: 'center',
       });
       setHighlightedMessagePairIndex(index);
       setTimeout(() => {
