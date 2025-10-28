@@ -24,6 +24,7 @@ interface WorknoteDummyFileCardProps {
   streamingTitle?: string;
   versionNumber?: number; // ✅ NEW: Version number from chat message
   messageContent?: string; // ✅ NEW: Store the content for this version
+  onCloseDocumentSidebar?: () => void; // Add prop to close document sidebar
 }
 
 const WorknoteDummyFileCard = ({
@@ -32,6 +33,7 @@ const WorknoteDummyFileCard = ({
   streamingTitle,
   versionNumber,
   messageContent,
+  onCloseDocumentSidebar,
 }: WorknoteDummyFileCardProps) => {
   const { setActiveIcon, activeIcon } = useMainStore([
     'setActiveIcon',
@@ -282,6 +284,11 @@ const WorknoteDummyFileCard = ({
           ),
           'worknote',
         ]);
+      }
+
+      // Close document sidebar when opening worknote sidebar
+      if (onCloseDocumentSidebar) {
+        onCloseDocumentSidebar();
       }
     }
   };

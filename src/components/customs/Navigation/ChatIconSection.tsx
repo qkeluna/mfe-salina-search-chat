@@ -25,7 +25,13 @@ interface IContainer {
   active?: boolean;
 }
 
-const ChatIconSection = () => {
+interface ChatIconSectionProps {
+  onCloseDocumentSidebar?: () => void; // Add prop to close document sidebar
+}
+
+const ChatIconSection = ({
+  onCloseDocumentSidebar,
+}: ChatIconSectionProps = {}) => {
   const {
     // disableAgentSidebar,
     hasFiles,
@@ -312,6 +318,11 @@ const ChatIconSection = () => {
                   // ✅ When switching to a different icon (not notes), close notes
                   if (item.type !== 'notes' && activeIcon.includes('notes')) {
                     setShowNotes(false);
+                  }
+
+                  // ✅ When switching to a different icon, close document sidebar
+                  if (onCloseDocumentSidebar) {
+                    onCloseDocumentSidebar();
                   }
 
                   // Handle notes separately since it uses transcribeStore
