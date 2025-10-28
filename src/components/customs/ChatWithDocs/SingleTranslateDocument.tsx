@@ -124,6 +124,7 @@ const SingleTranslateDocument = ({
 
   // Example usage: Store the highlighted text in a variable
   document.addEventListener('mouseup', () => {
+    setIsEditing(false);
     setSelectedText(getHighlightedText()!);
   });
 
