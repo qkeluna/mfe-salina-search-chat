@@ -49,7 +49,7 @@ const StreamingMarkdownViewer: React.FC<StreamingMarkdownViewerProps> = ({
 
     // Extract document blocks
     const documentBlocks = [];
-    const completeRegex = /```document\s*([\s\S]*?)```/g;
+    const completeRegex = /~~~document\s*([\s\S]*?)~~~/g;
     let match;
 
     // eslint-disable-next-line no-cond-assign
@@ -83,7 +83,7 @@ const StreamingMarkdownViewer: React.FC<StreamingMarkdownViewerProps> = ({
 
     // Partial blocks (for streaming)
     if (isBotTyping && documentBlocks.length === 0) {
-      const partialRegex = /```document\s*([\s\S]*)$/;
+      const partialRegex = /~~~document\s*([\s\S]*)$/;
       const partialMatch = processedMessage.match(partialRegex);
       if (partialMatch) {
         const documentContent = partialMatch[1] || '';

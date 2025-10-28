@@ -448,7 +448,7 @@ const BotChat = ({
 
     // Extract document blocks
     const documentBlocks = [];
-    const completeRegex = /```document\s*([\s\S]*?)```/g;
+    const completeRegex = /~~~document\s*([\s\S]*?)~~~/g;
     let match;
     // eslint-disable-next-line no-cond-assign
     while ((match = completeRegex.exec(processedMessage)) !== null) {
@@ -466,7 +466,7 @@ const BotChat = ({
 
     // Partial blocks (for streaming)
     if (isBotTyping && documentBlocks.length === 0) {
-      const partialRegex = /```document\s*([\s\S]*)$/;
+      const partialRegex = /~~~document\s*([\s\S]*)$/;
       const partialMatch = processedMessage.match(partialRegex);
       if (partialMatch) {
         const documentContent = partialMatch[1] || '';
@@ -694,7 +694,7 @@ const BotChat = ({
 
                     // Find all document block positions
                     const documentBlockRegex =
-                      /```document\s*([\s\S]*?)(?:```|$)/g;
+                      /~~~document\s*([\s\S]*?)(?:~~|$)/g;
                     let match;
 
                     let execResult = documentBlockRegex.exec(processedMessage);
@@ -710,7 +710,8 @@ const BotChat = ({
                           // Clean up literal \n characters in text before document blocks
                           const cleanedTextBefore = textBefore
                             .replace(/\\n/g, '\n') // Convert literal \n to actual newlines
-                            .replace(/\n{3,}/g, '\n\n'); // Clean up excessive newlines
+                            .replace(/\n{3,}/g, '\n\n') // Clean up excessive newlines
+                            .replace(/~/g, ''); // Clean up any remaining tildes that aren't part of document blocks
 
                           parts.push({
                             type: 'text',
@@ -805,7 +806,8 @@ const BotChat = ({
                         // Clean up literal \n characters for the remaining text
                         const cleanedText = textAfter
                           .replace(/\\n/g, '\n') // Convert literal \n to actual newlines
-                          .replace(/\n{3,}/g, '\n\n'); // Clean up excessive newlines
+                          .replace(/\n{3,}/g, '\n\n') // Clean up excessive newlines
+                          .replace(/~/g, ''); // Clean up any remaining tildes that aren't part of document blocks
 
                         parts.push({
                           type: 'text',
@@ -820,7 +822,8 @@ const BotChat = ({
                       // Clean up literal \n characters for the entire message
                       const cleanedMessage = processedMessage
                         .replace(/\\n/g, '\n') // Convert literal \n to actual newlines
-                        .replace(/\n{3,}/g, '\n\n'); // Clean up excessive newlines
+                        .replace(/\n{3,}/g, '\n\n') // Clean up excessive newlines
+                        .replace(/~/g, ''); // Clean up any remaining tildes that aren't part of document blocks
 
                       parts.push({
                         type: 'text',

@@ -275,7 +275,7 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
 
     // 🚀 Document block processing functions
     const processDocumentBlocks = useCallback((content: string): string => {
-      const documentBlockRegex = /```document\s*([\s\S]*?)(?:```|$)/g;
+      const documentBlockRegex = /~~~document\s*([\s\S]*?)(?:~~|$)/g;
       let processedContent = content;
 
       let match;
@@ -297,7 +297,8 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
 
       processedContent = processedContent
         .replace(/\\n/g, '\n') // Convert literal \n to actual newlines everywhere
-        .replace(/\n{3,}/g, '\n\n');
+        .replace(/\n{3,}/g, '\n\n')
+        .replace(/~/g, ''); // Clean up any remaining tildes that aren't part of document blocks
 
       return processedContent;
     }, []);

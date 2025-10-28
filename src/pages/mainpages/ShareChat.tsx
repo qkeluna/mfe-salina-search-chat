@@ -423,7 +423,7 @@ const ShareChat = () => {
                                 ) : (
                                   <BotChat
                                     id={message._id}
-                                    message={message.content.replace(/~/g, '')}
+                                    message={message.content}
                                     key={message._id}
                                     // suggestedReplies={message.suggested_replies}
                                     imageUrl={message.image_url || ''}

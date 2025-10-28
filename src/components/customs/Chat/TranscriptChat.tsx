@@ -1252,7 +1252,7 @@ const TranscriptChat = () => {
                             <BotChat
                               userChat={messages[index - 1]?.message}
                               id={message.id}
-                              message={message.message.replace(/~/g, '')}
+                              message={message.message}
                               key={message.id}
                               // suggestedReplies={message.suggestion}
                               handleQuery={handleQuery}
