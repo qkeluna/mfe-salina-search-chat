@@ -445,7 +445,7 @@ const TranslateDocument = () => {
       // }
     };
 
-    const handleFileTranslationComplete = (data: any) => {
+    const handleFileTranslationComplete = async (data: any) => {
       const fileTranslationData = JSON.parse(data) as {
         status: string;
         file_id: string;
@@ -454,9 +454,16 @@ const TranslateDocument = () => {
       };
 
       if (fileTranslationData.status === 'completed') {
+        setTranslatedProgress(100);
+
+        paragraphs.current.clear();
+        currentPageIndexRef.current = 1;
+        setMarkdown([]);
+        setIsSaving(false);
+        await getNextParagraph();
+
         setIsTranslatingTranscript(false);
         setHideTranslatedData(false);
-        setTranslatedProgress(100);
       }
     };
 
@@ -476,13 +483,6 @@ const TranslateDocument = () => {
 
       if (translateProgressData.progress.percentage === 100) {
         setIsPolling(false);
-        setIsTranslatingTranscript(false);
-        setHideTranslatedData(false);
-
-        // delay for progress display
-        setTimeout(() => {
-          setTranslatedProgress(100);
-        }, 1000);
       } else {
         setTranslatedProgress(
           getTotalPercentage([translateProgressData.progress.percentage || 0]),
@@ -525,19 +525,19 @@ const TranslateDocument = () => {
   }, [translationLanguage, fileIdFromParams]);
 
   // Handle display of markdown after polling completes
-  useEffect(() => {
-    if (
-      !isPolling &&
-      translationLanguage &&
-      !isTranslatingTranscript &&
-      markdown.length === 0
-    ) {
-      // paragraphs.current.clear();
-      // currentPageIndexRef.current = 1;
-      // getNextParagraph();
-      // console.log('Translation complete');
-    }
-  }, [isPolling, translationLanguage, isTranslatingTranscript]);
+  // useEffect(() => {
+  //   if (
+  //     !isPolling &&
+  //     translationLanguage &&
+  //     !isTranslatingTranscript &&
+  //     markdown.length === 0
+  //   ) {
+  //     // paragraphs.current.clear();
+  //     // currentPageIndexRef.current = 1;
+  //     // getNextParagraph();
+  //     // console.log('Translation complete');
+  //   }
+  // }, [isPolling, translationLanguage, isTranslatingTranscript]);
 
   useEffect(() => {
     if (bottomInView && hasNextPage && !isTranslatingTranscript) {
