@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-underscore-dangle */
 import Icon from '@/assets/icons/Icon';
+import ShuffleLoadAnimation from '@/components/customs/AnimatedLoader/ShuffleLoadAnimation';
 import AddToChatroomContent from '@/components/customs/ChatDashboard/AddToChatroomContent';
 import ItemCard from '@/components/customs/ChatDashboard/ItemCard';
 import SortData from '@/components/customs/DropdownSort/SortData';
@@ -325,40 +326,16 @@ const ViewCollection = () => {
       <div className="mt-[7px] flex gap-2">
         <Searchbar className="max-[600px]:w-full" />
         <SortData
-          selectTriggerClassName="font-normal min-w-0 bg-background-main text-text-paragraph border-stroke-main"
+          selectTriggerClassName="font-medium min-w-0 bg-card-button text-text-paragraph border-none hover:bg-hover-collection-card"
           setSort={setSort}
           sortItems={SortChatroom}
         />
       </div>
 
       {isChatroomsLoading || (isRefetching && !isFetchingNextPage) ? (
-        <ResponsiveMasonry
-          className="w-full"
-          columnsCountBreakPoints={{
-            350: 1,
-            750: 3,
-            1080: 4,
-            1980: 5,
-          }}
-        >
-          <Masonry gutter="1rem" className="mt-2">
-            {Array.from({
-              length: Math.min(chatRoomItems.length || 15, 15),
-            }).map((_, idx) => {
-              return (
-                <div
-                  key={`chat-folder-skeleton-key-${Math.random() + idx} `}
-                  className="w-full"
-                  style={{
-                    height: `${Math.floor(Math.random() * 6) + 5}rem`,
-                  }}
-                >
-                  <MyChatsSkeleton delay={idx * 100} />
-                </div>
-              );
-            })}
-          </Masonry>
-        </ResponsiveMasonry>
+        <div className="flex h-[calc(100vh-200px)] w-full items-center justify-center">
+          <ShuffleLoadAnimation loadingText="chats" />
+        </div>
       ) : (
         <>
           {' '}

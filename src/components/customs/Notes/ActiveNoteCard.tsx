@@ -365,7 +365,7 @@ const ActiveNoteCard = ({ noteid, close }: any) => {
                           id="chat-with-notes-button-modal"
                           variant="secondary"
                           className={cn(
-                            `mt-[5px] rounded-lg bg-button-new-chat py-1.5 text-sm font-medium text-white hover:text-white focus:outline-none focus:ring-0 focus-visible:ring-transparent`,
+                            `my-[10px] rounded-lg bg-button-new-chat py-1.5 text-sm font-medium text-white hover:text-white focus:outline-none focus:ring-0 focus-visible:ring-transparent`,
                             theme === 'dark'
                               ? 'hover:bg-primary-500/80'
                               : 'hover:bg-[#01010B]/75',

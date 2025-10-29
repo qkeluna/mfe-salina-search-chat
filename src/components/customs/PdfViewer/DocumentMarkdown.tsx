@@ -809,7 +809,7 @@ const DocumentMarkdown = () => {
         defaultValue={activePdfTab}
         onValueChange={(value) => setActivePdfTab(value as 'pdf' | 'document')}
       >
-        <div className="relative z-[120] flex items-center justify-between border-b border-stroke-card bg-background-main px-4">
+        <div className="relative z-[45] flex items-center justify-between border-b border-stroke-card bg-background-main px-4">
           <div className="w-[90%] truncate text-sm font-medium">
             {activePdfID?.file?.file_name || ''}
           </div>
