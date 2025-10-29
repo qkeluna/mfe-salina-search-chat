@@ -58,13 +58,8 @@ const PublicLayout = ({ className, children }: ILayout) => {
                 variant="ghost"
                 className="flex items-center justify-center p-0 hover:bg-transparent"
                 onClick={() => (window.location.href = AUTH_ROUTES.LOGIN)}
-              >
-                {/* <img src={Logo} alt="unified-salina-logo" className="w-36" /> */}
-                <Icon.SalinaLogoUnified
-                  width="144"
-                  className="text-text-main"
-                />
-              </Button>
+                icon={<Icon.SalinaLogoBeta className="text-text-main" />}
+              />
               <div className="relative flex items-center justify-end gap-5">
                 <Button
                   id="register-button-main"

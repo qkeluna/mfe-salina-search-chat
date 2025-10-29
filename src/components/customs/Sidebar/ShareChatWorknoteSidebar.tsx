@@ -203,11 +203,9 @@ const ShareChatWorknoteSidebar: React.FC<ShareChatWorknoteSidebarProps> = ({
             {/* Header */}
             <div className="flex items-center justify-between rounded-t-lg border-none bg-background-main p-4 shadow-sm">
               <div className="flex items-center gap-2">
-                <h3 className="text-foreground text-xl font-semibold">
-                  <h2 className="worknote-shared text-xl font-semibold">
-                    {selectedDocument?.title || 'Document'}
-                  </h2>
-                </h3>
+                <h2 className="text-lg font-semibold text-text-paragraph">
+                  {selectedDocument?.title || 'Document'}
+                </h2>
               </div>
               <Button
                 variant="ghost"

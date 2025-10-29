@@ -2897,13 +2897,13 @@ const Chat = () => {
           )}
 
           {/* Document Sidebar for viewing extracted documents from chat history */}
-          {showDocumentSidebar && (
+          {showDocumentSidebar && !activeIcon.includes('worknote') && (
             <>
               <ResizableHandle id="resizable-handle-document" withHandle />
               <ResizablePanel
-                defaultSize={60}
+                defaultSize={50}
                 minSize={30}
-                maxSize={60}
+                maxSize={50}
                 order={4}
               >
                 <ShareChatWorknoteSidebar

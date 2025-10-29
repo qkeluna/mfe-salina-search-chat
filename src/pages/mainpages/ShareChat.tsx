@@ -280,7 +280,7 @@ const ShareChat = () => {
       <div
         className={cn(
           '-mt-20 flex h-full w-screen items-center justify-center rounded-lg bg-background-main',
-          !getCurrentUser()?.token && 'mt-0 h-full',
+          !getCurrentUser()?.token && 'mt-0 h-screen',
         )}
       >
         <AnimatedLoader
@@ -331,9 +331,10 @@ const ShareChat = () => {
       >
         {/* Main chat area */}
         <ResizablePanel
-          defaultSize={showWorknoteSidebar ? 60 : 100}
-          minSize={50}
-          maxSize={showWorknoteSidebar ? 70 : 100}
+          id="chat-panel"
+          defaultSize={50}
+          minSize={40}
+          maxSize={70}
         >
           <div
             className={cn(
@@ -597,10 +598,11 @@ const ShareChat = () => {
           <>
             <ResizableHandle id="resizable-handle-worknote" withHandle />
             <ResizablePanel
-              defaultSize={60}
+              id="worknote-panel"
+              defaultSize={50}
               minSize={30}
-              maxSize={50}
-              order={3}
+              maxSize={60}
+              order={2}
             >
               <ShareChatWorknoteSidebar
                 chatHistory={chatHistory}
