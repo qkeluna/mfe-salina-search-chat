@@ -139,7 +139,7 @@ const SingleFile = ({
         setDisableClickFile(false);
         setShowActivitySidebar(false);
         setShowPdfViewer(true);
-        setActiveIcon(['pdf', 'files']);
+        setActiveIcon(['pdf']);
 
         if (
           pathname.includes(MAIN_ROUTES.DOCUMENT.TRANSLATE) ||

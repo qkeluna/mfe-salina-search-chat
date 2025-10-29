@@ -17,7 +17,7 @@ import { copyText } from '@/lib/helpers/copyText';
 import { getTotalPercentage } from '@/lib/helpers/stringHelpers';
 import { chatLang } from '@/lib/lang/chatLang';
 import { languageOptionsDocs } from '@/lib/static/languages/Languages';
-import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+// import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
 import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useMainStore } from '@/zustand/stores/mainStore';
@@ -50,8 +50,8 @@ const TranslateDocument = () => {
     setTranslatedMarkdownData,
     setTranslatedProgress,
     setHideTranslatedData,
-    fileTranslatedData,
-    setFileTranslatedData,
+    // fileTranslatedData,
+    // setFileTranslatedData,
     isPolling,
     setIsPolling,
     // currentPollingController,
@@ -66,8 +66,8 @@ const TranslateDocument = () => {
     'setTranslatedMarkdownData',
     'setTranslatedProgress',
     'setHideTranslatedData',
-    'fileTranslatedData',
-    'setFileTranslatedData',
+    // 'fileTranslatedData',
+    // 'setFileTranslatedData',
     'isPolling',
     'setIsPolling',
     // 'currentPollingController',
@@ -79,7 +79,7 @@ const TranslateDocument = () => {
   const {
     updateTranslatedDocs,
     getPaginatedTranslateDocs,
-    getTranslateProgress,
+    // getTranslateProgress,
     getEditTranslateProgress,
   } = useTranslateQuery();
 
@@ -323,46 +323,46 @@ const TranslateDocument = () => {
   // };
 
   // TODO: comment / remove this if polling is needed
-  const handleGetTranslationProgress = async (language: SelectedLanguage) => {
-    try {
-      const response = await getTranslateProgress({
-        process_id: fileIdFromParams!,
-        language: language.value,
-      });
+  // const handleGetTranslationProgress = async (language: SelectedLanguage) => {
+  //   try {
+  //     const response = await getTranslateProgress({
+  //       process_id: fileIdFromParams!,
+  //       language: language.value,
+  //     });
 
-      const currentProgress = translatedProgress;
+  //     const currentProgress = translatedProgress;
 
-      if (
-        currentProgress &&
-        currentProgress >= response.data.progress_percent_whole
-      )
-        return;
+  //     if (
+  //       currentProgress &&
+  //       currentProgress >= response.data.progress_percent_whole
+  //     )
+  //       return;
 
-      setTranslatedProgress(
-        getTotalPercentage([response.data.progress_percent_whole || 0]),
-      );
+  //     setTranslatedProgress(
+  //       getTotalPercentage([response.data.progress_percent_whole || 0]),
+  //     );
 
-      if (
-        response.data.progress_percent_whole === 100 ||
-        response.data.progress_percent_whole === 100.0
-      ) {
-        setIsPolling(false);
-        setIsTranslatingTranscript(false);
+  //     if (
+  //       response.data.progress_percent_whole === 100 ||
+  //       response.data.progress_percent_whole === 100.0
+  //     ) {
+  //       setIsPolling(false);
+  //       setIsTranslatingTranscript(false);
 
-        setFileTranslatedData([
-          ...fileTranslatedData,
-          {
-            language_code: language.value.toLocaleLowerCase(),
-            language: language.label,
-          },
-        ]);
-      }
+  //       setFileTranslatedData([
+  //         ...fileTranslatedData,
+  //         {
+  //           language_code: language.value.toLocaleLowerCase(),
+  //           language: language.label,
+  //         },
+  //       ]);
+  //     }
 
-      return response;
-    } catch (error) {
-      console.error('Error getting translation progress:', error);
-    }
-  };
+  //     return response;
+  //   } catch (error) {
+  //     console.error('Error getting translation progress:', error);
+  //   }
+  // };
 
   // Handle processing of websocket translate data
   const processWebSocketTranslateData = useCallback(
@@ -434,21 +434,70 @@ const TranslateDocument = () => {
       }
 
       // TODO: uncomment this if polling is needed / remove completely if not needed
-      if (translationLanguage) {
-        const language = languageOptionsDocs.find(
-          (lang) => lang.value.toLocaleLowerCase() === translationLanguage,
-        );
+      // if (translationLanguage) {
+      //   const language = languageOptionsDocs.find(
+      //     (lang) => lang.value.toLocaleLowerCase() === translationLanguage,
+      //   );
 
-        if (language) {
-          await handleGetTranslationProgress(language);
-        }
+      //   if (language) {
+      //     await handleGetTranslationProgress(language);
+      //   }
+      // }
+    };
+
+    const handleFileTranslationComplete = (data: any) => {
+      const fileTranslationData = JSON.parse(data) as {
+        status: string;
+        file_id: string;
+        language_code: string;
+        total_paragraphs: number;
+      };
+
+      if (fileTranslationData.status === 'completed') {
+        setIsTranslatingTranscript(false);
+        setHideTranslatedData(false);
+        setTranslatedProgress(100);
+      }
+    };
+
+    const handleTranslateProgress = (data: any) => {
+      const translateProgressData = JSON.parse(data) as {
+        status: string;
+        progress: {
+          total: number;
+          completed: number;
+          percentage: number;
+          percentDone: string;
+          percentDoneAsNumber: number;
+        };
+        file_id: string;
+        language_code: string;
+      };
+
+      if (translateProgressData.progress.percentage === 100) {
+        setIsPolling(false);
+        setIsTranslatingTranscript(false);
+        setHideTranslatedData(false);
+
+        // delay for progress display
+        setTimeout(() => {
+          setTranslatedProgress(100);
+        }, 1000);
+      } else {
+        setTranslatedProgress(
+          getTotalPercentage([translateProgressData.progress.percentage || 0]),
+        );
       }
     };
 
     socket.on('translate', handleTranslateData);
+    socket.on('file_translation_complete', handleFileTranslationComplete);
+    socket.on('translate_progress', handleTranslateProgress);
 
     return () => {
       socket.off('translate', handleTranslateData);
+      socket.off('file_translation_complete', handleFileTranslationComplete);
+      socket.off('translate_progress', handleTranslateProgress);
     };
   }, [socket, processWebSocketTranslateData, translationLanguage]);
 

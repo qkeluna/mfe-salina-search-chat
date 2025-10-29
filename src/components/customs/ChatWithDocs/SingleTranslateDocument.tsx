@@ -109,10 +109,6 @@ const SingleTranslateDocument = ({
     setIsEditing(true);
   };
 
-  const handleEditorBlur = () => {
-    setIsEditing(false);
-  };
-
   function getHighlightedText(): string | null {
     const selection = window.getSelection();
     if (selection) {
@@ -123,10 +119,31 @@ const SingleTranslateDocument = ({
   }
 
   // Example usage: Store the highlighted text in a variable
-  document.addEventListener('mouseup', () => {
-    setIsEditing(false);
-    setSelectedText(getHighlightedText()!);
-  });
+  // document.addEventListener('mouseup', () => {
+  // setIsEditing(false);
+  // setSelectedText(getHighlightedText()!);
+  // });
+
+  useEffect(() => {
+    const handleMouseUp = () => {
+      const highlightedText = getHighlightedText();
+      if (highlightedText) {
+        setSelectedText(highlightedText);
+        if (
+          editorRef.current &&
+          !editorRef.current.contains(document.activeElement)
+        ) {
+          setIsEditing(false);
+        }
+      }
+    };
+
+    document.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, []);
 
   useEffect(() => {
     const splits = translatedParagraph
@@ -207,7 +224,7 @@ const SingleTranslateDocument = ({
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [parentRef, isEditing]);
+  }, [parentRef, isEditing, toggleOnBlur]);
 
   return (
     <div className="w-full" ref={editorRef}>
@@ -237,7 +254,7 @@ const SingleTranslateDocument = ({
             formattingToolbar={false}
             sideMenu={false}
             onFocus={handleEditorFocus}
-            onBlur={handleEditorBlur}
+            onBlur={toggleOnBlur}
           />
           {isRefetching && isLoading ? (
             <div className="flex w-full items-center justify-start">
