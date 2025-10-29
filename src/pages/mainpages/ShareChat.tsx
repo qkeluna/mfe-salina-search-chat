@@ -593,26 +593,29 @@ const ShareChat = () => {
           </div>
         </ResizablePanel>
 
+        <ResizableHandle
+          id="resizable-handle-worknote"
+          withHandle
+          style={{ display: showWorknoteSidebar ? 'flex' : 'none' }}
+        />
+
         {/* Worknote Sidebar */}
         {showWorknoteSidebar && (
-          <>
-            <ResizableHandle id="resizable-handle-worknote" withHandle />
-            <ResizablePanel
-              id="worknote-panel"
-              defaultSize={50}
-              minSize={30}
-              maxSize={60}
-              order={2}
-            >
-              <ShareChatWorknoteSidebar
-                chatHistory={chatHistory}
-                isOpen={showWorknoteSidebar}
-                onClose={() => setShowWorknoteSidebar(false)}
-                selectedDocumentId={selectedDocumentId}
-                onDocumentSelect={setSelectedDocumentId}
-              />
-            </ResizablePanel>
-          </>
+          <ResizablePanel
+            id="worknote-panel"
+            defaultSize={50}
+            minSize={30}
+            maxSize={60}
+            order={2}
+          >
+            <ShareChatWorknoteSidebar
+              chatHistory={chatHistory}
+              isOpen={showWorknoteSidebar}
+              onClose={() => setShowWorknoteSidebar(false)}
+              selectedDocumentId={selectedDocumentId}
+              onDocumentSelect={setSelectedDocumentId}
+            />
+          </ResizablePanel>
         )}
       </ResizablePanelGroup>
     </div>
