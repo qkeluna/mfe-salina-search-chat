@@ -40,6 +40,7 @@ const SingleTranslateDocument = ({
 }: Props) => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [hasContentChanged, setHasContentChanged] = useState(false);
   const [, setEditInfo] = useState(translatedParagraph);
   const [, setSelectedText] = useState('');
   const [originalSplits, setOriginalSplits] = useState<string[]>([]);
@@ -63,13 +64,22 @@ const SingleTranslateDocument = ({
     },
   });
 
+  // Track content changes
+  const handleEditorChange = () => {
+    setHasContentChanged(true);
+  };
+
   const handleSubmit = async (translatedMd: string) => {
     setIsEditing(false);
+    setHasContentChanged(false);
 
     const [row, col] = getIndices(translatedParagraphId);
     const translatedMdSegment = translatedParagraphArray.current.get(row)![col];
 
-    if (translatedMdSegment.trim() === translatedMd.trim()) {
+    if (
+      translatedMdSegment.trim() === translatedMd.trim() ||
+      !hasContentChanged
+    ) {
       return;
     }
 
@@ -96,10 +106,12 @@ const SingleTranslateDocument = ({
   };
 
   const onBlur = async () => {
-    if (isEditing) {
+    if (isEditing && hasContentChanged) {
       const translatedMd = await editor.blocksToMarkdownLossy(editor.document);
       setEditInfo(translatedMd);
       handleSubmit(translatedMd);
+    } else {
+      setIsEditing(false);
     }
   };
 
@@ -107,6 +119,7 @@ const SingleTranslateDocument = ({
 
   const handleEditorFocus = () => {
     setIsEditing(true);
+    setHasContentChanged(false);
   };
 
   function getHighlightedText(): string | null {
@@ -129,12 +142,6 @@ const SingleTranslateDocument = ({
       const highlightedText = getHighlightedText();
       if (highlightedText) {
         setSelectedText(highlightedText);
-        if (
-          editorRef.current &&
-          !editorRef.current.contains(document.activeElement)
-        ) {
-          setIsEditing(false);
-        }
       }
     };
 
@@ -214,8 +221,11 @@ const SingleTranslateDocument = ({
         parentRef.current &&
         !parentRef.current.contains(event.target as Node)
       ) {
-        toggleOnBlur();
-        setIsEditing(false);
+        if (hasContentChanged) {
+          toggleOnBlur();
+        } else {
+          setIsEditing(false);
+        }
       }
     };
 
@@ -224,7 +234,7 @@ const SingleTranslateDocument = ({
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [parentRef, isEditing, toggleOnBlur]);
+  }, [parentRef, isEditing, hasContentChanged, toggleOnBlur]);
 
   return (
     <div className="w-full" ref={editorRef}>
@@ -255,6 +265,7 @@ const SingleTranslateDocument = ({
             sideMenu={false}
             onFocus={handleEditorFocus}
             onBlur={toggleOnBlur}
+            onChange={handleEditorChange}
           />
           {isRefetching && isLoading ? (
             <div className="flex w-full items-center justify-start">
