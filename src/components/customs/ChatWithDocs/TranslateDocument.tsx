@@ -609,17 +609,19 @@ const TranslateDocument = () => {
                 id="copy-button-results"
                 className="rounded-full p-0 px-2 text-text-paragraph hover:bg-stroke-main hover:text-text-paragraph"
                 variant="ghost"
+                disabled={isTranslatingTranscript}
                 icon={<Icon.CopyWithAi className="h-5 w-5" />}
                 onClick={() => copyText(fullTranslatedMarkdownText || '')}
               />
             </TooltipWrapper>
             <DropdownMenu>
-              <DropdownMenuTrigger>
+              <DropdownMenuTrigger disabled={isTranslatingTranscript}>
                 <TooltipWrapper content="Download" side="bottom">
                   <Button
                     id="download-button-results"
                     className="rounded-full p-0 px-2 text-text-paragraph hover:bg-stroke-main hover:text-text-paragraph"
                     variant="ghost"
+                    disabled={isTranslatingTranscript}
                     icon={<Icon.Download className="h-5 w-5" />}
                   />
                 </TooltipWrapper>
