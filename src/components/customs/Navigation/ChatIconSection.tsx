@@ -187,7 +187,9 @@ const ChatIconSection = ({
         <Icon.PictureInPicture
           className={cn(
             'h-5 w-5 text-icon-main',
-            activeIcon.includes('pip') && 'text-primary-500',
+            activeIcon.includes('pip') &&
+              videoLink !== '' &&
+              'text-primary-500',
           )}
         />
       ),

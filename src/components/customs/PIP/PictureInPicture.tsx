@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import useMyFilesStore from '@/zustand/stores/myFilesStore';
+import { transcribeStore } from '@/zustand/stores/transcribeStore';
 import { useVideoStore } from '@/zustand/stores/videoStore';
 import { motion, useDragControls } from 'framer-motion';
 import { FiX } from 'react-icons/fi';
@@ -17,6 +18,7 @@ type Props = {
 
 const PictureInPicture = ({ parentRef }: Props) => {
   const { transcodedData } = useVideoStore(['transcodedData']);
+  const { videoLink } = transcribeStore(['videoLink']);
   const { modalConfig, isInactiveModalOpen, share, toggleActiveIcon } =
     useMainStore([
       'modalConfig',
@@ -54,6 +56,7 @@ const PictureInPicture = ({ parentRef }: Props) => {
           share.shareModalOpen ||
           addMyFilesModalOpen) &&
           'z-[1]',
+        videoLink === '' && 'hidden',
       )}
     >
       <Flex
