@@ -198,8 +198,9 @@ const WorkNoteSidebar = ({
 
     // Check if we have document blocks in the current message or botResponse
     const currentContent = (isBotTyping ? botResponse : message) || '';
-    const hasDocumentBlocksInContent =
-      /```document\s*([\s\S]*?)(?:```|$)/g.test(currentContent);
+    const hasDocumentBlocksInContent = /~~~document\s*([\s\S]*?)(?:~~|$)/g.test(
+      currentContent,
+    );
 
     // Skip if no document blocks in the current chat message
     if (!hasDocumentBlocksInContent) {

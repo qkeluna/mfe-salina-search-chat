@@ -2,7 +2,7 @@ import { Button } from '@/components/ui';
 import { FOOTNOTES_REGEX } from '@/lib/constants';
 import '@/styles/WorknoteSharedStyles.css';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FiFileText, FiX } from 'react-icons/fi';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -19,8 +19,8 @@ const extractDocumentBlocks = (
     .replace(/\s*"marker":\s*"End of Sources"*/, '');
 
   // Updated regex to match the exact format from API response
-  // Looking for: ```document{filename="..."; title="..."; type="..."}
-  const completeRegex = /```document\{([^}]+)\}\s*([\s\S]*?)```/g;
+  // Looking for: ~~~document{filename="..."; title="..."; type="..."}
+  const completeRegex = /~~~document\{([^}]+)\}\s*([\s\S]*?)~~~/g;
   let match;
   let blockIndex = 0;
 
@@ -92,6 +92,8 @@ const ShareChatWorknoteSidebar: React.FC<ShareChatWorknoteSidebarProps> = ({
   const [internalSelectedDocumentId, setInternalSelectedDocumentId] = useState<
     string | null
   >(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [padding, setPadding] = useState(200);
 
   // Use prop value if provided, otherwise use internal state
   const selectedDocumentId =
@@ -132,6 +134,53 @@ const ShareChatWorknoteSidebar: React.FC<ShareChatWorknoteSidebarProps> = ({
     setSelectedDocumentId,
   ]);
 
+  // Responsive padding with zoom detection (handles Ctrl+/Ctrl-)
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const MIN_PADDING = 16;
+    const MAX_PADDING = 200;
+    const MIN_WIDTH = 320;
+    const MAX_WIDTH = 1600;
+
+    const updatePadding = () => {
+      if (!containerRef.current) return;
+      const width = containerRef.current.clientWidth;
+      let calculatedPadding =
+        ((width - MIN_WIDTH) / (MAX_WIDTH - MIN_WIDTH)) *
+          (MAX_PADDING - MIN_PADDING) +
+        MIN_PADDING;
+      calculatedPadding = Math.max(
+        MIN_PADDING,
+        Math.min(MAX_PADDING, calculatedPadding),
+      );
+      setPadding(calculatedPadding);
+    };
+
+    // Initial update
+    updatePadding();
+
+    // ResizeObserver for container size changes
+    const observer = new ResizeObserver(updatePadding);
+    observer.observe(containerRef.current);
+
+    // Listen to window resize for zoom detection (Ctrl+/Ctrl-)
+    window.addEventListener('resize', updatePadding);
+
+    // Listen to visualViewport resize for better zoom detection
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', updatePadding);
+    }
+
+    // eslint-disable-next-line consistent-return
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updatePadding);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', updatePadding);
+      }
+    };
+  }, []);
+
   const selectedDocument = documentBlocks.find(
     (doc) => doc.id === selectedDocumentId,
   );
@@ -140,74 +189,23 @@ const ShareChatWorknoteSidebar: React.FC<ShareChatWorknoteSidebarProps> = ({
     return null;
   }
 
-  // Animation variants
-  const sidebarVariants = {
-    hidden: {
-      x: '100%',
-      opacity: 0,
-    },
-    visible: {
-      x: 0,
-      opacity: 1,
-      transition: {
-        type: 'spring',
-        stiffness: 300,
-        damping: 30,
-        duration: 0.4,
-      },
-    },
-    exit: {
-      x: '100%',
-      opacity: 0,
-      transition: {
-        type: 'spring',
-        stiffness: 300,
-        damping: 30,
-        duration: 0.3,
-      },
-    },
-  };
-
-  const contentVariants = {
-    hidden: {
-      opacity: 0,
-      y: 20,
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: 0.2,
-        duration: 0.3,
-        ease: 'easeOut',
-      },
-    },
-  };
-
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="popLayout">
       {isOpen && (
-        <motion.div
-          className="bg-background relative h-screen w-full rounded-lg border-l shadow-sm dark:border-gray-800"
-          variants={sidebarVariants}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
+        <motion.aside
+          className="bg-background relative h-full w-full rounded-lg shadow-sm dark:border-gray-800"
+          initial={{ x: '100%' }}
+          animate={{ x: '0%' }}
+          exit={{ x: '100%' }}
+          transition={{ duration: 0.5, type: 'spring', ease: 'easeOut' }}
         >
-          <motion.div
-            className="flex h-full flex-col"
-            variants={contentVariants}
-            initial="hidden"
-            animate="visible"
-          >
+          <div className="flex h-full flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-none p-4 shadow-sm">
+            <div className="flex items-center justify-between rounded-t-lg border-none bg-background-main p-4 shadow-sm">
               <div className="flex items-center gap-2">
-                <h3 className="text-foreground text-lg font-semibold">
-                  <h4 className="worknote-shared text-lg font-semibold">
-                    {selectedDocument?.title || 'Document'}
-                  </h4>
-                </h3>
+                <h2 className="text-lg font-semibold text-text-paragraph">
+                  {selectedDocument?.title || 'Document'}
+                </h2>
               </div>
               <Button
                 variant="ghost"
@@ -220,10 +218,20 @@ const ShareChatWorknoteSidebar: React.FC<ShareChatWorknoteSidebarProps> = ({
             </div>
 
             {/* Document Content */}
-            <div className="flex-1 overflow-hidden">
+            <div className="flex-1 overflow-hidden rounded-b-lg">
               {selectedDocument ? (
-                <div className="h-full overflow-auto px-14 pt-10">
-                  <div className="worknote-shared text-foreground p-6">
+                <div
+                  ref={containerRef}
+                  className="scrollbar h-full overflow-auto"
+                  style={{
+                    backgroundColor: 'rgb(var(--color-background-translated))',
+                    paddingLeft: `${padding}px`,
+                    paddingRight: `${padding}px`,
+                    paddingTop: '40px',
+                    paddingBottom: '40px',
+                  }}
+                >
+                  <div className="worknote-shared text-foreground rounded-lg">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                       {selectedDocument.content}
                     </ReactMarkdown>
@@ -238,8 +246,8 @@ const ShareChatWorknoteSidebar: React.FC<ShareChatWorknoteSidebarProps> = ({
                 </div>
               )}
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </motion.aside>
       )}
     </AnimatePresence>
   );

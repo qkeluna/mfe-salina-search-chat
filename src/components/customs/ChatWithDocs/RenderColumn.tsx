@@ -115,7 +115,7 @@ const RenderColumn: React.FC<{
               className={cn(
                 'flex w-[120px] cursor-pointer flex-row rounded-lg px-2 py-1 text-sm hover:bg-card-hover focus:bg-card-hover',
                 renderTranslatedLanguage({ language }) &&
-                  'bg-[#F0FFF2] text-black focus:bg-[#F0FFF2] focus:text-black',
+                  'bg-[#F0FFF2] text-black hover:text-text-paragraph focus:bg-[#F0FFF2] focus:text-black',
                 selectedTranslatedOption({ language }) &&
                   'bg-[#BEFFC6] text-black focus:bg-[#BEFFC6] focus:text-black',
                 translationLanguage &&

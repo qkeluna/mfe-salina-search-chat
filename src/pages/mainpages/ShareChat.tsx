@@ -279,7 +279,7 @@ const ShareChat = () => {
     return (
       <div
         className={cn(
-          '-mt-20 flex h-[91dvh] w-screen items-center justify-center rounded-lg bg-background-main',
+          '-mt-20 flex h-full w-screen items-center justify-center rounded-lg bg-background-main',
           !getCurrentUser()?.token && 'mt-0 h-screen',
         )}
       >
@@ -294,7 +294,7 @@ const ShareChat = () => {
 
   if (isWaitingContinueChat) {
     return (
-      <div className="-mt-20 flex h-[91dvh] w-screen items-center justify-center rounded-lg bg-background-main" />
+      <div className="-mt-20 flex h-full w-full items-center justify-center rounded-lg bg-background-main" />
     );
   }
 
@@ -305,8 +305,8 @@ const ShareChat = () => {
   return (
     <div
       className={cn(
-        'relative flex h-[91dvh] w-full rounded-lg bg-background-main',
-        !getCurrentUser()?.token && 'h-screen',
+        'relative h-full w-full rounded-lg bg-nav-main p-2',
+        !getCurrentUser()?.token && 'h-[calc(100vh-56px)]',
       )}
     >
       <div className="ml-[15px]">
@@ -324,18 +324,22 @@ const ShareChat = () => {
         />
       </div>
 
-      <ResizablePanelGroup direction="horizontal">
+      <ResizablePanelGroup
+        key="sharechat-panel-group"
+        direction="horizontal"
+        className="w-full gap-1 rounded-lg bg-transparent"
+      >
         {/* Main chat area */}
         <ResizablePanel
-          defaultSize={showWorknoteSidebar ? 60 : 60}
-          minSize={60}
-          maxSize={80}
+          id="chat-panel"
+          defaultSize={50}
+          minSize={40}
+          maxSize={70}
         >
           <div
             className={cn(
-              'scrollbar flex h-full w-full justify-center overflow-x-hidden rounded-md px-4 py-3',
-              !getCurrentUser()?.token &&
-                'h-[calc(100vh-135px)] px-8 md:px-0 2xl:ml-16',
+              'scrollbar flex h-full w-full justify-center overflow-x-hidden rounded-md bg-background-main px-4 py-3',
+              !getCurrentUser()?.token && 'h-full w-full px-8 md:px-0',
               showPdfViewer && '2xl:px-[100px]',
             )}
             ref={chatRef}
@@ -423,7 +427,7 @@ const ShareChat = () => {
                                 ) : (
                                   <BotChat
                                     id={message._id}
-                                    message={message.content.replace(/~/g, '')}
+                                    message={message.content}
                                     key={message._id}
                                     // suggestedReplies={message.suggested_replies}
                                     imageUrl={message.image_url || ''}
@@ -479,6 +483,7 @@ const ShareChat = () => {
                     </>
                   );
                 })()}
+              <div className="py-7" />
             </div>
 
             {openSourceModal && (
@@ -588,20 +593,29 @@ const ShareChat = () => {
           </div>
         </ResizablePanel>
 
+        <ResizableHandle
+          id="resizable-handle-worknote"
+          withHandle
+          style={{ display: showWorknoteSidebar ? 'flex' : 'none' }}
+        />
+
         {/* Worknote Sidebar */}
         {showWorknoteSidebar && (
-          <>
-            <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={40} minSize={30} maxSize={60}>
-              <ShareChatWorknoteSidebar
-                chatHistory={chatHistory}
-                isOpen={showWorknoteSidebar}
-                onClose={() => setShowWorknoteSidebar(false)}
-                selectedDocumentId={selectedDocumentId}
-                onDocumentSelect={setSelectedDocumentId}
-              />
-            </ResizablePanel>
-          </>
+          <ResizablePanel
+            id="worknote-panel"
+            defaultSize={50}
+            minSize={30}
+            maxSize={60}
+            order={2}
+          >
+            <ShareChatWorknoteSidebar
+              chatHistory={chatHistory}
+              isOpen={showWorknoteSidebar}
+              onClose={() => setShowWorknoteSidebar(false)}
+              selectedDocumentId={selectedDocumentId}
+              onDocumentSelect={setSelectedDocumentId}
+            />
+          </ResizablePanel>
         )}
       </ResizablePanelGroup>
     </div>

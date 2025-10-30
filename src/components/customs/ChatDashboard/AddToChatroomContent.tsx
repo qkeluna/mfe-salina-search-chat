@@ -118,7 +118,7 @@ const AddToChatroomContent = ({
               id="search-input-chatroom"
               type="search"
               placeholder="Search"
-              className="w-full bg-background-main pl-8"
+              className="w-full bg-message-bar-main pl-8 text-text-paragraph focus:shadow-inputFieldFocused"
               onChange={(e) => setSearchTitle(e.target.value)}
             />
             <div className="absolute left-2 top-[50%] -translate-y-1/2">
@@ -129,7 +129,7 @@ const AddToChatroomContent = ({
             <SelectTrigger
               id="sort-dropdown-component"
               icon={<Icon.SortIcon className="mr-1 h-4 w-4" />}
-              className="m-0 w-min justify-start gap-1 px-3 py-2 text-sm font-normal duration-300 hover:bg-hover-main focus:outline-0 focus:ring-0"
+              className="m-0 w-min justify-start gap-1 border-none bg-card-button px-3 py-2 text-sm font-normal text-text-paragraph duration-300 hover:bg-hover-main"
               hasChevron={false}
             >
               <SelectValue className="font-normal" placeholder="Sort" />

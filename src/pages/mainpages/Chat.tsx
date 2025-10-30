@@ -23,6 +23,7 @@ import ActivityTrackerItem from '@/components/customs/Sidebar/ActivitySidebar/Ac
 import SourcesSidebar from '@/components/customs/Sidebar/ActivitySidebar/SourcesSidebar';
 import FileSidebar from '@/components/customs/Sidebar/FilesSidebar/FilesSidebar';
 import NotesSidebar from '@/components/customs/Sidebar/NotesSidebar/NotesSidebar';
+import ShareChatWorknoteSidebar from '@/components/customs/Sidebar/ShareChatWorknoteSidebar';
 import ViewWorknoteListSidebar from '@/components/customs/Sidebar/Worknote/ViewWorknoteListSidebar';
 import WorkNoteSidebar from '@/components/customs/Sidebar/Worknote/WorkNoteSidebar';
 import { Button } from '@/components/ui';
@@ -191,6 +192,14 @@ const Chat = () => {
     'activeIcon',
     'setActiveIcon',
   ]);
+
+  // Document sidebar state for viewing extracted documents from chat history
+  // This allows users to view document blocks that were extracted from chat messages
+  // Works for both same user and different user scenarios (continuing shared chats)
+  const [showDocumentSidebar, setShowDocumentSidebar] = useState(false);
+  const [selectedDocumentId, setSelectedDocumentId] = useState<string | null>(
+    null,
+  );
 
   const {
     setChat,
@@ -557,7 +566,7 @@ const Chat = () => {
 
   // 🚀 NEW: Simple document block detection for worknote_id extraction
   const detectDocumentBlocks = (message: string) => {
-    const documentBlockRegex = /```document\s*([\s\S]*?)(?:```|$)/g;
+    const documentBlockRegex = /~~~document\s*([\s\S]*?)(?:~~|$)/g;
     const worknoteIdRegex = /worknote_id[=:]"?([^"\s}]+)"?/;
 
     let documentFound = false;
@@ -1291,8 +1300,25 @@ const Chat = () => {
             query={query || ''}
             fileParams={!!fileParams}
             isRequestPending={isRequestPending}
+            chatHistory={getChatHistoryData}
             isChatHistoryLoading={isChatHistoryLoading}
             isFetchingChatHistory={isFetchingChatHistory}
+            onDocumentClick={(documentId) => {
+              setSelectedDocumentId(documentId);
+              setShowDocumentSidebar(true);
+
+              // Close other sidebars when opening document sidebar
+              // Remove all active icons except 'chat' to close other sidebars
+              const filteredIcons = activeIcon.filter(
+                (icon) => icon === 'chat',
+              );
+              setActiveIcon(filteredIcons);
+
+              // Close worknote sidebar by setting hasUserClosedWorknoteSidebar to true
+              setHasUserClosedWorknoteSidebar(true);
+            }}
+            selectedDocumentId={selectedDocumentId}
+            onCloseDocumentSidebar={() => setShowDocumentSidebar(false)}
           />
         </div>
       )),
@@ -2221,7 +2247,7 @@ const Chat = () => {
       isBotTyping && botResponse
         ? botResponse
         : messages[messages.length - 1]?.message || '';
-    const hasDocumentBlocks = /```document\s*([\s\S]*?)(?:```|$)/g.test(
+    const hasDocumentBlocks = /~~~document\s*([\s\S]*?)(?:~~|$)/g.test(
       currentContent,
     );
 
@@ -2825,7 +2851,7 @@ const Chat = () => {
           {(() => {
             // Check if current content has document blocks (only check final message, not during typing)
             const currentContent = messages[messages.length - 1]?.message || '';
-            const hasDocumentBlocks = /```document\s*([\s\S]*?)(?:```|$)/g.test(
+            const hasDocumentBlocks = /~~~document\s*([\s\S]*?)(?:~~|$)/g.test(
               currentContent,
             );
 
@@ -2865,6 +2891,27 @@ const Chat = () => {
                   isBotTyping={isBotTyping}
                   chatId={currentRoomId} // Pass chat_id instead of relying on worknote_id
                   onClose={() => setHasUserClosedWorknoteSidebar(true)} // Handle user closing sidebar
+                />
+              </ResizablePanel>
+            </>
+          )}
+
+          {/* Document Sidebar for viewing extracted documents from chat history */}
+          {showDocumentSidebar && !activeIcon.includes('worknote') && (
+            <>
+              <ResizableHandle id="resizable-handle-document" withHandle />
+              <ResizablePanel
+                defaultSize={50}
+                minSize={30}
+                maxSize={50}
+                order={4}
+              >
+                <ShareChatWorknoteSidebar
+                  chatHistory={getChatHistoryData}
+                  isOpen={showDocumentSidebar}
+                  onClose={() => setShowDocumentSidebar(false)}
+                  selectedDocumentId={selectedDocumentId}
+                  onDocumentSelect={setSelectedDocumentId}
                 />
               </ResizablePanel>
             </>
@@ -2955,7 +3002,9 @@ const Chat = () => {
         {!activeIcon.some((icon) => SIDEBAR_ICONS.includes(icon)) &&
           !isInDocumentView && (
             <div className="ml-1 h-full flex-shrink-0 rounded-lg bg-background-main p-2 pt-3">
-              <ChatIconSection />
+              <ChatIconSection
+                onCloseDocumentSidebar={() => setShowDocumentSidebar(false)}
+              />
             </div>
           )}
       </div>

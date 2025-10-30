@@ -68,6 +68,7 @@ export const bebotUploadService = () => {
       queryKey,
       queryFn: () => getURL(payload),
       enabled: enabled && isValidPayload,
+      // staleTime: 30 * 60 * 1000, // 30 minutes
     });
 
     return {

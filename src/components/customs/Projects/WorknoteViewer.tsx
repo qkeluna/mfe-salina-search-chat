@@ -23,7 +23,7 @@ const WorknoteViewer = ({ worknoteId }: WorknoteViewerProps) => {
 
   // Process document blocks (same as WorknoteEditor)
   const processDocumentBlocks = useCallback((content: string): string => {
-    const documentBlockRegex = /```document\s*([\s\S]*?)(?:```|$)/g;
+    const documentBlockRegex = /~~~document\s*([\s\S]*?)(?:~~|$)/g;
     let processedContent = content;
 
     let match;

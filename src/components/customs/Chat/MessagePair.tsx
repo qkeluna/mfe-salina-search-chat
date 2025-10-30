@@ -48,8 +48,12 @@ interface MessagePairProps {
   query?: string;
   fileParams?: boolean;
   isRequestPending?: boolean;
+  chatHistory?: any[]; // Add chat history for document block extraction
   isChatHistoryLoading?: boolean;
   isFetchingChatHistory?: boolean;
+  onDocumentClick?: (documentId: string) => void; // Add document click handler
+  selectedDocumentId?: string | null; // Add selected document ID
+  onCloseDocumentSidebar?: () => void; // Add prop to close document sidebar
 }
 
 const MessagePair = ({
@@ -73,8 +77,12 @@ const MessagePair = ({
   query,
   fileParams,
   isRequestPending,
+  chatHistory,
   isChatHistoryLoading,
   isFetchingChatHistory,
+  onDocumentClick,
+  selectedDocumentId,
+  onCloseDocumentSidebar,
 }: MessagePairProps) => {
   const { activeIcon } = useMainStore(['activeIcon']);
   const { uploadToApp } = useUploadStore();
@@ -224,7 +232,7 @@ const MessagePair = ({
                     userChat={userMessages[userMessages.length - 1].message}
                     id={assistantMessage.id}
                     worknoteId={assistantMessage.worknote_id}
-                    message={(assistantMessage.message || '').replace(/~/g, '')}
+                    message={assistantMessage.message || ''}
                     handleQuery={handleQuery}
                     setMessages={setMessages}
                     handleDeleteChat={handleDeleteChat}
@@ -258,6 +266,10 @@ const MessagePair = ({
                     isRequestPending={isRequestPending}
                     isChatHistoryLoading={isChatHistoryLoading}
                     isFetchingChatHistory={isFetchingChatHistory}
+                    chatHistory={chatHistory}
+                    onDocumentClick={onDocumentClick}
+                    selectedDocumentId={selectedDocumentId}
+                    onCloseDocumentSidebar={onCloseDocumentSidebar}
                   />
 
                   {/* Agent Selected and Context Cleared */}

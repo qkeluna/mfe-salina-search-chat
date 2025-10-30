@@ -123,6 +123,8 @@ interface Props {
   worknoteId?: string;
   onDocumentClick?: (documentId: string) => void;
   selectedDocumentId?: string | null;
+  chatHistory?: any[]; // Add chat history for document block extraction
+  onCloseDocumentSidebar?: () => void; // Add prop to close document sidebar
 }
 
 const BotChat = ({
@@ -159,6 +161,8 @@ const BotChat = ({
   isFetchingChatHistory,
   onDocumentClick,
   selectedDocumentId,
+  chatHistory,
+  onCloseDocumentSidebar,
 }: Props) => {
   const { toast } = useToast();
 
@@ -448,7 +452,7 @@ const BotChat = ({
 
     // Extract document blocks
     const documentBlocks = [];
-    const completeRegex = /```document\s*([\s\S]*?)```/g;
+    const completeRegex = /~~~document\s*([\s\S]*?)~~~/g;
     let match;
     // eslint-disable-next-line no-cond-assign
     while ((match = completeRegex.exec(processedMessage)) !== null) {
@@ -466,7 +470,7 @@ const BotChat = ({
 
     // Partial blocks (for streaming)
     if (isBotTyping && documentBlocks.length === 0) {
-      const partialRegex = /```document\s*([\s\S]*)$/;
+      const partialRegex = /~~~document\s*([\s\S]*)$/;
       const partialMatch = processedMessage.match(partialRegex);
       if (partialMatch) {
         const documentContent = partialMatch[1] || '';
@@ -694,7 +698,7 @@ const BotChat = ({
 
                     // Find all document block positions
                     const documentBlockRegex =
-                      /```document\s*([\s\S]*?)(?:```|$)/g;
+                      /~~~document\s*([\s\S]*?)(?:~~|$)/g;
                     let match;
 
                     let execResult = documentBlockRegex.exec(processedMessage);
@@ -710,7 +714,8 @@ const BotChat = ({
                           // Clean up literal \n characters in text before document blocks
                           const cleanedTextBefore = textBefore
                             .replace(/\\n/g, '\n') // Convert literal \n to actual newlines
-                            .replace(/\n{3,}/g, '\n\n'); // Clean up excessive newlines
+                            .replace(/\n{3,}/g, '\n\n') // Clean up excessive newlines
+                            .replace(/~/g, ''); // Clean up any remaining tildes that aren't part of document blocks
 
                           parts.push({
                             type: 'text',
@@ -805,7 +810,8 @@ const BotChat = ({
                         // Clean up literal \n characters for the remaining text
                         const cleanedText = textAfter
                           .replace(/\\n/g, '\n') // Convert literal \n to actual newlines
-                          .replace(/\n{3,}/g, '\n\n'); // Clean up excessive newlines
+                          .replace(/\n{3,}/g, '\n\n') // Clean up excessive newlines
+                          .replace(/~/g, ''); // Clean up any remaining tildes that aren't part of document blocks
 
                         parts.push({
                           type: 'text',
@@ -820,7 +826,8 @@ const BotChat = ({
                       // Clean up literal \n characters for the entire message
                       const cleanedMessage = processedMessage
                         .replace(/\\n/g, '\n') // Convert literal \n to actual newlines
-                        .replace(/\n{3,}/g, '\n\n'); // Clean up excessive newlines
+                        .replace(/\n{3,}/g, '\n\n') // Clean up excessive newlines
+                        .replace(/~/g, ''); // Clean up any remaining tildes that aren't part of document blocks
 
                       parts.push({
                         type: 'text',
@@ -831,7 +838,7 @@ const BotChat = ({
 
                     return (
                       <div className="space-y-4">
-                        {parts.map((part) => {
+                        {parts.map((part, partIndex) => {
                           if (part.type === 'text') {
                             return (
                               <ReactMarkdown
@@ -1333,15 +1340,54 @@ const BotChat = ({
                                 <ShareChatDocumentFileCard
                                   key={part.key}
                                   document={document}
-                                  isSelected={
-                                    selectedDocumentId === document.id
+                                  selectedDocumentId={selectedDocumentId}
+                                  onClick={(documentId) =>
+                                    onDocumentClick?.(documentId)
                                   }
-                                  onClick={() => onDocumentClick?.(document.id)}
                                 />
                               );
                             }
 
-                            // Use regular WorknoteFileCard for non-shared chats
+                            // Check if this is a regular worknote (with worknote_id) vs shared chat content
+                            // For regular worknotes with worknote_id: use WorknoteFileCard (opens WorknoteSidebar)
+                            // For shared chat content (no worknote_id): use ShareChatDocumentFileCard (opens ShareChatWorknoteSidebar)
+                            if (worknoteId) {
+                              // This is a regular worknote with worknote_id
+                              // Use WorknoteFileCard which will open the WorknoteSidebar
+                              return (
+                                <WorknoteFileCard
+                                  key={part.key}
+                                  worknoteId={worknoteId}
+                                  isLoading={isBotTyping && !part.title}
+                                  streamingTitle={part.title}
+                                  versionNumber={part.versionNumber} // ✅ Pass version from metadata
+                                  messageContent={part.cleanContent} // ✅ Pass clean content
+                                  onCloseDocumentSidebar={
+                                    onCloseDocumentSidebar
+                                  }
+                                />
+                              );
+                            }
+
+                            // This is shared chat content (extracted from message content, no worknote_id)
+                            // Use ShareChatDocumentFileCard which will open the ShareChatWorknoteSidebar
+                            if (chatHistory) {
+                              return (
+                                <ShareChatDocumentFileCard
+                                  key={part.key}
+                                  chatHistory={chatHistory}
+                                  worknoteId={worknoteId}
+                                  documentIndex={partIndex}
+                                  targetMessageId={id}
+                                  selectedDocumentId={selectedDocumentId}
+                                  onClick={(documentId) =>
+                                    onDocumentClick?.(documentId)
+                                  }
+                                />
+                              );
+                            }
+
+                            // Fallback for cases without chatHistory and no worknoteId
                             return (
                               <WorknoteFileCard
                                 key={part.key}

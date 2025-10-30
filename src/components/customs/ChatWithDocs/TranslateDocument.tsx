@@ -11,21 +11,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/components/ui/hover-card';
 import { useDownloadDocsService } from '@/dataServices/bebot/downloadDocs';
 import { useTranslateQuery } from '@/dataServices/salina/getTranslateQuery';
 import { copyText } from '@/lib/helpers/copyText';
 import { getTotalPercentage } from '@/lib/helpers/stringHelpers';
 import { chatLang } from '@/lib/lang/chatLang';
 import { languageOptionsDocs } from '@/lib/static/languages/Languages';
-import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
+// import { SelectedLanguage } from '@/lib/typings/ISelectedLanguage';
 import { cn } from '@/lib/utils';
+import { useWebSocket } from '@/providers/WebsocketProvider';
 import { useMainStore } from '@/zustand/stores/mainStore';
 import {
+  TranslatedMarkdownText,
   UpdatedTranslatedMarkdownText,
   useTranslatedStore,
 } from '@/zustand/stores/translateStore';
@@ -34,12 +31,15 @@ import { useInView } from 'react-intersection-observer';
 import { useMutation } from 'react-query';
 import { useSearchParams } from 'react-router-dom';
 import LearnComponentSkeleton from '../Skeletons/LearnComponentSkeleton';
+import { TooltipWrapper } from '../Wrappers';
 import LanguageDropdown from './LanguageDropdown';
 import LanguageDropdownButton from './LanguageDropdownButton';
 import SingleTranslateDocument from './SingleTranslateDocument';
 import TranslateLanguageButton from './TranslateLanguageButton';
 
 const TranslateDocument = () => {
+  const { socket } = useWebSocket();
+
   const {
     translationTargetLanguage,
     hideTranslatedData,
@@ -50,12 +50,12 @@ const TranslateDocument = () => {
     setTranslatedMarkdownData,
     setTranslatedProgress,
     setHideTranslatedData,
-    fileTranslatedData,
-    setFileTranslatedData,
+    // fileTranslatedData,
+    // setFileTranslatedData,
     isPolling,
     setIsPolling,
-    currentPollingController,
-    setCurrentPollingController,
+    // currentPollingController,
+    // setCurrentPollingController,
   } = useTranslatedStore([
     'translationTargetLanguage',
     'hideTranslatedData',
@@ -66,12 +66,12 @@ const TranslateDocument = () => {
     'setTranslatedMarkdownData',
     'setTranslatedProgress',
     'setHideTranslatedData',
-    'fileTranslatedData',
-    'setFileTranslatedData',
+    // 'fileTranslatedData',
+    // 'setFileTranslatedData',
     'isPolling',
     'setIsPolling',
-    'currentPollingController',
-    'setCurrentPollingController',
+    // 'currentPollingController',
+    // 'setCurrentPollingController',
   ]);
 
   const { activePdfID } = useMainStore(['activePdfID']);
@@ -79,7 +79,7 @@ const TranslateDocument = () => {
   const {
     updateTranslatedDocs,
     getPaginatedTranslateDocs,
-    getTranslateProgress,
+    // getTranslateProgress,
     getEditTranslateProgress,
   } = useTranslateQuery();
 
@@ -100,7 +100,7 @@ const TranslateDocument = () => {
   const paragraphs = useRef<Map<number, string[]>>(new Map());
   const currentPageIndexRef = useRef<number>(1);
   const hasSplitsRef = useRef<boolean>(true);
-  const abortControllerRef = useRef(new AbortController());
+  // const abortControllerRef = useRef(new AbortController());
 
   const { ref: bottomRef, inView: bottomInView } = useInView({
     threshold: 0,
@@ -187,7 +187,7 @@ const TranslateDocument = () => {
   const getNextParagraph = useCallback(async () => {
     if (
       isSaving ||
-      // !hasNextPage ||
+      !hasNextPage ||
       !fileIdFromParams ||
       paragraphs.current.has(currentPageIndexRef.current)
     )
@@ -210,7 +210,7 @@ const TranslateDocument = () => {
           original_document_id: translationData.document_id,
         });
 
-        if (currentPageIndexRef.current <= response.metadata.total_pages) {
+        if (currentPageIndexRef.current < response.metadata.total_pages) {
           hasSplitsRef.current = true;
 
           const fullMarkdown = translationData.content.map((item) =>
@@ -232,6 +232,26 @@ const TranslateDocument = () => {
           paragraphs.current.set(currentPageIndexRef.current, fullMarkdown);
           currentPageIndexRef.current += 1;
         } else {
+          if (currentPageIndexRef.current === response.metadata.total_pages) {
+            const fullMarkdown = translationData.content.map((item) =>
+              item.splits
+                .map((split) => {
+                  const { sentence } = split;
+
+                  if (/^#{1,6}\s/.test(sentence)) {
+                    return `\n${sentence} \n`;
+                  }
+                  return sentence;
+                })
+                .join(' ')
+                .replace(/\n(#{1,6}\s[^\n]+)\n/g, '\n$1 \n')
+                .replace(/(?<=\S)\s(#{2,6}\s)/g, '\n$1'),
+            );
+
+            setMarkdown((prev) => [...prev, ...fullMarkdown]);
+            paragraphs.current.set(currentPageIndexRef.current, fullMarkdown);
+            currentPageIndexRef.current += 1;
+          }
           setHasNextPage(false);
         }
       }
@@ -240,110 +260,267 @@ const TranslateDocument = () => {
     }
   }, [isSaving, hasNextPage, fileIdFromParams, translationLanguage]);
 
+  // TODO: uncomment this if polling is needed / remove completely if not needed
   // Handle polling to get the translation progress for a document
   // Ensure polling continues even when switching tabs
-  const handleGetTranslationProgress = async (language: SelectedLanguage) => {
-    if (isPolling) return;
+  // const handleGetTranslationProgress = async (language: SelectedLanguage) => {
+  //   if (isPolling) return;
 
-    const controller = new AbortController();
-    setCurrentPollingController(controller);
-    setIsPolling(true);
+  //   const controller = new AbortController();
+  //   setCurrentPollingController(controller);
+  //   setIsPolling(true);
 
-    try {
-      const pollTranslateProgress = async (retryInterval: number = 1000) => {
-        try {
-          if (abortControllerRef.current.signal.aborted) {
-            setIsTranslatingTranscript(false);
-            return;
-          }
+  //   try {
+  //     const pollTranslateProgress = async (retryInterval: number = 1000) => {
+  //       try {
+  //         if (abortControllerRef.current.signal.aborted) {
+  //           setIsTranslatingTranscript(false);
+  //           return;
+  //         }
 
-          const response = await getTranslateProgress({
-            process_id: fileIdFromParams!,
-            language: language.value,
-          });
+  //         const response = await getTranslateProgress({
+  //           process_id: fileIdFromParams!,
+  //           language: language.value,
+  //         });
 
-          const currentProgress = translatedProgress;
+  //         const currentProgress = translatedProgress;
 
-          if (
-            currentProgress &&
-            currentProgress >= response.data.progress_percent_whole
-          )
-            return;
+  //         if (
+  //           currentProgress &&
+  //           currentProgress >= response.data.progress_percent_whole
+  //         )
+  //           return;
 
-          setTranslatedProgress(
-            getTotalPercentage([response.data.progress_percent_whole || 0]),
-          );
+  //         setTranslatedProgress(
+  //           getTotalPercentage([response.data.progress_percent_whole || 0]),
+  //         );
 
-          if (
-            response.data.progress_percent_whole === 100 ||
-            response.data.progress_percent_whole === 100.0
-          ) {
-            setIsPolling(false);
-            setIsTranslatingTranscript(false);
+  //         if (
+  //           response.data.progress_percent_whole === 100 ||
+  //           response.data.progress_percent_whole === 100.0
+  //         ) {
+  //           setIsPolling(false);
+  //           setIsTranslatingTranscript(false);
 
-            setFileTranslatedData([
-              ...fileTranslatedData,
-              {
-                language_code: language.value.toLocaleLowerCase(),
-                language: language.label,
-              },
-            ]);
+  //           setFileTranslatedData([
+  //             ...fileTranslatedData,
+  //             {
+  //               language_code: language.value.toLocaleLowerCase(),
+  //               language: language.label,
+  //             },
+  //           ]);
 
-            return response;
-          }
+  //           return response;
+  //         }
 
-          const timeoutId = setTimeout(() => {
-            pollTranslateProgress(retryInterval);
-          }, retryInterval);
+  //         const timeoutId = setTimeout(() => {
+  //           pollTranslateProgress(retryInterval);
+  //         }, retryInterval);
 
-          controller.signal.addEventListener('abort', () => {
-            clearTimeout(timeoutId);
-          });
-        } catch (error) {
-          if (abortControllerRef.current.signal.aborted) return;
+  //         controller.signal.addEventListener('abort', () => {
+  //           clearTimeout(timeoutId);
+  //         });
+  //       } catch (error) {
+  //         if (abortControllerRef.current.signal.aborted) return;
 
-          const timeoutId = setTimeout(() => {
-            pollTranslateProgress(retryInterval);
-          }, retryInterval);
+  //         const timeoutId = setTimeout(() => {
+  //           pollTranslateProgress(retryInterval);
+  //         }, retryInterval);
 
-          controller.signal.addEventListener('abort', () => {
-            clearTimeout(timeoutId);
-          });
-        } finally {
-          setTranslatedProgress(0);
-        }
-      };
+  //         controller.signal.addEventListener('abort', () => {
+  //           clearTimeout(timeoutId);
+  //         });
+  //       } finally {
+  //         setTranslatedProgress(0);
+  //       }
+  //     };
 
-      await pollTranslateProgress();
-    } catch (error) {
-      console.error(error);
-      setIsPolling(false);
-    }
-  };
+  //     await pollTranslateProgress();
+  //   } catch (error) {
+  //     console.error(error);
+  //     setIsPolling(false);
+  //   }
+  // };
+
+  // TODO: comment / remove this if polling is needed
+  // const handleGetTranslationProgress = async (language: SelectedLanguage) => {
+  //   try {
+  //     const response = await getTranslateProgress({
+  //       process_id: fileIdFromParams!,
+  //       language: language.value,
+  //     });
+
+  //     const currentProgress = translatedProgress;
+
+  //     if (
+  //       currentProgress &&
+  //       currentProgress >= response.data.progress_percent_whole
+  //     )
+  //       return;
+
+  //     setTranslatedProgress(
+  //       getTotalPercentage([response.data.progress_percent_whole || 0]),
+  //     );
+
+  //     if (
+  //       response.data.progress_percent_whole === 100 ||
+  //       response.data.progress_percent_whole === 100.0
+  //     ) {
+  //       setIsPolling(false);
+  //       setIsTranslatingTranscript(false);
+
+  //       setFileTranslatedData([
+  //         ...fileTranslatedData,
+  //         {
+  //           language_code: language.value.toLocaleLowerCase(),
+  //           language: language.label,
+  //         },
+  //       ]);
+  //     }
+
+  //     return response;
+  //   } catch (error) {
+  //     console.error('Error getting translation progress:', error);
+  //   }
+  // };
+
+  // Handle processing of websocket translate data
+  const processWebSocketTranslateData = useCallback(
+    (rawData: string) => {
+      try {
+        const translationDataArray: TranslatedMarkdownText[] =
+          JSON.parse(rawData);
+
+        translationDataArray.forEach((translationData) => {
+          const formattedMarkdown = translationData.splits
+            .map((split) => {
+              const { sentence } = split;
+
+              if (/^#{1,6}\s/.test(sentence)) {
+                return `\n${sentence} \n`;
+              }
+              return sentence;
+            })
+            .join(' ')
+            .replace(/\n(#{1,6}\s[^\n]+)\n/g, '\n$1 \n')
+            .replace(/(?<=\S)\s(#{2,6}\s)/g, '\n$1');
+
+          setMarkdown((prev) => [...prev, formattedMarkdown]);
+
+          paragraphs.current.set(paragraphs.current.size + 1, [
+            formattedMarkdown,
+          ]);
+        });
+      } catch (error) {
+        console.error('Error parsing websocket translation data:', error);
+      }
+    },
+    [setMarkdown],
+  );
+
+  // TODO: uncomment this if polling is needed / remove completely if not needed
+  // useEffect(() => {
+  //   const isTranslated = fileTranslatedData?.some(
+  //     (file) => file.language_code === translationLanguage,
+  //   );
+
+  //   if (isTranslatingTranscript && !isTranslated && translationLanguage) {
+  //     const language = languageOptionsDocs.find(
+  //       (lang) => lang.value.toLocaleLowerCase() === translationLanguage,
+  //     );
+
+  //     if (language) {
+  //       handleGetTranslationProgress(language);
+  //     }
+  //   }
+
+  //   return () => {
+  //     if (!translationLanguage) {
+  //       currentPollingController?.abort();
+  //       setIsPolling(false);
+  //       setCurrentPollingController(null);
+  //     }
+  //   };
+  // }, [isTranslatingTranscript, translationLanguage]);
 
   useEffect(() => {
-    const isTranslated = fileTranslatedData?.some(
-      (file) => file.language_code === translationLanguage,
-    );
+    const handleTranslateData = async (data: any) => {
+      // console.log('translate data from websocket:', data);
 
-    if (isTranslatingTranscript && !isTranslated && translationLanguage) {
-      const language = languageOptionsDocs.find(
-        (lang) => lang.value.toLocaleLowerCase() === translationLanguage,
-      );
-
-      if (language) {
-        handleGetTranslationProgress(language);
+      if (typeof data === 'string') {
+        processWebSocketTranslateData(data);
+      } else if (Array.isArray(data) && data.length > 0) {
+        processWebSocketTranslateData(JSON.stringify(data));
       }
-    }
 
-    return () => {
-      if (!translationLanguage) {
-        currentPollingController?.abort();
-        setIsPolling(false);
-        setCurrentPollingController(null);
+      // TODO: uncomment this if polling is needed / remove completely if not needed
+      // if (translationLanguage) {
+      //   const language = languageOptionsDocs.find(
+      //     (lang) => lang.value.toLocaleLowerCase() === translationLanguage,
+      //   );
+
+      //   if (language) {
+      //     await handleGetTranslationProgress(language);
+      //   }
+      // }
+    };
+
+    const handleFileTranslationComplete = async (data: any) => {
+      const fileTranslationData = JSON.parse(data) as {
+        status: string;
+        file_id: string;
+        language_code: string;
+        total_paragraphs: number;
+      };
+
+      if (fileTranslationData.status === 'completed') {
+        setTranslatedProgress(100);
+
+        paragraphs.current.clear();
+        currentPageIndexRef.current = 1;
+        setMarkdown([]);
+        setHasNextPage(true);
+        setIsSaving(false);
+        await getNextParagraph();
+
+        setIsTranslatingTranscript(false);
+        setHideTranslatedData(false);
       }
     };
-  }, [isTranslatingTranscript, translationLanguage]);
+
+    const handleTranslateProgress = (data: any) => {
+      const translateProgressData = JSON.parse(data) as {
+        status: string;
+        progress: {
+          total: number;
+          completed: number;
+          percentage: number;
+          percentDone: string;
+          percentDoneAsNumber: number;
+        };
+        file_id: string;
+        language_code: string;
+      };
+
+      if (translateProgressData.progress.percentage === 100) {
+        setIsPolling(false);
+      } else {
+        setTranslatedProgress(
+          getTotalPercentage([translateProgressData.progress.percentage || 0]),
+        );
+      }
+    };
+
+    socket.on('translate', handleTranslateData);
+    socket.on('file_translation_complete', handleFileTranslationComplete);
+    socket.on('translate_progress', handleTranslateProgress);
+
+    return () => {
+      socket.off('translate', handleTranslateData);
+      socket.off('file_translation_complete', handleFileTranslationComplete);
+      socket.off('translate_progress', handleTranslateProgress);
+    };
+  }, [socket, processWebSocketTranslateData, translationLanguage]);
 
   useEffect(() => {
     if (translationLanguage && !isTranslatingTranscript) {
@@ -369,24 +546,25 @@ const TranslateDocument = () => {
   }, [translationLanguage, fileIdFromParams]);
 
   // Handle display of markdown after polling completes
-  useEffect(() => {
-    if (
-      !isPolling &&
-      translationLanguage &&
-      !isTranslatingTranscript &&
-      markdown.length === 0
-    ) {
-      paragraphs.current.clear();
-      currentPageIndexRef.current = 1;
-      getNextParagraph();
-    }
-  }, [isPolling, translationLanguage, isTranslatingTranscript]);
+  // useEffect(() => {
+  //   if (
+  //     !isPolling &&
+  //     translationLanguage &&
+  //     !isTranslatingTranscript &&
+  //     markdown.length === 0
+  //   ) {
+  //     // paragraphs.current.clear();
+  //     // currentPageIndexRef.current = 1;
+  //     // getNextParagraph();
+  //     // console.log('Translation complete');
+  //   }
+  // }, [isPolling, translationLanguage, isTranslatingTranscript]);
 
   useEffect(() => {
-    if (bottomInView && hasNextPage) {
+    if (bottomInView && hasNextPage && !isTranslatingTranscript) {
       getNextParagraph();
     }
-  }, [bottomInView]);
+  }, [bottomInView, hasNextPage, isTranslatingTranscript]);
 
   const handleSave = async (
     objectId: number,
@@ -447,39 +625,27 @@ const TranslateDocument = () => {
 
         {!hideTranslatedData && markdown.length > 0 && (
           <div className="flex items-center">
-            <HoverCard>
-              <HoverCardTrigger asChild>
-                <Button
-                  id="copy-button-results"
-                  className="rounded-full p-0 px-2"
-                  variant="ghost"
-                  icon={
-                    <Icon.CopyWithAi className="h-5 w-5 text-text-paragraph" />
-                  }
-                  onClick={() => copyText(fullTranslatedMarkdownText || '')}
-                />
-              </HoverCardTrigger>
-              <HoverCardContent className="w-fit px-2 py-1" align="center">
-                <p>Copy</p>
-              </HoverCardContent>
-            </HoverCard>
+            <TooltipWrapper content="Copy" side="bottom">
+              <Button
+                id="copy-button-results"
+                className="rounded-full p-0 px-2 text-text-paragraph hover:bg-stroke-main hover:text-text-paragraph"
+                variant="ghost"
+                disabled={isTranslatingTranscript}
+                icon={<Icon.CopyWithAi className="h-5 w-5" />}
+                onClick={() => copyText(fullTranslatedMarkdownText || '')}
+              />
+            </TooltipWrapper>
             <DropdownMenu>
-              <DropdownMenuTrigger>
-                <HoverCard>
-                  <HoverCardTrigger asChild>
-                    <Button
-                      id="download-button-results"
-                      className="rounded-full p-0 px-2 hover:bg-hover-main"
-                      variant="ghost"
-                      icon={
-                        <Icon.Download className="h-5 w-5 text-text-paragraph" />
-                      }
-                    />
-                  </HoverCardTrigger>
-                  <HoverCardContent className="w-fit px-2 py-1" align="center">
-                    <p>Download</p>
-                  </HoverCardContent>
-                </HoverCard>
+              <DropdownMenuTrigger disabled={isTranslatingTranscript}>
+                <TooltipWrapper content="Download" side="bottom">
+                  <Button
+                    id="download-button-results"
+                    className="rounded-full p-0 px-2 text-text-paragraph hover:bg-stroke-main hover:text-text-paragraph"
+                    variant="ghost"
+                    disabled={isTranslatingTranscript}
+                    icon={<Icon.Download className="h-5 w-5" />}
+                  />
+                </TooltipWrapper>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="px-2">
                 <DropdownMenuItem
@@ -545,26 +711,31 @@ const TranslateDocument = () => {
               <LanguageDropdown languageOptions={languageOptionsDocs} />
             </div>
           </div>
-        ) : markdown.length > 0 ? (
-          markdown.map((item, index) => (
-            <SingleTranslateDocument
-              key={`translate-md-p-${index}`}
-              translatedParagraphArray={paragraphs}
-              translatedParagraph={item}
-              translatedParagraphId={index}
-              handleSave={handleSave}
-              // setCurrentPageIndex={setCurrentPageIndex}
-              setMarkdown={setMarkdown}
-              setIsSaving={setIsSaving}
-              parentRef={parentRef}
-            />
-          ))
         ) : (
-          <LearnComponentSkeleton
-            skeletonNumber={16}
-            skeletonClassName="w-full mt-5"
-            parentClassName="p-0 flex flex-col"
-          />
+          <>
+            {markdown.length > 0 &&
+              markdown.map((item, index) => (
+                <SingleTranslateDocument
+                  key={`translate-md-p-${index}`}
+                  translatedParagraphArray={paragraphs}
+                  translatedParagraph={item}
+                  translatedParagraphId={index}
+                  handleSave={handleSave}
+                  setMarkdown={setMarkdown}
+                  setIsSaving={setIsSaving}
+                  parentRef={parentRef}
+                />
+              ))}
+
+            {(markdown.length === 0 ||
+              (isTranslatingTranscript && translatedProgress < 100)) && (
+              <LearnComponentSkeleton
+                skeletonNumber={markdown.length === 0 ? 16 : 4}
+                skeletonClassName="w-full my-2"
+                parentClassName="p-0"
+              />
+            )}
+          </>
         )}
 
         {markdown.length !== 0 && <div ref={bottomRef} className="h-1" />}
