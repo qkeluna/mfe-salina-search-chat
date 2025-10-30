@@ -269,3 +269,50 @@
   text-decoration: line-through !important;
   opacity: 0.8 !important;
 }
+
+/* ========================================
+   BLOCKNOTE PARSER ENHANCEMENTS
+   ======================================== */
+/* Ensure proper list structure for BlockNote parsed content */
+.worknote-shared ul {
+  list-style-type: disc;
+  padding-left: 24px;
+  margin-bottom: 12px;
+}
+
+.worknote-shared ol {
+  list-style-type: decimal;
+  padding-left: 24px;
+  margin-bottom: 12px;
+}
+
+/* BlockNote specific heading styles */
+.worknote-shared h1.bn-heading,
+.worknote-shared h2.bn-heading,
+.worknote-shared h3.bn-heading,
+.worknote-shared h4.bn-heading,
+.worknote-shared h5.bn-heading,
+.worknote-shared h6.bn-heading {
+  color: inherit;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* Ensure BlockNote parsed content maintains proper spacing */
+.worknote-shared p {
+  margin-bottom: 13px;
+  line-height: 26px;
+}
+
+/* BlockNote code block enhancements */
+.worknote-shared pre.bn-code-block {
+  background-color: rgba(0, 0, 0, 0.05);
+  padding: 12px;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.dark .worknote-shared pre.bn-code-block {
+  background-color: rgba(255, 255, 255, 0.05);
+}

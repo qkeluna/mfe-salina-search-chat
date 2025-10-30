@@ -1,10 +1,8 @@
 /* eslint-disable react/no-array-index-key */
+/* eslint-disable react/no-danger */
 import '@/styles/WorknoteSharedStyles.css';
-import { Change, diffChars } from 'diff';
+import { Change, diffWords } from 'diff';
 import { useMemo } from 'react';
-import ReactMarkdown from 'react-markdown';
-import rehypeRaw from 'rehype-raw';
-import remarkGfm from 'remark-gfm';
 
 interface WorknoteDiffViewerProps {
   oldContent: string;
@@ -15,46 +13,46 @@ const WorknoteDiffViewer = ({
   oldContent,
   newContent,
 }: WorknoteDiffViewerProps) => {
-  // Helper function to convert markdown to HTML before diffing
-  // This removes markdown syntax but preserves formatting with HTML tags
+  // Helper function to convert markdown to HTML
+  // This converts markdown syntax to HTML tags for proper rendering
   const convertMarkdownToHtml = (text: string): string => {
     return (
       text
-        // Convert headings: ## Heading -> <h2>Heading</h2>
+        // Convert headings: ## Heading -> <h2 class="bn-heading">Heading</h2>
         .replace(/^######\s+(.+)$/gm, '<h6>$1</h6>')
         .replace(/^#####\s+(.+)$/gm, '<h5>$1</h5>')
         .replace(/^####\s+(.+)$/gm, '<h4>$1</h4>')
         .replace(/^###\s+(.+)$/gm, '<h3>$1</h3>')
         .replace(/^##\s+(.+)$/gm, '<h2>$1</h2>')
         .replace(/^#\s+(.+)$/gm, '<h1>$1</h1>')
-        // Convert bold: **text** -> <strong>text</strong>
+        // Convert bold: **text** -> <strong class="bn-bold">text</strong>
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        // Convert italic: *text* -> <em>text</em>
+        // Convert italic: *text* -> <em class="bn-italic">text</em>
         .replace(/\*(.+?)\*/g, '<em>$1</em>')
-        // Convert inline code: `text` -> <code>text</code>
-        .replace(/`(.+?)`/g, '<code>$1</code>')
-        // Convert links: [text](url) -> <a href="url">text</a>
+        // Convert inline code: `text` -> <code class="bn-inline-content">text</code>
+        // Fixed regex to properly capture content between backticks
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        // Convert links: [text](url) -> <a href="url" class="bn-link">text</a>
         .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>')
-        // Convert lists: - item -> <li>item</li>
-        .replace(/^[\s]*[-*+]\s+(.+)$/gm, '<li>$1</li>')
-        // Convert numbered lists: 1. item -> <li>item</li>
-        .replace(/^[\s]*\d+\.\s+(.+)$/gm, '<li>$1</li>')
+        // Convert blockquotes: > text -> <blockquote class="bn-blockquote">text</blockquote>
+        .replace(/^>\s*(.+)$/gm, '<blockquote">$1</blockquote>')
+        // Convert code blocks: ```code``` -> <pre class="bn-code-block"><code class="bn-inline-content">code</code></pre>
+        .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+
+        .replace(/\n\n/g, '</p><p>') // Double newlines = paragraph breaks
+        .replace(/\n/g, '<br>') // Single newlines = line breaks
     );
   };
 
   const diffResult = useMemo(() => {
-    // Convert both contents to HTML first, then diff
-    const oldHtml = convertMarkdownToHtml(oldContent);
-    const newHtml = convertMarkdownToHtml(newContent);
-    return diffChars(oldHtml, newHtml);
+    // Diff the raw markdown content directly
+    return diffWords(oldContent, newContent);
   }, [oldContent, newContent]);
 
-  // Check if there are any meaningful changes (excluding whitespace-only changes)
-  const hasChanges = diffResult.some(
-    (part) => (part.added || part.removed) && part.value.trim().length > 0,
-  );
+  // Check if there are any changes
+  const hasChanges = diffResult.some((part) => part.added || part.removed);
 
-  // Build diff content with inline HTML for ReactMarkdown
+  // Build diff content with proper HTML conversion
   const diffMarkdown = useMemo(() => {
     // If no changes, just return the converted HTML
     if (!hasChanges) {
@@ -64,49 +62,17 @@ const WorknoteDiffViewer = ({
     return diffResult
       .map((part: Change) => {
         if (part.added) {
-          // Skip highlighting if the entire part is just whitespace or empty lines
-          if (/^\s*$/.test(part.value)) {
-            return part.value; // Return unchanged whitespace/empty lines
-          }
-
-          // Split by word boundaries to properly separate words from spaces
-          return part.value
-            .split(/(\b|\s+)/) // Split by word boundaries and whitespace
-            .map((segment) => {
-              // Check if this segment contains actual letters/numbers (is a word)
-              if (/[a-zA-Z0-9]/.test(segment)) {
-                // This is a word - highlight it
-                return `<span style="padding: 1px 3px; border-radius: 3px; display: inline; font-weight: 500; text-decoration: line-through;">${segment}</span>`;
-              }
-              // This is whitespace or punctuation - return unchanged
-              return segment;
-            })
-            .join('');
+          // Convert markdown to HTML, then wrap in diff span for added content
+          const htmlContent = convertMarkdownToHtml(part.value);
+          return `<span style="background-color: rgba(255, 212, 212, 0.6); padding: 2px 4px; border-radius: 2px; display: inline; text-decoration: line-through; opacity: 0.8; color: #292928">${htmlContent}</span>`;
         }
-
         if (part.removed) {
-          // Skip highlighting if the entire part is just whitespace or empty lines
-          if (/^\s*$/.test(part.value)) {
-            return part.value; // Return unchanged whitespace/empty lines
-          }
-
-          // Split by word boundaries to properly separate words from spaces
-          return part.value
-            .split(/(\b|\s+)/) // Split by word boundaries and whitespace
-            .map((segment) => {
-              // Check if this segment contains actual letters/numbers (is a word)
-              if (/[a-zA-Z0-9]/.test(segment)) {
-                // This is a word - highlight it
-                return `<span style="background-color: rgba(255, 204, 0, 0.6); padding: 2px 4px; border-radius: 2px; display: inline; color: #292928">${segment}</span>`;
-              }
-              // This is whitespace or punctuation - return unchanged
-              return segment;
-            })
-            .join('');
+          // Convert markdown to HTML, then wrap in diff span for removed content
+          const htmlContent = convertMarkdownToHtml(part.value);
+          return `<span style="background-color: rgba(212, 255, 212, 0.6); padding: 2px 4px; border-radius: 2px; display: inline; color: #292928">${htmlContent}</span>`;
         }
-
-        // Unchanged text - return as-is (already HTML)
-        return part.value;
+        // Convert unchanged markdown to HTML
+        return convertMarkdownToHtml(part.value);
       })
       .join('');
   }, [diffResult, hasChanges, newContent]);
@@ -115,9 +81,7 @@ const WorknoteDiffViewer = ({
   return (
     <div className="worknote-shared h-full w-full !bg-transparent">
       {/* Diff Content with Markdown Rendering - matching BlockNote/StreamingMarkdownViewer styling */}
-      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-        {diffMarkdown}
-      </ReactMarkdown>
+      <div dangerouslySetInnerHTML={{ __html: diffMarkdown }} />
     </div>
   );
 };
