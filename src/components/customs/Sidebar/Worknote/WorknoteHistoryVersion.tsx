@@ -225,8 +225,9 @@ const WorknoteHistoryVersion = ({
       const latestContent =
         latestEntry?.new_content || latestEntry?.content || currentContent;
 
-      // Enable inline diff highlighting: compare latest version with selected edit
-      setDiffMode(worknoteId, latestContent, contentToPreview);
+      // Enable inline diff highlighting: show selected edit as base, compare with latest
+      // oldContent = selected edit (shown as base), newContent = latest (for comparison)
+      setDiffMode(worknoteId, contentToPreview, latestContent);
     }
 
     // ✅ Close dropdown after selecting an edit
