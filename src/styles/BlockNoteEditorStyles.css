@@ -1,6 +1,7 @@
 /* BlockNoteEditorStyles.css - Styles specifically for BlockNote editor (.bn-editor) */
 
 /* General BlockNote editor styles - copied from WorknoteSharedStyles.css */
+
 .bn-editor, 
 .bn-container, 
 .blocknote-styled-markdown {
@@ -10,10 +11,10 @@
   font-size: 16px !important; /* Default for all text */
 }
 
-/* Apply transparent background to most elements, but allow text background colors and exclude headers, spans, code blocks, and inline code */
-.bn-editor *:not([data-background-color]):not([style*="background-color"]):not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(span):not(.suggestion-text):not(.suggestion-orange):not(.suggestion-insert):not(.suggestion-replace):not(.suggestion-delete):not([data-text-color]):not([data-content-type="codeBlock"]):not([data-content-type="codeBlock"] *):not(code),
-.blocknote-styled-markdown *:not([data-background-color]):not([style*="background-color"]):not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(span):not(.suggestion-text):not(.suggestion-orange):not(.suggestion-insert):not(.suggestion-replace):not(.suggestion-delete):not([data-text-color]):not([data-content-type="codeBlock"]):not([data-content-type="codeBlock"] *):not(code) {
-  background: transparent !important;
+/* Apply transparent background to most elements, but allow text background colors and exclude headers, spans, code blocks, inline code, and diff highlighting spans */
+.bn-editor *:not([data-background-color]):not([style*="background-color"]):not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(span):not(.suggestion-text):not(.suggestion-orange):not(.suggestion-insert):not(.suggestion-replace):not(.suggestion-delete):not([data-text-color]):not([data-content-type="codeBlock"]):not([data-content-type="codeBlock"] *):not(code):not(.diff-text-added):not(.diff-text-removed):not([data-diff-persist]):not([data-diff]),
+.blocknote-styled-markdown *:not([data-background-color]):not([style*="background-color"]):not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(span):not(.suggestion-text):not(.suggestion-orange):not(.suggestion-insert):not(.suggestion-replace):not(.suggestion-delete):not([data-text-color]):not([data-content-type="codeBlock"]):not([data-content-type="codeBlock"] *):not(code):not(.diff-text-added):not(.diff-text-removed):not([data-diff-persist]):not([data-diff]) {
+  background-color: transparent !important;
   padding: 0 !important;
   line-height: 26px !important;
   font-size: 16px !important; /* Default for all text */
@@ -28,6 +29,22 @@
   border-radius: 3px !important;
   line-height: 26px !important;
   font-size: 16px !important;
+}
+
+/* Explicitly preserve diff highlighting spans - ensure they maintain their backgrounds */
+/* These spans are excluded from transparent background rule above, so existing styles in WorknoteSharedStyles.css will apply */
+.bn-editor .diff-text-added,
+.bn-editor .diff-text-removed,
+.bn-editor [data-diff-persist],
+.bn-editor [data-diff],
+.blocknote-styled-markdown .diff-text-added,
+.blocknote-styled-markdown .diff-text-removed,
+.blocknote-styled-markdown [data-diff-persist],
+.blocknote-styled-markdown [data-diff] {
+  /* Allow inline styles and classes to control background - don't override */
+  padding: 2px 0 !important;
+  display: inline !important;
+  border-radius: 2px !important;
 }
 
 :root {
