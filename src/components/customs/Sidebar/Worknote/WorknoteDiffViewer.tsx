@@ -1,7 +1,7 @@
 /* eslint-disable react/no-array-index-key */
 /* eslint-disable react/no-danger */
 import '@/styles/WorknoteSharedStyles.css';
-import { Change, diffWords } from 'diff';
+import { Change, diffLines } from 'diff';
 import { useMemo } from 'react';
 
 interface WorknoteDiffViewerProps {
@@ -45,8 +45,8 @@ const WorknoteDiffViewer = ({
   };
 
   const diffResult = useMemo(() => {
-    // Diff the raw markdown content directly
-    return diffWords(oldContent, newContent);
+    // use diffLines instead of diffWords to better handle line breaks
+    return diffLines(oldContent, newContent);
   }, [oldContent, newContent]);
 
   // Check if there are any changes
@@ -61,16 +61,40 @@ const WorknoteDiffViewer = ({
 
     return diffResult
       .map((part: Change) => {
+        const cleanValue = part.value.replace(/\n$/, '');
+
         if (part.added) {
-          // Convert markdown to HTML, then wrap in diff span for added content
-          const htmlContent = convertMarkdownToHtml(part.value);
-          return `<span style="background-color: rgba(255, 212, 212, 0.6); padding: 2px 4px; border-radius: 2px; display: inline; text-decoration: line-through; opacity: 0.8; color: #292928">${htmlContent}</span>`;
+          const htmlContent = convertMarkdownToHtml(cleanValue);
+
+          return htmlContent.replace(
+            /(<[^>]*>)|([^<]+)/g,
+            (_match, tag, text) => {
+              if (tag) return tag;
+
+              if (text && text.trim()) {
+                return `<span style="background-color: rgba(212, 255, 212, 0.6); padding: 1px 2px; border-radius: 2px;">${text}</span>`;
+              }
+              return text || '';
+            },
+          );
         }
+
         if (part.removed) {
-          // Convert markdown to HTML, then wrap in diff span for removed content
-          const htmlContent = convertMarkdownToHtml(part.value);
-          return `<span style="background-color: rgba(212, 255, 212, 0.6); padding: 2px 4px; border-radius: 2px; display: inline; color: #292928">${htmlContent}</span>`;
+          const htmlContent = convertMarkdownToHtml(cleanValue);
+
+          return htmlContent.replace(
+            /(<[^>]*>)|([^<]+)/g,
+            (_match, tag, text) => {
+              if (tag) return tag;
+
+              if (text && text.trim()) {
+                return `<span style="background-color: rgba(255, 212, 212, 0.6); padding: 1px 2px; border-radius: 2px; text-decoration: line-through; opacity: 0.8;">${text}</span>`;
+              }
+              return text || '';
+            },
+          );
         }
+
         // Convert unchanged markdown to HTML
         return convertMarkdownToHtml(part.value);
       })
