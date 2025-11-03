@@ -622,6 +622,13 @@ const WorkNoteActions = ({
           const restoredEditHistory =
             updatedWorknoteResponse.data.edit_history || [];
 
+          // ✅ Clear preview and diff modes BEFORE updating content
+          // This ensures the editor displays the restored content instead of cached preview content
+          const { clearPreviewMode, clearDiffMode } =
+            useWorknoteEditStore.getState();
+          clearPreviewMode(targetWorknoteId);
+          clearDiffMode(targetWorknoteId);
+
           // ✅ Update local state with restored content in the SAME version
           initializeWorknote(
             targetWorknoteId,

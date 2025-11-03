@@ -129,8 +129,8 @@ const WorknoteDiffViewer = ({
     };
   }, [oldContent, newContent, oldEditor, newEditor]);
 
-  // Compare blocks to identify changes
-  // Always show SELECTED version (oldBlocks) as the base
+  // Compare blocks to identify changes using simple text-based matching
+  // Always show OLD blocks (selected version) as the base
   // Highlighting shows:
   //   - RED strikethrough: text in selected that was removed in later versions
   //   - GREEN highlight: text in latest that was added (doesn't exist in selected)
@@ -139,25 +139,24 @@ const WorknoteDiffViewer = ({
       return { blocks: [], diffMap: new Map<string, DiffType>() };
     }
 
-    // Always show SELECTED version (oldBlocks) as the base
-    const result: Block[] = [];
+    // Always show OLD blocks (selected version) as base
+    const result: Block[] = [...oldBlocks]; // Start with selected version
     const diffMap = new Map<string, DiffType>();
+    const matchedNewBlocks = new Set<string>();
 
-    // If no old blocks (selected version is empty), show latest blocks as "added" (green highlight)
+    // If no old blocks (selected version is empty), all new blocks are "added"
     if (oldBlocks.length === 0) {
       newBlocks.forEach((block) => {
-        result.push(block);
         if (block.id) {
-          diffMap.set(block.id, 'added'); // Added in later versions
+          diffMap.set(block.id, 'added'); // All content is added (nothing in old)
         }
       });
-      return { blocks: result, diffMap };
+      return { blocks: newBlocks, diffMap };
     }
 
-    // If no new blocks (latest is empty), show selected blocks as "removed" (strikethrough)
+    // If no new blocks (latest is empty), show selected blocks as "removed"
     if (newBlocks.length === 0) {
       oldBlocks.forEach((block) => {
-        result.push(block);
         if (block.id) {
           diffMap.set(block.id, 'removed'); // Removed in later versions
         }
@@ -165,82 +164,71 @@ const WorknoteDiffViewer = ({
       return { blocks: result, diffMap };
     }
 
-    // OPTIMIZED: Simple block-by-block comparison (no diffWords on entire text)
-    // This prevents crashes from comparing huge concatenated strings
-    const maxBlocks = Math.max(oldBlocks.length, newBlocks.length);
-    const processedOldBlocks = new Set<string>();
-    const processedNewBlocks = new Set<string>();
+    // Match old blocks to new blocks and mark diff types
+    oldBlocks.forEach((oldBlock) => {
+      if (!oldBlock.id) return;
 
-    for (let i = 0; i < maxBlocks; i += 1) {
-      const oldBlock = oldBlocks[i];
-      const newBlock = newBlocks[i];
+      const oldText = extractPlainTextFromBlock(oldBlock);
 
-      if (!oldBlock && newBlock && newBlock.id) {
-        // Block exists only in new - added
-        if (!processedNewBlocks.has(newBlock.id)) {
-          result.push(newBlock);
-          diffMap.set(newBlock.id, 'added');
-          processedNewBlocks.add(newBlock.id);
-        }
-      } else if (oldBlock && !newBlock && oldBlock.id) {
-        // Block exists only in old - removed
-        if (!processedOldBlocks.has(oldBlock.id)) {
-          result.push(oldBlock);
-          diffMap.set(oldBlock.id, 'removed');
-          processedOldBlocks.add(oldBlock.id);
-        }
-      } else if (oldBlock && newBlock && oldBlock.id) {
-        // Both blocks exist - compare text content directly
-        const oldText = extractPlainTextFromBlock(oldBlock);
+      // Find matching new block by text content
+      const matchingNewBlock = newBlocks.find((newBlock) => {
+        if (!newBlock.id || matchedNewBlocks.has(newBlock.id)) return false;
+
         const newText = extractPlainTextFromBlock(newBlock);
 
-        if (oldText === newText && !processedOldBlocks.has(oldBlock.id)) {
-          // Blocks are unchanged
-          result.push(oldBlock);
-          diffMap.set(oldBlock.id, 'unchanged');
-          processedOldBlocks.add(oldBlock.id);
-          if (newBlock.id) {
-            processedNewBlocks.add(newBlock.id);
-          }
-        } else if (!processedOldBlocks.has(oldBlock.id)) {
-          // Blocks have different content - mark as changed
-          // Text-level diffWords (line ~406) will handle word-level highlighting
-          result.push(oldBlock);
-          diffMap.set(oldBlock.id, 'changed');
-          processedOldBlocks.add(oldBlock.id);
-          if (newBlock.id) {
-            processedNewBlocks.add(newBlock.id);
-          }
+        // Exact match
+        if (oldText === newText) {
+          return true;
         }
-      }
-    }
 
-    // Handle any remaining blocks that weren't processed by diff
-    for (let i = 0; i < oldBlocks.length; i += 1) {
-      const block = oldBlocks[i];
-      if (block && block.id && !processedOldBlocks.has(block.id)) {
-        result.push(block);
-        diffMap.set(block.id, 'removed');
-      }
-    }
+        // Similarity match (at least 30% similar)
+        const oldWords = oldText.split(/\s+/).filter((w) => w.length > 0);
+        const newWords = newText.split(/\s+/).filter((w) => w.length > 0);
 
-    for (let i = 0; i < newBlocks.length; i += 1) {
-      const block = newBlocks[i];
-      if (block && block.id && !processedNewBlocks.has(block.id)) {
-        result.push(block);
-        diffMap.set(block.id, 'added');
+        if (oldWords.length > 0 && newWords.length > 0) {
+          const matchingWords = oldWords.filter((w) => newWords.includes(w));
+          const similarity =
+            (matchingWords.length * 2) / (oldWords.length + newWords.length);
+          return similarity > 0.3;
+        }
+
+        return false;
+      });
+
+      if (!matchingNewBlock || !matchingNewBlock.id) {
+        // No match found - exists in selected, removed in latest
+        diffMap.set(oldBlock.id, 'removed');
+      } else {
+        // Found match - check if text differs
+        const newText = extractPlainTextFromBlock(matchingNewBlock);
+        if (oldText === newText) {
+          // No changes
+          diffMap.set(oldBlock.id, 'unchanged');
+        } else {
+          // Modified between versions
+          diffMap.set(oldBlock.id, 'changed');
+        }
+        matchedNewBlocks.add(matchingNewBlock.id);
       }
-    }
+    });
+
+    // Add blocks that only exist in NEW version as "added"
+    newBlocks.forEach((newBlock) => {
+      if (newBlock.id && !matchedNewBlocks.has(newBlock.id)) {
+        result.push(newBlock); // Add to display
+        diffMap.set(newBlock.id, 'added'); // Added in latest
+      }
+    });
 
     return { blocks: result, diffMap };
   }, [oldBlocks, newBlocks]);
 
-  // OPTIMIZED: Calculate text-level diffs for changed blocks (async with caching and debouncing)
-  // Compare selected version (oldBlocks) vs latest version (newBlocks)
-  // Uses diffWords for word-level granularity highlighting (per-block, not entire text)
-  // Returns Change[] where:
-  //   - removed: true → text in selected (oldText) that's NOT in latest (newText) → RED strikethrough (exists in rendered)
-  //   - added: true → text in latest (newText) that's NOT in selected (oldText) → GREEN highlight (doesn't exist, will inject)
+  // Calculate text-level diffs for changed blocks (async with caching and debouncing)
+  // BASE: oldContent (oldBlocks) - this is what we display
+  // COMPARISON: newContent (newBlocks) - this is what we compare against
+  // Uses diffWords(oldText, newText) where:
+  //   - removed: true → text in oldText (base) that's NOT in newText → RED strikethrough (exists in rendered)
+  //   - added: true → text in newText (comparison) that's NOT in oldText (base) → GREEN highlight (doesn't exist in base, will inject)
   //   - neither → text in both → unchanged
   useEffect(() => {
     // Prevent multiple simultaneous calculations
@@ -253,119 +241,179 @@ const WorknoteDiffViewer = ({
       const textDiffMap = new Map<string, Change[]>();
 
       try {
-        // Find all blocks that need text diff calculation
-        const maxLength = Math.max(oldBlocks.length, newBlocks.length);
+        // BASE: oldContent (oldBlocks) - what we display
+        // COMPARISON: newContent (newBlocks) - what we compare against
+        // Match blocks by text, then run diffWords(oldText, newText) on matched pairs
+        const matchedNewBlocks = new Set<string>();
+        const oldToNewMap = new Map<string, Block>();
+
+        // Match old blocks (base) to new blocks (comparison) by text content
+        oldBlocks.forEach((oldBlock) => {
+          if (!oldBlock.id) return;
+
+          const oldText = extractPlainTextFromBlock(oldBlock);
+          if (oldText.trim().length === 0) {
+            const emptyNewBlock = newBlocks.find(
+              (nb) =>
+                nb.id &&
+                !matchedNewBlocks.has(nb.id) &&
+                extractPlainTextFromBlock(nb).trim().length === 0,
+            );
+            if (emptyNewBlock?.id) {
+              oldToNewMap.set(oldBlock.id, emptyNewBlock);
+              matchedNewBlocks.add(emptyNewBlock.id);
+            }
+            return;
+          }
+
+          let bestMatch: Block | null = null;
+          let bestSimilarity = 0;
+
+          newBlocks.forEach((newBlock) => {
+            if (!newBlock.id || matchedNewBlocks.has(newBlock.id)) return;
+
+            const newText = extractPlainTextFromBlock(newBlock);
+
+            if (oldText === newText) {
+              bestMatch = newBlock;
+              bestSimilarity = 1;
+              return;
+            }
+
+            const oldWords = oldText.split(/\s+/).filter((w) => w.length > 0);
+            const newWords = newText.split(/\s+/).filter((w) => w.length > 0);
+
+            if (oldWords.length > 0 && newWords.length > 0) {
+              const matchingWords = oldWords.filter((w) =>
+                newWords.includes(w),
+              );
+              const similarity =
+                (matchingWords.length * 2) /
+                (oldWords.length + newWords.length);
+
+              if (similarity > bestSimilarity && similarity > 0.3) {
+                bestSimilarity = similarity;
+                bestMatch = newBlock;
+              }
+            }
+          });
+
+          if (bestMatch !== null) {
+            const matchedBlock = bestMatch as Block & { id: string };
+            if (matchedBlock.id) {
+              oldToNewMap.set(oldBlock.id, bestMatch);
+              matchedNewBlocks.add(matchedBlock.id);
+            }
+          }
+        });
+
         const promises: Promise<void>[] = [];
 
-        for (let i = 0; i < maxLength; i += 1) {
-          const oldBlock = oldBlocks[i]; // Selected version (BASE)
-          const newBlock = newBlocks[i]; // Latest version
+        // Process matched blocks - run diffWords for changed blocks
+        oldBlocks.forEach((oldBlock) => {
+          if (!oldBlock.id) return;
 
-          // Calculate text diff for changed blocks
-          if (oldBlock && newBlock && oldBlock.id && newBlock.id) {
-            const oldBlockContent = JSON.stringify(oldBlock);
-            const newBlockContent = JSON.stringify(newBlock);
+          const matchedNewBlock = oldToNewMap.get(oldBlock.id);
+          const oldText = extractPlainTextFromBlock(oldBlock);
+          const newText = matchedNewBlock
+            ? extractPlainTextFromBlock(matchedNewBlock)
+            : '';
 
-            if (oldBlockContent !== newBlockContent) {
-              // Changed block - calculate text diff per block (not entire text)
-              const promise = (async () => {
-                try {
-                  // Extract plain text from blocks (ignoring markdown syntax)
-                  const oldPlainText = extractPlainTextFromBlock(oldBlock);
-                  const newPlainText = extractPlainTextFromBlock(newBlock);
-
-                  // OPTIMIZATION: Skip diff if text is too long (prevent crashes)
-                  const MAX_TEXT_LENGTH = 5000; // characters per block
-                  const totalLength = Math.max(
-                    oldPlainText.length,
-                    newPlainText.length,
-                  );
-
-                  if (totalLength > MAX_TEXT_LENGTH) {
-                    // Text too long - mark as changed but skip word-level diff
-                    console.warn(
-                      `Block ${oldBlock.id} text too long (${totalLength} chars), skipping word-level diff`,
-                    );
-                    return;
-                  }
-
-                  // OPTIMIZATION: Check cache first
-                  const cacheKey = `${oldPlainText}:::${newPlainText}`;
-                  let diffs: Change[];
-
-                  if (diffCacheRef.current.has(cacheKey)) {
-                    diffs = diffCacheRef.current.get(cacheKey)!;
-                  } else {
-                    // Use diffWords for word-level granularity (per-block only)
-                    diffs = diffWords(oldPlainText, newPlainText);
-                    // Cache the result
-                    diffCacheRef.current.set(cacheKey, diffs);
-                    // Limit cache size to prevent memory leaks
-                    if (diffCacheRef.current.size > 100) {
-                      const firstKey = diffCacheRef.current.keys().next().value;
-                      if (firstKey) {
-                        diffCacheRef.current.delete(firstKey);
-                      }
-                    }
-                  }
-
-                  if (oldBlock.id && diffs.length > 0) {
-                    // Check if there are actual changes (not just whitespace)
-                    const hasRealChanges = diffs.some(
-                      (change) =>
-                        (change.removed || change.added) &&
-                        change.value.trim().length > 0,
-                    );
-                    if (hasRealChanges) {
-                      textDiffMap.set(oldBlock.id, diffs);
-                    }
-                  }
-                } catch (error) {
-                  console.error('Error calculating text diff:', error);
+          if (!matchedNewBlock) {
+            // No match - entire block is removed
+            const promise = (async () => {
+              try {
+                if (oldText.trim().length > 0) {
+                  textDiffMap.set(oldBlock.id, [
+                    { value: oldText, removed: true },
+                  ]);
                 }
-              })();
-              promises.push(promise);
-            }
-          } else if (!oldBlock && newBlock && newBlock.id) {
-            // Block exists only in latest (not in selected) → all text is "added"
+              } catch (error) {
+                console.error(
+                  'Error calculating text diff for removed block:',
+                  error,
+                );
+              }
+            })();
+            promises.push(promise);
+          } else if (oldText !== newText) {
+            // Matched but different - run diffWords(oldText, newText) to highlight changes
+            // oldText is from oldBlocks (base), newText is from newBlocks (comparison)
+            const promise = (async () => {
+              try {
+                // OPTIMIZATION: Skip diff if text is too long (prevent crashes)
+                const MAX_TEXT_LENGTH = 5000;
+                const totalLength = Math.max(oldText.length, newText.length);
+
+                if (totalLength > MAX_TEXT_LENGTH) {
+                  console.warn(
+                    `Block ${oldBlock.id} text too long (${totalLength} chars), skipping word-level diff`,
+                  );
+                  return;
+                }
+
+                // OPTIMIZATION: Check cache first
+                const cacheKey = `${oldText}:::${newText}`;
+                let diffs: Change[];
+
+                if (diffCacheRef.current.has(cacheKey)) {
+                  diffs = diffCacheRef.current.get(cacheKey)!;
+                } else {
+                  // Run diffWords(oldText, newText) - base is oldText (from oldBlocks)
+                  diffs = diffWords(oldText, newText);
+
+                  // Cache the result
+                  diffCacheRef.current.set(cacheKey, diffs);
+                  if (diffCacheRef.current.size > 100) {
+                    const firstKey = diffCacheRef.current.keys().next().value;
+                    if (firstKey) {
+                      diffCacheRef.current.delete(firstKey);
+                    }
+                  }
+                }
+
+                if (diffs.length > 0) {
+                  // Check if there are actual changes (not just whitespace)
+                  const hasRealChanges = diffs.some(
+                    (change) =>
+                      (change.removed || change.added) &&
+                      change.value.trim().length > 0,
+                  );
+                  if (hasRealChanges) {
+                    textDiffMap.set(oldBlock.id, diffs);
+                  }
+                }
+              } catch (error) {
+                console.error('Error calculating text diff:', error);
+              }
+            })();
+            promises.push(promise);
+          }
+          // If oldText === newText, no diff needed (unchanged)
+        });
+
+        // Process unmatched new blocks - entire block is added
+        newBlocks.forEach((newBlock) => {
+          if (newBlock.id && !matchedNewBlocks.has(newBlock.id)) {
             const promise = (async () => {
               try {
                 const newPlainText = extractPlainTextFromBlock(newBlock);
 
-                if (newBlock.id && newPlainText.trim().length > 0) {
+                if (newPlainText.trim().length > 0) {
                   textDiffMap.set(newBlock.id, [
                     { value: newPlainText, added: true },
                   ]);
                 }
               } catch (error) {
                 console.error(
-                  'Error calculating text diff for new block:',
-                  error,
-                );
-              }
-            })();
-            promises.push(promise);
-          } else if (oldBlock && !newBlock && oldBlock.id) {
-            // Block exists only in selected (not in latest) → all text is "removed"
-            const promise = (async () => {
-              try {
-                const oldPlainText = extractPlainTextFromBlock(oldBlock);
-
-                if (oldBlock.id && oldPlainText.trim().length > 0) {
-                  textDiffMap.set(oldBlock.id, [
-                    { value: oldPlainText, removed: true },
-                  ]);
-                }
-              } catch (error) {
-                console.error(
-                  'Error calculating text diff for old block:',
+                  'Error calculating text diff for added block:',
                   error,
                 );
               }
             })();
             promises.push(promise);
           }
-        }
+        });
 
         await Promise.all(promises);
         setTextDiffs(textDiffMap);
@@ -436,274 +484,60 @@ const WorknoteDiffViewer = ({
   };
 
   // Helper function to apply text-level highlighting to a DOM element
-  // Shows SELECTED version content with highlighting:
-  //   - RED strikethrough: text in selected that was removed in later versions (exists in rendered)
-  //   - GREEN highlight: text in latest that was added (doesn't exist in selected, will inject)
-  // Uses diffWords results (Change[]) where:
-  //   - removed: true → text in selected not in latest → RED strikethrough (exists in rendered)
-  //   - added: true → text in latest not in selected → GREEN highlight (doesn't exist, will inject)
+  // BASE: oldContent (oldBlocks) - this is what's rendered and displayed
+  // COMPARISON: newContent (newBlocks) - this is what we compare against
+  // CLEAR and REBUILD the entire content from the diff array
+  // Highlights show:
+  //   - RED strikethrough: text in oldContent (base) that was removed in newContent
+  //   - GREEN highlight: text in newContent (comparison) that was added (doesn't exist in base)
+  // Uses diffWords(oldText, newText) results (Change[]) where:
+  //   - removed: true → text in oldText (base) not in newText → RED strikethrough
+  //   - added: true → text in newText (comparison) not in oldText (base) → GREEN highlight
   //   - neither → text in both → unchanged
-  // OPTIMIZATION: Prevents re-applying highlights multiple times
   const applyTextDiffHighlighting = (element: Element, textDiff: Change[]) => {
     // OPTIMIZATION: Skip if already highlighted to prevent duplicate DOM mutations
     if (element.hasAttribute('data-diff-applied')) {
       return;
     }
 
-    // Get block ID to find the original old text for validation
     const blockId = element.getAttribute('data-id');
     if (!blockId) return;
 
-    // Get all text nodes within this element (excluding already highlighted nodes)
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
-      acceptNode: (node) => {
-        const parent = node.parentElement;
-        if (
-          parent?.tagName === 'SCRIPT' ||
-          parent?.tagName === 'STYLE' ||
-          parent?.classList.contains('diff-text-added') ||
-          parent?.classList.contains('diff-text-removed') ||
-          parent?.hasAttribute('data-diff-persist')
-        ) {
-          return NodeFilter.FILTER_REJECT;
-        }
-        return NodeFilter.FILTER_ACCEPT;
-      },
-    });
-
-    // Collect all text nodes
-    const textNodes: { node: Text; text: string }[] = [];
-    let currentNode: Node | null = null;
-
-    // eslint-disable-next-line no-cond-assign
-    while ((currentNode = walker.nextNode())) {
-      const textNode = currentNode as Text;
-      const text = textNode.textContent || '';
-      if (text.length > 0) {
-        textNodes.push({
-          node: textNode,
-          text,
-        });
-      }
-    }
-
-    if (textNodes.length === 0) return;
-
-    // Get rendered text (from DOM - this is the old/selected version)
-    const renderedText = textNodes.map(({ text }) => text).join('');
-
-    // VALIDATION: Reconstruct the old text from textDiff to verify it matches
-    // This ensures we're applying the correct diff
-    const oldTextFromDiff = textDiff
-      .filter((change) => !change.added)
-      .map((change) => change.value)
-      .join('');
-
-    // Normalize whitespace for comparison (collapse multiple spaces/newlines)
-    const normalizeText = (text: string) => text.replace(/\s+/g, ' ').trim();
-    const normalizedRendered = normalizeText(renderedText);
-    const normalizedOldDiff = normalizeText(oldTextFromDiff);
-
-    // Skip highlighting for empty or very short text blocks to avoid false positives
-    if (normalizedRendered.length === 0 || normalizedOldDiff.length === 0) {
-      // Empty text blocks - skip highlighting to prevent misalignment
-      return;
-    }
-
-    // If the rendered text doesn't roughly match what we expect, skip highlighting
-    // This prevents highlighting wrong text on first render when DOM isn't ready
-    if (
-      Math.abs(normalizedRendered.length - normalizedOldDiff.length) >
-      Math.max(normalizedOldDiff.length * 0.2, 10) // Allow 20% difference or at least 10 chars
-    ) {
-      // Text length differs significantly - likely DOM not ready yet or mismatch
-      console.warn(
-        `Text length mismatch for block ${blockId}. Rendered: ${normalizedRendered.length}, Expected: ${normalizedOldDiff.length}. Skipping highlight.`,
-      );
-      return;
-    }
-
-    // Process the first text node (we'll replace it with a complete fragment)
-    const firstTextNode = textNodes[0];
-    if (
-      !firstTextNode ||
-      !firstTextNode.node.parentNode ||
-      firstTextNode.node.parentElement?.classList.contains(
-        'diff-text-removed',
-      ) ||
-      firstTextNode.node.parentElement?.classList.contains('diff-text-added') ||
-      firstTextNode.node.parentElement?.hasAttribute('data-diff-persist')
-    ) {
-      return;
-    }
-
-    // Build a complete fragment directly from the diff
-    // We rebuild the old text (removed + unchanged) and inject added text inline
-    // Use sequential matching to handle added text correctly and prevent misalignment
+    // CLEAR and REBUILD the entire content from the diff
     const fragment = document.createDocumentFragment();
 
-    // Track position in rendered text to match removed/unchanged portions
-    // Only advance when we match text that exists in rendered (removed/unchanged)
-    let renderedPos = 0;
-    let shouldAbort = false; // Flag to abort if misalignment detected
-
-    // Process diff changes sequentially
-    // CRITICAL: Process removed and unchanged together first to maintain alignment,
-    // then inject added text at the correct positions
-    for (let i = 0; i < textDiff.length; i += 1) {
-      if (shouldAbort) break;
-      const change = textDiff[i];
+    textDiff.forEach((change) => {
       if (change.removed) {
-        // Text was removed - it exists in rendered (oldText) but not in newText
-        const removedText = change.value;
-
-        // Find the removed text in rendered text starting from current position
-        // Use trimmed/normalized comparison for better matching
-        const normalizedRemoved = removedText.trim();
-        let foundIndex = -1;
-
-        if (normalizedRemoved.length > 0) {
-          // For non-empty removed text, find it in rendered text
-          // Start searching from renderedPos to maintain sequential order
-          const searchIn = renderedText.substring(renderedPos);
-          foundIndex = searchIn.indexOf(removedText);
-
-          if (foundIndex !== -1) {
-            foundIndex += renderedPos; // Adjust to absolute position
-          }
-        } else {
-          // Empty removed text - skip
-          // eslint-disable-next-line no-continue
-          continue;
-        }
-
-        if (foundIndex !== -1 && foundIndex >= renderedPos) {
-          // Found the removed text - add any text before it
-          if (foundIndex > renderedPos) {
-            const beforeText = renderedText.substring(renderedPos, foundIndex);
-            fragment.appendChild(document.createTextNode(beforeText));
-          }
-
-          // Add the removed text with strikethrough
-          const span = document.createElement('span');
-          span.className = 'diff-text-removed';
-          span.setAttribute('data-diff', 'removed');
-          span.setAttribute('data-diff-persist', 'true');
-          span.textContent = removedText;
-          forceSpanStyles(span, 'removed');
-          fragment.appendChild(span);
-
-          renderedPos = foundIndex + removedText.length;
-        } else if (removedText.trim().length > 0) {
-          // Not found but has meaningful text - might be whitespace or formatting difference
-          // Add it anyway to prevent missing highlights
-          const span = document.createElement('span');
-          span.className = 'diff-text-removed';
-          span.setAttribute('data-diff', 'removed');
-          span.setAttribute('data-diff-persist', 'true');
-          span.textContent = removedText;
-          forceSpanStyles(span, 'removed');
-          fragment.appendChild(span);
-          // Don't advance renderedPos since we couldn't find it - this prevents misalignment
-        }
-        // If removedText is empty/whitespace only, skip it entirely
+        // Text that exists in selected (oldText) but was removed in latest - RED strikethrough
+        const span = document.createElement('span');
+        span.className = 'diff-text-removed';
+        span.setAttribute('data-diff', 'removed');
+        span.setAttribute('data-diff-persist', 'true');
+        span.textContent = change.value;
+        forceSpanStyles(span, 'removed');
+        fragment.appendChild(span);
       } else if (change.added) {
-        // Text was added - insert it inline right here in the diff sequence
-        const addedText = change.value;
-
-        // Skip empty added text to prevent unnecessary spans
-        // This prevents highlighting issues with empty slash menu headers
-        if (addedText.length === 0 || addedText.trim().length === 0) {
-          // eslint-disable-next-line no-continue
-          continue;
-        }
-
+        // Text that was ADDED in latest (doesn't exist in selected) - GREEN highlight
         const span = document.createElement('span');
         span.className = 'diff-text-added';
         span.setAttribute('data-diff', 'added');
         span.setAttribute('data-diff-persist', 'true');
-        span.textContent = addedText;
+        span.textContent = change.value;
         forceSpanStyles(span, 'added');
         fragment.appendChild(span);
-
-        // Added text doesn't exist in rendered, so we don't advance renderedPos
-        // This is critical: added text is "injected" and doesn't correspond to rendered position
-        // CRITICAL FIX: Don't advance renderedPos for added text to prevent misalignment
       } else {
-        // Equal text - unchanged - take it from rendered text
-        const equalText = change.value;
-
-        // Skip empty equal text
-        if (equalText.length === 0) {
-          // eslint-disable-next-line no-continue
-          continue;
-        }
-
-        // Try to find equal text in rendered text starting from current position
-        // This ensures we match sequentially and don't jump ahead
-        // CRITICAL: Must match sequentially to prevent highlighting everything after added text
-        const searchIn = renderedText.substring(renderedPos);
-        let foundIndex = searchIn.indexOf(equalText);
-
-        if (foundIndex !== -1) {
-          foundIndex += renderedPos; // Adjust to absolute position
-
-          // Only process if found at or after current position (sequential match)
-          if (foundIndex >= renderedPos) {
-            // Found - add any text before it (this shouldn't happen if sequential, but handle it)
-            if (foundIndex > renderedPos) {
-              const beforeText = renderedText.substring(
-                renderedPos,
-                foundIndex,
-              );
-              fragment.appendChild(document.createTextNode(beforeText));
-            }
-
-            // Add the equal text
-            fragment.appendChild(document.createTextNode(equalText));
-            renderedPos = foundIndex + equalText.length;
-          } else {
-            // Found before current position - misalignment, skip to prevent cascading errors
-            console.warn(
-              `Sequential match failed for equal text at position ${renderedPos}. Skipping block highlight to prevent misalignment.`,
-            );
-            // Abort highlighting for this block entirely to prevent cascading errors
-            shouldAbort = true;
-            element.removeAttribute('data-diff-applied');
-          }
-        } else {
-          // Not found - this indicates serious misalignment (e.g., after added text/newline)
-          // CRITICAL: Skip highlighting entirely to prevent highlighting all text below
-          console.warn(
-            `Could not match equal text "${equalText.substring(0, 20)}..." at position ${renderedPos}. This may indicate text was added (newline) causing misalignment. Skipping highlight.`,
-          );
-          // Abort highlighting for this block entirely to prevent cascading errors
-          shouldAbort = true;
-          element.removeAttribute('data-diff-applied');
-        }
+        // Unchanged text - plain text node
+        fragment.appendChild(document.createTextNode(change.value));
       }
-    }
+    });
 
-    // If misalignment was detected, abort highlighting for this block
-    if (shouldAbort) {
-      return;
+    // Replace the element's content
+    // Clear existing content first
+    while (element.firstChild) {
+      element.removeChild(element.firstChild);
     }
-
-    // Add any remaining rendered text that wasn't processed
-    if (renderedPos < renderedText.length) {
-      const afterText = renderedText.substring(renderedPos);
-      if (afterText.trim().length > 0) {
-        // Only add remaining text if it's meaningful (not just whitespace)
-        fragment.appendChild(document.createTextNode(afterText));
-      }
-    }
-
-    // Replace the first text node with our highlighted fragment
-    if (fragment.hasChildNodes() && firstTextNode.node.parentNode) {
-      firstTextNode.node.parentNode.replaceChild(fragment, firstTextNode.node);
-      // OPTIMIZATION: Mark as applied to prevent re-applying
-      element.setAttribute('data-diff-applied', 'true');
-    }
+    element.appendChild(fragment);
+    element.setAttribute('data-diff-applied', 'true');
   };
 
   // Function to apply highlighting - reusable for both timeout and MutationObserver
@@ -714,14 +548,10 @@ const WorknoteDiffViewer = ({
     const blockElements =
       containerRef.current.querySelectorAll('[data-node-type]');
 
-    for (let i = 0; i < blockElements.length; i += 1) {
-      const element = blockElements[i];
+    blockElements.forEach((element) => {
       // Get block ID from data attribute
       const blockId = element.getAttribute('data-id');
-      if (!blockId) {
-        // eslint-disable-next-line no-continue
-        continue;
-      }
+      if (!blockId) return;
 
       // Get diff type from map
       const diffType = blockDiffTypes.get(blockId);
@@ -730,31 +560,26 @@ const WorknoteDiffViewer = ({
       // Remove existing diff classes
       element.classList.remove('diff-added', 'diff-removed', 'diff-changed');
 
-      // Apply appropriate diff class
+      // Apply block-level class
       if (diffType === 'added') {
         element.classList.add('diff-added');
       } else if (diffType === 'removed') {
         element.classList.add('diff-removed');
       } else if (diffType === 'changed') {
         element.classList.add('diff-changed');
-
-        // Apply text-level highlighting for changed blocks
-        // OPTIMIZATION: Multiple guards to prevent duplicate application
-        const hasExistingDiff = element.querySelector(
-          '[data-diff-persist="true"]',
-        );
-        const isAlreadyApplied = element.hasAttribute('data-diff-applied');
-
-        if (
-          !hasExistingDiff &&
-          !isAlreadyApplied &&
-          textDiff &&
-          textDiff.length > 0
-        ) {
-          applyTextDiffHighlighting(element, textDiff);
-        }
       }
-    }
+
+      // Apply text-level highlighting for changed AND added blocks
+      // Added blocks need their entire content highlighted in green
+      if (
+        (diffType === 'changed' || diffType === 'added') &&
+        textDiff &&
+        textDiff.length > 0 &&
+        !element.hasAttribute('data-diff-applied')
+      ) {
+        applyTextDiffHighlighting(element, textDiff);
+      }
+    });
   };
 
   // Apply diff highlighting via CSS after render with MutationObserver to preserve spans
@@ -847,7 +672,7 @@ const WorknoteDiffViewer = ({
 
       // Set up periodic re-application of styles to combat BlockNote cleanup
       // Re-apply styles every 500ms to ensure they persist
-    }, 500); // Increased delay to 500ms to ensure BlockNote has fully rendered all text nodes
+    }); // Increased delay to 500ms to ensure BlockNote has fully rendered all text nodes
 
     // Cleanup function
     // eslint-disable-next-line consistent-return
