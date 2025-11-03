@@ -2,8 +2,8 @@
 
 /* General worknote shared styles */
 .worknote-shared,
-.worknote-shared *:not([style*='background-color']):not(h1):not(h2):not(h3):not(h4):not(h5):not(h6) {
-  background: transparent !important;
+.worknote-shared *:not([style*='background-color']):not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(.diff-text-added):not(.diff-text-removed):not([data-diff-persist]):not([data-diff]) {
+  
   padding: 0 !important;
   line-height: 26px !important;
   font-size: 16px !important; /* Default for all text except headers */
@@ -252,14 +252,15 @@
   border-radius: 2px !important;
 }
 
-/* Specific styles for added text (green background) */
-.worknote-shared span[style*='background-color: rgba(212, 255, 212'] {
-  background-color: rgba(212, 255, 212, 0.6) !important;
-}
+  /* Specific styles for added text (yellow background) */
+  .worknote-shared span[style*='background-color: rgba(255, 204, 0'] {
+    background-color: rgba(255, 204, 0, 0.6) !important;
+    color: #292928 !important;
+    border-radius: 4px !important;
+  }
 
-/* Specific styles for removed text (red background + strikethrough) */
+/* Specific styles for removed text (strikethrough only) */
 .worknote-shared span[style*='background-color: rgba(255, 212, 212'] {
-  background-color: rgba(255, 212, 212, 0.6) !important;
   text-decoration: line-through !important;
   opacity: 0.8 !important;
 }
@@ -277,11 +278,11 @@
 .bn-editor .diff-highlight-added,
 .worknote-shared .bn-editor .diff-highlight-added,
 .blocknote-styled-markdown .diff-highlight-added {
-  background-color: rgba(212, 255, 212, 0.6) !important;
+  background-color: rgba(255, 204, 0, 0.6) !important;
   padding: 2px 4px !important;
-  border-radius: 2px !important;
+  border-radius: 4px !important;
   display: inline !important;
-  color: inherit !important;
+  color: #292928 !important;
   font-weight: inherit !important;
   line-height: inherit !important;
   font-size: inherit !important;
@@ -290,7 +291,6 @@
 .bn-editor .diff-highlight-removed,
 .worknote-shared .bn-editor .diff-highlight-removed,
 .blocknote-styled-markdown .diff-highlight-removed {
-  background-color: rgba(255, 212, 212, 0.4) !important;
   text-decoration: line-through !important;
   opacity: 0.7 !important;
   padding: 2px 4px !important;
@@ -323,15 +323,15 @@
 /* Ensure spans with data-diff-inline are properly styled */
 .bn-editor [data-diff-inline="added"],
 .worknote-shared .bn-editor [data-diff-inline="added"] {
-  background-color: rgba(212, 255, 212, 0.6) !important;
+  background-color: rgba(255, 204, 0, 0.6) !important;
   padding: 2px 4px !important;
-  border-radius: 2px !important;
+  border-radius: 4px !important;
   display: inline !important;
+  color: #292928 !important;
 }
 
 .bn-editor [data-diff-inline="removed"],
 .worknote-shared .bn-editor [data-diff-inline="removed"] {
-  background-color: rgba(255, 212, 212, 0.4) !important;
   text-decoration: line-through !important;
   opacity: 0.7 !important;
   padding: 2px 4px !important;
@@ -389,18 +389,18 @@
 /* ========================================
    BLOCKNOTE BLOCK-LEVEL DIFF HIGHLIGHTING
    ======================================== */
-/* Added blocks - green background */
+/* Added blocks - yellow background */
 .worknote-shared .diff-added {
-  background-color: rgba(212, 255, 212, 0.6) !important;
+  background-color: rgba(255, 204, 0, 0.6) !important;
   padding: 2px 4px !important;
-  border-radius: 2px !important;
+  border-radius: 4px !important;
   margin: 2px 0 !important;
   display: block !important;
+  color: #292928 !important;
 }
 
-/* Removed blocks - red background with strikethrough */
+/* Removed blocks - strikethrough only */
 .worknote-shared .diff-removed {
-  background-color: rgba(255, 212, 212, 0.6) !important;
   padding: 2px 4px !important;
   border-radius: 2px !important;
   margin: 2px 0 !important;
@@ -420,12 +420,11 @@
 
 /* Dark theme adjustments for diff highlighting */
 .dark .worknote-shared .diff-added {
-  background-color: rgba(34, 197, 94, 0.3) !important;
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  color: #292928 !important;
+  border-radius: 4px !important;
 }
 
-.dark .worknote-shared .diff-removed {
-  background-color: rgba(239, 68, 68, 0.3) !important;
-}
 
 .dark .worknote-shared .diff-changed {
   background-color: rgba(234, 179, 8, 0.3) !important;
@@ -448,14 +447,14 @@
 
 /* Inline text-level diff highlighting - must use !important to override general rules */
 .worknote-shared .diff-text-added {
-  background-color: rgba(212, 255, 212, 0.6) !important;
-  padding: 2px 0 !important;
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  padding: 2px 4px !important;
   display: inline !important;
-  border-radius: 2px !important;
+  border-radius: 4px !important;
+  color: #292928 !important;
 }
 
 .worknote-shared .diff-text-removed {
-  background-color: rgba(255, 212, 212, 0.6) !important;
   text-decoration: line-through !important;
   padding: 2px 0 !important;
   opacity: 0.8 !important;
@@ -465,10 +464,11 @@
 
 /* Ultra-high specificity for persisted diff spans - protect from BlockNote cleanup */
 .worknote-shared span[data-diff-persist='true'][data-diff='added'] {
-  background-color: rgba(212, 255, 212, 0.6) !important;
-  padding: 2px 0 !important;
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  padding: 2px 4px !important;
   display: inline !important;
-  border-radius: 2px !important;
+  border-radius: 4px !important;
+  color: #292928 !important;
   visibility: visible !important;
   opacity: 1 !important;
   position: relative !important;
@@ -476,7 +476,6 @@
 }
 
 .worknote-shared span[data-diff-persist='true'][data-diff='removed'] {
-  background-color: rgba(255, 212, 212, 0.6) !important;
   text-decoration: line-through !important;
   padding: 2px 0 !important;
   opacity: 0.8 !important;
@@ -489,27 +488,39 @@
 
 /* BlockNote editor specific protection */
 .bn-editor .worknote-shared span[data-diff-persist='true'][data-diff='added'],
-.worknote-shared .bn-editor span[data-diff-persist='true'][data-diff='added'] {
-  background-color: rgba(212, 255, 212, 0.6) !important;
+.worknote-shared .bn-editor span[data-diff-persist='true'][data-diff='added'],
+.bn-editor span[data-diff-persist='true'][data-diff='added'],
+.worknote-shared .bn-editor .diff-text-added,
+.bn-editor .diff-text-added {
+  background-color: rgba(255, 204, 0, 0.6) !important;
   display: inline !important;
   visibility: visible !important;
+  padding: 2px 4px !important;
+  border-radius: 4px !important;
+  color: #292928 !important;
 }
 
 .bn-editor .worknote-shared span[data-diff-persist='true'][data-diff='removed'],
-.worknote-shared .bn-editor span[data-diff-persist='true'][data-diff='removed'] {
-  background-color: rgba(255, 212, 212, 0.6) !important;
+.worknote-shared .bn-editor span[data-diff-persist='true'][data-diff='removed'],
+.bn-editor span[data-diff-persist='true'][data-diff='removed'],
+.worknote-shared .bn-editor .diff-text-removed,
+.bn-editor .diff-text-removed {
   text-decoration: line-through !important;
   display: inline !important;
   visibility: visible !important;
+  padding: 2px 0 !important;
+  opacity: 0.8 !important;
+  border-radius: 2px !important;
 }
 
 /* Dark theme adjustments for inline text diff highlighting */
 .dark .worknote-shared .diff-text-added,
-.dark .worknote-shared span[data-diff-persist='true'][data-diff='added'] {
-  background-color: rgba(34, 197, 94, 0.3) !important;
-}
-
-.dark .worknote-shared .diff-text-removed,
-.dark .worknote-shared span[data-diff-persist='true'][data-diff='removed'] {
-  background-color: rgba(239, 68, 68, 0.3) !important;
+.dark .worknote-shared span[data-diff-persist='true'][data-diff='added'],
+.dark .bn-editor .diff-text-added,
+.dark .bn-editor span[data-diff-persist='true'][data-diff='added'],
+.dark .worknote-shared .bn-editor .diff-text-added,
+.dark .bn-editor .worknote-shared .diff-text-added {
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  color: #292928 !important;
+  border-radius: 4px !important;
 }
