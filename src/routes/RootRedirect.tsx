@@ -8,19 +8,27 @@ const RootRedirect = () => {
   const worknoteId = searchParams.get('worknoteId');
 
   if (rid && fileId) {
-    const baseUrl = `${MAIN_ROUTES.DOCUMENT.CHAT}?rid=${rid}&fileId=${fileId}`;
-    const urlWithWorknote = worknoteId
-      ? `${baseUrl}&worknoteId=${worknoteId}`
-      : baseUrl;
-    return <Navigate to={urlWithWorknote} />;
+    let baseUrl = '';
+
+    if (worknoteId) {
+      baseUrl = `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?rid=${rid}&fileId=${fileId}&worknoteId=${worknoteId}`;
+    } else {
+      baseUrl = `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?rid=${rid}&fileId=${fileId}`;
+    }
+
+    return <Navigate to={baseUrl} />;
   }
 
   if (fileId && !rid) {
-    const baseUrl = `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${fileId}`;
-    const urlWithWorknote = worknoteId
-      ? `${baseUrl}&worknoteId=${worknoteId}`
-      : baseUrl;
-    return <Navigate to={urlWithWorknote} />;
+    let baseUrl = '';
+
+    if (worknoteId) {
+      baseUrl = `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${fileId}&worknoteId=${worknoteId}`;
+    } else {
+      baseUrl = `${MAIN_ROUTES.DOCUMENT.VIEW}/${MAIN_ROUTES.DOCUMENT.CHAT}?fileId=${fileId}`;
+    }
+
+    return <Navigate to={baseUrl} />;
   }
 
   if (rid) {

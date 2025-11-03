@@ -189,9 +189,9 @@ const useUploadFile = () => {
 
       console.error(error);
 
-      setTimeout(() => {
-        navigate('/');
-      }, 6000);
+      // setTimeout(() => {
+      //   navigate('/');
+      // }, 6000);
     }
   };
 
@@ -281,9 +281,10 @@ const useUploadFile = () => {
 
       console.error(error);
       resetZustandBot();
-      setTimeout(() => {
-        navigate('/');
-      }, 6000);
+
+      // setTimeout(() => {
+      //   navigate('/');
+      // }, 6000);
     }
   };
 
@@ -333,9 +334,9 @@ const useUploadFile = () => {
       console.error(error);
       resetZustandBot();
 
-      setTimeout(() => {
-        navigate('/');
-      }, 6000);
+      // setTimeout(() => {
+      //   navigate('/');
+      // }, 6000);
     }
   };
 
@@ -455,9 +456,9 @@ const useUploadFile = () => {
     } catch (error) {
       console.error(error);
       resetZustandBot();
-      setTimeout(() => {
-        navigate('/');
-      }, 6000);
+      // setTimeout(() => {
+      //   navigate('/');
+      // }, 6000);
       return '';
     }
   };
