@@ -153,7 +153,7 @@ const ChatIconSection = ({
       ),
       type: 'worknote',
       isFor: 'Work Notes',
-      disabled: isInTranslateAI ? false : !hasWorknotes, // ✅ Always enable in Translate/MakeWithSalina, disable in chat if no worknotes
+      disabled: isInTranslateAI ? true : !hasWorknotes,
     },
     {
       icon: (
@@ -166,7 +166,7 @@ const ChatIconSection = ({
       ),
       type: 'viewworknote',
       isFor: 'View Work Notes',
-      disabled: isInTranslateAI ? false : !hasWorknotes, // ✅ Always enable in Translate/MakeWithSalina, disable in chat if no worknotes
+      disabled: isInTranslateAI ? true : !hasWorknotes,
     },
     // Temporarily hidden - uncomment to restore agents module
     // {
