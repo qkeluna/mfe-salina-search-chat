@@ -184,55 +184,36 @@ const TranslateDocument = () => {
     );
   };
 
-  const getNextParagraph = useCallback(async () => {
-    if (
-      isSaving ||
-      !hasNextPage ||
-      !fileIdFromParams ||
-      paragraphs.current.has(currentPageIndexRef.current)
-    )
-      return;
+  const getNextParagraph = useCallback(
+    async (forceRefresh: boolean = false) => {
+      if (
+        isSaving ||
+        (!forceRefresh && !hasNextPage) ||
+        !fileIdFromParams ||
+        paragraphs.current.has(currentPageIndexRef.current)
+      )
+        return;
 
-    try {
-      if (translationLanguage) {
-        const response = await getPaginatedTranslateDocs({
-          file_id: fileIdFromParams,
-          target_translation_iso_code: translationLanguage,
-          page: currentPageIndexRef.current,
-          limit: 5,
-        });
+      try {
+        if (translationLanguage) {
+          const response = await getPaginatedTranslateDocs({
+            file_id: fileIdFromParams,
+            target_translation_iso_code: translationLanguage,
+            page: currentPageIndexRef.current,
+            limit: 5,
+          });
 
-        const translationData = response.data[0];
+          const translationData = response.data[0];
 
-        setIsTranslatingTranscript(false);
-        setTranslatedMarkdownData({
-          _id: translationData._id,
-          original_document_id: translationData.document_id,
-        });
+          setIsTranslatingTranscript(false);
+          setTranslatedMarkdownData({
+            _id: translationData._id,
+            original_document_id: translationData.document_id,
+          });
 
-        if (currentPageIndexRef.current < response.metadata.total_pages) {
-          hasSplitsRef.current = true;
+          if (currentPageIndexRef.current < response.metadata.total_pages) {
+            hasSplitsRef.current = true;
 
-          const fullMarkdown = translationData.content.map((item) =>
-            item.splits
-              .map((split) => {
-                const { sentence } = split;
-
-                if (/^#{1,6}\s/.test(sentence)) {
-                  return `\n${sentence} \n`;
-                }
-                return sentence;
-              })
-              .join(' ')
-              .replace(/\n(#{1,6}\s[^\n]+)\n/g, '\n$1 \n')
-              .replace(/(?<=\S)\s(#{2,6}\s)/g, '\n$1'),
-          );
-
-          setMarkdown((prev) => [...prev, ...fullMarkdown]);
-          paragraphs.current.set(currentPageIndexRef.current, fullMarkdown);
-          currentPageIndexRef.current += 1;
-        } else {
-          if (currentPageIndexRef.current === response.metadata.total_pages) {
             const fullMarkdown = translationData.content.map((item) =>
               item.splits
                 .map((split) => {
@@ -251,14 +232,37 @@ const TranslateDocument = () => {
             setMarkdown((prev) => [...prev, ...fullMarkdown]);
             paragraphs.current.set(currentPageIndexRef.current, fullMarkdown);
             currentPageIndexRef.current += 1;
+            setHasNextPage(true);
+          } else {
+            if (currentPageIndexRef.current === response.metadata.total_pages) {
+              const fullMarkdown = translationData.content.map((item) =>
+                item.splits
+                  .map((split) => {
+                    const { sentence } = split;
+
+                    if (/^#{1,6}\s/.test(sentence)) {
+                      return `\n${sentence} \n`;
+                    }
+                    return sentence;
+                  })
+                  .join(' ')
+                  .replace(/\n(#{1,6}\s[^\n]+)\n/g, '\n$1 \n')
+                  .replace(/(?<=\S)\s(#{2,6}\s)/g, '\n$1'),
+              );
+
+              setMarkdown((prev) => [...prev, ...fullMarkdown]);
+              paragraphs.current.set(currentPageIndexRef.current, fullMarkdown);
+              currentPageIndexRef.current += 1;
+            }
+            setHasNextPage(false);
           }
-          setHasNextPage(false);
         }
+      } catch (error) {
+        console.error(error);
       }
-    } catch (error) {
-      console.error(error);
-    }
-  }, [isSaving, hasNextPage, fileIdFromParams, translationLanguage]);
+    },
+    [isSaving, hasNextPage, fileIdFromParams, translationLanguage],
+  );
 
   // TODO: uncomment this if polling is needed / remove completely if not needed
   // Handle polling to get the translation progress for a document
@@ -481,7 +485,8 @@ const TranslateDocument = () => {
         setMarkdown([]);
         setHasNextPage(true);
         setIsSaving(false);
-        await getNextParagraph();
+
+        await getNextParagraph(true);
 
         setIsTranslatingTranscript(false);
         setHideTranslatedData(false);
@@ -531,7 +536,7 @@ const TranslateDocument = () => {
       paragraphs.current.clear();
       currentPageIndexRef.current = 1;
       setMarkdown([]);
-      getNextParagraph();
+      getNextParagraph(true);
       setHideTranslatedData(false);
     } else if (translationLanguage && isTranslatingTranscript) {
       setIsTranslatingTranscript(true);
@@ -562,7 +567,7 @@ const TranslateDocument = () => {
 
   useEffect(() => {
     if (bottomInView && hasNextPage && !isTranslatingTranscript) {
-      getNextParagraph();
+      getNextParagraph(true);
     }
   }, [bottomInView, hasNextPage, isTranslatingTranscript]);
 
