@@ -123,11 +123,11 @@ const WorknoteDiffViewer = ({
                 const text = wordPart.value;
 
                 if (wordPart.added) {
-                  return `<span style="background-color: rgba(212, 255, 212, 0.6); padding: 1px 2px; border-radius: 2px;">${text}</span>`;
+                  return `<span style="background-color: rgba(255, 230, 128, 0.6); padding: 1px 2px; border-radius: 2px;">${text}</span>`;
                 }
 
                 if (wordPart.removed) {
-                  return `<span style="background-color: rgba(255, 212, 212, 0.6); padding: 1px 2px; border-radius: 2px; text-decoration: line-through; opacity: 0.8;">${text}</span>`;
+                  return `<span style="padding: 1px 2px; border-radius: 2px; text-decoration: line-through; opacity: 0.8;">${text}</span>`;
                 }
 
                 return text;
@@ -159,14 +159,14 @@ const WorknoteDiffViewer = ({
                       const highlightedLines = lines
                         .map(
                           (line: string) =>
-                            `<span class="code-diff-added" style="background-color: rgba(212, 255, 212, 0.5) !important; display: inline-block; width: 100%;">${line}</span>`,
+                            `<span class="code-diff-added" style="background-color: rgba(255, 230, 128, 0.5) !important; display: inline-block; width: 100%;">${line}</span>`,
                         )
                         .join('\n');
                       return `${codeBlockStart}${highlightedLines}${codeBlockEnd}`;
                     }
                     if (tag) return tag;
                     if (text && text.trim()) {
-                      return `<span style="background-color: rgba(212, 255, 212, 0.6); padding: 1px 2px; border-radius: 2px;">${text}</span>`;
+                      return `<span style="background-color: rgba(255, 230, 128, 0.6); padding: 1px 2px; border-radius: 2px;">${text}</span>`;
                     }
                     return text || '';
                   },
@@ -189,14 +189,14 @@ const WorknoteDiffViewer = ({
                       const highlightedLines = lines
                         .map(
                           (line: string) =>
-                            `<span class="code-diff-removed" style="background-color: rgba(255, 212, 212, 0.5) !important; text-decoration: line-through !important; display: inline-block; width: 100%;">${line}</span>`,
+                            `<span class="code-diff-removed" style="text-decoration: line-through !important; display: inline-block; width: 100%;">${line}</span>`,
                         )
                         .join('\n');
                       return `${codeBlockStart}${highlightedLines}${codeBlockEnd}`;
                     }
                     if (tag) return tag;
                     if (text && text.trim()) {
-                      return `<span style="background-color: rgba(255, 212, 212, 0.6); padding: 1px 2px; border-radius: 2px; text-decoration: line-through; opacity: 0.8;">${text}</span>`;
+                      return `<span style="padding: 1px 2px; border-radius: 2px; text-decoration: line-through; opacity: 0.8;">${text}</span>`;
                     }
                     return text || '';
                   },
@@ -222,14 +222,14 @@ const WorknoteDiffViewer = ({
                 const highlightedLines = lines
                   .map(
                     (line: string) =>
-                      `<span class="code-diff-added" style="background-color: rgba(212, 255, 212, 0.5) !important; display: inline-block; width: 100%;">${line}</span>`,
+                      `<span class="code-diff-added" style="background-color: rgba(255, 230, 128, 0.5) !important; display: inline-block; width: 100%;">${line}</span>`,
                   )
                   .join('\n');
                 return `${codeBlockStart}${highlightedLines}${codeBlockEnd}`;
               }
               if (tag) return tag;
               if (text && text.trim()) {
-                return `<span style="background-color: rgba(212, 255, 212, 0.6); padding: 1px 2px; border-radius: 2px;">${text}</span>`;
+                return `<span style="background-color: rgba(255, 230, 128, 0.6); padding: 1px 2px; border-radius: 2px;">${text}</span>`;
               }
               return text || '';
             },
@@ -245,14 +245,14 @@ const WorknoteDiffViewer = ({
                 const highlightedLines = lines
                   .map(
                     (line: string) =>
-                      `<span class="code-diff-removed" style="background-color: rgba(255, 212, 212, 0.5) !important; text-decoration: line-through !important; display: inline-block; width: 100%;">${line}</span>`,
+                      `<span class="code-diff-removed" style="text-decoration: line-through !important; display: inline-block; width: 100%;">${line}</span>`,
                   )
                   .join('\n');
                 return `${codeBlockStart}${highlightedLines}${codeBlockEnd}`;
               }
               if (tag) return tag;
               if (text && text.trim()) {
-                return `<span style="background-color: rgba(255, 212, 212, 0.6); padding: 1px 2px; border-radius: 2px; text-decoration: line-through; opacity: 0.8;">${text}</span>`;
+                return `<span style="padding: 1px 2px; border-radius: 2px; text-decoration: line-through; opacity: 0.8;">${text}</span>`;
               }
               return text || '';
             },
