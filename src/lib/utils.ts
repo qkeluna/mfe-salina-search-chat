@@ -113,34 +113,58 @@ export const formatTimeAgoCompact = (baseDate: string | Date): string => {
   return `${years} ${years === 1 ? 'year' : 'years'} ago`;
 };
 
+// Return separate date and time objects
+// edit props here if you want to change the format for time and formattedDate
+export const formatDateAndTime = (
+  input: string | Date,
+  timeZone?: string,
+  monthLong?: boolean,
+  withSeconds?: boolean,
+): { date: string; time: string } | null => {
+  if (!input) return null;
+
+  const dateTime =
+    typeof input === 'string'
+      ? new Date(
+          input.endsWith('Z') || input.includes('+') ? input : `${input}Z`,
+        )
+      : input;
+
+  if (Number.isNaN(dateTime.getTime())) {
+    return null;
+  }
+
+  const resolvedTimeZone =
+    timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  const time: string = dateTime.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: withSeconds ? '2-digit' : undefined,
+    hour12: true,
+    timeZone: resolvedTimeZone,
+  });
+
+  const formattedDate: string = dateTime.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: monthLong ? 'long' : '2-digit',
+    day: '2-digit',
+    timeZone: resolvedTimeZone,
+  });
+
+  return { date: formattedDate, time };
+};
+
 // Display the date and time in 00:00:00 AM MM/DD/YYYY
 export const formatDateTime = (
   input: string | Date,
   timeZone?: string,
 ): string => {
-  if (!input) return '';
+  const result = formatDateAndTime(input, timeZone, false, true);
 
-  const dateTime = typeof input === 'string' ? new Date(input) : input;
+  if (!result) return '';
 
-  if (Number.isNaN(dateTime.getTime())) {
-    return '';
-  }
-  const time: string = dateTime.toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: true,
-    timeZone,
-  });
-
-  const formattedDate: string = dateTime.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone,
-  });
-
-  return `${time} ${formattedDate}`;
+  return `${result.time} ${result.date}`;
 };
 
 export const computeDelay = (index: number) => Math.min(index * 0.06, 0.6);
