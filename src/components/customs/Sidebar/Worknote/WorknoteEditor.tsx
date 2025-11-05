@@ -10,6 +10,10 @@ import '@/styles/BlockNoteEditorStyles.css';
 
 import { toast } from '@/components/ui/use-toast';
 import { useTextSelection } from '@/hooks/useTextSelection';
+import {
+  blocksToMarkdownWithEmptyBlocks,
+  markdownToBlocksWithEmptyBlocks,
+} from '@/lib/helpers/blockNoteEmptyBlocks';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useWorknoteEditStore } from '@/zustand/stores/worknoteEdit';
@@ -294,6 +298,22 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
       [setSelectedText, clearSelection],
     );
 
+    // 🚀 Custom Markdown Conversion with Empty Block Preservation
+    const blocksToMarkdownWithEmptyBlocksCallback = useCallback(
+      async (blocks: any[]): Promise<string> => {
+        return blocksToMarkdownWithEmptyBlocks(editor, blocks);
+      },
+      [editor],
+    );
+
+    // 🚀 Enhanced Markdown Parsing with Empty Block Restoration
+    const markdownToBlocksWithEmptyBlocksCallback = useCallback(
+      async (markdown: string): Promise<any[]> => {
+        return markdownToBlocksWithEmptyBlocks(editor, markdown);
+      },
+      [editor],
+    );
+
     // 🚀 Document block processing functions
     const processDocumentBlocks = useCallback((content: string): string => {
       const documentBlockRegex = /~~~document\s*([\s\S]*?)(?:~~|$)/g;
@@ -321,6 +341,10 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
         .replace(/\\n/g, '\n') // Convert literal \n to actual newlines everywhere
         .replace(/~/g, ''); // Clean up any remaining tildes that aren't part of document blocks
       // ✅ Removed .trim() and .replace(/\n{3,}/g, '\n\n') to preserve all whitespace and newlines
+
+      // Preserve empty lines by ensuring they're represented (empty blocks are preserved in markdown naturally)
+      // The markdown parser will handle empty lines, so we don't need to add markers here
+      // The markers will be added during conversion from blocks to markdown
 
       return processedContent;
     }, []);
@@ -371,7 +395,8 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
     const loadContentIntoEditor = useCallback(
       async (content: string, shouldPositionCursor: boolean = false) => {
         try {
-          const blocks = await editor.tryParseMarkdownToBlocks(content);
+          // Use custom parser that preserves empty blocks
+          const blocks = await markdownToBlocksWithEmptyBlocksCallback(content);
           editor.replaceBlocks(editor.document, blocks);
 
           // Update refs to track the loaded content
@@ -394,14 +419,24 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
             }, 50);
           }
         } catch (error) {
-          editor.replaceBlocks(editor.document, []);
-          lastLoadedContent.current = '';
-          lastLoadedVersionNumber.current = currentVersionNumber;
-          hasInitialized.current = true;
-          setIsInitialLoading(false);
+          // Fallback to regular parsing
+          try {
+            const blocks = await editor.tryParseMarkdownToBlocks(content);
+            editor.replaceBlocks(editor.document, blocks);
+            lastLoadedContent.current = content;
+            lastLoadedVersionNumber.current = currentVersionNumber;
+            hasInitialized.current = true;
+            setIsInitialLoading(false);
+          } catch {
+            editor.replaceBlocks(editor.document, []);
+            lastLoadedContent.current = '';
+            lastLoadedVersionNumber.current = currentVersionNumber;
+            hasInitialized.current = true;
+            setIsInitialLoading(false);
+          }
         }
       },
-      [editor, currentVersionNumber],
+      [editor, currentVersionNumber, markdownToBlocksWithEmptyBlocksCallback],
     );
 
     const debouncedSetContent = useCallback(
@@ -503,14 +538,30 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
     const handleChange = useCallback(async () => {
       if (!editable || !hasInitialized.current) return;
       try {
-        const markdown = await editor.blocksToMarkdownLossy(editor.document);
+        // Use custom markdown conversion that preserves empty blocks
+        const markdown = await blocksToMarkdownWithEmptyBlocksCallback(
+          editor.document,
+        );
         // ✅ Update refs to reflect the current editor content
         lastLoadedContent.current = markdown;
         debouncedSetContent(worknoteId, markdown);
       } catch (error) {
-        // Error converting editor content to markdown
+        // Fallback to regular conversion
+        try {
+          const markdown = await editor.blocksToMarkdownLossy(editor.document);
+          lastLoadedContent.current = markdown;
+          debouncedSetContent(worknoteId, markdown);
+        } catch {
+          // Error converting editor content to markdown
+        }
       }
-    }, [editable, editor, worknoteId, debouncedSetContent]);
+    }, [
+      editable,
+      editor,
+      worknoteId,
+      debouncedSetContent,
+      blocksToMarkdownWithEmptyBlocksCallback,
+    ]);
 
     useEffect(() => {
       return () => debouncedSetContent.cancel();

@@ -1,3 +1,4 @@
+import { markdownToBlocksWithEmptyBlocks } from '@/lib/helpers/blockNoteEmptyBlocks';
 import '@/styles/WorknoteSharedStyles.css';
 import type { Block } from '@blocknote/core';
 import '@blocknote/core/style.css';
@@ -98,10 +99,13 @@ const WorknoteDiffViewer = ({
     async function parseBlocks() {
       setIsLoading(true);
       try {
-        const oldParsed = await oldEditor.tryParseMarkdownToBlocks(
+        // Use custom parser that preserves empty blocks
+        const oldParsed = await markdownToBlocksWithEmptyBlocks(
+          oldEditor,
           oldContent || '',
         );
-        const newParsed = await newEditor.tryParseMarkdownToBlocks(
+        const newParsed = await markdownToBlocksWithEmptyBlocks(
+          newEditor,
           newContent || '',
         );
 
@@ -111,9 +115,24 @@ const WorknoteDiffViewer = ({
         setNewBlocks(newParsed);
       } catch (error) {
         console.error('Error parsing blocks:', error);
-        if (isMounted) {
-          setOldBlocks([]);
-          setNewBlocks([]);
+        // Fallback to regular parsing
+        try {
+          const oldParsed = await oldEditor.tryParseMarkdownToBlocks(
+            oldContent || '',
+          );
+          const newParsed = await newEditor.tryParseMarkdownToBlocks(
+            newContent || '',
+          );
+          if (isMounted) {
+            setOldBlocks(oldParsed);
+            setNewBlocks(newParsed);
+          }
+        } catch (fallbackError) {
+          console.error('Error in fallback parsing:', fallbackError);
+          if (isMounted) {
+            setOldBlocks([]);
+            setNewBlocks([]);
+          }
         }
       } finally {
         if (isMounted) {
@@ -727,6 +746,12 @@ const WorknoteDiffViewer = ({
       const diffType = blockDiffTypes.get(blockId);
       const textDiff = textDiffs.get(blockId);
 
+      // Check if this is an empty block
+      const blockText = extractPlainTextFromBlock(
+        compareBlocks.find((b) => b.id === blockId) || ({} as Block),
+      );
+      const isEmpty = blockText.trim().length === 0;
+
       // Remove existing diff classes
       element.classList.remove('diff-added', 'diff-removed', 'diff-changed');
 
@@ -737,6 +762,18 @@ const WorknoteDiffViewer = ({
         element.classList.add('diff-removed');
       } else if (diffType === 'changed') {
         element.classList.add('diff-changed');
+      }
+
+      // Highlight empty blocks with yellow background (only the empty space)
+      // Only highlight if the empty block was actually added, removed, or changed in this comparison
+      // Don't highlight empty blocks that are unchanged (exist in both versions)
+      if (isEmpty && diffType && diffType !== 'unchanged') {
+        element.classList.add('diff-empty-block');
+        // CSS will handle the height based on element type (h1-h6, p)
+        // and the 4px-wide background color
+      } else {
+        // Remove empty block class if it was previously applied but block is now unchanged
+        element.classList.remove('diff-empty-block');
       }
 
       // Apply text-level highlighting for changed AND added blocks
