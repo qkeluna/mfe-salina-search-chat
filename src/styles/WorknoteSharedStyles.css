@@ -2,9 +2,9 @@
 
 /* General worknote shared styles */
 .worknote-shared,
-.worknote-shared *:not([style*='background-color']):not(h1):not(h2):not(h3):not(h4):not(h5):not(h6) {
-  background: transparent !important;
-  padding: 0 !important;
+.worknote-shared *:not([style*='background-color']):not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(.diff-text-added):not(.diff-text-removed):not([data-diff-persist]):not([data-diff]) {
+  
+  
   line-height: 26px !important;
   font-size: 16px !important; /* Default for all text except headers */
 }
@@ -161,6 +161,24 @@
   background-color: rgba(255, 255, 255, 0.1);
 }
 
+/* ✅ Streaming markdown viewer: match BlockNoteEditorStyles code tag styling */
+/* Inline code (not inside code blocks) - Light mode */
+.streaming-markdown-viewer .worknote-shared code:not(pre code) {
+  background-color: #e7ebef !important;
+  color: black !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+
+/* Inline code (not inside code blocks) - Dark mode */
+.dark .streaming-markdown-viewer .worknote-shared code:not(pre code) {
+  background-color: #e7ebef !important;
+  color: black !important;
+}
+
 /* Pre code block styling for worknote shared */
 .worknote-shared pre {
   background-color: rgba(0, 0, 0, 0.05);
@@ -174,10 +192,175 @@
   background-color: rgba(255, 255, 255, 0.05);
 }
 
+/* ✅ Streaming markdown viewer: match BlockNoteEditorStyles code block styling exactly */
+/* Match regular pre blocks from BlockNoteEditorStyles */
+.streaming-markdown-viewer .worknote-shared pre {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+  padding: 12px !important;
+  border-radius: 6px !important;
+  overflow-x: auto !important;
+  margin: 12px 0 !important;
+  font-family: 'Fira Code', 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  color: #1f2937 !important; /* Dark gray for light mode */
+}
+
+/* Dark mode: Match BlockNoteEditorStyles code block container styling exactly */
+.dark .streaming-markdown-viewer .worknote-shared pre {
+  background-color: #1e1e1e !important;
+  border: 1px solid #3e3e42 !important;
+  border-radius: 8px !important;
+  padding: 16px !important;
+  margin: 16px 0 !important;
+  overflow-x: auto !important;
+  font-family: 'Fira Code', 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  color: #e5e7eb !important; /* Light gray for dark mode */
+}
+
+/* ✅ Match code block containers (like [data-content-type="codeBlock"]) */
+.streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] {
+  background-color: #f5f5f5 !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 8px !important;
+  margin: 16px 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.dark .streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] {
+  background-color: #1e1e1e !important;
+  border: 1px solid #3e3e42 !important;
+}
+
+/* ✅ Match code block container pre (inside [data-content-type="codeBlock"]) */
+.streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] pre {
+  background-color: transparent !important;
+  margin: 0 !important;
+  padding: 16px !important;
+  overflow-x: auto !important;
+  font-family: 'Fira Code', 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  color: #1f2937 !important; /* Dark gray for light mode */
+}
+
+.dark .streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] pre {
+  color: #e5e7eb !important; /* Light gray for dark mode */
+}
+
 .worknote-shared pre code {
   background: none;
   padding: 0;
   font-size: 14px !important;
+}
+
+/* ✅ Streaming markdown viewer: match BlockNoteEditorStyles code inside pre blocks */
+.streaming-markdown-viewer .worknote-shared pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  color: inherit !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
+/* Dark mode: Match BlockNoteEditorStyles code inside pre blocks */
+.dark .streaming-markdown-viewer .worknote-shared pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  color: inherit !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
+/* ✅ Match code inside code block containers */
+.streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  color: inherit !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
+/* Dark mode: Match code inside code block containers */
+.dark .streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  color: inherit !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
+/* Darken highlight.js syntax colors in light mode only */
+/* Apply filter to make colors darker while keeping same hue */
+.streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] pre code.hljs,
+.streaming-markdown-viewer .worknote-shared pre code.hljs {
+  filter: brightness(0.65) !important;
+}
+
+/* Ensure dark mode is not affected */
+.dark .streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] pre code.hljs,
+.dark .streaming-markdown-viewer .worknote-shared pre code.hljs {
+  filter: none !important;
+}
+
+/* Scrollbar styling for code blocks - Match .scrollbar class behavior */
+/* Apply scrollbar styling to <code> element, not <pre> */
+.worknote-shared [data-content-type="codeBlock"] pre code::-webkit-scrollbar,
+.worknote-shared pre code::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+  scrollbar-width: none !important;
+}
+
+.worknote-shared [data-content-type="codeBlock"] pre code:hover::-webkit-scrollbar-track,
+.worknote-shared pre code:hover::-webkit-scrollbar-track {
+  background-color: transparent !important;
+  scrollbar-width: auto !important;
+  width: 8px !important;
+  height: 8px !important;
+}
+
+.worknote-shared [data-content-type="codeBlock"] pre code::-webkit-scrollbar-thumb,
+.worknote-shared pre code::-webkit-scrollbar-thumb {
+  background-color: transparent !important;
+  border-radius: 4px !important;
+  cursor: auto !important;
+  border: 0.25px solid transparent !important;
+  background-clip: content-box !important;
+}
+
+.worknote-shared [data-content-type="codeBlock"] pre code:hover::-webkit-scrollbar-thumb,
+.worknote-shared pre code:hover::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-color) !important;
+  border-radius: 4px !important;
+  cursor: auto !important;
+  border: 0.25px solid transparent !important;
+  background-clip: content-box !important;
+}
+
+/* Dark mode: Use lighter scrollbar color for better visibility on dark code block background */
+.dark .worknote-shared [data-content-type="codeBlock"] pre code:hover::-webkit-scrollbar-thumb,
+.dark .worknote-shared pre code:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.worknote-shared [data-content-type="codeBlock"] pre code::-webkit-scrollbar-track,
+.worknote-shared pre code::-webkit-scrollbar-track {
+  background-color: transparent !important;
+  border-radius: 4px !important;
+}
+
+/* Apply scrollbar gutter for stable layout */
+.worknote-shared [data-content-type="codeBlock"] pre code,
+.worknote-shared pre code {
+  scrollbar-gutter: stable both-edges !important;
 }
 
 /* Table styling for worknote shared */
@@ -252,14 +435,15 @@
   border-radius: 2px !important;
 }
 
-/* Specific styles for added text (green background) */
-.worknote-shared span[style*='background-color: rgba(212, 255, 212'] {
-  background-color: rgba(212, 255, 212, 0.6) !important;
-}
+  /* Specific styles for added text (yellow background) */
+  .worknote-shared span[style*='background-color: rgba(255, 204, 0'] {
+    background-color: rgba(255, 204, 0, 0.6) !important;
+    color: #292928 !important;
+    border-radius: 4px !important;
+  }
 
-/* Specific styles for removed text (red background + strikethrough) */
+/* Specific styles for removed text (strikethrough only) */
 .worknote-shared span[style*='background-color: rgba(255, 212, 212'] {
-  background-color: rgba(255, 212, 212, 0.6) !important;
   text-decoration: line-through !important;
   opacity: 0.8 !important;
 }
@@ -268,4 +452,553 @@
 .worknote-shared span[style*='line-through'] {
   text-decoration: line-through !important;
   opacity: 0.8 !important;
+}
+
+/* ========================================
+   HIGH-SPECIFICITY DIFF HIGHLIGHTING CLASSES
+   ======================================== */
+/* Target BlockNote editor structure specifically with high specificity */
+.bn-editor .diff-highlight-added,
+.worknote-shared .bn-editor .diff-highlight-added,
+.blocknote-styled-markdown .diff-highlight-added {
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  padding: 2px 4px !important;
+  border-radius: 4px !important;
+  display: inline !important;
+  color: #292928 !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  font-size: inherit !important;
+}
+
+.bn-editor .diff-highlight-removed,
+.worknote-shared .bn-editor .diff-highlight-removed,
+.blocknote-styled-markdown .diff-highlight-removed {
+  text-decoration: line-through !important;
+  opacity: 0.7 !important;
+  padding: 2px 4px !important;
+  border-radius: 2px !important;
+  display: inline !important;
+  color: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  font-size: inherit !important;
+}
+
+/* Additional specificity for block content */
+.bn-block-content .diff-highlight-added,
+.bn-block-content .diff-highlight-removed,
+.bn-inline-content .diff-highlight-added,
+.bn-inline-content .diff-highlight-removed {
+  border: none !important;
+  font-weight: inherit !important;
+  margin: 0 !important;
+}
+
+/* Override BlockNote's transparent background rule for diff highlights */
+.bn-editor [data-diff-type="added"],
+.bn-editor [data-diff-type="removed"],
+.worknote-shared .bn-editor [data-diff-type="added"],
+.worknote-shared .bn-editor [data-diff-type="removed"] {
+  background-color: inherit !important;
+}
+
+/* Ensure spans with data-diff-inline are properly styled */
+.bn-editor [data-diff-inline="added"],
+.worknote-shared .bn-editor [data-diff-inline="added"] {
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  padding: 2px 4px !important;
+  border-radius: 4px !important;
+  display: inline !important;
+  color: #292928 !important;
+}
+
+.bn-editor [data-diff-inline="removed"],
+.worknote-shared .bn-editor [data-diff-inline="removed"] {
+  text-decoration: line-through !important;
+  opacity: 0.7 !important;
+  padding: 2px 4px !important;
+  border-radius: 2px !important;
+  display: inline !important;
+}
+
+/* ========================================
+   BLOCKNOTE PARSER ENHANCEMENTS
+   ======================================== */
+/* Ensure proper list structure for BlockNote parsed content */
+.worknote-shared ul {
+  list-style-type: disc;
+  padding-left: 24px;
+  margin-bottom: 12px;
+}
+
+.worknote-shared ol {
+  list-style-type: decimal;
+  padding-left: 24px;
+  margin-bottom: 12px;
+}
+
+/* BlockNote specific heading styles */
+.worknote-shared h1.bn-heading,
+.worknote-shared h2.bn-heading,
+.worknote-shared h3.bn-heading,
+.worknote-shared h4.bn-heading,
+.worknote-shared h5.bn-heading,
+.worknote-shared h6.bn-heading {
+  color: inherit;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* Ensure BlockNote parsed content maintains proper spacing */
+.worknote-shared p {
+  margin-bottom: 13px;
+  line-height: 26px;
+}
+
+/* BlockNote code block enhancements */
+.worknote-shared pre.bn-code-block {
+  background-color: rgba(0, 0, 0, 0.05);
+  padding: 12px;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.dark .worknote-shared pre.bn-code-block {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* ✅ Streaming markdown viewer: match BlockNoteEditorStyles code block container styling */
+.streaming-markdown-viewer .worknote-shared pre.bn-code-block {
+  background-color: #f5f5f5 !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 8px !important;
+  margin: 16px 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.dark .streaming-markdown-viewer .worknote-shared pre.bn-code-block {
+  background-color: #1e1e1e !important;
+  border-color: #3e3e42 !important;
+}
+
+/* ========================================
+   BLOCKNOTE BLOCK-LEVEL DIFF HIGHLIGHTING
+   ======================================== */
+/* Added blocks - yellow background */
+.worknote-shared .diff-added {
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  padding: 2px 4px !important;
+  border-radius: 4px !important;
+  margin: 2px 0 !important;
+  display: block !important;
+  color: #292928 !important;
+}
+
+/* Removed blocks - strikethrough only */
+.worknote-shared .diff-removed {
+  padding: 2px 4px !important;
+  border-radius: 2px !important;
+  margin: 2px 0 !important;
+  display: block !important;
+  text-decoration: line-through !important;
+  opacity: 0.8 !important;
+}
+
+/* Changed blocks - yellow background */
+.worknote-shared .diff-changed {
+  background-color: rgba(255, 245, 0, 0.3) !important;
+  padding: 2px 4px !important;
+  border-radius: 2px !important;
+  margin: 2px 0 !important;
+  display: block !important;
+}
+
+/* Empty blocks - yellow background to show empty formatting lines (only the empty space) */
+.worknote-shared .diff-empty-block {
+  position: relative;
+}
+
+/* Fallback for empty blocks - default paragraph height for any empty block */
+/* Targets BlockNote's data-node-type elements and any direct children */
+.worknote-shared .diff-empty-block[data-node-type],
+.worknote-shared .diff-empty-block > * {
+  position: relative;
+  min-height: 26px !important; /* Default paragraph line-height */
+}
+
+.worknote-shared .diff-empty-block[data-node-type]::before,
+.worknote-shared .diff-empty-block > *::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 4px;
+  background-color: rgba(255, 204, 0, 0.6);
+  z-index: 1;
+}
+
+/* Empty blocks maintain their natural heights based on line-height */
+.worknote-shared .diff-empty-block h1,
+.worknote-shared .diff-empty-block [data-node-type='heading'][data-level='1'] {
+  min-height: 40px !important; /* h1 line-height */
+}
+
+.worknote-shared .diff-empty-block h1::before,
+.worknote-shared .diff-empty-block [data-node-type='heading'][data-level='1']::before {
+  height: 40px;
+}
+
+.worknote-shared .diff-empty-block h2,
+.worknote-shared .diff-empty-block [data-node-type='heading'][data-level='2'] {
+  min-height: calc(20px * 1.3) !important; /* h2 font-size * line-height */
+}
+
+.worknote-shared .diff-empty-block h2::before,
+.worknote-shared .diff-empty-block [data-node-type='heading'][data-level='2']::before {
+  height: calc(20px * 1.3);
+}
+
+.worknote-shared .diff-empty-block h3,
+.worknote-shared .diff-empty-block [data-node-type='heading'][data-level='3'] {
+  min-height: calc(18px * 1.3) !important; /* h3 font-size * line-height */
+}
+
+.worknote-shared .diff-empty-block h3::before,
+.worknote-shared .diff-empty-block [data-node-type='heading'][data-level='3']::before {
+  height: calc(18px * 1.3);
+}
+
+.worknote-shared .diff-empty-block h4,
+.worknote-shared .diff-empty-block [data-node-type='heading'][data-level='4'] {
+  min-height: calc(16px * 1.3) !important; /* h4 font-size * line-height */
+}
+
+.worknote-shared .diff-empty-block h4::before,
+.worknote-shared .diff-empty-block [data-node-type='heading'][data-level='4']::before {
+  height: calc(16px * 1.3);
+}
+
+.worknote-shared .diff-empty-block h5,
+.worknote-shared .diff-empty-block [data-node-type='heading'][data-level='5'],
+.worknote-shared .diff-empty-block h6,
+.worknote-shared .diff-empty-block [data-node-type='heading'][data-level='6'] {
+  min-height: calc(14px * 1.3) !important; /* h5/h6 font-size * line-height */
+}
+
+.worknote-shared .diff-empty-block h5::before,
+.worknote-shared .diff-empty-block [data-node-type='heading'][data-level='5']::before,
+.worknote-shared .diff-empty-block h6::before,
+.worknote-shared .diff-empty-block [data-node-type='heading'][data-level='6']::before {
+  height: calc(14px * 1.3);
+}
+
+.worknote-shared .diff-empty-block p,
+.worknote-shared .diff-empty-block [data-node-type='paragraph'] {
+  min-height: 26px !important; /* p line-height */
+}
+
+.worknote-shared .diff-empty-block p::before,
+.worknote-shared .diff-empty-block [data-node-type='paragraph']::before {
+  height: 26px;
+}
+
+/* Dark theme adjustments for diff highlighting */
+.dark .worknote-shared .diff-added {
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  color: #292928 !important;
+  border-radius: 4px !important;
+}
+
+
+.dark .worknote-shared .diff-changed {
+  background-color: rgba(234, 179, 8, 0.3) !important;
+}
+
+/* Ensure BlockNote block elements maintain proper structure */
+.worknote-shared [data-node-type].diff-added,
+.worknote-shared [data-node-type].diff-removed,
+.worknote-shared [data-node-type].diff-changed {
+  position: relative;
+}
+
+/* Style BlockNote block content within diff highlights */
+.worknote-shared .diff-added *,
+.worknote-shared .diff-removed *,
+.worknote-shared .diff-changed * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Inline text-level diff highlighting - must use !important to override general rules */
+.worknote-shared .diff-text-added {
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  padding: 2px 4px !important;
+  display: inline !important;
+  border-radius: 4px !important;
+  color: #292928 !important;
+}
+
+.worknote-shared .diff-text-removed {
+  text-decoration: line-through !important;
+  padding: 2px 0 !important;
+  opacity: 0.8 !important;
+  display: inline !important;
+  border-radius: 2px !important;
+}
+
+/* Ultra-high specificity for persisted diff spans - protect from BlockNote cleanup */
+.worknote-shared span[data-diff-persist='true'][data-diff='added'] {
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  padding: 2px 4px !important;
+  display: inline !important;
+  border-radius: 4px !important;
+  color: #292928 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.worknote-shared span[data-diff-persist='true'][data-diff='removed'] {
+  text-decoration: line-through !important;
+  padding: 2px 0 !important;
+  opacity: 0.8 !important;
+  display: inline !important;
+  border-radius: 2px !important;
+  visibility: visible !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+/* BlockNote editor specific protection */
+.bn-editor .worknote-shared span[data-diff-persist='true'][data-diff='added'],
+.worknote-shared .bn-editor span[data-diff-persist='true'][data-diff='added'],
+.bn-editor span[data-diff-persist='true'][data-diff='added'],
+.worknote-shared .bn-editor .diff-text-added,
+.bn-editor .diff-text-added {
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  display: inline !important;
+  visibility: visible !important;
+  padding: 2px 4px !important;
+  border-radius: 4px !important;
+  color: #292928 !important;
+}
+
+.bn-editor .worknote-shared span[data-diff-persist='true'][data-diff='removed'],
+.worknote-shared .bn-editor span[data-diff-persist='true'][data-diff='removed'],
+.bn-editor span[data-diff-persist='true'][data-diff='removed'],
+.worknote-shared .bn-editor .diff-text-removed,
+.bn-editor .diff-text-removed {
+  text-decoration: line-through !important;
+  display: inline !important;
+  visibility: visible !important;
+  padding: 2px 0 !important;
+  opacity: 0.8 !important;
+  border-radius: 2px !important;
+}
+
+/* Dark theme adjustments for inline text diff highlighting */
+.dark .worknote-shared .diff-text-added,
+.dark .worknote-shared span[data-diff-persist='true'][data-diff='added'],
+.dark .bn-editor .diff-text-added,
+.dark .bn-editor span[data-diff-persist='true'][data-diff='added'],
+.dark .worknote-shared .bn-editor .diff-text-added,
+.dark .bn-editor .worknote-shared .diff-text-added {
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  color: #292928 !important;
+  border-radius: 4px !important;
+}
+
+/* ========================================
+   PRESERVE BLOCK TYPE STYLING FOR SPANS INSIDE DIFF HIGHLIGHTING
+   ======================================== */
+
+/* Headings - Spans inside headings inherit heading styles */
+.worknote-shared h1 .diff-text-added,
+.worknote-shared h1 .diff-text-removed,
+.worknote-shared h1 span[data-diff-persist='true'],
+.worknote-shared h2 .diff-text-added,
+.worknote-shared h2 .diff-text-removed,
+.worknote-shared h2 span[data-diff-persist='true'],
+.worknote-shared h3 .diff-text-added,
+.worknote-shared h3 .diff-text-removed,
+.worknote-shared h3 span[data-diff-persist='true'],
+.worknote-shared h4 .diff-text-added,
+.worknote-shared h4 .diff-text-removed,
+.worknote-shared h4 span[data-diff-persist='true'],
+.worknote-shared h5 .diff-text-added,
+.worknote-shared h5 .diff-text-removed,
+.worknote-shared h5 span[data-diff-persist='true'],
+.worknote-shared h6 .diff-text-added,
+.worknote-shared h6 .diff-text-removed,
+.worknote-shared h6 span[data-diff-persist='true'] {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  margin: inherit !important;
+  color: inherit !important;
+  display: inline !important;
+}
+
+/* H1 specific - spans inherit h1 styles */
+.worknote-shared h1 .diff-text-added,
+.worknote-shared h1 .diff-text-removed,
+.worknote-shared h1 span[data-diff-persist='true'] {
+  font-size: 32px !important;
+  line-height: 40px !important;
+  font-weight: 700 !important;
+}
+
+/* H2 specific - spans inherit h2 styles */
+.worknote-shared h2 .diff-text-added,
+.worknote-shared h2 .diff-text-removed,
+.worknote-shared h2 span[data-diff-persist='true'] {
+  font-size: 20px !important;
+  line-height: 1.3 !important;
+  font-weight: 650 !important;
+}
+
+/* H3 specific - spans inherit h3 styles */
+.worknote-shared h3 .diff-text-added,
+.worknote-shared h3 .diff-text-removed,
+.worknote-shared h3 span[data-diff-persist='true'] {
+  font-size: 18px !important;
+  line-height: 1.3 !important;
+  font-weight: 600 !important;
+}
+
+/* H4 specific - spans inherit h4 styles */
+.worknote-shared h4 .diff-text-added,
+.worknote-shared h4 .diff-text-removed,
+.worknote-shared h4 span[data-diff-persist='true'] {
+  font-size: 16px !important;
+  line-height: 1.3 !important;
+  font-weight: 600 !important;
+}
+
+/* H5, H6 specific - spans inherit h5/h6 styles */
+.worknote-shared h5 .diff-text-added,
+.worknote-shared h5 .diff-text-removed,
+.worknote-shared h5 span[data-diff-persist='true'],
+.worknote-shared h6 .diff-text-added,
+.worknote-shared h6 .diff-text-removed,
+.worknote-shared h6 span[data-diff-persist='true'] {
+  font-size: 14px !important;
+  line-height: 1.3 !important;
+  font-weight: 600 !important;
+}
+
+/* Lists - Spans inside lists inherit list item styles */
+.worknote-shared li .diff-text-added,
+.worknote-shared li .diff-text-removed,
+.worknote-shared li span[data-diff-persist='true'] {
+  font-size: 16px !important;
+  line-height: 26px !important;
+  display: inline !important;
+  color: inherit !important;
+}
+
+/* Blockquote - Spans inside blockquotes inherit blockquote styles */
+.worknote-shared blockquote .diff-text-added,
+.worknote-shared blockquote .diff-text-removed,
+.worknote-shared blockquote span[data-diff-persist='true'] {
+  font-size: 16px !important;
+  line-height: 26px !important;
+  font-style: italic !important;
+  display: inline !important;
+  color: inherit !important;
+}
+
+/* Table cells - Spans inside table cells inherit cell styles */
+.worknote-shared th .diff-text-added,
+.worknote-shared th .diff-text-removed,
+.worknote-shared th span[data-diff-persist='true'],
+.worknote-shared td .diff-text-added,
+.worknote-shared td .diff-text-removed,
+.worknote-shared td span[data-diff-persist='true'] {
+  font-size: 16px !important;
+  display: inline !important;
+  color: inherit !important;
+}
+
+/* Code blocks - Spans inside code blocks inherit code block styles */
+.worknote-shared [data-content-type="codeBlock"] pre .diff-text-added,
+.worknote-shared [data-content-type="codeBlock"] pre .diff-text-removed,
+.worknote-shared [data-content-type="codeBlock"] pre span[data-diff-persist='true'],
+.worknote-shared pre .diff-text-added,
+.worknote-shared pre .diff-text-removed,
+.worknote-shared pre span[data-diff-persist='true'] {
+  font-family: 'Fira Code', 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  display: inline !important;
+  color: inherit !important;
+}
+
+/* Inline code - Spans inside inline code inherit code styles */
+.worknote-shared code .diff-text-added,
+.worknote-shared code .diff-text-removed,
+.worknote-shared code span[data-diff-persist='true']:not(pre code) {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  display: inline !important;
+  color: inherit !important;
+}
+
+/* ========================================
+   TABLE CELL DIFF HIGHLIGHTING
+   ======================================== */
+
+/* Table cell diff highlighting - Added text (green background) */
+.worknote-shared table td .diff-text-added,
+.worknote-shared table th .diff-text-added,
+.worknote-shared table td span[data-diff-persist='true'][data-diff='added'],
+.worknote-shared table th span[data-diff-persist='true'][data-diff='added'] {
+  background-color: rgba(255, 204, 0, 0.6) !important;
+  padding: 2px 4px !important;
+  border-radius: 4px !important;
+  color: #292928 !important;
+  display: inline !important;
+  font-size: 16px !important;
+  line-height: inherit !important;
+}
+
+/* Table cell diff highlighting - Removed text (strikethrough) */
+.worknote-shared table td .diff-text-removed,
+.worknote-shared table th .diff-text-removed,
+.worknote-shared table td span[data-diff-persist='true'][data-diff='removed'],
+.worknote-shared table th span[data-diff-persist='true'][data-diff='removed'] {
+  text-decoration: line-through !important;
+  padding: 2px 0 !important;
+  opacity: 0.8 !important;
+  border-radius: 2px !important;
+  background-color: rgba(255, 0, 0, 0.1) !important;
+  display: inline !important;
+  font-size: 16px !important;
+  line-height: inherit !important;
+  color: inherit !important;
+}
+
+/* Ensure table cells maintain proper spacing with diff highlighting */
+.worknote-shared table td,
+.worknote-shared table th {
+  position: relative;
+}
+
+/* BlockNote table cell specific styling */
+.worknote-shared [data-node-type="table"] table td .diff-text-added,
+.worknote-shared [data-node-type="table"] table th .diff-text-added,
+.worknote-shared [data-node-type="table"] table td .diff-text-removed,
+.worknote-shared [data-node-type="table"] table th .diff-text-removed,
+.worknote-shared [data-node-type="table"] table td span[data-diff-persist='true'],
+.worknote-shared [data-node-type="table"] table th span[data-diff-persist='true'] {
+  font-size: 16px !important;
+  display: inline !important;
+  color: inherit !important;
+  line-height: inherit !important;
 }

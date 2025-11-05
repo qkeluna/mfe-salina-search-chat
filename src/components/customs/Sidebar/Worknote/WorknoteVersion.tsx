@@ -2,6 +2,7 @@
 import { TooltipWrapper } from '@/components/customs/Wrappers';
 import { Button } from '@/components/ui';
 import { EditHistoryEntry } from '@/dataServices/bebot/worknote';
+import { formatDateAndTime } from '@/lib/utils';
 import { CheckIcon, ChevronDownIcon, History } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -87,42 +88,53 @@ const WorknoteVersion = ({
           {[...versions]
             // ✅ sort by version_number descending (latest first)
             .sort((a, b) => b.version_number - a.version_number)
-            .map((v) => (
-              <button
-                key={v.version_number}
-                onClick={() => {
-                  setSelectedVersionNumber(v.version_number); // ✅ update local state
-                  onSelectVersion(v); // ✅ notify parent
-                  setOpen(false);
-                }}
-                className={`flex w-full items-center justify-between rounded-md px-3 py-1 text-left text-sm hover:bg-message-bar-files ${
-                  v.version_number === selectedVersionNumber
-                    ? 'bg-message-bar-files'
-                    : ''
-                }`}
-              >
-                <div className="flex w-full flex-col">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span>{v.label}</span>
-                      {/* Show edit history indicator if version has edits */}
-                      {v.edit_history && v.edit_history.length > 0 && (
-                        <div className="text-muted-foreground flex items-center gap-1 text-xs">
-                          <History className="h-3 w-3" />
-                          <span>{v.edit_history.length}</span>
-                        </div>
+            .map((v) => {
+              const dateAndTime = formatDateAndTime(
+                v.created_at,
+                undefined,
+                false,
+                true,
+              );
+
+              return (
+                <button
+                  key={v.version_number}
+                  onClick={() => {
+                    setSelectedVersionNumber(v.version_number); // ✅ update local state
+                    onSelectVersion(v); // ✅ notify parent
+                    setOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between rounded-md px-3 py-1 text-left text-sm hover:bg-message-bar-files ${
+                    v.version_number === selectedVersionNumber
+                      ? 'bg-message-bar-files'
+                      : ''
+                  }`}
+                >
+                  <div className="flex w-full flex-col">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span>{v.label}</span>
+                        {/* Show edit history indicator if version has edits */}
+                        {v.edit_history && v.edit_history.length > 0 && (
+                          <div className="text-muted-foreground flex items-center gap-1 text-xs">
+                            <History className="h-3 w-3" />
+                            <span>{v.edit_history.length}</span>
+                          </div>
+                        )}
+                      </div>
+                      {v.version_number === selectedVersionNumber && (
+                        <CheckIcon className="h-4 w-4" />
                       )}
                     </div>
-                    {v.version_number === selectedVersionNumber && (
-                      <CheckIcon className="h-4 w-4" />
+                    {dateAndTime && (
+                      <div className="text-[10px] text-placeholder-dark">
+                        {dateAndTime.date}, {dateAndTime.time}
+                      </div>
                     )}
                   </div>
-                  <div className="text-[10px] text-placeholder-dark">
-                    {new Date(v.created_at).toLocaleString()}
-                  </div>
-                </div>
-              </button>
-            ))}
+                </button>
+              );
+            })}
         </div>
       )}
     </div>

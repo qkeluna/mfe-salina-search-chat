@@ -461,7 +461,14 @@ const WorkNoteSidebar = ({
     const preservedUserSelectedVersion =
       currentState?.userSelectedVersion || false;
 
-    initializeWorknote(worknoteId, versionContent, versionNumber);
+    // ✅ Initialize worknote with the provided content
+    // This will update the store and trigger the editor to reload
+    initializeWorknote(
+      worknoteId,
+      versionContent,
+      versionNumber,
+      currentState?.title,
+    );
 
     // ✅ Restore userSelectedVersion after initializeWorknote
     if (preservedUserSelectedVersion) {

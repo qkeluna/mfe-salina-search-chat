@@ -16,6 +16,7 @@ import {
   EditHistoryEntry,
   worknoteService,
 } from '@/dataServices/bebot/worknote';
+import { formatDateAndTime } from '@/lib/utils';
 import { useWorknoteEditStore } from '@/zustand/stores/worknoteEdit';
 import { History } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -175,36 +176,11 @@ const WorknoteHistoryVersion = ({
   };
 
   const formatDateTime = (timestamp: string) => {
-    const date = new Date(timestamp);
-    const monthNames = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
-    const day = date.getDate();
-    const month = monthNames[date.getMonth()];
-    const year = date.getFullYear();
-    const dateStr = `${month} ${day}, ${year}`;
-
-    // Format time without seconds (HH:MM AM/PM)
-    let hours = date.getHours();
-    const minutes = date.getMinutes();
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    hours %= 12;
-    hours = hours || 12; // the hour '0' should be '12'
-    const minutesStr = minutes < 10 ? `0${minutes}` : minutes;
-    const timeStr = `${hours}:${minutesStr} ${ampm}`;
-
-    return { date: dateStr, time: timeStr };
+    const dateAndTime = formatDateAndTime(timestamp, undefined, true, false);
+    if (dateAndTime) {
+      return { date: dateAndTime.date, time: dateAndTime.time };
+    }
+    return { date: '', time: '' };
   };
 
   const handleSelectEdit = (entry: EditHistoryEntry) => {
@@ -225,8 +201,9 @@ const WorknoteHistoryVersion = ({
       const latestContent =
         latestEntry?.new_content || latestEntry?.content || currentContent;
 
-      // Enable inline diff highlighting: compare latest version with selected edit
-      setDiffMode(worknoteId, latestContent, contentToPreview);
+      // Enable inline diff highlighting: show selected edit as base, compare with latest
+      // oldContent = selected edit (shown as base), newContent = latest (for comparison)
+      setDiffMode(worknoteId, contentToPreview, latestContent);
     }
 
     // ✅ Close dropdown after selecting an edit
@@ -393,7 +370,11 @@ const WorknoteHistoryVersion = ({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={handleCancelRestore}>
+            <Button
+              variant="outline"
+              onClick={handleCancelRestore}
+              className="border-none bg-card-button text-text-paragraph hover:bg-hover-collection-card hover:text-text-paragraph"
+            >
               Cancel
             </Button>
             <Button onClick={handleConfirmRestore}>Confirm Restore</Button>
