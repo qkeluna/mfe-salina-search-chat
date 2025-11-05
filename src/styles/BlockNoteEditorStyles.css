@@ -356,46 +356,110 @@
   padding: 0 !important;
   color: inherit !important;
   font-family: inherit !important;
-  
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+  scrollbar-gutter: stable both-edges !important;
+  display: block !important;
   line-height: inherit !important;
 }
 
-/* Scrollbar styling for code blocks */
-.bn-editor [data-content-type="codeBlock"] pre::-webkit-scrollbar,
-.blocknote-styled-markdown [data-content-type="codeBlock"] pre::-webkit-scrollbar {
+/* Darken highlight.js syntax colors in light mode only */
+/* Apply filter to make colors darker while keeping same hue */
+.bn-editor [data-content-type="codeBlock"] pre code.hljs,
+.blocknote-styled-markdown [data-content-type="codeBlock"] pre code.hljs {
+  filter: brightness(0.65) !important;
+}
+
+/* Ensure dark mode is not affected */
+.dark .bn-editor [data-content-type="codeBlock"] pre code.hljs,
+.dark .blocknote-styled-markdown [data-content-type="codeBlock"] pre code.hljs {
+  filter: none !important;
+}
+
+/* Scrollbar styling for code blocks - Match CustomCode scrollbar behavior */
+/* Apply scrollbar styling to <code> element, not <pre> */
+.bn-editor [data-content-type="codeBlock"] pre code::-webkit-scrollbar,
+.blocknote-styled-markdown [data-content-type="codeBlock"] pre code::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+  scrollbar-width: none !important;
+}
+
+.bn-editor [data-content-type="codeBlock"] pre code:hover::-webkit-scrollbar-track,
+.blocknote-styled-markdown [data-content-type="codeBlock"] pre code:hover::-webkit-scrollbar-track {
+  background-color: transparent !important;
+  scrollbar-width: auto !important;
+  width: 8px !important;
   height: 8px !important;
 }
 
-.bn-editor [data-content-type="codeBlock"] pre::-webkit-scrollbar-track,
-.blocknote-styled-markdown [data-content-type="codeBlock"] pre::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.05) !important;
+.bn-editor [data-content-type="codeBlock"] pre code::-webkit-scrollbar-thumb,
+.blocknote-styled-markdown [data-content-type="codeBlock"] pre code::-webkit-scrollbar-thumb {
+  background-color: transparent !important;
+  border-radius: 4px !important;
+  cursor: auto !important;
+  border: 0.25px solid transparent !important;
+  background-clip: content-box !important;
+}
+
+.bn-editor [data-content-type="codeBlock"] pre code:hover::-webkit-scrollbar-thumb,
+.blocknote-styled-markdown [data-content-type="codeBlock"] pre code:hover::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-color) !important;
+  border-radius: 4px !important;
+  cursor: auto !important;
+  border: 0.25px solid transparent !important;
+  background-clip: content-box !important;
+}
+
+/* Dark mode: Use lighter scrollbar color for better visibility on dark code block background */
+.dark .bn-editor [data-content-type="codeBlock"] pre code:hover::-webkit-scrollbar-thumb,
+.dark .blocknote-styled-markdown [data-content-type="codeBlock"] pre code:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.bn-editor [data-content-type="codeBlock"] pre code::-webkit-scrollbar-track,
+.blocknote-styled-markdown [data-content-type="codeBlock"] pre code::-webkit-scrollbar-track {
+  background-color: transparent !important;
   border-radius: 4px !important;
 }
 
-.dark .bn-editor [data-content-type="codeBlock"] pre::-webkit-scrollbar-track,
-.dark .blocknote-styled-markdown [data-content-type="codeBlock"] pre::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05) !important;
-}
-
-.bn-editor [data-content-type="codeBlock"] pre::-webkit-scrollbar-thumb,
-.blocknote-styled-markdown [data-content-type="codeBlock"] pre::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.2) !important;
+/* Copy button - Match CustomCode style (darker in light mode) */
+.codeblock-copy-button {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  padding: 6px 8px !important;
+  background: rgba(0, 0, 0, 0.15) !important;
+  border: none !important;
   border-radius: 4px !important;
+  cursor: pointer !important;
+  opacity: 0.6 !important;
+  transition: opacity 0.2s, color 0.2s !important;
+  color: rgba(0, 0, 0, 0.7) !important;
+  z-index: 10 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
-.dark .bn-editor [data-content-type="codeBlock"] pre::-webkit-scrollbar-thumb,
-.dark .blocknote-styled-markdown [data-content-type="codeBlock"] pre::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2) !important;
+/* Dark mode matches CustomCode */
+.dark .codeblock-copy-button {
+  background: rgba(0, 0, 0, 0.1) !important;
+  color: currentColor !important;
 }
 
-.bn-editor [data-content-type="codeBlock"] pre::-webkit-scrollbar-thumb:hover,
-.blocknote-styled-markdown [data-content-type="codeBlock"] pre::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.3) !important;
+.codeblock-copy-button:hover {
+  opacity: 1 !important;
 }
 
-.dark .bn-editor [data-content-type="codeBlock"] pre::-webkit-scrollbar-thumb:hover,
-.dark .blocknote-styled-markdown [data-content-type="codeBlock"] pre::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3) !important;
+.codeblock-copy-button:active {
+  opacity: 1 !important;
+}
+
+/* Copy button when copied - green checkmark */
+.codeblock-copy-button[aria-label="Copy code"]:has(svg polyline) {
+  opacity: 1 !important;
+  color: #10b981 !important;
 }
 
 /* Hide media items from BlockNote slash menu (Image, Video, Audio, File) */
