@@ -202,7 +202,7 @@
   padding: 2px 6px !important;
   border-radius: 4px !important;
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace !important;
-  font-size: 14px !important;
+  font-size: 16px !important;
   font-weight: 500 !important;
    /* Slightly darker yellow border */
 }
@@ -234,7 +234,7 @@
 .blocknote-styled-markdown pre code {
   background: none !important;
   padding: 0 !important;
-  font-size: 14px !important;
+  font-size: 16px !important;
 }
 
 /* Table styling for worknote shared */
@@ -356,7 +356,7 @@
   padding: 0 !important;
   color: inherit !important;
   font-family: inherit !important;
-  font-size: inherit !important;
+  
   line-height: inherit !important;
 }
 
@@ -396,5 +396,31 @@
 .dark .bn-editor [data-content-type="codeBlock"] pre::-webkit-scrollbar-thumb:hover,
 .dark .blocknote-styled-markdown [data-content-type="codeBlock"] pre::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Hide media items from BlockNote slash menu (Image, Video, Audio, File) */
+/* Note: JavaScript in WorknoteEditor.tsx handles the actual hiding dynamically */
+/* CSS is kept as a fallback for any items that might be rendered with specific data attributes */
+.bn-slash-menu-item[data-item-name="Image"],
+.bn-slash-menu-item[data-item-name="Video"],
+.bn-slash-menu-item[data-item-name="Audio"],
+.bn-slash-menu-item[data-item-name="File"],
+.bn-slash-menu-item[data-item-name="image"],
+.bn-slash-menu-item[data-item-name="video"],
+.bn-slash-menu-item[data-item-name="audio"],
+.bn-slash-menu-item[data-item-name="file"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Hide Colors button from BlockNote formatting toolbar */
+button[aria-label="Colors"],
+button[data-test="colors"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 

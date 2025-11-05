@@ -10,13 +10,22 @@ import '@/styles/BlockNoteEditorStyles.css';
 
 import { toast } from '@/components/ui/use-toast';
 import { useTextSelection } from '@/hooks/useTextSelection';
+import {
+  blocksToMarkdownWithEmptyBlocks,
+  markdownToBlocksWithEmptyBlocks,
+} from '@/lib/helpers/blockNoteEmptyBlocks';
 import { useChatroomStore } from '@/zustand/stores/chatRoomStore';
 import { useChatStore } from '@/zustand/stores/chatStore';
 import { useWorknoteEditStore } from '@/zustand/stores/worknoteEdit';
+import { filterSuggestionItems } from '@blocknote/core';
 import '@blocknote/core/style.css';
 import { BlockNoteView } from '@blocknote/mantine';
 import '@blocknote/mantine/style.css';
-import { useCreateBlockNote } from '@blocknote/react';
+import {
+  getDefaultReactSlashMenuItems,
+  SuggestionMenuController,
+  useCreateBlockNote,
+} from '@blocknote/react';
 import { debounce } from 'lodash';
 import { History } from 'lucide-react';
 import React, {
@@ -178,6 +187,22 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
 
     const editor = useCreateBlockNote();
 
+    // 🚀 Custom slash menu items - filter out Image, Video, Audio, and File
+    const getCustomSlashMenuItems = useCallback(() => {
+      const defaultItems = getDefaultReactSlashMenuItems(editor);
+      // Remove Image, Video, Audio, and File options by their key
+      // Note: DefaultReactSuggestionItem omits 'key' in the type, but it's present at runtime
+      return defaultItems.filter((item) => {
+        const itemKey = (item as any).key;
+        return (
+          itemKey !== 'image' &&
+          itemKey !== 'video' &&
+          itemKey !== 'audio' &&
+          itemKey !== 'file'
+        );
+      });
+    }, [editor]);
+
     // 🚀 Text selection functionality - only active when not in edit mode
     const { selection, clearSelection, isSelecting } = useTextSelection(
       !editable ? blockNoteContainerRef : undefined,
@@ -273,6 +298,22 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
       [setSelectedText, clearSelection],
     );
 
+    // 🚀 Custom Markdown Conversion with Empty Block Preservation
+    const blocksToMarkdownWithEmptyBlocksCallback = useCallback(
+      async (blocks: any[]): Promise<string> => {
+        return blocksToMarkdownWithEmptyBlocks(editor, blocks);
+      },
+      [editor],
+    );
+
+    // 🚀 Enhanced Markdown Parsing with Empty Block Restoration
+    const markdownToBlocksWithEmptyBlocksCallback = useCallback(
+      async (markdown: string): Promise<any[]> => {
+        return markdownToBlocksWithEmptyBlocks(editor, markdown);
+      },
+      [editor],
+    );
+
     // 🚀 Document block processing functions
     const processDocumentBlocks = useCallback((content: string): string => {
       const documentBlockRegex = /~~~document\s*([\s\S]*?)(?:~~|$)/g;
@@ -283,11 +324,12 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
       while ((match = documentBlockRegex.exec(content)) !== null) {
         const documentContent = match[1];
         // Remove document metadata from the content and convert escape sequences
-        const cleanDocumentContent = documentContent
-          .replace(/^\{[^}]+\}\s*\n?/, '')
-          .replace(/\\n/g, '\n') // ✅ Convert literal \n to actual newlines
-          .replace(/\n{3,}/g, '\n\n') // ✅ Clean up excessive newlines
-          .trim();
+        // ✅ Preserve all whitespace and newlines - don't trim or limit consecutive newlines
+        const cleanDocumentContent = documentContent.replace(
+          /^\{[^}]+\}\s*\n?/,
+          '',
+        );
+        // ✅ Convert literal \n to actual newlines
         // Replace document block with processed markdown content (without metadata)
         processedContent = processedContent.replace(
           match[0],
@@ -297,8 +339,12 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
 
       processedContent = processedContent
         .replace(/\\n/g, '\n') // Convert literal \n to actual newlines everywhere
-        .replace(/\n{3,}/g, '\n\n')
         .replace(/~/g, ''); // Clean up any remaining tildes that aren't part of document blocks
+      // ✅ Removed .trim() and .replace(/\n{3,}/g, '\n\n') to preserve all whitespace and newlines
+
+      // Preserve empty lines by ensuring they're represented (empty blocks are preserved in markdown naturally)
+      // The markdown parser will handle empty lines, so we don't need to add markers here
+      // The markers will be added during conversion from blocks to markdown
 
       return processedContent;
     }, []);
@@ -316,22 +362,26 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
     const diffNewContent = worknoteState?.diffNewContent || '';
 
     // Process content - NO modification before BlockNote parsing
+    // ✅ Preserve all newlines and whitespace - don't clean up empty lines
     const displayContent = React.useMemo(() => {
       let content = '';
 
       // Priority 0: Preview content (when viewing edit history)
       if (isPreviewMode && previewContent) {
+        // Only process document blocks, preserve all newlines
         content = processDocumentBlocks(previewContent);
       }
-      // Priority 1: Store content
+      // Priority 1: Store content (from API - already has empty lines preserved)
       else if (storeContent) {
+        // Only process document blocks, preserve all newlines
         content = processDocumentBlocks(storeContent);
       } else if (worknoteData?.data?.content) {
-        // Priority 2: Worknote data with document blocks
+        // Priority 2: Worknote data with document blocks (from API)
+        // Only process document blocks, preserve all newlines
         content = processDocumentBlocks(worknoteData.data.content);
       }
 
-      // Return unmodified content - suggestions will be applied via DOM manipulation
+      // Return content with all newlines preserved - BlockNote will read it as-is
       return content;
     }, [
       isPreviewMode,
@@ -345,7 +395,8 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
     const loadContentIntoEditor = useCallback(
       async (content: string, shouldPositionCursor: boolean = false) => {
         try {
-          const blocks = await editor.tryParseMarkdownToBlocks(content);
+          // Use custom parser that preserves empty blocks
+          const blocks = await markdownToBlocksWithEmptyBlocksCallback(content);
           editor.replaceBlocks(editor.document, blocks);
 
           // Update refs to track the loaded content
@@ -368,14 +419,24 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
             }, 50);
           }
         } catch (error) {
-          editor.replaceBlocks(editor.document, []);
-          lastLoadedContent.current = '';
-          lastLoadedVersionNumber.current = currentVersionNumber;
-          hasInitialized.current = true;
-          setIsInitialLoading(false);
+          // Fallback to regular parsing
+          try {
+            const blocks = await editor.tryParseMarkdownToBlocks(content);
+            editor.replaceBlocks(editor.document, blocks);
+            lastLoadedContent.current = content;
+            lastLoadedVersionNumber.current = currentVersionNumber;
+            hasInitialized.current = true;
+            setIsInitialLoading(false);
+          } catch {
+            editor.replaceBlocks(editor.document, []);
+            lastLoadedContent.current = '';
+            lastLoadedVersionNumber.current = currentVersionNumber;
+            hasInitialized.current = true;
+            setIsInitialLoading(false);
+          }
         }
       },
-      [editor, currentVersionNumber],
+      [editor, currentVersionNumber, markdownToBlocksWithEmptyBlocksCallback],
     );
 
     const debouncedSetContent = useCallback(
@@ -477,14 +538,30 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
     const handleChange = useCallback(async () => {
       if (!editable || !hasInitialized.current) return;
       try {
-        const markdown = await editor.blocksToMarkdownLossy(editor.document);
+        // Use custom markdown conversion that preserves empty blocks
+        const markdown = await blocksToMarkdownWithEmptyBlocksCallback(
+          editor.document,
+        );
         // ✅ Update refs to reflect the current editor content
         lastLoadedContent.current = markdown;
         debouncedSetContent(worknoteId, markdown);
       } catch (error) {
-        // Error converting editor content to markdown
+        // Fallback to regular conversion
+        try {
+          const markdown = await editor.blocksToMarkdownLossy(editor.document);
+          lastLoadedContent.current = markdown;
+          debouncedSetContent(worknoteId, markdown);
+        } catch {
+          // Error converting editor content to markdown
+        }
       }
-    }, [editable, editor, worknoteId, debouncedSetContent]);
+    }, [
+      editable,
+      editor,
+      worknoteId,
+      debouncedSetContent,
+      blocksToMarkdownWithEmptyBlocksCallback,
+    ]);
 
     useEffect(() => {
       return () => debouncedSetContent.cancel();
@@ -669,7 +746,18 @@ const WorkNoteEditor = forwardRef<WorkNoteEditorRef, WorkNoteEditorProps>(
                       theme={theme}
                       editable={editable && !isShowingSuggestions}
                       className="h-full w-full !bg-transparent"
-                    />
+                      slashMenu={false}
+                    >
+                      <SuggestionMenuController
+                        triggerCharacter="/"
+                        getItems={async (query) =>
+                          filterSuggestionItems(
+                            getCustomSlashMenuItems(),
+                            query,
+                          )
+                        }
+                      />
+                    </BlockNoteView>
                   )}
             </div>
           </div>
