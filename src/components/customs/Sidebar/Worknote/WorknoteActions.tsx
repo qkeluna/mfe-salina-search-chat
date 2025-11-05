@@ -87,7 +87,6 @@ const WorkNoteActions = ({
   const {
     markSaved,
     setLoading,
-    resetChanges,
     initializeWorknote,
     selectVersion,
     setUserSelectedVersion,
@@ -413,16 +412,6 @@ const WorkNoteActions = ({
       return;
     }
 
-    const trimmedContent = content.trim();
-    if (!trimmedContent) {
-      toast({
-        variant: 'destructive',
-        title: 'Empty Content',
-        description: 'Cannot save empty content.',
-      });
-      return;
-    }
-
     // ✅ Reject all remaining suggestions in DOM before save
     // This ensures only accepted changes are saved, unresolved suggestions revert to original
     rejectAllRemainingSuggestions();
@@ -451,7 +440,7 @@ const WorkNoteActions = ({
         // NEW: Use separate function for new version updates
         const updateResult = await updateNewVersion.mutateAsync({
           id: worknoteId,
-          content: trimmedContent,
+          content,
         });
 
         // ✅ Calculate new version number (should be current max + 1)
@@ -463,16 +452,16 @@ const WorkNoteActions = ({
           updateResult.data?.current_version || currentMaxVersion + 1;
 
         // ✅ Immediately update to the new version
-        selectVersion(worknoteId, newVersionNumber, trimmedContent);
-        markSaved(worknoteId, newVersionNumber, trimmedContent);
+        selectVersion(worknoteId, newVersionNumber, content);
+        markSaved(worknoteId, newVersionNumber, content);
         clearEditHistory(worknoteId); // Clear history for new version
         initializeWorknote(
           worknoteId,
-          trimmedContent,
+          content,
           newVersionNumber,
           worknoteState.title, // Preserve title
         );
-        onLoadVersion(trimmedContent, newVersionNumber);
+        onLoadVersion(content, newVersionNumber);
 
         // ✅ CRITICAL FIX: When creating new version, mark that user selected this new version
         setUserSelectedVersion(worknoteId, true);
@@ -490,7 +479,7 @@ const WorkNoteActions = ({
           type: 'content_update' as const,
           summary: 'Content updated',
           previous_content: worknoteState.lastSavedContent,
-          new_content: trimmedContent,
+          new_content: content,
           version_number: worknoteState.currentVersionNumber,
         };
 
@@ -503,26 +492,22 @@ const WorkNoteActions = ({
         // ✅ Send API request with target_version_number
         await updateSameVersion.mutateAsync({
           id: worknoteId,
-          content: trimmedContent,
+          content,
           version_number: worknoteState.currentVersionNumber, // ✅ This maps to target_version_number
           new_edit_entry: editEntry,
         });
 
-        markSaved(
-          worknoteId,
-          worknoteState.currentVersionNumber,
-          trimmedContent,
-        );
+        markSaved(worknoteId, worknoteState.currentVersionNumber, content);
 
         // ✅ Preserve edit history by passing it to initializeWorknote
         initializeWorknote(
           worknoteId,
-          trimmedContent,
+          content,
           worknoteState.currentVersionNumber,
           worknoteState.title, // ✅ Also preserve title
           updatedEditHistory, // ✅ Pass the updated edit history
         );
-        onLoadVersion(trimmedContent, worknoteState.currentVersionNumber);
+        onLoadVersion(content, worknoteState.currentVersionNumber);
 
         // ✅ CRITICAL FIX: Set this AFTER initializeWorknote to override the reset
         setUserSelectedVersion(worknoteId, true);
@@ -704,18 +689,28 @@ const WorkNoteActions = ({
   const handleCancel = () => {
     if (!worknoteState) return;
 
+    // ✅ Save the last saved content before resetting (to avoid stale reference)
+    const { lastSavedContent, title } = worknoteState;
+    const versionNumber = worknoteState.currentVersionNumber;
+
     // ✅ Clear all smart suggestions and hide them
     clearSuggestions(worknoteId);
     hideSuggestions(worknoteId);
 
-    // Reset content to last saved state
-    resetChanges(worknoteId);
-
-    // Reload the original content to remove DOM suggestions
-    onLoadVersion(
-      worknoteState.lastSavedContent,
-      worknoteState.currentVersionNumber,
+    // ✅ Directly call initializeWorknote instead of resetChanges + onLoadVersion
+    // This ensures a single atomic update that the editor will detect
+    // initializeWorknote will set content to lastSavedContent and hasChanges to false
+    initializeWorknote(
+      worknoteId,
+      lastSavedContent,
+      versionNumber,
+      title,
+      getEditHistory(worknoteId), // Preserve existing edit history
     );
+
+    // ✅ Call onLoadVersion to trigger editor reload
+    // This ensures the editor detects the content change and reloads properly
+    onLoadVersion(lastSavedContent, versionNumber);
 
     onCancel();
     // ✅ Update global editing state

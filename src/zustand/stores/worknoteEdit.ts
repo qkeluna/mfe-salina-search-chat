@@ -315,8 +315,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                 [id]: {
                   ...current,
                   content,
-                  hasChanges:
-                    content.trim() !== current.lastSavedContent.trim(),
+                  hasChanges: content !== current.lastSavedContent,
                 },
               },
             };
@@ -544,8 +543,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   isStreaming: false,
                   streamingContent: '',
                   content: contentToUse,
-                  hasChanges:
-                    contentToUse.trim() !== current.lastSavedContent.trim(),
+                  hasChanges: contentToUse !== current.lastSavedContent,
                 },
               },
             };
@@ -1264,8 +1262,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   ...currentState,
                   content: newContent,
                   smartSuggestions: updatedSuggestions,
-                  hasChanges:
-                    newContent.trim() !== currentState.lastSavedContent.trim(),
+                  hasChanges: newContent !== currentState.lastSavedContent,
                 },
               },
             };
@@ -1426,8 +1423,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                   ],
                   suggestionHistoryIndex: suggestionHistoryIndex - 1,
                   hasChanges:
-                    actionToUndo.previousContent.trim() !==
-                    prev.lastSavedContent.trim(),
+                    actionToUndo.previousContent !== prev.lastSavedContent,
                 },
               },
             };
@@ -1492,8 +1488,7 @@ export const useWorknoteEditStore = create<WorknoteEditStore>()(
                     (s) => s.id !== suggestion.id,
                   ),
                   suggestionHistoryIndex: suggestionHistoryIndex + 1,
-                  hasChanges:
-                    newContent.trim() !== prev.lastSavedContent.trim(),
+                  hasChanges: newContent !== prev.lastSavedContent,
                 },
               },
             };
