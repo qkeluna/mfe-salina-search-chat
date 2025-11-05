@@ -162,17 +162,19 @@
 }
 
 /* ✅ Streaming markdown viewer: match BlockNoteEditorStyles code tag styling */
-.streaming-markdown-viewer .worknote-shared code {
+/* Inline code (not inside code blocks) - Light mode */
+.streaming-markdown-viewer .worknote-shared code:not(pre code) {
   background-color: #e7ebef !important;
   color: black !important;
   padding: 2px 6px !important;
   border-radius: 4px !important;
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace !important;
-  font-size: 14px !important;
+  font-size: 16px !important;
   font-weight: 500 !important;
 }
 
-.dark .streaming-markdown-viewer .worknote-shared code {
+/* Inline code (not inside code blocks) - Dark mode */
+.dark .streaming-markdown-viewer .worknote-shared code:not(pre code) {
   background-color: #e7ebef !important;
   color: black !important;
 }
@@ -204,8 +206,17 @@
   color: #1f2937 !important; /* Dark gray for light mode */
 }
 
+/* Dark mode: Match BlockNoteEditorStyles code block container styling exactly */
 .dark .streaming-markdown-viewer .worknote-shared pre {
-  background-color: rgba(255, 255, 255, 0.05) !important;
+  background-color: #1e1e1e !important;
+  border: 1px solid #3e3e42 !important;
+  border-radius: 8px !important;
+  padding: 16px !important;
+  margin: 16px 0 !important;
+  overflow-x: auto !important;
+  font-family: 'Fira Code', 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
   color: #e5e7eb !important; /* Light gray for dark mode */
 }
 
@@ -215,13 +226,13 @@
   border: 1px solid #e5e7eb !important;
   border-radius: 8px !important;
   margin: 16px 0 !important;
-  padding: 16px !important;
+  padding: 0 !important;
   overflow: hidden !important;
 }
 
 .dark .streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] {
   background-color: #1e1e1e !important;
-  border-color: #3e3e42 !important;
+  border: 1px solid #3e3e42 !important;
 }
 
 /* ✅ Match code block container pre (inside [data-content-type="codeBlock"]) */
@@ -256,6 +267,16 @@
   line-height: inherit !important;
 }
 
+/* Dark mode: Match BlockNoteEditorStyles code inside pre blocks */
+.dark .streaming-markdown-viewer .worknote-shared pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  color: inherit !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
 /* ✅ Match code inside code block containers */
 .streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] pre code {
   background: transparent !important;
@@ -264,6 +285,82 @@
   font-family: inherit !important;
   font-size: inherit !important;
   line-height: inherit !important;
+}
+
+/* Dark mode: Match code inside code block containers */
+.dark .streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  color: inherit !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
+/* Darken highlight.js syntax colors in light mode only */
+/* Apply filter to make colors darker while keeping same hue */
+.streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] pre code.hljs,
+.streaming-markdown-viewer .worknote-shared pre code.hljs {
+  filter: brightness(0.65) !important;
+}
+
+/* Ensure dark mode is not affected */
+.dark .streaming-markdown-viewer .worknote-shared [data-content-type="codeBlock"] pre code.hljs,
+.dark .streaming-markdown-viewer .worknote-shared pre code.hljs {
+  filter: none !important;
+}
+
+/* Scrollbar styling for code blocks - Match .scrollbar class behavior */
+/* Apply scrollbar styling to <code> element, not <pre> */
+.worknote-shared [data-content-type="codeBlock"] pre code::-webkit-scrollbar,
+.worknote-shared pre code::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+  scrollbar-width: none !important;
+}
+
+.worknote-shared [data-content-type="codeBlock"] pre code:hover::-webkit-scrollbar-track,
+.worknote-shared pre code:hover::-webkit-scrollbar-track {
+  background-color: transparent !important;
+  scrollbar-width: auto !important;
+  width: 8px !important;
+  height: 8px !important;
+}
+
+.worknote-shared [data-content-type="codeBlock"] pre code::-webkit-scrollbar-thumb,
+.worknote-shared pre code::-webkit-scrollbar-thumb {
+  background-color: transparent !important;
+  border-radius: 4px !important;
+  cursor: auto !important;
+  border: 0.25px solid transparent !important;
+  background-clip: content-box !important;
+}
+
+.worknote-shared [data-content-type="codeBlock"] pre code:hover::-webkit-scrollbar-thumb,
+.worknote-shared pre code:hover::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-color) !important;
+  border-radius: 4px !important;
+  cursor: auto !important;
+  border: 0.25px solid transparent !important;
+  background-clip: content-box !important;
+}
+
+/* Dark mode: Use lighter scrollbar color for better visibility on dark code block background */
+.dark .worknote-shared [data-content-type="codeBlock"] pre code:hover::-webkit-scrollbar-thumb,
+.dark .worknote-shared pre code:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.worknote-shared [data-content-type="codeBlock"] pre code::-webkit-scrollbar-track,
+.worknote-shared pre code::-webkit-scrollbar-track {
+  background-color: transparent !important;
+  border-radius: 4px !important;
+}
+
+/* Apply scrollbar gutter for stable layout */
+.worknote-shared [data-content-type="codeBlock"] pre code,
+.worknote-shared pre code {
+  scrollbar-gutter: stable both-edges !important;
 }
 
 /* Table styling for worknote shared */
